@@ -1,0 +1,39 @@
+package org.aibles.intellihireresume.exception;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode {
+
+    // Lỗi chung
+    COM_001("Validation failed", HttpStatus.BAD_REQUEST),
+    COM_002("Missing or invalid X-User-Id header", HttpStatus.UNAUTHORIZED),
+    COM_003("Resource not found", HttpStatus.NOT_FOUND),
+    COM_500("Internal server error", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    // Resume
+    RES_001("Resume not found", HttpStatus.NOT_FOUND),
+    RES_002("Resume title already exists", HttpStatus.CONFLICT),
+
+    // File
+    FILE_001("File not found", HttpStatus.NOT_FOUND),
+    FILE_002("Unsupported file type, only PDF and DOCX", HttpStatus.BAD_REQUEST),
+    FILE_003("File exceeds 5MB", HttpStatus.BAD_REQUEST),
+    FILE_004("Resume already has a file", HttpStatus.CONFLICT),
+
+    // Parse job
+    JOB_001("Parse job not found", HttpStatus.NOT_FOUND),
+    JOB_002("Job cannot be canceled in its current state", HttpStatus.CONFLICT),
+    JOB_003("Job already queued or running", HttpStatus.CONFLICT),
+
+    // Review
+    REVIEW_001("Review not found", HttpStatus.NOT_FOUND),
+    REVIEW_002("Resume has no file to review", HttpStatus.BAD_REQUEST),
+    REVIEW_003("AI review failed", HttpStatus.BAD_GATEWAY);
+
+    private final String message;
+    private final HttpStatus status;
+}
