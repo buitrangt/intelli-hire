@@ -2,14 +2,14 @@
 
 File này ghi lại resume-service đã làm tới đâu, để ai clone repo về đọc là chạy được và biết đang ở bước nào. Thiết kế đầy đủ nằm ở [docs/services/resume-service.md](../docs/services/resume-service.md). Quy ước chung nằm ở [README gốc](../README.md).
 
-Cập nhật lần cuối: 2026-10-06.
+Cập nhật lần cuối: 2026-10-08.
 
 ## Trạng thái
 
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Nền móng: lỗi, response chuẩn, entity gốc, filter | Xong |
-| 1 | CRUD resume (bảng `resumes`) | Đang làm, xong 3 trên 6 bước |
+| 1 | CRUD resume (bảng `resumes`) | Đang làm, xong 5 trên 6 bước |
 | 2 | Contact, experiences, educations, skills | Chưa làm |
 | 3 | Upload file (MinIO), parse job, hàng đợi Redis, worker | Chưa làm |
 | 4 | AI provider, skill profile, review, `/profile` | Chưa làm |
@@ -21,8 +21,8 @@ Giai đoạn 1 chi tiết:
 | 1 | `V1__create_resumes.sql` | Xong |
 | 2 | `ResumeStatus`, `Resume` | Xong |
 | 3 | `ResumeRepository` | Xong |
-| 4 | DTO request/response, `ResumeMapper` | Chưa làm |
-| 5 | `ResumeService`, `ResumeServiceImpl` | Chưa làm |
+| 4 | DTO request/response, `ResumeMapper` | Xong |
+| 5 | `ResumeService`, `ResumeServiceImpl` | Xong |
 | 6 | `ResumeController` | Chưa làm |
 
 Hiện service khởi động được, Flyway tạo bảng `resumes`, Hibernate khớp entity với bảng, `/actuator/health` trả `UP`, Swagger mở được. Chưa có API nghiệp vụ nào.
@@ -86,6 +86,12 @@ Gốc: `src/main/java/org/aibles/intellihireresume/`
 | `entity/Resume` | Entity ứng với bảng `resumes`: `userId`, `title`, `status`, `active`, `rawText` |
 | `repository/ResumeRepository` | `findByIdAndUserIdAndActiveTrue`, `findByUserIdAndActiveTrue`, `existsByUserIdAndTitle` |
 
+| `dto/request/CreateResumeRequest`, `UpdateResumeRequest` | Body đầu vào, chỉ có `title`, kèm `@NotBlank` và `@Size(max = 255)` |
+| `dto/response/ResumeResponse` | Dữ liệu trả ra: `id`, `title`, `status`, `active`, `createdAt`, `updatedAt`. Không có `rawText` và `userId` |
+| `mapper/ResumeMapper` | MapStruct: `toResponse(Resume)`, `toEntity(CreateResumeRequest)`. `toEntity` bỏ qua `id`, `userId`, `status`, `active`, `rawText` và các cột audit để service tự gán |
+| `service/ResumeService` | Interface: `create`, `list`, `get`, `update`, `delete`, mọi hàm nhận `userId` làm tham số đầu |
+| `service/impl/ResumeServiceImpl` | `create` kiểm tra trùng tiêu đề (`RES_002`). `update` chỉ kiểm tra trùng khi tiêu đề đổi. `delete` là xóa mềm (`active = false`). Không tìm thấy hoặc không thuộc về user thì ném `RES_001` |
+
 Mọi hàm tìm resume đều kèm `userId`. Đây là quy tắc bảo mật: CV của người khác phải trả 404, không trả 403, để không lộ việc nó có tồn tại.
 
 ### Đường đi của một request
@@ -135,10 +141,10 @@ Tài liệu `docs/services/resume-service.md` viết lúc trước, base code đ
 - **MinIO:** `docker compose up -d minio` lỗi `pull access denied for minio/minio`, và `quay.io/minio/minio` trả 401 khi thử. Giai đoạn 0 và 1 chưa cần MinIO. Tới giai đoạn 3 (upload file) phải xử lý. `docker-compose.yml` là file dùng chung, cần báo người phụ trách nó.
 - **Eureka:** chưa bật khi chạy riêng lẻ, nên tắt bằng `EUREKA_ENABLED=false`.
 
-## Bước tiếp theo (giai đoạn 1, bước 4 đến 6)
+## Bước tiếp theo (giai đoạn 1, bước 6)
 
-Làm theo thứ tự, mỗi bước chạy `mvn compile` để chắc chắn không lỗi:
+Chạy `mvn compile` sau khi xong để chắc chắn không lỗi:
 
-1. `dto/request/CreateResumeRequest`, `UpdateResumeRequest` (chỉ có `title`, kèm `@NotBlank` và `@Size(max = 255)`), `dto/response/ResumeResponse` (không trả `rawText` và `userId`), `mapper/ResumeMapper` (MapStruct).
-2. `service/ResumeService` và `service/impl/ResumeServiceImpl`: tạo (kiểm tra trùng tiêu đề, ném `RES_002`), lấy danh sách, lấy chi tiết, sửa, xóa mềm (đặt `active = false`). Không tìm thấy thì ném `RES_001`.
-3. `controller/ResumeController`: `POST`, `GET` danh sách, `GET/PUT/DELETE` theo id, đọc `X-User-Id` từ header, trả `BaseResponse`.
+1. `controller/ResumeController`: `POST`, `GET` danh sách, `GET/PUT/DELETE` theo id, đọc `X-User-Id` từ header, trả `BaseResponse`.
+2. Kiểm tra bằng các lệnh `curl` ở mục "Kiểm tra nhanh", lúc này `/api/v1/resumes` phải trả 200 thay vì 404.
+3. Viết `ResumeServiceImplTest` (Mockito) và `ResumeControllerTest` (`@WebMvcTest`) theo mục "Cấu trúc test" trong README.
