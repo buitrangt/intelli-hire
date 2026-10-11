@@ -2,14 +2,14 @@
 
 File này ghi lại resume-service đã làm tới đâu, để ai clone repo về đọc là chạy được và biết đang ở bước nào. Thiết kế đầy đủ nằm ở [docs/services/resume-service.md](../docs/services/resume-service.md). Quy ước chung nằm ở [README gốc](../README.md).
 
-Cập nhật lần cuối: 2026-10-08.
+Cập nhật lần cuối: 2026-10-11.
 
 ## Trạng thái
 
 | Giai đoạn | Nội dung | Trạng thái |
 |---|---|---|
 | 0 | Nền móng: lỗi, response chuẩn, entity gốc, filter | Xong |
-| 1 | CRUD resume (bảng `resumes`) | Đang làm, xong 5 trên 6 bước |
+| 1 | CRUD resume (bảng `resumes`) | Xong (6 trên 6 bước), chưa có test tự động |
 | 2 | Contact, experiences, educations, skills | Chưa làm |
 | 3 | Upload file (MinIO), parse job, hàng đợi Redis, worker | Chưa làm |
 | 4 | AI provider, skill profile, review, `/profile` | Chưa làm |
@@ -23,9 +23,9 @@ Giai đoạn 1 chi tiết:
 | 3 | `ResumeRepository` | Xong |
 | 4 | DTO request/response, `ResumeMapper` | Xong |
 | 5 | `ResumeService`, `ResumeServiceImpl` | Xong |
-| 6 | `ResumeController` | Chưa làm |
+| 6 | `ResumeController` | Xong |
 
-Hiện service khởi động được, Flyway tạo bảng `resumes`, Hibernate khớp entity với bảng, `/actuator/health` trả `UP`, Swagger mở được. Chưa có API nghiệp vụ nào.
+Hiện service khởi động được, Flyway tạo bảng `resumes`, Hibernate khớp entity với bảng, `/actuator/health` trả `UP`, Swagger mở được. Đã có 5 API CRUD cho `/api/v1/resumes` (xem mục "Các API hiện có").
 
 ## Chạy local
 
@@ -50,7 +50,7 @@ Kiểm tra nhanh:
 ```bash
 curl http://localhost:8082/actuator/health                          # 200
 curl -i http://localhost:8082/api/v1/resumes                        # 401, thiếu X-User-Id
-curl -i http://localhost:8082/api/v1/resumes -H "X-User-Id: u1"     # 404 cho tới khi có controller
+curl -i http://localhost:8082/api/v1/resumes -H "X-User-Id: u1"     # 200, danh sách rỗng khi chưa có CV
 ```
 
 Swagger: http://localhost:8082/swagger-ui.html
@@ -90,9 +90,22 @@ Gốc: `src/main/java/org/aibles/intellihireresume/`
 | `dto/response/ResumeResponse` | Dữ liệu trả ra: `id`, `title`, `status`, `active`, `createdAt`, `updatedAt`. Không có `rawText` và `userId` |
 | `mapper/ResumeMapper` | MapStruct: `toResponse(Resume)`, `toEntity(CreateResumeRequest)`. `toEntity` bỏ qua `id`, `userId`, `status`, `active`, `rawText` và các cột audit để service tự gán |
 | `service/ResumeService` | Interface: `create`, `list`, `get`, `update`, `delete`, mọi hàm nhận `userId` làm tham số đầu |
+| `controller/ResumeController` | 5 endpoint dưới `/api/v1/resumes`, đọc `X-User-Id` từ header, trả `BaseResponse`. Chỉ gọi `ResumeService`, không gọi repository |
 | `service/impl/ResumeServiceImpl` | `create` kiểm tra trùng tiêu đề (`RES_002`). `update` chỉ kiểm tra trùng khi tiêu đề đổi. `delete` là xóa mềm (`active = false`). Không tìm thấy hoặc không thuộc về user thì ném `RES_001` |
 
 Mọi hàm tìm resume đều kèm `userId`. Đây là quy tắc bảo mật: CV của người khác phải trả 404, không trả 403, để không lộ việc nó có tồn tại.
+
+### Các API hiện có
+
+| Method | Đường dẫn | Mã trả về | Ghi chú |
+|---|---|---|---|
+| `POST` | `/api/v1/resumes` | 201 | Body `{"title": "..."}`. Trùng tiêu đề của cùng user thì 409 (`RES_002`). Tiêu đề rỗng thì 400 (`COM_001`) |
+| `GET` | `/api/v1/resumes` | 200 | Chỉ CV của user trong `X-User-Id` và chưa xóa |
+| `GET` | `/api/v1/resumes/{id}` | 200 | CV của người khác hoặc đã xóa thì 404 (`RES_001`) |
+| `PUT` | `/api/v1/resumes/{id}` | 200 | Body `{"title": "..."}` |
+| `DELETE` | `/api/v1/resumes/{id}` | 200 | Xóa mềm: `is_active = false`, dòng vẫn còn trong DB |
+
+Tất cả cần header `X-User-Id`, thiếu thì 401. Đã chạy thử 12 tình huống trên service thật với Postgres (tạo, liệt kê, trùng tiêu đề, tiêu đề rỗng, thiếu header, xem CV của người khác, sửa, xóa, xem sau khi xóa) và đều ra đúng mã.
 
 ### Đường đi của một request
 
@@ -141,10 +154,12 @@ Tài liệu `docs/services/resume-service.md` viết lúc trước, base code đ
 - **MinIO:** `docker compose up -d minio` lỗi `pull access denied for minio/minio`, và `quay.io/minio/minio` trả 401 khi thử. Giai đoạn 0 và 1 chưa cần MinIO. Tới giai đoạn 3 (upload file) phải xử lý. `docker-compose.yml` là file dùng chung, cần báo người phụ trách nó.
 - **Eureka:** chưa bật khi chạy riêng lẻ, nên tắt bằng `EUREKA_ENABLED=false`.
 
-## Bước tiếp theo (giai đoạn 1, bước 6)
+- **`updatedAt` trong response của `PUT`:** trả giá trị cũ (bằng `createdAt`) dù DB đã cập nhật đúng. Nguyên nhân: `save()` trả về trước khi Hibernate ghi xuống DB. Cách sửa: dùng `saveAndFlush` trong `ResumeServiceImpl.update`. Chưa sửa.
 
-Chạy `mvn compile` sau khi xong để chắc chắn không lỗi:
+## Bước tiếp theo
 
-1. `controller/ResumeController`: `POST`, `GET` danh sách, `GET/PUT/DELETE` theo id, đọc `X-User-Id` từ header, trả `BaseResponse`.
-2. Kiểm tra bằng các lệnh `curl` ở mục "Kiểm tra nhanh", lúc này `/api/v1/resumes` phải trả 200 thay vì 404.
-3. Viết `ResumeServiceImplTest` (Mockito) và `ResumeControllerTest` (`@WebMvcTest`) theo mục "Cấu trúc test" trong README.
+Chạy `mvn clean compile` sau mỗi bước để chắc chắn không lỗi (`compile` không có `clean` có thể bỏ qua lỗi):
+
+1. Viết `ResumeServiceImplTest` (Mockito) và `ResumeControllerTest` (`@WebMvcTest`) theo mục "Cấu trúc test" trong README. Mục tiêu coverage service layer từ 70%.
+2. Sửa `updatedAt` của `PUT` (mục "Vấn đề đã biết") kèm một test cho nó.
+3. Giai đoạn 2: bảng và API cho contact, experiences, educations, skills (các bảng con của `resumes`, khóa ngoại là cột thường, không dùng quan hệ JPA).
