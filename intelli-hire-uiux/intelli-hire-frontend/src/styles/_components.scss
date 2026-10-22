@@ -32,6 +32,18 @@
   --mat-datepicker-calendar-container-background-color: var(--bg-elevated);
   --mat-datepicker-calendar-date-text-color: var(--text-primary);
   --mat-autocomplete-background-color: var(--bg-elevated);
+
+  /* Square corners on Material surfaces too */
+  --mdc-outlined-text-field-container-shape: 0;
+  --mdc-filled-text-field-container-shape: 0;
+  --mdc-dialog-container-shape: 0;
+  --mat-select-container-shape: 0;
+  --mdc-chip-container-shape-radius: 0;
+  --mdc-snackbar-container-shape: 0;
+  --mat-expansion-container-shape: 0;
+  --mat-datepicker-calendar-container-shape: 0;
+  --mat-datepicker-calendar-date-selected-state-shape: 0;
+  --mdc-checkbox-container-shape: 0;
 }
 
 /* ---- Skeleton Loading ---- */
@@ -71,7 +83,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   display: none !important;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 0;
   background: var(--cyan);
   animation: pulse-glow 2.5s infinite;
   flex-shrink: 0;
@@ -481,7 +493,7 @@ mat-form-field {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: var(--border-bright);
-  border-radius: 8px;
+  border-radius: 0;
   border: 2px solid transparent;
   background-clip: content-box;
   &:hover { background: var(--text-muted); background-clip: content-box; }
@@ -701,7 +713,7 @@ mat-form-field {
   font-size: 12px;
   font-weight: 500;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 0;
   display: inline-block;
 
   &.status-active   { color: var(--success); background: rgba(22, 163, 74, 0.08); border: 1px solid rgba(22, 163, 74, 0.2); }

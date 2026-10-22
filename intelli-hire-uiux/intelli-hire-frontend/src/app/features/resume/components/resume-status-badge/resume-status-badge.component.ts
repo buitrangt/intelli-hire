@@ -28,7 +28,7 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
     .dot {
       width: 6px;
       height: 6px;
-      border-radius: 50%;
+      border-radius: 0;
       background: currentColor;
     }
     .uploaded  { background: var(--cyan-glow);           color: #00F0FF; border-color: var(--border-accent); }

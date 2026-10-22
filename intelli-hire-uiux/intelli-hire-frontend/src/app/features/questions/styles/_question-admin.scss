@@ -52,7 +52,7 @@
     min-width: 28px;
     height: 28px;
     padding: 0 10px;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid var(--border-accent);
     background: rgba(59, 130, 246, 0.08);
     color: var(--cyan);
@@ -230,7 +230,7 @@
     .dot {
       width: 6px;
       height: 6px;
-      border-radius: 50%;
+      border-radius: 0;
       background: currentColor;
       animation: hud-ping 2s infinite;
     }

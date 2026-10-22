@@ -215,7 +215,7 @@
   .status-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--cyan);
     animation: pulse-glow 1.2s infinite;
   }

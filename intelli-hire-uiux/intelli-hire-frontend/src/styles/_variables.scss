@@ -11,12 +11,14 @@
 
 /* ---- Palette-independent tokens ---- */
 :root {
-  --radius-xs:   4px;
-  --radius-sm:   6px;
-  --radius-md:   8px;    /* buttons, inputs */
-  --radius-lg:   12px;   /* cards */
-  --radius-xl:   16px;   /* dialogs, large panels */
-  --radius-pill: 9999px; /* chips, badges, eyebrow tags */
+  /* Square corners everywhere (product decision 2026-10-22): every radius is 0.
+     Names kept so components keep compiling; only loading spinners stay circular. */
+  --radius-xs:   0;
+  --radius-sm:   0;
+  --radius-md:   0;
+  --radius-lg:   0;
+  --radius-xl:   0;
+  --radius-pill: 0;
 
   --nav-height:  60px;
   --content-max: 1200px;

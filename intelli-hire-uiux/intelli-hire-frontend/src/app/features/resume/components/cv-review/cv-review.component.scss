@@ -95,7 +95,7 @@
   color: var(--cyan);
   font-size: 0.875rem;
   font-weight: 600;
-  border-radius: var(--radius-md, 8px);
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.2s, box-shadow 0.2s;
   margin-top: 8px;
@@ -120,7 +120,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-size: 0.8rem;
-  border-radius: var(--radius-sm, 4px);
+  border-radius: 0;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;
   white-space: nowrap;
@@ -196,7 +196,7 @@
 .section-card {
   background: var(--bg-surface, #FFFFFF);
   border: 1px solid rgba(24, 24, 27, 0.06);
-  border-radius: var(--radius-md, 8px);
+  border-radius: 0;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -230,13 +230,13 @@
 .score-bar-track {
   height: 3px;
   background: rgba(24, 24, 27, 0.06);
-  border-radius: 2px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .score-bar-fill {
   height: 100%;
-  border-radius: 2px;
+  border-radius: 0;
   transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 
   &.score-good   { background: var(--cyan);    box-shadow: 0 0 6px var(--glow-cyan, rgba(59, 130, 246, 0.5)); }
@@ -264,7 +264,7 @@
 .sw-block {
   background: var(--bg-surface, #FFFFFF);
   border: 1px solid rgba(24, 24, 27, 0.06);
-  border-radius: var(--radius-md, 8px);
+  border-radius: 0;
   padding: 16px;
 }
 
@@ -301,7 +301,7 @@
       top: 7px;
       width: 5px;
       height: 5px;
-      border-radius: 50%;
+      border-radius: 0;
     }
   }
 
@@ -315,7 +315,7 @@
   background: var(--bg-surface, #FFFFFF);
   border: 1px solid rgba(24, 24, 27, 0.06);
   border-left: 3px solid var(--cyan);
-  border-radius: var(--radius-md, 8px);
+  border-radius: 0;
   padding: 16px 20px;
 }
 

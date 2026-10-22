@@ -11,7 +11,7 @@
 
   .skeleton {
     height: 60px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--bg-card);
     animation: shimmer 1.5s infinite;
 
@@ -39,7 +39,7 @@
   gap: 14px;
   padding: 56px 24px;
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   color: var(--text-secondary);
   text-align: center;
 
@@ -64,7 +64,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 24px;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--accent);
   color: var(--text-primary);
   font-size: 14px;
@@ -89,7 +89,7 @@
   justify-content: space-between;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   padding: 20px 24px;
 }
 
@@ -104,7 +104,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 8px 20px;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1.5px solid;
   text-transform: uppercase;
 }
@@ -132,7 +132,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
@@ -152,7 +152,7 @@
 .section {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
@@ -178,7 +178,7 @@
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
@@ -241,14 +241,14 @@
   .skill-bar-track {
     height: 6px;
     background: rgba(24, 24, 27, 0.08);
-    border-radius: 3px;
+    border-radius: 0;
     overflow: hidden;
   }
 
   .skill-bar-fill {
     height: 100%;
     background: var(--accent);
-    border-radius: 3px;
+    border-radius: 0;
     transition: width 0.6s ease;
   }
 }
@@ -277,7 +277,7 @@
   width: 100%;
   background: rgba(24, 24, 27, 0.04);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 10px 12px;
   font-size: 14px;
   color: var(--text-primary);
@@ -299,7 +299,7 @@
 
 .btn-primary-sm {
   padding: 6px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--accent);
   color: var(--text-primary);
   font-size: 13px;
@@ -313,7 +313,7 @@
 
 .btn-ghost-sm {
   padding: 6px 14px;
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
   font-size: 13px;
@@ -344,7 +344,7 @@
   color: var(--text-secondary);
   padding: 6px 10px;
   background: rgba(24, 24, 27, 0.03);
-  border-radius: 6px;
+  border-radius: 0;
 
   svg {
     flex-shrink: 0;
@@ -361,7 +361,7 @@
     cursor: pointer;
     color: var(--text-tertiary);
     padding: 2px;
-    border-radius: 4px;
+    border-radius: 0;
     opacity: 0;
     transition: all 0.2s;
 
@@ -384,7 +384,7 @@
     flex: 1;
     background: rgba(24, 24, 27, 0.04);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 0;
     padding: 7px 12px;
     font-size: 13px;
     color: var(--text-primary);

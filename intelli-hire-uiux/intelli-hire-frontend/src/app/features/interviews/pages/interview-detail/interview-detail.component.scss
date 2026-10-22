@@ -23,7 +23,7 @@
   height: 64px;
   background: var(--cyan-glow);
   border: 1px solid var(--border-accent);
-  border-radius: 14px;
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,7 +80,7 @@
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 0;
 
   &.status-created   { color: var(--text-secondary); border: 1px solid var(--border); }
   &.status-active    { color: var(--cyan); border: 1px solid var(--cyan); }
@@ -90,7 +90,7 @@
   .dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--cyan);
     animation: hud-ping 2s infinite;
   }
@@ -101,7 +101,7 @@
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 0;
   text-transform: uppercase;
 
   &.difficulty-junior { color: var(--success); border: 1px solid var(--success); }
@@ -161,7 +161,7 @@
     color: var(--cyan);
     background: var(--cyan-glow);
     border: 1px solid var(--border-accent);
-    border-radius: 4px;
+    border-radius: 0;
     padding: 2px 6px;
     flex-shrink: 0;
     margin-top: 2px;

@@ -12,7 +12,7 @@ Token names from those themes (`--cyan`, `--magenta`, `--glow-*`) are kept so ol
 ## 1. The look in one paragraph
 
 A developer-tool feel: **dark by default**, a navy glow at the top of the page fading to near-black with faint stars,
-translucent zinc cards with thin borders, one blue accent, big **Space Grotesk** headings, **Be Vietnam Pro** body text,
+translucent zinc cards with thin borders, **square corners everywhere**, one blue accent, big **Space Grotesk** headings, **Be Vietnam Pro** body text,
 and small **JetBrains Mono uppercase** labels ("QUESTION TEXT", table headers). A sun/moon button in the top nav switches
 to a light palette that keeps the same structure. If a screen would not look at home next to passinterview.app, it is off-style.
 
@@ -29,8 +29,9 @@ to a light palette that keeps the same structure. If a screen would not look at 
    No gradients on buttons, cards or text; no neon glows, no blurred color blobs.
 5. **Three fonts, three jobs.** `--font-display` (Space Grotesk) for headings; `--font-body` (Be Vietnam Pro) for everything
    you read; `--font-mono` (JetBrains Mono) for small uppercase labels, table headers, counts and code.
-6. **Shapes:** buttons and inputs `--radius-md` (8px); cards `--radius-lg` (12px); dialogs `--radius-xl` (16px);
-   chips, badges and eyebrow tags `--radius-pill`.
+6. **Square corners, everywhere.** Buttons, inputs, cards, dialogs, menus, chips, badges, avatars, the brand mark:
+   `border-radius: 0`. All `--radius-*` tokens are `0` (names kept for old code). Never write a radius value.
+   The only exception is a loading spinner ring (`50%`), because a square spinner does not read as "loading".
 7. **Every page starts with `.page-header`** (title, optional subtitle, actions). It is styled globally; do not restyle it per page.
 8. **No AI-template tells:** no emoji icons, no rainbow icon tiles, no "✨ AI" decoration. Icons are 1.5-1.75px-stroke
    line icons in `currentColor`.
@@ -86,7 +87,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 | `--shadow-hover` | deep soft drop, `0 30px 60px -24px` |
 | `--shadow-elevated` | menus and dialogs (includes a 1px border ring) |
 | `--glow-cyan` | 3px blue focus ring (historical name; it is a focus ring) |
-| `--radius-xs/sm/md/lg/xl/pill` | 4 / 6 / 8 / 12 / 16 / 9999px |
+| `--radius-xs/sm/md/lg/xl/pill` | all `0` (square corners; see rule 6) |
 | `--nav-height` / `--content-max` | 60px / 1200px |
 
 ## 4. Typography
@@ -111,10 +112,10 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 │   Page Title  [12]                                (Ghost) (Primary)│ .page-header: big heading on the backdrop
 │   One-line subtitle                                                │
 │   ──────────────────────────────────────────────────────────────── │ 1px divider
-│   ╭─────────── zinc card, 12px radius, thin border ────────────╮   │
+│   ┌─────────── zinc card, square corners, thin border ─────────┐   │
 │   │ QUESTION TEXT            (mono eyebrow)                    │   │
 │   │ content: table / form / list                               │   │
-│   ╰────────────────────────────────────────────────────────────╯   │
+│   └────────────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────────┘
                content column centred, max-width 1200px
 ```
@@ -156,18 +157,18 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 
 | Class | Look |
 |---|---|
-| `.btn-primary` | Solid `--accent-solid`, white text, 8px radius, 40px tall, 600 weight; focus ring `--glow-cyan` |
+| `.btn-primary` | Solid `--accent-solid`, white text, square, 40px tall, 600 weight; focus ring `--glow-cyan` |
 | `.btn-ghost` | `--bg-muted` fill, `--border-bright` border, `--text-primary` text |
 | `.btn-danger` | Transparent, `--danger` text and border; hover `--danger-bg` |
 | `.back-btn` | Text button with chevron, muted; hover muted fill |
-| `.card` | `--bg-card`, 1px `--border`, 12px radius; hover `--border-bright` + `--shadow-hover` |
-| `.count-badge` | Pill, `--chip-blue-*`, mono numbers |
-| `.status-badge` / tags | Pill, `--chip-*` pair matching the meaning |
-| `.field-input` / `mat-form-field` | `--bg-surface`, 1px border, 8px radius; focus blue border |
+| `.card` | `--bg-card`, 1px `--border`, square; hover `--border-bright` + `--shadow-hover` |
+| `.count-badge` | Square tag, `--chip-blue-*`, mono numbers |
+| `.status-badge` / tags | Square tag, `--chip-*` pair matching the meaning; status dots are small squares |
+| `.field-input` / `mat-form-field` | `--bg-surface`, 1px border, square; focus blue border |
 | Tables | Header `--bg-card-hover`, mono uppercase 11px `--text-tertiary`; hairline rows; hover `--bg-card-hover` |
 | Empty state | Line icon `--text-muted`, one sentence, one `.btn-primary` |
 | `app-loading-spinner` | Page-colored 72% overlay, single blue ring, "Loading..." `--text-secondary` |
-| Dialogs / menus | `--bg-elevated`, 12-16px radius, `--shadow-elevated` |
+| Dialogs / menus | `--bg-elevated`, square, `--shadow-elevated` |
 
 ## 8. Do / Don't
 
@@ -179,6 +180,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 | One primary action per view | Two filled blue buttons side by side |
 | `--chip-*` pairs for colored tags | Inventing per-component pastel colors |
 | Test in dark and light | Ship after checking one palette |
+| `border-radius: 0` (or a `--radius-*` token) | Any rounded corner, pill or circle (except spinners) |
 
 ## 9. Checklist before you finish a UI change
 
@@ -186,7 +188,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 - [ ] Looks right in **dark and light** (toggle in the nav).
 - [ ] Page starts with `.page-header`; actions use the shared button classes.
 - [ ] Headings Space Grotesk, body Be Vietnam Pro, small labels mono uppercase.
-- [ ] Buttons/inputs 8px, cards 12px, chips pill.
+- [ ] No rounded corners (`grep -n "border-radius" <your files>` shows only `0` / tokens / a spinner's `50%`).
 - [ ] Only blue as accent; status colors only for status.
 - [ ] Checked at 1440px and ~390px wide.
 - [ ] `npx ng build --configuration development` passes.
