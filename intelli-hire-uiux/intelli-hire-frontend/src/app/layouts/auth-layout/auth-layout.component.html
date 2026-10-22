@@ -1,10 +1,28 @@
 <div class="auth-shell">
-  <div class="auth-brand">
-    <span class="brand-icon">IH</span>
-    <span class="brand-name">IntelliHire</span>
-  </div>
-  <div class="auth-card">
-    <router-outlet />
-  </div>
-  <div class="auth-footer">© 2026 IntelliHire</div>
+  <aside class="auth-hero">
+    <div class="auth-brand">
+      <span class="brand-icon">IH</span>
+      <span class="brand-name">IntelliHire</span>
+    </div>
+
+    <div class="hero-copy">
+      <h2>Hire smarter, from resume to final report.</h2>
+      <p>Build resumes, practise with real interview questions and get graded feedback, all in one workspace.</p>
+    </div>
+
+    <ul class="hero-features">
+      <li class="c-blue"><span class="dot"></span>Resume builder with CV review</li>
+      <li class="c-violet"><span class="dot"></span>Question bank by topic and level</li>
+      <li class="c-emerald"><span class="dot"></span>Live mock interviews</li>
+      <li class="c-amber"><span class="dot"></span>Scored reports and history</li>
+    </ul>
+
+    <div class="auth-footer">© 2026 IntelliHire</div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <router-outlet />
+    </div>
+  </main>
 </div>

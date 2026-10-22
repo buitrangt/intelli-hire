@@ -51,24 +51,24 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--text-primary);
+  background: var(--cyan);
   color: #FFFFFF;
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 500;
   padding: 0 16px;
   height: 36px;
-  border: 1px solid var(--text-primary);
+  border: 1px solid var(--cyan);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   white-space: nowrap;
   position: relative;
 
   &:hover:not(:disabled) {
-    background: #27272A;
-    border-color: #27272A;
+    background: var(--cyan-dim);
+    border-color: var(--cyan-dim);
   }
 
   &:focus-visible {
@@ -675,4 +675,9 @@ mat-form-field {
   &.status-active   { color: var(--success); background: rgba(22, 163, 74, 0.08); border: 1px solid rgba(22, 163, 74, 0.2); }
   &.status-inactive { color: var(--text-tertiary); background: rgba(24, 24, 27, 0.04); border: 1px solid var(--border); }
   &.status-locked   { color: var(--danger); background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.2); }
+}
+
+// --- Tables: tinted header row ---
+table thead tr, .mat-mdc-header-row {
+  background: var(--bg-muted);
 }

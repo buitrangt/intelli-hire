@@ -1,20 +1,36 @@
 /* =========================================
    IntelliHire — Design Tokens
-   Theme: Clean Minimal (light, Linear-style)
+   Theme: Clean Minimal, colorful (light surfaces, navy sidebar, multi-accent)
    Token names are kept from the old theme so components keep compiling:
    --cyan is now the primary accent, --magenta its pressed/hover shade.
    ========================================= */
 
 :root {
   /* ---- Backgrounds ---- */
-  --bg-void:       #F7F7F8;
-  --bg-primary:    #F7F7F8;
+  --bg-void:       #F4F6FB;
+  --bg-primary:    #F4F6FB;
   --bg-secondary:  #FFFFFF;
   --bg-surface:    #FFFFFF;
   --bg-card:       #FFFFFF;
   --bg-card-hover: #FAFAFB;
   --bg-elevated:   #FFFFFF;
-  --bg-muted:      #F4F4F5;
+  --bg-muted:      #F1F4F9;
+
+  /* ---- Sidebar (navy) ---- */
+  --sidebar-bg:        #0F172A;
+  --sidebar-text:      #CBD5E1;
+  --sidebar-text-dim:  #64748B;
+  --sidebar-hover:     rgba(255, 255, 255, 0.06);
+  --sidebar-active:    rgba(255, 255, 255, 0.10);
+  --sidebar-border:    rgba(255, 255, 255, 0.08);
+
+  /* ---- Category palette (one per section) ---- */
+  --c-blue:     #2563EB;  --c-blue-soft:    #DBEAFE;
+  --c-violet:   #7C3AED;  --c-violet-soft:  #EDE9FE;
+  --c-emerald:  #059669;  --c-emerald-soft: #D1FAE5;
+  --c-amber:    #D97706;  --c-amber-soft:   #FEF3C7;
+  --c-rose:     #E11D48;  --c-rose-soft:    #FFE4E6;
+  --c-sky:      #0284C7;  --c-sky-soft:     #E0F2FE;
 
   /* ---- Accent (primary blue) ---- */
   --cyan:               #2563EB;
@@ -46,15 +62,15 @@
   --danger:  #DC2626;
 
   /* ---- Text ---- */
-  --text-primary:   #18181B;
-  --text-secondary: #52525B;
-  --text-tertiary:  #71717A;
-  --text-muted:     #A1A1AA;
+  --text-primary:   #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary:  #64748B;
+  --text-muted:     #94A3B8;
 
   /* ---- Borders ---- */
-  --border:         #E4E4E7;
+  --border:         #E2E8F0;
   --border-subtle:  #F0F0F2;
-  --border-bright:  #D4D4D8;
+  --border-bright:  #CBD5E1;
   --border-accent:  rgba(37, 99, 235, 0.35);
   --border-magenta: rgba(29, 78, 216, 0.35);
 

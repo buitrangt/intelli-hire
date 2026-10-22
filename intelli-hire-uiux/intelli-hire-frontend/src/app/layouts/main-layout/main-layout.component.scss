@@ -10,8 +10,8 @@
 .sidebar {
   width: 232px;
   min-width: 232px;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-bg);
   display: flex;
   flex-direction: column;
   padding: 16px 10px;
@@ -30,13 +30,13 @@
   border-radius: var(--radius-sm);
   transition: background 0.15s;
 
-  &:hover { background: var(--bg-muted); }
+  &:hover { background: var(--sidebar-hover); }
 }
 
 .brand-icon {
   width: 28px;
   height: 28px;
-  background: var(--text-primary);
+  background: var(--c-blue);
   color: #FFFFFF;
   font-size: 12px;
   font-weight: 700;
@@ -53,7 +53,7 @@
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: #FFFFFF;
 }
 
 /* ---- Nav ---- */
@@ -67,46 +67,66 @@
 .nav-section-label {
   font-size: 11px;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--sidebar-text-dim);
   padding: 12px 10px 6px;
 }
 
 .nav-item {
+  --tone: var(--c-blue);
+  --tone-soft: rgba(37, 99, 235, 0.18);
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 34px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 8px;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  color: var(--text-secondary);
+  color: var(--sidebar-text);
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 
-  svg { color: var(--text-tertiary); flex-shrink: 0; }
+  /* Icon sits in a small tinted tile in the section's color */
+  svg {
+    box-sizing: content-box;
+    width: 16px;
+    height: 16px;
+    padding: 5px;
+    border-radius: 7px;
+    color: var(--tone);
+    stroke: currentColor;
+    background: var(--tone-soft);
+    flex-shrink: 0;
+    transition: background 0.12s, color 0.12s;
+  }
 
   &:hover {
-    background: var(--bg-muted);
-    color: var(--text-primary);
+    background: var(--sidebar-hover);
+    color: #FFFFFF;
   }
 
   &.active {
-    background: var(--bg-muted);
-    color: var(--text-primary);
+    background: var(--sidebar-active);
+    color: #FFFFFF;
     font-weight: 600;
 
-    svg { color: var(--cyan); stroke: var(--cyan); }
+    svg { background: var(--tone); color: #FFFFFF; }
   }
+
+  &.c-blue    { --tone: #60A5FA; --tone-soft: rgba(96, 165, 250, 0.16); }
+  &.c-violet  { --tone: #A78BFA; --tone-soft: rgba(167, 139, 250, 0.16); }
+  &.c-emerald { --tone: #34D399; --tone-soft: rgba(52, 211, 153, 0.16); }
+  &.c-amber   { --tone: #FBBF24; --tone-soft: rgba(251, 191, 36, 0.16); }
+  &.c-sky     { --tone: #38BDF8; --tone-soft: rgba(56, 189, 248, 0.16); }
 }
 
 /* ---- Sidebar Footer ---- */
 .sidebar-footer {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--sidebar-border);
 }
 
 .user-menu-wrapper {
@@ -173,11 +193,11 @@
   transition: background 0.12s;
   cursor: pointer;
 
-  &:hover, &.open { background: var(--bg-muted); }
+  &:hover, &.open { background: var(--sidebar-hover); }
 }
 
 .menu-chevron {
-  color: var(--text-muted);
+  color: var(--sidebar-text-dim);
   flex-shrink: 0;
   transition: transform 0.2s ease;
 
@@ -188,8 +208,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #DBEAFE;
-  color: var(--cyan-dim);
+  background: linear-gradient(135deg, #F59E0B, #E11D48);
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 600;
   display: flex;
@@ -209,7 +229,7 @@
 .user-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -217,7 +237,7 @@
 
 .user-role {
   font-size: 11.5px;
-  color: var(--text-tertiary);
+  color: var(--sidebar-text-dim);
 }
 
 /* ---- Main Content ---- */
@@ -229,8 +249,11 @@
 
 /* ---- Nav Sub Items ---- */
 .nav-sub-item {
-  padding-left: 36px;
+  padding-left: 22px;
   font-size: 13px;
+  height: 34px;
+
+  svg { padding: 4px; width: 14px; height: 14px; }
 }
 
 /* ---- Pending Badge ---- */
