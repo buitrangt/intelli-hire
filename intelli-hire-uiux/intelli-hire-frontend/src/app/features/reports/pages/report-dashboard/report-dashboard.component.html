@@ -3,7 +3,6 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="page-title">
-      <span class="ai-dot"></span>
       <h1>Dashboard</h1>
     </div>
     <button class="btn-primary" (click)="goToHistory()">
@@ -13,6 +12,15 @@
       </svg>
       View History
     </button>
+  </div>
+
+  <!-- Load error: keep the layout, explain and offer a retry -->
+  <div class="load-error" *ngIf="!loading && loadFailed">
+    <div>
+      <strong>Couldn't load your report data.</strong>
+      <span>The report service did not respond. Figures below are placeholders.</span>
+    </div>
+    <button class="btn-ghost" (click)="load()">Retry</button>
   </div>
 
   <!-- Empty State -->
@@ -27,34 +35,38 @@
     <button class="btn-primary small" (click)="goToInterviews()">Start Interview</button>
   </div>
 
-  <!-- Stats Cards -->
-  <div class="stats-grid" *ngIf="!loading && stats && stats.total_sessions > 0">
+  <!-- Stats Cards: always rendered so the page keeps its shape without data -->
+  <div class="stats-grid" *ngIf="!loading">
     <div class="stat-card card">
-      <div class="stat-label">Total Sessions</div>
-      <div class="stat-value">{{ stats.total_sessions }}</div>
+      <div class="stat-label">Total sessions</div>
+      <div class="stat-value">{{ stats ? stats.total_sessions : '—' }}</div>
+      <div class="stat-hint">Completed mock interviews</div>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Average Score</div>
-      <div class="stat-value" [style.color]="getScoreColor(stats.average_score)">
-        {{ formatScore(stats.average_score) }}%
+      <div class="stat-label">Average score</div>
+      <div class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.average_score) : null">
+        {{ stats?.total_sessions ? formatScore(stats!.average_score) + '%' : '—' }}
       </div>
+      <div class="stat-hint">Across all sessions</div>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Highest Score</div>
-      <div class="stat-value" style="color: var(--success)">
-        {{ formatScore(stats.highest_score) }}%
+      <div class="stat-label">Highest score</div>
+      <div class="stat-value" [style.color]="stats?.total_sessions ? 'var(--success)' : null">
+        {{ stats?.total_sessions ? formatScore(stats!.highest_score) + '%' : '—' }}
       </div>
+      <div class="stat-hint">Best single session</div>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Lowest Score</div>
-      <div class="stat-value" [style.color]="getScoreColor(stats.lowest_score)">
-        {{ formatScore(stats.lowest_score) }}%
+      <div class="stat-label">Lowest score</div>
+      <div class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.lowest_score) : null">
+        {{ stats?.total_sessions ? formatScore(stats!.lowest_score) + '%' : '—' }}
       </div>
+      <div class="stat-hint">Room to improve</div>
     </div>
   </div>
 
   <!-- Skills Overview -->
-  <div class="skills-row" *ngIf="!loading && stats && stats.total_sessions > 0">
+  <div class="skills-row" *ngIf="!loading && (!stats || stats.total_sessions > 0)">
 
     <!-- Top Skills -->
     <div class="skills-card card">
@@ -65,8 +77,8 @@
         </svg>
         <span class="section-title">Top Skills</span>
       </div>
-      <div class="skill-list" *ngIf="stats.top_skills?.length; else noTopSkills">
-        <div class="skill-item" *ngFor="let skill of stats.top_skills; let i = index">
+      <div class="skill-list" *ngIf="stats?.top_skills?.length; else noTopSkills">
+        <div class="skill-item" *ngFor="let skill of stats?.top_skills; let i = index">
           <div class="skill-rank">#{{ i + 1 }}</div>
           <div class="skill-info">
             <div class="skill-name-row">
@@ -96,8 +108,8 @@
         </svg>
         <span class="section-title">Weak Skills</span>
       </div>
-      <div class="skill-list" *ngIf="stats.weak_skills?.length; else noWeakSkills">
-        <div class="skill-item" *ngFor="let skill of stats.weak_skills; let i = index">
+      <div class="skill-list" *ngIf="stats?.weak_skills?.length; else noWeakSkills">
+        <div class="skill-item" *ngFor="let skill of stats?.weak_skills; let i = index">
           <div class="skill-rank weak">#{{ i + 1 }}</div>
           <div class="skill-info">
             <div class="skill-name-row">

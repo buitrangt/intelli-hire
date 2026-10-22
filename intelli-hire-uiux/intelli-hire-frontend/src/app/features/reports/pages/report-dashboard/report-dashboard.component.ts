@@ -22,6 +22,7 @@ export class ReportDashboardComponent implements OnInit {
   stats: UserStatsResponse | null = null;
   progressList: UserProgressResponse[] = [];
   loading = false;
+  loadFailed = false;
 
   constructor(
     private reportService: ReportService,
@@ -29,7 +30,12 @@ export class ReportDashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
     this.loading = true;
+    this.loadFailed = false;
     forkJoin({
       stats: this.reportService.getStats(),
       progress: this.reportService.getProgress()
@@ -41,6 +47,7 @@ export class ReportDashboardComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
+        this.loadFailed = true;
         this.snackBar.open('Failed to load dashboard data', 'Close', { duration: 4000 });
       }
     });
