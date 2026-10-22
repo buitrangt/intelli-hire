@@ -8,24 +8,19 @@ Animations: `src/styles/_animations.scss`
 Mixins: `src/styles/_mixins.scss`
 
 ### Core Rules
-- **Theme:** Neon Cyberpunk (Pure × Corporate)
-- **Primary neon:** `--cyan` (#00F5FF) — CTA, focus, active states
-- **Secondary neon:** `--magenta` (#FF00AA) — hover shifts, active tension
-- `--accent` = alias for `--cyan` — both valid, prefer `--cyan` in new code
-- **Backgrounds:** ultra-dark starting at `--bg-void: #030306` — never use light backgrounds
-- **Neon rule:** every neon element MUST have a glow companion (`--glow-cyan`, `--glow-subtle`, etc.)
-- **Cards:** use BOTH `border-radius: var(--radius-lg)` AND `clip-path` corner cut; neon glow on `::before` wrapper, NOT on the card itself (clip-path clips box-shadow)
-- **Buttons:** outlined neon — `border: 2px solid var(--cyan)`, transparent bg; hover fills `rgba(cyan, 0.10)`; active → magenta shift
-- **Animations:** `glitch` on main `h1` headings via SCSS only (not HTML class), `neon-flicker` on brand icon, `grid-pulse` on app background, `scan-line-v` on sidebar, `hud-ping` on status badge dots, `corner-glow-rotate` for card corners (optional), `terminal-cursor` for empty states
-- **Font mono** (`--font-mono: 'JetBrains Mono'`): use for skill tags, status codes, table headers, mono labels, file names
-- **Status badges:** mono font + `--radius-xs` + `hud-ping` on active/processing dots
-- **Token-only rule:** NEVER hardcode hex values in component files — always use CSS custom properties from `_variables.scss`
-- **Reduced motion:** handled globally in `_animations.scss` — no per-component handling needed
+- **Theme:** Clean Minimal (light, Linear-style). Replaced the old Neon Cyberpunk theme.
+- **Accent:** `--cyan` is now the primary blue (#2563EB); `--magenta` is its darker shade. Names kept for compatibility.
+- **Backgrounds:** light neutrals (`--bg-void` #F7F7F8 app, `--bg-card` #FFFFFF surfaces).
+- **No neon:** no glows, text-shadow, gradient text, clip-path corner cuts, glitch/scan-line animations. Use `--shadow-card` / `--shadow-elevated`.
+- **Buttons:** `.btn-primary` = solid near-black, `.btn-ghost` = white with border, `.btn-danger` = red outline.
+- **Font:** Inter for everything (`--font-display`, `--font-body`); `--font-mono` only for real code.
+- **Token-only rule:** never hardcode hex values in component files; use the CSS custom properties from `_variables.scss`.
+- **Reduced motion:** handled globally in `_animations.scss`.
 
 ## Project Structure
 
 - **Framework:** Angular 17+ (standalone components, lazy loading)
-- **UI Library:** Angular Material (heavily overridden for dark cyberpunk theme)
+- **UI Library:** Angular Material (overridden for the light minimal theme)
 - **State:** services + observables (no NgRx)
 - **API:** `src/app/core/services/api.service.ts` — base URL from `environment.ts`
 - **Proxy:** `proxy.conf.json` routes `/api/*` → `localhost:8080/*` (fixes CORS in dev)

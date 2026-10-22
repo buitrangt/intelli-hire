@@ -24,7 +24,6 @@
     color: var(--text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    animation: glitch 4s infinite;
     position: relative;
   }
 }
@@ -38,9 +37,9 @@
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border-accent);
-  background: rgba(0, 245, 255, 0.08);
+  background: rgba(37, 99, 235, 0.08);
   color: var(--cyan);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
 }
@@ -62,7 +61,7 @@
   }
 
   th {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 700;
     color: var(--text-tertiary);
@@ -77,11 +76,11 @@
 .table-row {
   cursor: pointer;
   transition: background 0.2s;
-  &:hover { background: rgba(0, 245, 255, 0.03); }
+  &:hover { background: rgba(37, 99, 235, 0.03); }
 }
 
 .date-cell {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   color: var(--text-tertiary);
   white-space: nowrap;
@@ -109,7 +108,7 @@
 .empty-state {
   padding: 48px 24px;
   text-align: center;
-  p { font-family: var(--font-mono); font-size: 13px; color: var(--text-tertiary); margin: 0; }
+  p { font-family: var(--font-body); font-size: 13px; color: var(--text-tertiary); margin: 0; }
 }
 
 .filter-bar {
@@ -137,7 +136,7 @@
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   outline: none;
   cursor: pointer;
@@ -146,7 +145,7 @@
 
 .account-cell { display: flex; flex-direction: column; gap: 2px; }
 .account-username { font-weight: 600; color: var(--text-primary); font-size: 14px; }
-.account-email { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); }
+.account-email { font-size: 12px; color: var(--text-secondary); font-family: var(--font-body); }
 
 .pagination {
   display: flex;
@@ -170,7 +169,7 @@
   &:disabled { opacity: 0.3; cursor: default; }
 }
 
-.page-info { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+.page-info { font-family: var(--font-body); font-size: 11px; color: var(--text-secondary); }
 
 .lock-btn:hover { color: var(--warning) !important; border-color: var(--warning) !important; }
 

@@ -24,7 +24,7 @@
     color: var(--text-secondary);
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
   }
 
   .job-badge {
@@ -37,11 +37,11 @@
     letter-spacing: 0.02em;
     border: 1px solid transparent;
 
-    &.job-queued    { background: rgba(255,170,0,0.1); color: #FFAA00; border-color: rgba(255,170,0,0.2); }
-    &.job-running   { background: var(--cyan-glow); color: #00F0FF; border-color: var(--border-accent); }
-    &.job-succeeded { background: rgba(0,230,138,0.1); color: #00E68A; border-color: rgba(0,230,138,0.2); }
-    &.job-failed    { background: rgba(255,23,68,0.1); color: #FF3D71; border-color: rgba(255,23,68,0.2); }
-    &.job-cancelled { background: rgba(90,94,114,0.1); color: #5A5E72; border-color: rgba(90,94,114,0.2); }
+    &.job-queued    { background: rgba(217, 119, 6, 0.1); color: var(--warning); border-color: rgba(217, 119, 6, 0.2); }
+    &.job-running   { background: var(--cyan-glow); color: var(--cyan); border-color: var(--border-accent); }
+    &.job-succeeded { background: rgba(22, 163, 74, 0.1); color: var(--success); border-color: rgba(22, 163, 74, 0.2); }
+    &.job-failed    { background: rgba(220, 38, 38, 0.1); color: var(--danger); border-color: rgba(220, 38, 38, 0.2); }
+    &.job-cancelled { background: rgba(113, 113, 122, 0.1); color: var(--text-tertiary); border-color: rgba(113, 113, 122, 0.2); }
   }
 
   .cancel-btn {
@@ -62,11 +62,11 @@
     }
     &.job-succeeded {
       --mdc-linear-progress-active-indicator-color: var(--success);
-      --mdc-linear-progress-track-color: rgba(0,230,138,0.1);
+      --mdc-linear-progress-track-color: rgba(22, 163, 74, 0.1);
     }
     &.job-failed {
       --mdc-linear-progress-active-indicator-color: var(--danger);
-      --mdc-linear-progress-track-color: rgba(255,23,68,0.1);
+      --mdc-linear-progress-track-color: rgba(220, 38, 38, 0.1);
     }
   }
 

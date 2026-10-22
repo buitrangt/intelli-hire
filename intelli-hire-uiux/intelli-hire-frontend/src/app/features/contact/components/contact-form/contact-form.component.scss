@@ -89,7 +89,7 @@
 
 /* ---- Label ---- */
 .field-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -115,12 +115,12 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(0, 245, 255, 0.15), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.15), var(--glow-subtle);
   }
 
   &.has-error {
     border-color: var(--danger);
-    box-shadow: 0 0 0 1px rgba(255, 23, 68, 0.15);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15);
   }
 
   &.textarea-wrap {
@@ -186,7 +186,7 @@
 
 /* ---- Error message ---- */
 .field-error {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--danger);
   letter-spacing: 0.02em;
@@ -208,7 +208,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   color: var(--text-secondary);
   letter-spacing: 0.04em;
 
@@ -240,15 +240,15 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: rgba(0, 245, 255, 0.10);
-    box-shadow: var(--glow-cyan);
+    background: rgba(37, 99, 235, 0.10);
+    box-shadow: var(--shadow-card);
     transform: translateY(-1px);
   }
 
   &:active:not(:disabled) {
     border-color: var(--magenta);
     color: var(--magenta);
-    box-shadow: var(--glow-magenta);
+    box-shadow: var(--shadow-card);
     transform: translateY(0);
   }
 

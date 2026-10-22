@@ -20,77 +20,64 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  box-shadow: var(--shadow-card);
   padding: 24px;
   position: relative;
   overflow: visible;
   transition: border-color 0.3s ease;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 10%; right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--cyan-glow-strong), transparent);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-  }
-
   &:hover {
-    border-color: var(--border-accent);
-
-    &::before { opacity: 1; }
+    border-color: var(--border-bright);
   }
 }
 
-/* ---- AI Pulsing Dot ---- */
+/* Buttons rendered as <a> links must not inherit link underline */
+a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
+
+/* ---- AI Pulsing Dot (hidden in the minimal theme; markup kept) ---- */
 .ai-dot {
+  display: none !important;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--cyan);
   animation: pulse-glow 2.5s infinite;
   flex-shrink: 0;
-  box-shadow: 0 0 6px var(--cyan);
 }
 
 /* ---- Buttons ---- */
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: transparent;
-  color: var(--cyan);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  padding: 10px 20px;
-  height: 40px;
-  border: 2px solid var(--cyan);
+  background: var(--text-primary);
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0 16px;
+  height: 36px;
+  border: 1px solid var(--text-primary);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--glow-subtle);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
   white-space: nowrap;
   position: relative;
-  overflow: hidden;
-  letter-spacing: 0.01em;
 
   &:hover:not(:disabled) {
-    background: rgba(0, 245, 255, 0.10);
-    box-shadow: var(--glow-cyan);
-    transform: translateY(-1px);
+    background: #27272A;
+    border-color: #27272A;
   }
 
-  &:active:not(:disabled) {
-    border-color: var(--magenta);
-    color: var(--magenta);
-    transform: translateY(0);
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-card);
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 }
@@ -98,51 +85,50 @@
 .btn-ghost {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
+  background: var(--bg-card);
+  color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 10px 20px;
-  height: 40px;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0 14px;
+  height: 36px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: background 0.15s, border-color 0.15s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--magenta);
-    border-color: var(--border-magenta);
-    box-shadow: 0 0 8px var(--magenta-glow);
+    background: var(--bg-muted);
+    border-color: var(--border-bright);
   }
 }
 
 .btn-danger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: transparent;
+  background: var(--bg-card);
   color: var(--danger);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  padding: 10px 20px;
-  height: 40px;
-  border: 2px solid var(--danger);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0 14px;
+  height: 36px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.15s, border-color 0.15s;
 
   &:hover:not(:disabled) {
-    background: rgba(255, 23, 68, 0.10);
-    box-shadow: 0 0 20px rgba(255, 23, 68, 0.3);
-    transform: translateY(-1px);
+    background: rgba(220, 38, 38, 0.06);
+    border-color: var(--danger);
   }
 
-  &:active:not(:disabled) { transform: translateY(0); }
-  &:disabled { opacity: 0.35; cursor: not-allowed; }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 .back-btn {
@@ -161,17 +147,13 @@
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--cyan);
-    border-color: var(--border-accent);
+    background: var(--bg-muted);
+    color: var(--text-primary);
   }
 }
 
-/* ---- Glitch Text ---- */
-.glitch-text {
-  animation: glitch 4s infinite;
-  position: relative;
-}
+/* ---- Glitch Text (legacy class, now plain) ---- */
+.glitch-text { position: relative; }
 
 /* ---- Global Material Form Field Override (all mat-form-field in app) ---- */
 mat-form-field {
@@ -190,7 +172,7 @@ mat-form-field {
   .mdc-notched-outline__leading,
   .mdc-notched-outline__notch,
   .mdc-notched-outline__trailing {
-    border-color: rgba(255, 255, 255, 0.18) !important;
+    border-color: var(--border-bright) !important;
     transition: border-color 0.2s ease !important;
   }
 
@@ -199,7 +181,7 @@ mat-form-field {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: rgba(0, 245, 255, 0.35) !important;
+      border-color: #A1A1AA !important;
     }
   }
 
@@ -209,11 +191,11 @@ mat-form-field {
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
       border-color: var(--cyan) !important;
-      border-width: 2px !important;
+      border-width: 1px !important;
     }
 
     .mat-mdc-text-field-wrapper {
-      box-shadow: 0 0 0 3px rgba(0, 245, 255, 0.10) !important;
+      box-shadow: var(--shadow-card) !important;
     }
   }
 
@@ -222,21 +204,21 @@ mat-form-field {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: rgba(255, 23, 68, 0.55) !important;
+      border-color: rgba(220, 38, 38, 0.55) !important;
     }
   }
 
   /* Label — floated (always above when floatLabel="always") */
   .mdc-floating-label--float-above,
   .mdc-floating-label {
-    color: rgba(255, 255, 255, 0.55) !important;
+    color: var(--text-tertiary) !important;
     font-family: var(--font-body) !important;
     font-size: 14px !important;
   }
 
   /* Label — when floating above: smaller size via MDC transform */
   .mdc-floating-label--float-above {
-    color: rgba(255, 255, 255, 0.70) !important;
+    color: var(--text-secondary) !important;
     font-size: 12px !important;
   }
 
@@ -260,7 +242,7 @@ mat-form-field {
   /* Input & Textarea text */
   input.mat-mdc-input-element,
   textarea.mat-mdc-input-element {
-    color: #EEF0FF !important;
+    color: var(--text-primary) !important;
     caret-color: var(--cyan) !important;
     font-family: var(--font-body) !important;
     font-size: 14px !important;
@@ -270,9 +252,8 @@ mat-form-field {
   /* Placeholder — always visible when floatLabel="always" */
   input.mat-mdc-input-element::placeholder,
   textarea.mat-mdc-input-element::placeholder {
-    color: rgba(255, 255, 255, 0.28) !important;
+    color: var(--text-muted) !important;
     opacity: 1 !important;
-    font-style: italic;
   }
 
   /* Error & hint */
@@ -302,22 +283,20 @@ mat-form-field {
 /* ---- Angular Material Global Overrides ---- */
 
 .error-snackbar {
-  --mdc-snackbar-container-color: rgba(255, 23, 68, 0.12);
+  --mdc-snackbar-container-color: #FEF2F2;
   --mdc-snackbar-supporting-text-color: var(--danger);
-  border: 1px solid rgba(255, 23, 68, 0.3);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: var(--radius-md) !important;
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: var(--shadow-elevated) !important;
 }
 
 .cdk-overlay-dark-backdrop {
-  background: rgba(0, 0, 0, 0.75) !important;
-  backdrop-filter: blur(4px);
+  background: rgba(24, 24, 27, 0.40) !important;
 }
 
 .mat-mdc-dialog-container {
   --mdc-dialog-container-color: var(--bg-elevated);
-  border: 1px solid var(--border-accent) !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius-xl) !important;
   box-shadow: var(--shadow-elevated) !important;
   animation: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -346,10 +325,9 @@ mat-form-field {
 
 .mat-mdc-select-panel {
   background: var(--bg-elevated) !important;
-  border: 1px solid var(--border-accent) !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-elevated) !important;
-  backdrop-filter: blur(12px);
 
   .mat-mdc-option {
     color: var(--text-secondary) !important;
@@ -358,7 +336,7 @@ mat-form-field {
     min-height: 40px;
 
     &:hover, &.mat-mdc-option-active {
-      background: rgba(255, 255, 255, 0.06) !important;
+      background: rgba(24, 24, 27, 0.06) !important;
       color: var(--text-primary) !important;
     }
 
@@ -371,10 +349,9 @@ mat-form-field {
 
 .mat-mdc-autocomplete-panel {
   background: var(--bg-elevated) !important;
-  border: 1px solid var(--border-accent) !important;
+  border: 1px solid var(--border) !important;
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-elevated) !important;
-  backdrop-filter: blur(12px);
   margin-top: 4px;
   padding: 4px !important;
 
@@ -387,7 +364,7 @@ mat-form-field {
     margin: 2px 0;
 
     &:hover, &.mat-mdc-option-active {
-      background: rgba(0, 245, 255, 0.07) !important;
+      background: rgba(37, 99, 235, 0.07) !important;
       color: var(--text-primary) !important;
     }
 
@@ -422,7 +399,7 @@ mat-form-field {
   .mat-mdc-tab-label-container { background: transparent; }
 
   .mat-mdc-tab {
-    color: #A0A5BB !important;
+    color: var(--text-tertiary) !important;
     font-family: var(--font-body) !important;
     font-weight: 500 !important;
     opacity: 1 !important;
@@ -452,8 +429,9 @@ mat-form-field {
 .mat-datepicker-popup {
   .mat-calendar {
     background: var(--bg-elevated) !important;
-    border: 1px solid var(--border-accent);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-elevated);
     overflow: hidden;
   }
 
@@ -461,23 +439,25 @@ mat-form-field {
   .mat-calendar-body-cell-content { color: var(--text-primary) !important; }
   .mat-calendar-body-selected {
     background: var(--cyan) !important;
-    color: var(--bg-primary) !important;
+    color: #FFFFFF !important;
   }
   .mat-calendar-body-today { border-color: var(--cyan) !important; }
 }
 
 /* ---- Scrollbar ---- */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 3px;
-  &:hover { background: rgba(0, 245, 255, 0.2); }
+  background: #D4D4D8;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  &:hover { background: #A1A1AA; background-clip: content-box; }
 }
 
 /* ---- Selection ---- */
 ::selection {
-  background: rgba(0, 245, 255, 0.2);
+  background: rgba(37, 99, 235, 0.18);
   color: var(--text-primary);
 }
 
@@ -485,17 +465,16 @@ mat-form-field {
 .auth-page {
   h1 {
     font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 800;
+    font-size: 22px;
+    font-weight: 600;
     color: var(--text-primary);
-    margin: 0 0 4px;
-    animation: glitch 4s infinite;
-    position: relative;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
   }
 
   .subtitle {
-    color: var(--text-tertiary);
-    font-size: 13px;
+    color: var(--text-secondary);
+    font-size: 14px;
     margin: 0 0 28px;
   }
 }
@@ -513,12 +492,10 @@ mat-form-field {
 }
 
 .field-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .field-input {
@@ -526,7 +503,7 @@ mat-form-field {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
@@ -538,7 +515,7 @@ mat-form-field {
 
   &:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 3px var(--glow-subtle);
+    box-shadow: var(--shadow-card);
   }
 }
 
@@ -547,7 +524,7 @@ mat-form-field {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
@@ -568,25 +545,25 @@ mat-form-field {
 
   &:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 3px var(--glow-subtle);
+    box-shadow: var(--shadow-card);
   }
 }
 
 .field-input--error {
   border-color: var(--danger) !important;
-  box-shadow: 0 0 0 3px rgba(255, 23, 68, 0.15) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
 }
 
 .field-error {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 12px;
   color: var(--danger);
   margin-top: 2px;
 }
 
 .btn-primary.full-width {
   width: 100%;
-  height: 46px;
+  height: 40px;
   margin-top: 4px;
 }
 
@@ -604,11 +581,9 @@ mat-form-field {
   }
 
   span {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     white-space: nowrap;
   }
 }
@@ -635,9 +610,8 @@ mat-form-field {
   transition: all 0.2s;
 
   &:hover {
-    border-color: var(--border-accent);
-    background: var(--bg-card-hover);
-    color: var(--cyan);
+    border-color: var(--border-bright);
+    background: var(--bg-muted);
   }
 }
 
@@ -650,14 +624,14 @@ mat-form-field {
   a {
     color: var(--cyan);
     text-decoration: none;
-    font-weight: 600;
-    &:hover { text-shadow: var(--glow-subtle); }
+    font-weight: 500;
+    &:hover { text-decoration: underline; }
   }
 }
 
 .error-banner {
-  background: rgba(255, 23, 68, 0.08);
-  border: 1px solid rgba(255, 23, 68, 0.3);
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--danger);
@@ -666,8 +640,8 @@ mat-form-field {
 }
 
 .success-banner {
-  background: rgba(0, 255, 136, 0.06);
-  border: 1px solid rgba(0, 255, 136, 0.25);
+  background: rgba(22, 163, 74, 0.06);
+  border: 1px solid rgba(22, 163, 74, 0.25);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--success);
@@ -678,29 +652,27 @@ mat-form-field {
 // --- Shared utility: danger outline button ---
 .btn-danger-outline {
   padding: 6px 14px;
-  border: 1px solid rgba(255, 23, 68, 0.4);
+  border: 1px solid rgba(220, 38, 38, 0.4);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--danger);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
-  &:hover { background: rgba(255, 23, 68, 0.08); border-color: var(--danger); }
+  &:hover { background: rgba(220, 38, 38, 0.08); border-color: var(--danger); }
   &.small { padding: 4px 10px; font-size: 11px; }
 }
 
 // --- Shared utility: account status badge ---
 .status-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
   display: inline-block;
-  letter-spacing: 0.06em;
 
-  &.status-active   { color: var(--success); background: rgba(0, 255, 136, 0.08); border: 1px solid rgba(0, 255, 136, 0.2); }
-  &.status-inactive { color: var(--text-tertiary); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); }
-  &.status-locked   { color: var(--danger); background: rgba(255, 23, 68, 0.08); border: 1px solid rgba(255, 23, 68, 0.2); }
+  &.status-active   { color: var(--success); background: rgba(22, 163, 74, 0.08); border: 1px solid rgba(22, 163, 74, 0.2); }
+  &.status-inactive { color: var(--text-tertiary); background: rgba(24, 24, 27, 0.04); border: 1px solid var(--border); }
+  &.status-locked   { color: var(--danger); background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.2); }
 }

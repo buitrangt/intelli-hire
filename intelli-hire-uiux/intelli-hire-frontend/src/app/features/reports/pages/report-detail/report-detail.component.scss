@@ -84,7 +84,7 @@
 }
 
 .status-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
@@ -109,7 +109,7 @@
 }
 
 .total-score-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;
   color: var(--text-tertiary);
@@ -118,7 +118,7 @@
 }
 
 .total-score-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 18px;
   font-weight: 700;
   color: var(--cyan);
@@ -160,7 +160,7 @@
 }
 
 .section-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
@@ -210,14 +210,14 @@
 }
 
 .skill-score-value {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
   color: var(--cyan);
 }
 
 .skill-q-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -259,7 +259,7 @@
 }
 
 .q-num {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   color: var(--cyan);
@@ -270,7 +270,7 @@
 }
 
 .skill-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;
   color: var(--magenta);
@@ -281,7 +281,7 @@
 }
 
 .q-score {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   color: var(--text-primary);
@@ -302,7 +302,7 @@
 }
 
 .answer-label, .feedback-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 9px;
   font-weight: 600;
   color: var(--text-tertiary);
@@ -336,7 +336,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   padding: 5px 12px;
@@ -365,12 +365,12 @@
   gap: 16px;
   padding: 12px;
   border-left: 3px solid var(--cyan);
-  background: rgba(0, 245, 255, 0.03);
+  background: rgba(37, 99, 235, 0.03);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .roadmap-key {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 700;
   color: var(--cyan);

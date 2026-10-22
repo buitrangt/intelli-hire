@@ -1,75 +1,80 @@
 /* =========================================
    IntelliHire — Design Tokens
-   Theme: Neon Cyberpunk (Pure × Corporate)
+   Theme: Clean Minimal (light, Linear-style)
+   Token names are kept from the old theme so components keep compiling:
+   --cyan is now the primary accent, --magenta its pressed/hover shade.
    ========================================= */
 
 :root {
   /* ---- Backgrounds ---- */
-  --bg-void:       #030306;
-  --bg-primary:    #07070F;
-  --bg-secondary:  #0D0D1A;
-  --bg-card:       #111120;
-  --bg-card-hover: #181830;
-  --bg-elevated:   #1A1A35;
+  --bg-void:       #F7F7F8;
+  --bg-primary:    #F7F7F8;
+  --bg-secondary:  #FFFFFF;
+  --bg-surface:    #FFFFFF;
+  --bg-card:       #FFFFFF;
+  --bg-card-hover: #FAFAFB;
+  --bg-elevated:   #FFFFFF;
+  --bg-muted:      #F4F4F5;
 
-  /* ---- Neon Accents ---- */
-  --cyan:               #00F5FF;
-  --cyan-dim:           #00C5CC;
-  --cyan-glow:          rgba(0, 245, 255, 0.20);
-  --cyan-glow-strong:   rgba(0, 245, 255, 0.35);
+  /* ---- Accent (primary blue) ---- */
+  --cyan:               #2563EB;
+  --cyan-dim:           #1D4ED8;
+  --cyan-glow:          rgba(37, 99, 235, 0.08);
+  --cyan-glow-strong:   rgba(37, 99, 235, 0.16);
 
-  --magenta:            #FF00AA;
-  --magenta-dim:        #CC0088;
-  --magenta-glow:       rgba(255, 0, 170, 0.20);
-  --magenta-glow-subtle: rgba(255, 0, 170, 0.06);
+  --magenta:            #1D4ED8;
+  --magenta-dim:        #1E40AF;
+  --magenta-glow:       rgba(29, 78, 216, 0.10);
+  --magenta-glow-subtle: rgba(29, 78, 216, 0.05);
 
-  --purple:             #9B00FF;
-  --purple-glow:        rgba(155, 0, 255, 0.20);
-  --purple-glow-subtle: rgba(155, 0, 255, 0.08);
+  --purple:             #7C3AED;
+  --purple-glow:        rgba(124, 58, 237, 0.10);
+  --purple-glow-subtle: rgba(124, 58, 237, 0.05);
 
-  /* ---- Backward-compat aliases (do NOT remove until all components migrated) ---- */
+  /* ---- Aliases ---- */
   --accent:             var(--cyan);
   --accent-dim:         var(--cyan-dim);
   --accent-glow:        var(--cyan-glow);
   --accent-glow-strong: var(--cyan-glow-strong);
 
   /* ---- Status ---- */
-  --success: #00FF88;
-  --warning: #FFCC00;
-  --warning-glow:        rgba(255, 204, 0, 0.15);
-  --warning-glow-subtle: rgba(255, 204, 0, 0.08);
-  --warning-border:      rgba(255, 204, 0, 0.3);
-  --danger:  #FF1744;
+  --success: #16A34A;
+  --warning: #D97706;
+  --warning-glow:        rgba(217, 119, 6, 0.10);
+  --warning-glow-subtle: rgba(217, 119, 6, 0.06);
+  --warning-border:      rgba(217, 119, 6, 0.30);
+  --danger:  #DC2626;
 
   /* ---- Text ---- */
-  --text-primary:   #EEF0FF;
-  --text-secondary: #6B7AB8;
-  --text-tertiary:  #3D4466;
+  --text-primary:   #18181B;
+  --text-secondary: #52525B;
+  --text-tertiary:  #71717A;
+  --text-muted:     #A1A1AA;
 
   /* ---- Borders ---- */
-  --border:         rgba(255, 255, 255, 0.06);
-  --border-subtle:  rgba(255, 255, 255, 0.04);
-  --border-bright:  rgba(255, 255, 255, 0.12);
-  --border-accent:  rgba(0, 245, 255, 0.25);
-  --border-magenta: rgba(255, 0, 170, 0.25);
+  --border:         #E4E4E7;
+  --border-subtle:  #F0F0F2;
+  --border-bright:  #D4D4D8;
+  --border-accent:  rgba(37, 99, 235, 0.35);
+  --border-magenta: rgba(29, 78, 216, 0.35);
 
-  /* ---- Shadows & Glows ---- */
-  --shadow-card:     0 8px 32px rgba(0, 0, 0, 0.50);
-  --shadow-glow:     0 0 24px rgba(0, 245, 255, 0.18);
-  --shadow-elevated: 0 16px 56px rgba(0, 0, 0, 0.70);
-  --glow-cyan:       0 0 20px rgba(0, 245, 255, 0.4), 0 0 40px rgba(0, 245, 255, 0.2);
-  --glow-magenta:    0 0 20px rgba(255, 0, 170, 0.4), 0 0 40px rgba(255, 0, 170, 0.2);
-  --glow-subtle:     0 0 12px rgba(0, 245, 255, 0.15);
+  /* ---- Shadows (soft, no neon) ---- */
+  --shadow-card:     0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-glow:     0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-elevated: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --glow-cyan:       0 0 0 3px rgba(37, 99, 235, 0.15);
+  --glow-magenta:    0 0 0 3px rgba(29, 78, 216, 0.15);
+  --glow-subtle:     0 1px 2px rgba(16, 24, 40, 0.05);
 
   /* ---- Radius ---- */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
 
   /* ---- Typography ---- */
-  --font-display: 'Syne', sans-serif;
-  --font-body:    'DM Sans', 'Helvetica Neue', sans-serif;
-  --font-mono:    'JetBrains Mono', monospace;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
 }

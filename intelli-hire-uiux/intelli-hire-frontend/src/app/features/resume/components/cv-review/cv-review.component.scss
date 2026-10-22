@@ -69,14 +69,13 @@
 .spinner-ring {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--bg-surface, #0d0d1a);
+  border: 3px solid var(--bg-surface, #FFFFFF);
   border-top-color: var(--text-secondary);
   border-radius: 50%;
   animation: cv-spin 0.8s linear infinite;
 
   &.cyan {
     border-top-color: var(--cyan);
-    box-shadow: 0 0 10px var(--glow-cyan, rgba(0, 245, 255, 0.35));
   }
 }
 
@@ -102,14 +101,13 @@
   margin-top: 8px;
 
   &:hover {
-    background: rgba(0, 245, 255, 0.10);
-    box-shadow: 0 0 14px var(--glow-cyan, rgba(0, 245, 255, 0.3));
+    background: rgba(37, 99, 235, 0.10);
   }
 
   &.secondary {
     border-color: var(--text-secondary);
     color: var(--text-secondary);
-    &:hover { background: rgba(255,255,255,0.05); box-shadow: none; }
+    &:hover { background: rgba(24, 24, 27, 0.05); box-shadow: none; }
   }
 }
 
@@ -118,7 +116,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid rgba(24, 24, 27, 0.12);
   background: transparent;
   color: var(--text-secondary);
   font-size: 0.8rem;
@@ -147,7 +145,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(24, 24, 27, 0.07);
   flex-wrap: wrap;
 }
 
@@ -159,7 +157,7 @@
 
 .overall-label {
   font-size: 0.68rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   letter-spacing: 0.12em;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -168,20 +166,20 @@
 .overall-score {
   font-size: 2.8rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   line-height: 1;
 
   .overall-denom { font-size: 1rem; opacity: 0.45; }
 
-  &.score-good   { color: var(--cyan);    text-shadow: 0 0 20px var(--glow-cyan, rgba(0,245,255,0.5)); }
-  &.score-warn   { color: #FFBB33;        text-shadow: 0 0 14px rgba(255,187,51,0.4); }
-  &.score-danger { color: var(--magenta); text-shadow: 0 0 14px rgba(255,0,170,0.4); }
+  &.score-good   { color: var(--cyan);    text-shadow: 0 0 20px var(--glow-cyan, rgba(37, 99, 235, 0.5)); }
+  &.score-warn   { color: var(--warning);        text-shadow: 0 0 14px rgba(217, 119, 6, 0.4); }
+  &.score-danger { color: var(--magenta); text-shadow: 0 0 14px rgba(37, 99, 235, 0.4); }
 }
 
 .generated-at {
   font-size: 0.72rem;
   color: var(--text-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   opacity: 0.7;
 }
 
@@ -196,8 +194,8 @@
 }
 
 .section-card {
-  background: var(--bg-surface, #0d0d1a);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid rgba(24, 24, 27, 0.06);
   border-radius: var(--radius-md, 8px);
   padding: 16px;
   display: flex;
@@ -213,7 +211,7 @@
 
 .section-name {
   font-size: 0.72rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -222,16 +220,16 @@
 .section-score {
   font-size: 1.2rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
 
   &.score-good   { color: var(--cyan); }
-  &.score-warn   { color: #FFBB33; }
+  &.score-warn   { color: var(--warning); }
   &.score-danger { color: var(--magenta); }
 }
 
 .score-bar-track {
   height: 3px;
-  background: rgba(255,255,255,0.06);
+  background: rgba(24, 24, 27, 0.06);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -241,8 +239,8 @@
   border-radius: 2px;
   transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 
-  &.score-good   { background: var(--cyan);    box-shadow: 0 0 6px var(--glow-cyan, rgba(0,245,255,0.5)); }
-  &.score-warn   { background: #FFBB33; }
+  &.score-good   { background: var(--cyan);    box-shadow: 0 0 6px var(--glow-cyan, rgba(37, 99, 235, 0.5)); }
+  &.score-warn   { background: var(--warning); }
   &.score-danger { background: var(--magenta); }
 }
 
@@ -264,15 +262,15 @@
 }
 
 .sw-block {
-  background: var(--bg-surface, #0d0d1a);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid rgba(24, 24, 27, 0.06);
   border-radius: var(--radius-md, 8px);
   padding: 16px;
 }
 
 .sw-title {
   font-size: 0.7rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   margin: 0 0 12px;
@@ -314,8 +312,8 @@
 // ── Priority Actions ──────────────────────────────────────────────────────────
 
 .priority-block {
-  background: var(--bg-surface, #0d0d1a);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid rgba(24, 24, 27, 0.06);
   border-left: 3px solid var(--cyan);
   border-radius: var(--radius-md, 8px);
   padding: 16px 20px;
@@ -323,7 +321,7 @@
 
 .priority-title {
   font-size: 0.7rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--cyan);

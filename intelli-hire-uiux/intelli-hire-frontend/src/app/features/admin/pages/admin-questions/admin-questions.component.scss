@@ -24,7 +24,6 @@
     color: var(--text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    animation: glitch 4s infinite;
     position: relative;
   }
 }
@@ -38,9 +37,9 @@
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border-accent);
-  background: rgba(0, 245, 255, 0.08);
+  background: rgba(37, 99, 235, 0.08);
   color: var(--cyan);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
 }
@@ -57,7 +56,7 @@
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.75rem;
   padding: 0.4rem 1rem;
   text-transform: uppercase;
@@ -105,7 +104,7 @@
   border: 1px solid var(--border-bright);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8rem;
   padding: 0.5rem 0.75rem;
 
@@ -118,7 +117,7 @@
   border-radius: var(--radius-sm);
   color: var(--cyan);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 600;
   padding: 0.5rem 1.25rem;
@@ -134,7 +133,7 @@
   border-collapse: collapse;
 
   th {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -164,13 +163,13 @@
 }
 
 .mono-cell {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
 .status-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -194,7 +193,7 @@
   background: transparent;
   border-radius: var(--radius-xs);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.7rem;
   font-weight: 600;
   padding: 0.3rem 0.75rem;
@@ -203,7 +202,7 @@
   &.approve { border: 1px solid var(--cyan); color: var(--cyan); &:hover { background: var(--cyan-glow); } }
   &.reject   { border: 1px solid var(--magenta); color: var(--magenta); &:hover { background: var(--magenta-glow); } }
   &.archive  { border: 1px solid var(--border-bright); color: var(--text-secondary); &:hover { border-color: var(--magenta); color: var(--magenta); } }
-  &.restore  { border: 1px solid var(--success); color: var(--success); &:hover { background: rgba(0, 255, 136, 0.08); } }
+  &.restore  { border: 1px solid var(--success); color: var(--success); &:hover { background: rgba(22, 163, 74, 0.08); } }
 }
 
 .empty-state {
@@ -216,13 +215,13 @@
   gap: 0.5rem;
 
   .empty-icon { font-size: 2rem; opacity: 0.3; }
-  p { font-family: var(--font-mono); font-size: 0.875rem; margin: 0; }
+  p { font-family: var(--font-body); font-size: 0.875rem; margin: 0; }
 }
 
 .terminal-cursor {
   animation: terminal-cursor 1s step-end infinite;
   color: var(--cyan);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
 }
 
 .pagination {
@@ -239,7 +238,7 @@
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   cursor: pointer;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8rem;
   padding: 0.4rem 1rem;
   transition: border-color 0.2s, color 0.2s;
@@ -249,7 +248,7 @@
 }
 
 .page-info {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
@@ -259,7 +258,7 @@
   border: 1px solid var(--border-magenta);
   border-radius: var(--radius-sm);
   color: var(--magenta);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 0.85rem;
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;

@@ -22,7 +22,7 @@
 }
 
 .field-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -41,7 +41,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(0, 245, 255, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14), var(--glow-subtle);
   }
 }
 
@@ -71,7 +71,7 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   caret-color: var(--cyan);
@@ -114,7 +114,7 @@
 
   &.selected {
     border-color: var(--border-accent);
-    background: rgba(0, 245, 255, 0.06);
+    background: rgba(37, 99, 235, 0.06);
   }
 
   h3 {
@@ -141,7 +141,7 @@
 
 .article-taxonomy {
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -169,7 +169,7 @@
     .mat-mdc-select-value,
     .mat-mdc-select-placeholder,
     .mat-mdc-select-min-line {
-      color: #fff !important;
+      color: var(--text-primary) !important;
       font-size: 14px !important;
     }
 
@@ -179,26 +179,26 @@
   }
 
   .study-select-panel {
-    background: #101923 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bg-elevated) !important;
+    border: 1px solid rgba(24, 24, 27, 0.08);
     border-radius: 12px !important;
     box-shadow: 0 18px 40px rgba(2, 6, 23, 0.48) !important;
     overflow: hidden !important;
 
     .mat-mdc-option {
       min-height: 42px !important;
-      color: #fff !important;
+      color: var(--text-primary) !important;
       font-size: 13px !important;
     }
 
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),
     .mat-mdc-option.mdc-list-item--focus {
-      background: rgba(255, 255, 255, 0.06) !important;
+      background: rgba(24, 24, 27, 0.06) !important;
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(0, 245, 255, 0.1) !important;
-      color: #fff !important;
+      background: rgba(37, 99, 235, 0.1) !important;
+      color: var(--text-primary) !important;
     }
   }
 }

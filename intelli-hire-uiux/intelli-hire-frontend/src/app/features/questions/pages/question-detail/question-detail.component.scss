@@ -65,7 +65,6 @@
   font-size: 28px;
   font-weight: 800;
   color: var(--cyan);
-  text-shadow: 0 0 16px rgba(0, 245, 255, 0.45);
 }
 
 .article-title,
@@ -81,7 +80,7 @@
 
 .article-meta {
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;

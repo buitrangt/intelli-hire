@@ -24,7 +24,6 @@
     color: var(--text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    animation: glitch 4s infinite;
     position: relative;
   }
 }
@@ -40,7 +39,7 @@
 
 .section-label {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;
   color: var(--cyan);
@@ -60,7 +59,7 @@
 .detail-item { display: flex; flex-direction: column; gap: 4px; }
 
 .detail-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -68,18 +67,18 @@
 }
 
 .detail-value { font-size: 14px; color: var(--text-primary); }
-.detail-value.mono { font-family: var(--font-mono); }
+.detail-value.mono { font-family: var(--font-body); }
 
 .protected-notice {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: rgba(255, 170, 0, 0.06);
-  border: 1px solid rgba(255, 170, 0, 0.25);
+  background: rgba(217, 119, 6, 0.06);
+  border: 1px solid rgba(217, 119, 6, 0.25);
   border-radius: var(--radius-sm);
   color: var(--warning);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   margin-bottom: 4px;
 }
@@ -99,7 +98,7 @@
   &:hover { border-color: var(--border-accent); }
 }
 
-.role-name { font-size: 13px; color: var(--text-primary); font-family: var(--font-mono); }
+.role-name { font-size: 13px; color: var(--text-primary); font-family: var(--font-body); }
 
 .empty-text { font-size: 13px; color: var(--text-tertiary); padding: 8px 0; margin: 0; }
 
@@ -117,13 +116,13 @@
 
 .chip-btn {
   padding: 6px 12px;
-  background: rgba(0, 245, 255, 0.05);
+  background: rgba(37, 99, 235, 0.05);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-xs);
   color: var(--cyan);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   cursor: pointer;
   transition: all 0.2s;
-  &:hover { background: rgba(0, 245, 255, 0.12); box-shadow: var(--glow-subtle); }
+  &:hover { background: rgba(37, 99, 235, 0.12); box-shadow: var(--glow-subtle); }
 }

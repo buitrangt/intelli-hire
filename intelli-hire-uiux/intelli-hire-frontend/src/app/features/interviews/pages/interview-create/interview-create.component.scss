@@ -61,7 +61,7 @@
 }
 
 .field-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -82,7 +82,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(0, 245, 255, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14), var(--glow-subtle);
   }
 
   &.disabled {
@@ -126,13 +126,13 @@
 }
 
 .field-error {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--danger);
 }
 
 .field-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--text-tertiary);
 
@@ -176,11 +176,11 @@
 
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),
     .mat-mdc-option.mdc-list-item--focus {
-      background: rgba(255, 255, 255, 0.06) !important;
+      background: rgba(24, 24, 27, 0.06) !important;
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(0, 245, 255, 0.1) !important;
+      background: rgba(37, 99, 235, 0.1) !important;
     }
   }
 }
@@ -213,15 +213,14 @@
 
   &:hover {
     border-color: var(--border-bright);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(24, 24, 27, 0.02);
     color: var(--text-primary);
   }
 
   &.active {
     border-color: var(--cyan);
-    background: rgba(0, 245, 255, 0.05);
+    background: rgba(37, 99, 235, 0.05);
     color: var(--text-primary);
-    box-shadow: 0 0 12px rgba(0, 245, 255, 0.08);
   }
 }
 
@@ -229,7 +228,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(24, 24, 27, 0.04);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -245,8 +244,8 @@
   }
 
   &.ai .source-option.active & {
-    border-color: rgba(255, 0, 170, 0.3);
-    background: rgba(255, 0, 170, 0.08);
+    border-color: rgba(37, 99, 235, 0.3);
+    background: rgba(37, 99, 235, 0.08);
     color: var(--magenta);
   }
 }

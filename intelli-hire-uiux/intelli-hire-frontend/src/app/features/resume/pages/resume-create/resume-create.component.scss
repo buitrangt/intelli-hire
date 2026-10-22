@@ -60,7 +60,7 @@
 }
 
 .field-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -84,12 +84,12 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(0, 245, 255, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14), var(--glow-subtle);
   }
 
   &.has-error {
     border-color: var(--danger);
-    box-shadow: 0 0 0 1px rgba(255, 23, 68, 0.15);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15);
   }
 }
 
@@ -110,7 +110,7 @@
   background: transparent;
   border: none;
   outline: none;
-  color: #fff;
+  color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   caret-color: var(--cyan);
@@ -122,7 +122,7 @@
 }
 
 .field-error {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 11px;
   color: var(--danger);
   letter-spacing: 0.02em;

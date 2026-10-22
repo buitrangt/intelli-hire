@@ -24,7 +24,6 @@
     color: var(--text-primary);
     margin: 0;
     letter-spacing: -0.02em;
-    animation: glitch 4s infinite;
     position: relative;
   }
 }
@@ -36,7 +35,7 @@
 .form-section { display: flex; flex-direction: column; gap: 16px; }
 
 .section-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;
   color: var(--cyan);

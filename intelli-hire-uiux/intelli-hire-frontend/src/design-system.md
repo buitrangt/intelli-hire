@@ -1,5 +1,5 @@
 # IntelliHire Design System
-**Theme:** Neon Cyberpunk (Pure × Corporate)
+**Theme:** Clean Minimal (light). See CLAUDE.md for the current rules; the cyberpunk spec below is historical.
 **Last updated:** 2026-03-15
 
 ## Design Direction
