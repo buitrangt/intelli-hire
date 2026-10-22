@@ -1,31 +1,31 @@
-<h2 mat-dialog-title>{{ isEdit ? 'Edit Experience' : 'Add Experience' }}</h2>
+<h2 mat-dialog-title>{{ isEdit ? 'Sửa kinh nghiệm' : 'Thêm kinh nghiệm' }}</h2>
 
 <mat-dialog-content>
   <form [formGroup]="form" class="exp-form">
 
     <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-      <mat-label>Company *</mat-label>
-      <input matInput formControlName="company" placeholder="e.g. Acme Corp">
-      <mat-error *ngIf="company.hasError('required')">Company is required</mat-error>
+      <mat-label>Công ty *</mat-label>
+      <input matInput formControlName="company" placeholder="VD: Công ty ABC">
+      <mat-error *ngIf="company.hasError('required')">Vui lòng nhập tên công ty</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-      <mat-label>Job Title *</mat-label>
-      <input matInput formControlName="title" placeholder="e.g. Software Engineer">
-      <mat-error *ngIf="title.hasError('required')">Job title is required</mat-error>
+      <mat-label>Chức danh *</mat-label>
+      <input matInput formControlName="title" placeholder="VD: Kỹ sư phần mềm">
+      <mat-error *ngIf="title.hasError('required')">Vui lòng nhập chức danh</mat-error>
     </mat-form-field>
 
     <div class="two-col">
       <mat-form-field appearance="outline" floatLabel="always">
-        <mat-label>Start Date *</mat-label>
+        <mat-label>Ngày bắt đầu *</mat-label>
         <input matInput [matDatepicker]="startPicker" formControlName="startDate">
         <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
         <mat-datepicker #startPicker />
-        <mat-error *ngIf="startDate.hasError('required')">Start date is required</mat-error>
+        <mat-error *ngIf="startDate.hasError('required')">Vui lòng chọn ngày bắt đầu</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline" floatLabel="always">
-        <mat-label>End Date</mat-label>
+        <mat-label>Ngày kết thúc</mat-label>
         <input matInput [matDatepicker]="endPicker" formControlName="endDate">
         <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
         <mat-datepicker #endPicker />
@@ -33,24 +33,24 @@
     </div>
 
     <mat-error class="range-error" *ngIf="hasDateRangeError">
-      End date must be after start date
+      Ngày kết thúc phải sau ngày bắt đầu
     </mat-error>
 
     <mat-checkbox formControlName="isCurrent" class="current-checkbox">
-      Currently working here
+      Đang làm việc tại đây
     </mat-checkbox>
 
     <mat-form-field appearance="outline" floatLabel="always" class="full-width">
-      <mat-label>Description</mat-label>
-      <textarea matInput formControlName="description" rows="4" placeholder="Key responsibilities and achievements…"></textarea>
+      <mat-label>Mô tả</mat-label>
+      <textarea matInput formControlName="description" rows="4" placeholder="Trách nhiệm chính và thành tích…"></textarea>
     </mat-form-field>
 
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-button (click)="cancel()">Huỷ</button>
   <button mat-flat-button class="save-btn" (click)="submit()">
-    {{ isEdit ? 'Save Changes' : 'Add Experience' }}
+    {{ isEdit ? 'Lưu thay đổi' : 'Thêm kinh nghiệm' }}
   </button>
 </mat-dialog-actions>

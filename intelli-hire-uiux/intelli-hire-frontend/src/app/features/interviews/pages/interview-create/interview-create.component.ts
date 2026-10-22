@@ -41,13 +41,13 @@ export class InterviewCreateComponent implements OnInit {
   ];
 
   readonly questionTypes = [
-    { value: 'technical', label: 'Technical' },
-    { value: 'behavioral', label: 'Behavioral' },
-    { value: 'mixed', label: 'Mixed' }
+    { value: 'technical', label: 'Kỹ thuật' },
+    { value: 'behavioral', label: 'Hành vi' },
+    { value: 'mixed', label: 'Kết hợp' }
   ];
 
   readonly languages = [
-    { value: 'English', label: 'English' },
+    { value: 'English', label: 'Tiếng Anh' },
     { value: 'Vietnamese', label: 'Tiếng Việt' }
   ];
 
@@ -143,8 +143,8 @@ export class InterviewCreateComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        const msg = err?.error?.message ?? 'Failed to create session. Please check that the interview service is running.';
-        this.snackBar.open(msg, 'Close', { duration: 5000 });
+        const msg = err?.error?.message ?? 'Không tạo được phiên phỏng vấn. Vui lòng kiểm tra dịch vụ phỏng vấn đang chạy.';
+        this.snackBar.open(msg, 'Đóng', { duration: 5000 });
       }
     });
   }

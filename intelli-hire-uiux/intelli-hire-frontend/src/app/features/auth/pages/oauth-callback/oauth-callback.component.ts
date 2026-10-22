@@ -20,16 +20,16 @@ export class OAuthCallbackComponent implements OnInit {
     const state = this.route.snapshot.queryParamMap.get('state');
     const provider = this.route.snapshot.paramMap.get('provider');
 
-    if (!code || !state || !provider) { this.error = 'OAuth callback missing parameters.'; return; }
+    if (!code || !state || !provider) { this.error = 'Thiếu tham số trả về từ OAuth.'; return; }
 
     const storedState = localStorage.getItem('oauth_state');
     localStorage.removeItem('oauth_state');
 
-    if (state !== storedState) { this.error = 'OAuth state mismatch — possible CSRF attack.'; return; }
+    if (state !== storedState) { this.error = 'Trạng thái OAuth không khớp, có thể là tấn công CSRF.'; return; }
 
     this.auth.handleOAuthCallback(provider, code, state).subscribe({
       next: () => this.router.navigate(['/resumes']),
-      error: err => { this.error = err?.error?.message ?? 'OAuth authentication failed.'; }
+      error: err => { this.error = err?.error?.message ?? 'Xác thực OAuth thất bại.'; }
     });
   }
 }

@@ -29,7 +29,7 @@ to a light palette that keeps the same structure. If a screen would not look at 
    No gradients on buttons, cards or text; no neon glows, no blurred color blobs.
 5. **Three fonts, three jobs.** `--font-display` (Space Grotesk) for headings; `--font-body` (Be Vietnam Pro) for everything
    you read; `--font-mono` (JetBrains Mono) for small uppercase labels, table headers, counts and code.
-6. **Square corners, everywhere.** Buttons, inputs, cards, dialogs, menus, chips, badges, avatars, the brand mark:
+6. **Square corners, everywhere.** Buttons, inputs, cards, dialogs, menus, chips, badges, avatars:
    `border-radius: 0`. All `--radius-*` tokens are `0` (names kept for old code). Never write a radius value.
    The only exception is a loading spinner ring (`50%`), because a square spinner does not read as "loading".
 7. **Every page starts with `.page-header`** (title, optional subtitle, actions). It is styled globally; do not restyle it per page.
@@ -54,7 +54,7 @@ Values are **dark / light**. Dark is the default (`:root` and `[data-theme="dark
 ### Accent
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--accent-solid` / `-hover` | `#2563EB` / `#1D4ED8` | same | Filled buttons, brand mark, avatar |
+| `--accent-solid` / `-hover` | `#2563EB` / `#1D4ED8` | same | Filled buttons, avatar |
 | `--cyan` (alias `--accent`) | `#3B82F6` | `#2563EB` | Links, icons, active state, focus |
 | `--cyan-dim` | `#60A5FA` | `#1D4ED8` | Link hover |
 | `--cyan-glow` / `-strong` | `#1E3A5F` / `#23497A` | `#DBEAFE` / `#BFDBFE` | Accent-tinted surfaces |
@@ -106,7 +106,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ [IH] IntelliHire  Resumes  Questions  Interviews  Reports   ☀  [S son ⌄] │ translucent nav, blur, 60px
+│ IntelliHire   CV  Câu hỏi  Đã gửi  Phỏng vấn  Báo cáo      ☀  [S son ⌄] │ translucent nav, blur, 60px
 │ ░ navy glow + stars ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
 │                                                                    │
 │   Page Title  [12]                                (Ghost) (Primary)│ .page-header: big heading on the backdrop
@@ -120,7 +120,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
                content column centred, max-width 1200px
 ```
 
-- **Shell:** `src/app/layouts/main-layout`. Nav: brand mark + two-tone wordmark ("Intelli" ink, "Hire" accent) left,
+- **Shell:** `src/app/layouts/main-layout`. Nav: two-tone wordmark only ("Intelli" ink, "Hire" accent; no logo mark) left,
   links middle, theme toggle and user chip right (dropdown: Profile, Security, Logout). No sidebar.
 - **Page wrapper:** `<div class="page-container">` (max 1200px).
 - **Page header markup** every page uses:
@@ -182,7 +182,64 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 | Test in dark and light | Ship after checking one palette |
 | `border-radius: 0` (or a `--radius-*` token) | Any rounded corner, pill or circle (except spinners) |
 
-## 9. Checklist before you finish a UI change
+## 9. UI language: Vietnamese
+
+All visible text is **Vietnamese** (`<html lang="vi">`, Angular `LOCALE_ID` = `vi`, so date/number pipes format in Vietnamese).
+
+**Translate:** text nodes, `placeholder`, `title`, `aria-label`, `alt`, `matTooltip`, button labels, empty states, validation
+messages, confirm-dialog titles/messages, snackbar texts, and user-facing string literals in `.ts` files (error/success messages,
+display-label maps such as `{ PENDING: 'Pending' }` → `{ PENDING: 'Chờ duyệt' }`).
+
+**Never translate:** enum values, keys and anything sent to or compared with the API (`'PENDING'`, `'EASY'`, form control names,
+route paths, query params, CSS classes); data coming from the backend; code identifiers; brand names (IntelliHire, OAuth, ATS, JD, CV);
+`console.*` / thrown developer errors.
+
+**Brand:** the IntelliHire wordmark only ("Intelli" in ink, "Hire" in accent). No letter-in-a-box logo: we have no logo, so do not fake one.
+
+**Style:** natural Vietnamese, sentence case (only the first letter capitalised), short. Buttons are verbs ("Lưu", "Tạo CV").
+Use "bạn" when addressing the user. Keep placeholders like `{{ count }}` intact. Mono uppercase labels are uppercased by CSS,
+so write them normally ("Văn bản câu hỏi").
+
+**Enum codes from the API** (status, difficulty, question type) are shown through the shared pipe
+`src/app/shared/pipes/vi-label.pipe.ts`: `{{ s.status | viLabel }}` (or `viLabel:'report'` when a code means something else
+in that screen). Never print a raw enum; add any new code to the pipe's map. Material paginator labels come from
+`src/app/core/i18n/vi-paginator-intl.ts`. Dates use the `vi` locale (`'vi-VN'` for `toLocaleDateString`).
+
+### Glossary (use these exact terms)
+| English | Tiếng Việt |
+|---|---|
+| Resume / CV | CV |
+| Resume Library | Thư viện CV |
+| Question / Question Bank | Câu hỏi / Ngân hàng câu hỏi |
+| Submitted questions | Câu hỏi đã gửi |
+| Interview / Interview Session | Phỏng vấn / Phiên phỏng vấn |
+| Mock interview | Phỏng vấn thử |
+| Report / Dashboard / History | Báo cáo / Tổng quan / Lịch sử |
+| Profile / Security / Account | Hồ sơ / Bảo mật / Tài khoản |
+| Sign in / Sign up / Log out | Đăng nhập / Đăng ký / Đăng xuất |
+| Password / Username | Mật khẩu / Tên đăng nhập |
+| Save / Cancel / Delete / Edit / Update | Lưu / Huỷ / Xoá / Sửa / Cập nhật |
+| Create / New X / Add | Tạo / Tạo X (or "X mới") / Thêm |
+| Back / Back to X | Quay lại / Quay lại X |
+| Search / Filter(s) / Apply / Reset | Tìm kiếm / Bộ lọc / Áp dụng / Đặt lại |
+| Submit / Confirm / Approve / Reject | Gửi / Xác nhận / Duyệt / Từ chối |
+| Loading... / Saving... | Đang tải... / Đang lưu... |
+| No X yet / No results | Chưa có X / Không có kết quả |
+| Topic / Difficulty / Tag / Type | Chủ đề / Độ khó / Thẻ / Loại |
+| Easy / Medium / Hard | Dễ / Trung bình / Khó |
+| Beginner / Intermediate / Advanced | Cơ bản / Trung cấp / Nâng cao |
+| Status / Created / Updated / Actions | Trạng thái / Ngày tạo / Cập nhật lần cuối / Thao tác |
+| Active / Inactive / Pending / Approved / Rejected | Đang hoạt động / Ngừng hoạt động / Chờ duyệt / Đã duyệt / Bị từ chối |
+| Completed / In progress / Failed / Expired | Hoàn thành / Đang diễn ra / Thất bại / Hết hạn |
+| Skills / Education / Experience / Contact | Kỹ năng / Học vấn / Kinh nghiệm / Liên hệ |
+| Upload file | Tải tệp lên |
+| Score / Average / Highest / Lowest | Điểm / Trung bình / Cao nhất / Thấp nhất |
+| Answer / Feedback / Suggestion | Câu trả lời / Nhận xét / Gợi ý |
+| Accounts / Roles / Moderation queue | Tài khoản / Vai trò / Hàng chờ duyệt |
+| Study article | Bài học |
+| Bulk import | Nhập hàng loạt |
+
+## 10. Checklist before you finish a UI change
 
 - [ ] No hex/rgb literals added to component files (`grep -nE "#[0-9a-fA-F]{3,6}|rgba?\(" <your files>`).
 - [ ] Looks right in **dark and light** (toggle in the nav).
@@ -191,9 +248,10 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 - [ ] No rounded corners (`grep -n "border-radius" <your files>` shows only `0` / tokens / a spinner's `50%`).
 - [ ] Only blue as accent; status colors only for status.
 - [ ] Checked at 1440px and ~390px wide.
+- [ ] All new visible text is Vietnamese and uses the glossary (§9).
 - [ ] `npx ng build --configuration development` passes.
 
-## 10. Files
+## 11. Files
 
 | File | Holds |
 |---|---|
@@ -203,5 +261,7 @@ Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-i
 | `src/styles/_mixins.scss` | SCSS mixins (`mono-label` = the eyebrow label style) |
 | `src/styles/_animations.scss` | `@keyframes` (add new ones here, never inline) |
 | `src/app/core/services/theme.service.ts` | Light/dark switch + persistence |
+| `src/app/shared/pipes/vi-label.pipe.ts` | Vietnamese labels for API enum codes |
+| `src/app/core/i18n/vi-paginator-intl.ts` | Vietnamese paginator labels |
 | `src/app/layouts/main-layout` | Top nav shell with theme toggle |
 | `src/app/layouts/auth-layout` | Split night-panel/form auth shell |

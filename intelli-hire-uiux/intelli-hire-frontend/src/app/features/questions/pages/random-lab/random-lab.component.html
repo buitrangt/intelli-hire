@@ -3,29 +3,29 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    Back
+    Quay lại
   </button>
 
   <div class="page-header">
     <div class="page-title-group">
       <div class="page-title">
         <span class="ai-dot"></span>
-        <h1>Random Generator Lab</h1>
+        <h1>Phòng thử tạo ngẫu nhiên</h1>
       </div>
       <p class="page-subtitle">
-        Probe random selection quality, taxonomy combinations and exclusion behavior before exposing the pool to client flows.
+        Kiểm tra chất lượng chọn ngẫu nhiên, các tổ hợp chủ đề và cách loại trừ trước khi đưa ngân hàng câu hỏi tới người dùng.
       </p>
     </div>
 
     <div class="header-actions">
-      <button class="btn-primary" type="button" (click)="runLab()">Generate Set</button>
+      <button class="btn-primary" type="button" (click)="runLab()">Tạo bộ câu hỏi</button>
     </div>
   </div>
 
   <div class="layout-grid">
     <aside class="filter-panel" [formGroup]="form">
       <div class="field-group">
-        <label class="field-label" for="random-lab-count">Count</label>
+        <label class="field-label" for="random-lab-count">Số lượng</label>
         <div class="input-wrap">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -38,7 +38,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="random-lab-topic">Topic</label>
+        <label class="field-label" for="random-lab-topic">Chủ đề</label>
         <div class="input-wrap">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -52,14 +52,14 @@
             class="field-input field-select"
             [formControl]="form.controls.topic_id"
             panelClass="lab-select-panel">
-            <mat-option value="">Any topic</mat-option>
+            <mat-option value="">Mọi chủ đề</mat-option>
             <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.label }}</mat-option>
           </mat-select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="random-lab-difficulty">Difficulty</label>
+        <label class="field-label" for="random-lab-difficulty">Độ khó</label>
         <div class="input-wrap">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -73,7 +73,7 @@
             class="field-input field-select"
             formControlName="difficulty_id"
             panelClass="lab-select-panel">
-            <mat-option value="">Any difficulty</mat-option>
+            <mat-option value="">Mọi độ khó</mat-option>
             <mat-option *ngFor="let difficulty of difficulties" [value]="difficulty.id">
               {{ difficulty.name }}
             </mat-option>
@@ -82,7 +82,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="random-lab-type">Type</label>
+        <label class="field-label" for="random-lab-type">Loại</label>
         <div class="input-wrap">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -96,14 +96,14 @@
             class="field-input field-select"
             [formControl]="form.controls.type"
             panelClass="lab-select-panel">
-            <mat-option value="">Any type</mat-option>
+            <mat-option value="">Mọi loại</mat-option>
             <mat-option *ngFor="let type of questionTypes" [value]="type">{{ formatType(type) }}</mat-option>
           </mat-select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="random-lab-tags">Tags</label>
+        <label class="field-label" for="random-lab-tags">Thẻ</label>
         <div class="input-wrap">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -123,7 +123,7 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="random-lab-exclude">Exclude IDs</label>
+        <label class="field-label" for="random-lab-exclude">ID loại trừ</label>
         <div class="input-wrap textarea-wrap">
           <span class="field-icon field-icon--top">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -137,7 +137,7 @@
             class="field-input field-textarea"
             rows="6"
             [formControl]="form.controls.exclude_ids"
-            placeholder="One id per line or comma separated"></textarea>
+            placeholder="Mỗi dòng một ID hoặc phân tách bằng dấu phẩy"></textarea>
         </div>
       </div>
     </aside>
@@ -152,7 +152,7 @@
             <path d="M15 15l6 6"></path>
             <path d="M4 4l5 5"></path>
           </svg>
-          <h2 class="section-title">Generated Set</h2>
+          <h2 class="section-title">Bộ câu hỏi đã tạo</h2>
         </div>
       </div>
 
@@ -162,7 +162,7 @@
             <span class="chip chip-accent">{{ formatType(question.question_type) }}</span>
             <span class="status-badge" [class.active]="question.is_active" [class.inactive]="!question.is_active">
               <span class="dot" *ngIf="question.is_active"></span>
-              {{ question.is_active ? 'Active' : 'Inactive' }}
+              {{ question.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
             </span>
           </div>
           <h3>{{ question.question_text }}</h3>
@@ -170,14 +170,14 @@
           <div class="chip-list">
             <span class="chip" *ngFor="let tag of question.tags">{{ tag.name }}</span>
           </div>
-          <button class="text-action" type="button" (click)="openQuestion(question.id)">Open Detail</button>
+          <button class="text-action" type="button" (click)="openQuestion(question.id)">Xem chi tiết</button>
         </article>
       </div>
 
       <ng-template #emptyState>
         <div class="empty-panel compact">
-          <h3>No generated set yet</h3>
-          <p>Choose filters and generate a random set to validate how the backend pool behaves.</p>
+          <h3>Chưa có bộ câu hỏi nào</h3>
+          <p>Chọn bộ lọc và tạo một bộ ngẫu nhiên để kiểm tra cách ngân hàng câu hỏi phản hồi.</p>
         </div>
       </ng-template>
     </section>

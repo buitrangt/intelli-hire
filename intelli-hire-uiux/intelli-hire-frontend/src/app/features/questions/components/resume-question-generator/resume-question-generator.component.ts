@@ -35,8 +35,8 @@ export class ResumeQuestionGeneratorComponent implements OnInit, OnChanges {
 
   readonly questionTypes = QUESTION_TYPE_OPTIONS;
   readonly languageOptions = [
-    { value: 'en', label: 'English' },
-    { value: 'vi', label: 'Vietnamese' }
+    { value: 'en', label: 'Tiếng Anh' },
+    { value: 'vi', label: 'Tiếng Việt' }
   ] as const;
 
   loading = false;
@@ -119,7 +119,7 @@ export class ResumeQuestionGeneratorComponent implements OnInit, OnChanges {
       error: () => {
         this.result = null;
         this.loading = false;
-        this.errorMessage = 'Unable to generate a resume-based question set right now.';
+        this.errorMessage = 'Hiện chưa thể tạo bộ câu hỏi từ CV. Vui lòng thử lại sau.';
       }
     });
   }

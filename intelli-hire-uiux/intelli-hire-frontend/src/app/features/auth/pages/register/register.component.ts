@@ -40,8 +40,8 @@ export class RegisterComponent {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading = true; this.error = '';
     this.auth.register(this.form.value).subscribe({
-      next: res => { this.success = res.message || 'Registration successful! Please verify your email.'; this.loading = false; },
-      error: err => { this.error = err?.error?.message ?? 'Registration failed'; this.loading = false; }
+      next: res => { this.success = res.message || 'Đăng ký thành công! Vui lòng xác minh email của bạn.'; this.loading = false; },
+      error: err => { this.error = err?.error?.message ?? 'Đăng ký thất bại'; this.loading = false; }
     });
   }
 

@@ -157,8 +157,8 @@ export class StudyArticleListComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete article',
-        message: 'Deleting a study article removes it from admin recommendations and related learning surfaces.'
+        title: 'Xoá bài học',
+        message: 'Xoá bài học sẽ gỡ nó khỏi các gợi ý và những trang học tập liên quan.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

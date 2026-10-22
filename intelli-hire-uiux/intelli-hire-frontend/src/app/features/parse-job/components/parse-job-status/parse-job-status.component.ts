@@ -88,11 +88,11 @@ export class ParseJobStatusComponent implements OnInit, OnDestroy {
   get statusLabel(): string {
     if (!this.job) return '';
     const map: Record<JobStatus, string> = {
-      [JobStatus.QUEUED]:    '⏳ Queued',
-      [JobStatus.RUNNING]:   '⚡ Processing',
-      [JobStatus.SUCCEEDED]: '✓ Completed',
-      [JobStatus.FAILED]:    '✗ Failed',
-      [JobStatus.CANCELED]: '⊗ Cancelled'
+      [JobStatus.QUEUED]:    '⏳ Đang chờ',
+      [JobStatus.RUNNING]:   '⚡ Đang xử lý',
+      [JobStatus.SUCCEEDED]: '✓ Hoàn thành',
+      [JobStatus.FAILED]:    '✗ Thất bại',
+      [JobStatus.CANCELED]: '⊗ Đã huỷ'
     };
     return map[this.job.status] ?? this.job.status;
   }

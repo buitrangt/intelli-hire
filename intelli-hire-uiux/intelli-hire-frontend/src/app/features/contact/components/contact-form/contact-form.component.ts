@@ -77,7 +77,7 @@ export class ContactFormComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.saving = false;
-        this.snackBar.open('Contact saved.', 'Close', { duration: 3000 });
+        this.snackBar.open('Đã lưu thông tin liên hệ.', 'Đóng', { duration: 3000 });
       },
       error: () => { this.saving = false; }
     });

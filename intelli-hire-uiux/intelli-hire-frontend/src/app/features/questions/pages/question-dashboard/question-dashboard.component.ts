@@ -123,43 +123,43 @@ export class QuestionDashboardComponent implements OnInit {
 
     return [
       {
-        title: 'Question Bank',
-        value: `${totalQuestions.toLocaleString()} questions`,
-        subtitle: `${this.metrics.active_questions.toLocaleString()} active / ${this.metrics.inactive_questions.toLocaleString()} inactive`,
-        detail: 'Search, filter and curate the interview question pool.',
-        cta: 'Open',
+        title: 'Ngân hàng câu hỏi',
+        value: `${totalQuestions.toLocaleString()} câu hỏi`,
+        subtitle: `${this.metrics.active_questions.toLocaleString()} hoạt động / ${this.metrics.inactive_questions.toLocaleString()} ngừng hoạt động`,
+        detail: 'Tìm kiếm, lọc và chọn lọc ngân hàng câu hỏi phỏng vấn.',
+        cta: 'Mở',
         route: '/questions'
       },
       {
-        title: 'Topics',
-        value: `${this.metrics.topics.toLocaleString()} topics`,
-        subtitle: 'Tree hierarchy',
-        detail: 'Manage parent-child taxonomy shared across practice and report flows.',
-        cta: 'Manage',
+        title: 'Chủ đề',
+        value: `${this.metrics.topics.toLocaleString()} chủ đề`,
+        subtitle: 'Cấu trúc dạng cây',
+        detail: 'Quản lý phân loại cha con dùng chung cho luyện tập và báo cáo.',
+        cta: 'Quản lý',
         route: '/questions/topics'
       },
       {
-        title: 'Tags',
-        value: `${this.metrics.tags.toLocaleString()} tags`,
-        subtitle: 'Reusable labels',
-        detail: 'Control cross-topic filters used by question search and random generation.',
-        cta: 'Manage',
+        title: 'Thẻ',
+        value: `${this.metrics.tags.toLocaleString()} thẻ`,
+        subtitle: 'Nhãn dùng lại được',
+        detail: 'Quản lý bộ lọc liên chủ đề dùng cho tìm kiếm và tạo câu hỏi ngẫu nhiên.',
+        cta: 'Quản lý',
         route: '/questions/tags'
       },
       {
-        title: 'Difficulty Levels',
-        value: `${this.metrics.difficulties.toLocaleString()} levels`,
-        subtitle: 'Weighted scoring',
-        detail: 'Keep difficulty naming, weights and descriptions aligned with the catalog.',
-        cta: 'Manage',
+        title: 'Mức độ khó',
+        value: `${this.metrics.difficulties.toLocaleString()} mức`,
+        subtitle: 'Tính điểm theo trọng số',
+        detail: 'Giữ tên, trọng số và mô tả độ khó thống nhất với danh mục.',
+        cta: 'Quản lý',
         route: '/questions/difficulties'
       },
       {
-        title: 'Study Articles',
-        value: `${this.metrics.study_articles.toLocaleString()} resources`,
-        subtitle: 'By topic and difficulty',
-        detail: 'Curate learning resources that power preparation previews and post-session study.',
-        cta: 'Open',
+        title: 'Bài học',
+        value: `${this.metrics.study_articles.toLocaleString()} tài liệu`,
+        subtitle: 'Theo chủ đề và độ khó',
+        detail: 'Chọn lọc tài liệu học dùng cho phần chuẩn bị và ôn tập sau phiên.',
+        cta: 'Mở',
         route: '/questions/articles'
       }
     ];
@@ -168,19 +168,19 @@ export class QuestionDashboardComponent implements OnInit {
   private buildToolsCards(): ActionCard[] {
     return [
       {
-        title: 'Random Generator',
-        value: 'Mock interview lab',
-        subtitle: 'Validate pool and filters',
-        detail: 'Probe random selection quality, cache behavior and taxonomy combinations before client rollout.',
-        cta: 'Open Lab',
+        title: 'Tạo câu hỏi ngẫu nhiên',
+        value: 'Phòng phỏng vấn thử',
+        subtitle: 'Kiểm tra ngân hàng và bộ lọc',
+        detail: 'Kiểm tra chất lượng chọn ngẫu nhiên, bộ nhớ đệm và các tổ hợp phân loại trước khi phát hành.',
+        cta: 'Mở phòng thử',
         route: '/questions/random-lab'
       },
       {
-        title: 'Bulk Import',
-        value: 'JSON batch ingest',
-        subtitle: 'Up to 100 questions',
-        detail: 'Paste a bulk payload, validate structure and inspect row-level failures without leaving the module.',
-        cta: 'Open Import',
+        title: 'Nhập hàng loạt',
+        value: 'Nhập lô JSON',
+        subtitle: 'Tối đa 100 câu hỏi',
+        detail: 'Dán dữ liệu hàng loạt, kiểm tra cấu trúc và xem lỗi từng dòng ngay tại đây.',
+        cta: 'Mở trang nhập',
         route: '/questions/bulk-import'
       }
     ];
@@ -188,7 +188,7 @@ export class QuestionDashboardComponent implements OnInit {
 
   private buildActivityItems(): ActivityItem[] {
     const questionItems = this.latestQuestions.slice(0, 3).map(question => ({
-      title: `${formatQuestionType(question.question_type)} question refreshed`,
+      title: `Câu hỏi ${formatQuestionType(question.question_type)} vừa cập nhật`,
       detail: question.question_text,
       timestamp: question.last_updated_at,
       tone: 'accent' as const
@@ -196,7 +196,7 @@ export class QuestionDashboardComponent implements OnInit {
 
     const articleItem = this.latestArticles[0]
       ? [{
-          title: 'Study article available',
+          title: 'Có bài học mới',
           detail: `${this.latestArticles[0].title} • ${this.latestArticles[0].topic_name}`,
           timestamp: new Date().toISOString(),
           tone: 'success' as const
@@ -204,8 +204,8 @@ export class QuestionDashboardComponent implements OnInit {
       : [];
 
     const coverageItem = [{
-      title: 'Catalog coverage snapshot',
-      detail: `${this.metrics.topics} topics • ${this.metrics.tags} tags • ${this.metrics.difficulties} difficulty levels`,
+      title: 'Tổng quan danh mục',
+      detail: `${this.metrics.topics} chủ đề • ${this.metrics.tags} thẻ • ${this.metrics.difficulties} mức độ khó`,
       timestamp: new Date().toISOString(),
       tone: 'warning' as const
     }];

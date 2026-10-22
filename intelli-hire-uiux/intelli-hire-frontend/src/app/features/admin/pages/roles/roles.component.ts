@@ -33,23 +33,23 @@ export class AdminRolesComponent implements OnInit {
   create(): void {
     if (!this.newRoleName.trim()) return;
     this.adminService.createRole(this.newRoleName, this.newRoleDesc || undefined).subscribe({
-      next: r => { this.roles = [r, ...this.roles]; this.newRoleName = ''; this.newRoleDesc = ''; this.creating = false; this.success = 'Role created.'; },
-      error: err => { this.error = err?.error?.message ?? 'Failed to create role'; }
+      next: r => { this.roles = [r, ...this.roles]; this.newRoleName = ''; this.newRoleDesc = ''; this.creating = false; this.success = 'Đã tạo vai trò.'; },
+      error: err => { this.error = err?.error?.message ?? 'Không thể tạo vai trò'; }
     });
   }
 
   toggleActive(role: AdminRole): void {
     this.adminService.updateRole(role.id, role.name, role.description, !role.is_active).subscribe({
       next: r => { const i = this.roles.findIndex(x => x.id === r.id); if (i >= 0) this.roles[i] = r; },
-      error: err => { this.error = err?.error?.message ?? 'Update failed'; }
+      error: err => { this.error = err?.error?.message ?? 'Cập nhật thất bại'; }
     });
   }
 
   delete(role: AdminRole): void {
-    if (role.is_system) { this.error = 'Cannot delete system roles.'; return; }
+    if (role.is_system) { this.error = 'Không thể xoá vai trò hệ thống.'; return; }
     this.adminService.deleteRole(role.id).subscribe({
-      next: () => { this.roles = this.roles.filter(r => r.id !== role.id); this.success = 'Role deleted.'; },
-      error: err => { this.error = err?.error?.message ?? 'Delete failed'; }
+      next: () => { this.roles = this.roles.filter(r => r.id !== role.id); this.success = 'Đã xoá vai trò.'; },
+      error: err => { this.error = err?.error?.message ?? 'Xoá thất bại'; }
     });
   }
 }

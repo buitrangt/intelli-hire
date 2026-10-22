@@ -104,8 +104,8 @@ export class DifficultyManagementComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete difficulty level',
-        message: 'Removing a difficulty level affects question scoring and study article classification. Continue only when it is unused.'
+        title: 'Xoá mức độ khó',
+        message: 'Xoá mức độ khó sẽ ảnh hưởng đến cách chấm điểm câu hỏi và phân loại bài học. Chỉ tiếp tục khi mức này không còn được dùng.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

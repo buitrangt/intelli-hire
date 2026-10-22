@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
         <div class="ring ring-inner"></div>
         <div class="loader-dot"></div>
       </div>
-      <span class="loader-label">Loading...</span>
+      <span class="loader-label">Đang tải...</span>
     </div>
   `,
   styles: [`

@@ -67,7 +67,7 @@ export class EducationListComponent implements OnInit {
 
   delete(edu: ResumeEducation): void {
     this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Delete Education', message: `Delete "${edu.school}"?` }
+      data: { title: 'Xoá học vấn', message: `Xoá "${edu.school}"?` }
     }).afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.eduService.delete(this.resumeId, edu.id).subscribe(() => this.load());

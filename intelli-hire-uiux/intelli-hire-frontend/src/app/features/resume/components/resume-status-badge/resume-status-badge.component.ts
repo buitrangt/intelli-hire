@@ -53,11 +53,11 @@ export class ResumeStatusBadgeComponent {
 
   get label(): string {
     const map: Record<ResumeStatus, string> = {
-      [ResumeStatus.UPLOADED]: 'Uploaded',
-      [ResumeStatus.PARSING]: 'Parsing…',
-      [ResumeStatus.COMPLETED]: 'Completed',
-      [ResumeStatus.FAILED]: 'Failed',
-      [ResumeStatus.DELETED]: 'Deleted'
+      [ResumeStatus.UPLOADED]: 'Đã tải lên',
+      [ResumeStatus.PARSING]: 'Đang phân tích…',
+      [ResumeStatus.COMPLETED]: 'Hoàn thành',
+      [ResumeStatus.FAILED]: 'Thất bại',
+      [ResumeStatus.DELETED]: 'Đã xoá'
     };
     return map[this.status] ?? this.status;
   }

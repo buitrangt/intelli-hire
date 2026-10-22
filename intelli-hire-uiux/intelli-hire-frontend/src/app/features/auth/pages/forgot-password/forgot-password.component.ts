@@ -25,8 +25,8 @@ export class ForgotPasswordComponent {
     if (this.form.invalid) return;
     this.loading = true; this.error = '';
     this.auth.forgotPassword(this.form.value.email).subscribe({
-      next: () => { this.success = 'Reset link sent! Check your email inbox.'; this.loading = false; },
-      error: err => { this.error = err?.error?.message ?? 'Failed to send reset email'; this.loading = false; }
+      next: () => { this.success = 'Đã gửi liên kết! Hãy kiểm tra hộp thư email.'; this.loading = false; },
+      error: err => { this.error = err?.error?.message ?? 'Không gửi được email đặt lại mật khẩu'; this.loading = false; }
     });
   }
 }

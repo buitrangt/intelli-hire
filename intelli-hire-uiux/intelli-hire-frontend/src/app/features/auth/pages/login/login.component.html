@@ -1,29 +1,29 @@
 <div class="auth-page">
-  <h1>Sign In</h1>
-  <p class="subtitle">Access your IntelliHire workspace</p>
+  <h1>Đăng nhập</h1>
+  <p class="subtitle">Truy cập không gian làm việc IntelliHire của bạn</p>
 
   <div class="error-banner" *ngIf="error">{{ error }}</div>
 
   <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
     <div class="field-group">
-      <label class="field-label">Email or Username</label>
+      <label class="field-label">Email hoặc tên đăng nhập</label>
       <input class="field-input" formControlName="identifier" placeholder="you@example.com" autocomplete="username" />
     </div>
 
     <div class="field-group">
-      <label class="field-label">Password</label>
+      <label class="field-label">Mật khẩu</label>
       <input class="field-input" formControlName="password" type="password" placeholder="••••••••" autocomplete="current-password" />
-      <a class="forgot-link" routerLink="/auth/forgot-password">Forgot password?</a>
+      <a class="forgot-link" routerLink="/auth/forgot-password">Quên mật khẩu?</a>
     </div>
 
     <button class="btn-primary full-width" type="submit" [disabled]="loading">
-      <span *ngIf="!loading">Sign In</span>
-      <span *ngIf="loading">Authenticating...</span>
+      <span *ngIf="!loading">Đăng nhập</span>
+      <span *ngIf="loading">Đang xác thực...</span>
     </button>
   </form>
 
   <div class="oauth-divider" *ngIf="oauthProviders.length > 0">
-    <span>or continue with</span>
+    <span>hoặc tiếp tục với</span>
   </div>
 
   <div class="oauth-buttons" *ngIf="oauthProviders.length > 0">
@@ -33,5 +33,5 @@
     </button>
   </div>
 
-  <p class="auth-link">No account? <a routerLink="/auth/register">Create one</a></p>
+  <p class="auth-link">Chưa có tài khoản? <a routerLink="/auth/register">Đăng ký</a></p>
 </div>

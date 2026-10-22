@@ -10,11 +10,12 @@ import { ReportService } from '../../services/report.service';
 import { ReportSummary, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-report-history',
   standalone: true,
-  imports: [
+  imports: [ViLabelPipe, 
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
@@ -60,7 +61,7 @@ export class ReportHistoryComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.snackBar.open('Failed to load report history', 'Close', { duration: 4000 });
+        this.snackBar.open('Không tải được lịch sử báo cáo', 'Đóng', { duration: 4000 });
       }
     });
   }
@@ -85,8 +86,8 @@ export class ReportHistoryComponent implements OnInit {
     event.stopPropagation();
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete Report',
-        message: `Delete report for "${report.topic || 'Untitled'}"? This cannot be undone.`
+        title: 'Xoá báo cáo',
+        message: `Xoá báo cáo "${report.topic || 'Chưa đặt tên'}"? Hành động này không thể hoàn tác.`
       }
     });
     ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(confirmed => {
@@ -94,11 +95,11 @@ export class ReportHistoryComponent implements OnInit {
         this.reportService.deleteBySessionId(report.session_id)
           .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
-            this.snackBar.open('Report deleted', 'Close', { duration: 3000 });
+            this.snackBar.open('Đã xoá báo cáo', 'Đóng', { duration: 3000 });
             this.loadReports();
           },
           error: () => {
-            this.snackBar.open('Failed to delete report', 'Close', { duration: 4000 });
+            this.snackBar.open('Không xoá được báo cáo', 'Đóng', { duration: 4000 });
           }
         });
       }

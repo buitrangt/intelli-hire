@@ -9,13 +9,14 @@ import { AdminQuestionService, AdminQuestionSearchParams } from '../../../../cor
 import { QuestionModerationStatus, QuestionResponse, QuestionType } from '../../../../core/models/question.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { RejectDialogComponent } from '../../../../shared/components/reject-dialog/reject-dialog.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 const POLL_INTERVAL_MS = 10_000;
 
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, LoadingSpinnerComponent],
+  imports: [ViLabelPipe, CommonModule, FormsModule, MatDialogModule, LoadingSpinnerComponent],
   templateUrl: './admin-questions.component.html',
   styleUrl: './admin-questions.component.scss'
 })
@@ -36,18 +37,18 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   private pollSub: Subscription | null = null;
 
   readonly statusTabs: Array<{ label: string; value: QuestionModerationStatus | '' }> = [
-    { label: 'All', value: '' },
-    { label: 'Pending', value: 'PENDING' },
-    { label: 'Approved', value: 'APPROVED' },
-    { label: 'Rejected', value: 'REJECTED' },
-    { label: 'Archived', value: 'ARCHIVED' }
+    { label: 'Tất cả', value: '' },
+    { label: 'Chờ duyệt', value: 'PENDING' },
+    { label: 'Đã duyệt', value: 'APPROVED' },
+    { label: 'Bị từ chối', value: 'REJECTED' },
+    { label: 'Đã lưu trữ', value: 'ARCHIVED' }
   ];
 
   readonly questionTypeOptions: Array<{ label: string; value: QuestionType | '' }> = [
-    { label: 'All Types', value: '' },
-    { label: 'Technical', value: QuestionType.TECHNICAL },
-    { label: 'Coding', value: QuestionType.CODING },
-    { label: 'Behavioral', value: QuestionType.BEHAVIORAL }
+    { label: 'Tất cả loại', value: '' },
+    { label: 'Kỹ thuật', value: QuestionType.TECHNICAL },
+    { label: 'Lập trình', value: QuestionType.CODING },
+    { label: 'Hành vi', value: QuestionType.BEHAVIORAL }
   ];
 
   constructor(
@@ -105,7 +106,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
         this.replaceInList(updated);
         this.adminQuestionService.refreshPendingCount();
       },
-      error: err => { this.actionError = err?.error?.message ?? 'Action failed. Please try again.'; }
+      error: err => { this.actionError = err?.error?.message ?? 'Thao tác thất bại. Vui lòng thử lại.'; }
     });
   }
 
@@ -120,7 +121,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
           this.replaceInList(updated);
           this.adminQuestionService.refreshPendingCount();
         },
-        error: err => { this.actionError = err?.error?.message ?? 'Rejection failed. Please try again.'; }
+        error: err => { this.actionError = err?.error?.message ?? 'Từ chối thất bại. Vui lòng thử lại.'; }
       });
     });
   }
@@ -132,7 +133,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
         this.replaceInList(updated);
         this.adminQuestionService.refreshPendingCount();
       },
-      error: err => { this.actionError = err?.error?.message ?? 'Action failed. Please try again.'; }
+      error: err => { this.actionError = err?.error?.message ?? 'Thao tác thất bại. Vui lòng thử lại.'; }
     });
   }
 
@@ -143,7 +144,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
         this.replaceInList(updated);
         this.adminQuestionService.refreshPendingCount();
       },
-      error: err => { this.actionError = err?.error?.message ?? 'Action failed. Please try again.'; }
+      error: err => { this.actionError = err?.error?.message ?? 'Thao tác thất bại. Vui lòng thử lại.'; }
     });
   }
 

@@ -75,7 +75,7 @@ export class ExperienceListComponent implements OnInit {
 
   delete(exp: ResumeExperience): void {
     this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Delete Experience', message: `Delete "${exp.title}" at ${exp.company}?` }
+      data: { title: 'Xoá kinh nghiệm', message: `Xoá "${exp.title}" tại ${exp.company}?` }
     }).afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.expService.delete(this.resumeId, exp.id).subscribe(() => this.load());
@@ -85,11 +85,11 @@ export class ExperienceListComponent implements OnInit {
 
   formatDateRange(exp: ResumeExperience): string {
     const start = this.formatMonth(exp.start_date);
-    const end = exp.is_current ? 'Present' : (exp.end_date ? this.formatMonth(exp.end_date) : '—');
+    const end = exp.is_current ? 'Hiện tại' : (exp.end_date ? this.formatMonth(exp.end_date) : '—');
     return `${start} – ${end}`;
   }
 
   private formatMonth(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+    return new Date(dateStr).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short' });
   }
 }

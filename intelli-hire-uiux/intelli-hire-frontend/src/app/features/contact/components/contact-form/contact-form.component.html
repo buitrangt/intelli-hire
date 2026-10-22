@@ -9,8 +9,8 @@
       </svg>
     </div>
     <div class="header-text">
-      <h3 class="section-title">Contact Information</h3>
-      <p class="section-desc">Auto-filled from parsed resume — edit as needed.</p>
+      <h3 class="section-title">Thông tin liên hệ</h3>
+      <p class="section-desc">Tự động điền từ CV đã phân tích, bạn có thể sửa nếu cần.</p>
     </div>
   </div>
 
@@ -29,7 +29,7 @@
     <!-- Full Name -->
     <div class="field-group full-width">
       <label class="field-label" for="cf-fullName">
-        Full Name <span class="required-star">*</span>
+        Họ và tên <span class="required-star">*</span>
       </label>
       <div class="input-wrap" [class.has-error]="fullName.touched && fullName.invalid" [class.focused]="false">
         <span class="field-icon">
@@ -42,12 +42,12 @@
           id="cf-fullName"
           class="field-input"
           formControlName="fullName"
-          placeholder="e.g. Jane Doe"
+          placeholder="VD: Nguyễn Văn A"
           autocomplete="name"
         >
       </div>
-      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('required')">Full name is required</span>
-      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('maxlength')">Max 200 characters</span>
+      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('required')">Vui lòng nhập họ và tên</span>
+      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('maxlength')">Tối đa 200 ký tự</span>
     </div>
 
     <!-- Email + Phone -->
@@ -70,11 +70,11 @@
             autocomplete="email"
           >
         </div>
-        <span class="field-error" *ngIf="email.touched && email.hasError('email')">Enter a valid email</span>
+        <span class="field-error" *ngIf="email.touched && email.hasError('email')">Vui lòng nhập email hợp lệ</span>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="cf-phone">Phone</label>
+        <label class="field-label" for="cf-phone">Số điện thoại</label>
         <div class="input-wrap" [class.has-error]="phone.touched && phone.invalid">
           <span class="field-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -89,13 +89,13 @@
             autocomplete="tel"
           >
         </div>
-        <span class="field-error" *ngIf="phone.touched && phone.hasError('pattern')">Enter a valid phone number</span>
+        <span class="field-error" *ngIf="phone.touched && phone.hasError('pattern')">Vui lòng nhập số điện thoại hợp lệ</span>
       </div>
     </div>
 
     <!-- Location -->
     <div class="field-group full-width">
-      <label class="field-label" for="cf-location">Location</label>
+      <label class="field-label" for="cf-location">Địa điểm</label>
       <div class="input-wrap">
         <span class="field-icon">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -107,7 +107,7 @@
           id="cf-location"
           class="field-input"
           formControlName="location"
-          placeholder="e.g. Ho Chi Minh City, Vietnam"
+          placeholder="VD: TP. Hồ Chí Minh, Việt Nam"
           autocomplete="address-level1"
         >
       </div>
@@ -131,12 +131,12 @@
           placeholder="linkedin.com/in/janedoe"
         >
       </div>
-      <span class="field-error" *ngIf="linkedinUrl.touched && linkedinUrl.hasError('pattern')">Enter a valid LinkedIn URL</span>
+      <span class="field-error" *ngIf="linkedinUrl.touched && linkedinUrl.hasError('pattern')">Vui lòng nhập URL LinkedIn hợp lệ</span>
     </div>
 
     <!-- Other Info -->
     <div class="field-group full-width">
-      <label class="field-label" for="cf-other">Other Info</label>
+      <label class="field-label" for="cf-other">Thông tin khác</label>
       <div class="input-wrap textarea-wrap">
         <span class="field-icon field-icon--top">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -150,7 +150,7 @@
           class="field-input field-textarea"
           formControlName="otherInfo"
           rows="3"
-          placeholder="GitHub, portfolio, personal website…"
+          placeholder="GitHub, portfolio, website cá nhân…"
         ></textarea>
       </div>
     </div>
@@ -159,7 +159,7 @@
     <div class="form-actions">
       <span class="save-status" *ngIf="saving">
         <span class="status-dot"></span>
-        Saving…
+        Đang lưu…
       </span>
       <button type="submit" class="save-btn" [disabled]="saving || form.invalid">
         <svg class="save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -167,7 +167,7 @@
           <polyline points="17,21 17,13 7,13 7,21"/>
           <polyline points="7,3 7,8 15,8"/>
         </svg>
-        Save Contact
+        Lưu liên hệ
       </button>
     </div>
 

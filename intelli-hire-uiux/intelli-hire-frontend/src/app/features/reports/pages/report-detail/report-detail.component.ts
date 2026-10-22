@@ -6,11 +6,12 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ReportService } from '../../services/report.service';
 import { ReportResponse, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-report-detail',
   standalone: true,
-  imports: [CommonModule, LoadingSpinnerComponent, MatSnackBarModule],
+  imports: [ViLabelPipe, CommonModule, LoadingSpinnerComponent, MatSnackBarModule],
   templateUrl: './report-detail.component.html',
   styleUrl: './report-detail.component.scss'
 })
@@ -36,7 +37,7 @@ export class ReportDetailComponent implements OnInit {
       next: r => { this.report = r; this.loading = false; },
       error: () => {
         this.loading = false;
-        this.snackBar.open('Failed to load report', 'Close', { duration: 4000 });
+        this.snackBar.open('Không tải được báo cáo', 'Đóng', { duration: 4000 });
       }
     });
   }
@@ -53,11 +54,11 @@ export class ReportDetailComponent implements OnInit {
       next: r => {
         this.report = r;
         this.regenerating = false;
-        this.snackBar.open('Roadmap regenerated', 'Close', { duration: 3000 });
+        this.snackBar.open('Đã tạo lại lộ trình', 'Đóng', { duration: 3000 });
       },
       error: () => {
         this.regenerating = false;
-        this.snackBar.open('Failed to regenerate roadmap', 'Close', { duration: 4000 });
+        this.snackBar.open('Không tạo lại được lộ trình', 'Đóng', { duration: 4000 });
       }
     });
   }
@@ -87,8 +88,8 @@ export class ReportDetailComponent implements OnInit {
       return Object.entries(this.report.roadmap_json);
     }
     if (Array.isArray(this.report.roadmap_json)) {
-      return this.report.roadmap_json.map((item, i) => [`Step ${i + 1}`, item]);
+      return this.report.roadmap_json.map((item, i) => [`Bước ${i + 1}`, item]);
     }
-    return [['Roadmap', this.report.roadmap_json]];
+    return [['Lộ trình', this.report.roadmap_json]];
   }
 }

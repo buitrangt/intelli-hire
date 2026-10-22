@@ -123,6 +123,6 @@ export class SkillProfileCardComponent implements OnInit, OnDestroy {
 
   formatDate(date?: string): string {
     if (!date) return '—';
-    return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(date).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 }

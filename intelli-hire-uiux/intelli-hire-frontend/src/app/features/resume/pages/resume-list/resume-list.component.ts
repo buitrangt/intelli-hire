@@ -70,8 +70,8 @@ export class ResumeListComponent implements OnInit {
     event.stopPropagation();
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete Resume',
-        message: `Delete "${resume.title}"? This action cannot be undone.`
+        title: 'Xoá CV',
+        message: `Xoá "${resume.title}"? Thao tác này không thể hoàn tác.`
       }
     });
     dialogRef.afterClosed().subscribe(confirmed => {
@@ -82,7 +82,7 @@ export class ResumeListComponent implements OnInit {
   }
 
   formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString('vi-VN', {
       year: 'numeric', month: 'short', day: 'numeric'
     });
   }

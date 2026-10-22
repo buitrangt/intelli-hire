@@ -25,8 +25,8 @@ import { Skill } from '../../../../core/models/skill.model';
   styleUrl: './skill-search.component.scss'
 })
 export class SkillSearchComponent implements OnInit, OnDestroy {
-  @Input() placeholder = 'Search skills...';
-  @Input() label = 'Skill';
+  @Input() placeholder = 'Tìm kỹ năng...';
+  @Input() label = 'Kỹ năng';
   @Output() skillSelected = new EventEmitter<Skill>();
   @Output() cleared = new EventEmitter<void>();
 

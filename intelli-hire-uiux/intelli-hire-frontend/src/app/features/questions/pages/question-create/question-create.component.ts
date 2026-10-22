@@ -134,11 +134,11 @@ export class QuestionCreateComponent implements OnInit {
       next: () => {
         this.saving = false;
         if (this.isAdminCreate) {
-          this.successMessage = 'Question created and approved.';
+          this.successMessage = 'Đã tạo và duyệt câu hỏi.';
           this.adminQuestionService.refreshPendingCount();
           setTimeout(() => this.router.navigate(['/admin/questions']), 1500);
         } else {
-          this.successMessage = 'Question submitted! Waiting for admin review.';
+          this.successMessage = 'Đã gửi câu hỏi! Đang chờ quản trị viên duyệt.';
           setTimeout(() => this.router.navigate(['/questions/submitted']), 1500);
         }
       },

@@ -48,7 +48,7 @@ export class ReportDashboardComponent implements OnInit {
       error: (err) => {
         this.loading = false;
         this.loadFailed = true;
-        this.snackBar.open('Failed to load dashboard data', 'Close', { duration: 4000 });
+        this.snackBar.open('Không tải được dữ liệu tổng quan', 'Đóng', { duration: 4000 });
       }
     });
   }

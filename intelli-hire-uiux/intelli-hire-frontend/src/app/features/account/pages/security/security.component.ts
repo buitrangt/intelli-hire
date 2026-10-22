@@ -54,8 +54,8 @@ export class SecurityComponent implements OnInit {
 
   unlink(providerCode: string): void {
     this.profileService.unlinkProvider(providerCode).subscribe({
-      next: () => { this.linkedProviders = this.linkedProviders.filter(p => p.provider_code !== providerCode); this.success = 'Provider unlinked.'; },
-      error: err => { this.error = err?.error?.message ?? 'Failed to unlink provider'; }
+      next: () => { this.linkedProviders = this.linkedProviders.filter(p => p.provider_code !== providerCode); this.success = 'Đã huỷ liên kết.'; },
+      error: err => { this.error = err?.error?.message ?? 'Không thể huỷ liên kết'; }
     });
   }
 
@@ -63,7 +63,7 @@ export class SecurityComponent implements OnInit {
     if (this.pwForm.invalid) return;
     const { currentPassword, newPassword, confirmPassword } = this.pwForm.value;
     if (newPassword !== confirmPassword) {
-      this.pwError = 'New password and confirm password do not match.';
+      this.pwError = 'Mật khẩu mới và mật khẩu xác nhận không khớp.';
       return;
     }
     this.pwSaving = true;
@@ -71,7 +71,7 @@ export class SecurityComponent implements OnInit {
     this.pwSuccess = '';
     this.auth.changePassword(currentPassword, newPassword, confirmPassword).subscribe({
       next: () => {
-        this.pwSuccess = 'Password changed successfully.';
+        this.pwSuccess = 'Đã đổi mật khẩu.';
         this.pwForm.reset();
         this.pwSaving = false;
       },
@@ -80,7 +80,7 @@ export class SecurityComponent implements OnInit {
         if (body?.fieldErrors) {
           this.pwError = Object.values(body.fieldErrors).join(', ');
         } else {
-          this.pwError = body?.message ?? `[${err.status}] Failed to change password.`;
+          this.pwError = body?.message ?? `[${err.status}] Không thể đổi mật khẩu.`;
         }
         this.pwSaving = false;
       }

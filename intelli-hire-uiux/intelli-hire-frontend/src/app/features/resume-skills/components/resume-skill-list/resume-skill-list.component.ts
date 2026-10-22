@@ -89,7 +89,7 @@ export class ResumeSkillListComponent implements OnInit {
   delete(skill: ResumeSkill): void {
     const name = this.skillName(skill);
     this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Remove Skill', message: `Remove "${name}" from this resume?` }
+      data: { title: 'Gỡ kỹ năng', message: `Gỡ "${name}" khỏi CV này?` }
     }).afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.skillService.delete(this.resumeId, skill.id).subscribe(() => this.load());

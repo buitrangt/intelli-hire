@@ -29,15 +29,26 @@ export const QUESTION_TYPE_OPTIONS = [
 ] as const;
 
 export const QUESTION_SORT_OPTIONS = [
-  { label: 'Latest', value: 'createdAt,desc' },
-  { label: 'Recently Updated', value: 'lastUpdatedAt,desc' },
-  { label: 'Question Text A-Z', value: 'questionText,asc' },
-  { label: 'Question Type', value: 'questionType,asc' }
+  { label: 'Mới nhất', value: 'createdAt,desc' },
+  { label: 'Cập nhật gần đây', value: 'lastUpdatedAt,desc' },
+  { label: 'Văn bản câu hỏi A-Z', value: 'questionText,asc' },
+  { label: 'Loại câu hỏi', value: 'questionType,asc' }
 ] as const;
+
+const QUESTION_TYPE_LABELS: Record<string, string> = {
+  [QuestionType.TECHNICAL]: 'Kỹ thuật',
+  [QuestionType.CODING]: 'Lập trình',
+  [QuestionType.BEHAVIORAL]: 'Hành vi'
+};
 
 export function formatQuestionType(type: QuestionType | string | null | undefined): string {
   if (!type) {
-    return 'Unknown';
+    return 'Không xác định';
+  }
+
+  const label = QUESTION_TYPE_LABELS[type.toUpperCase()];
+  if (label) {
+    return label;
   }
 
   return type
@@ -47,16 +58,16 @@ export function formatQuestionType(type: QuestionType | string | null | undefine
     .join(' ');
 }
 
-export function formatBooleanLabel(value: boolean, positive = 'Active', negative = 'Inactive'): string {
+export function formatBooleanLabel(value: boolean, positive = 'Đang hoạt động', negative = 'Ngừng hoạt động'): string {
   return value ? positive : negative;
 }
 
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) {
-    return 'N/A';
+    return 'Không có';
   }
 
-  return new Date(value).toLocaleString('en-GB', {
+  return new Date(value).toLocaleString('vi-VN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -66,7 +77,7 @@ export function formatDateTime(value: string | null | undefined): string {
 }
 
 export function formatTagList(tags: TagResponse[]): string {
-  return tags.length ? tags.map(tag => tag.name).join(', ') : 'No tags';
+  return tags.length ? tags.map(tag => tag.name).join(', ') : 'Không có thẻ';
 }
 
 export function flattenTopicTree(
@@ -109,7 +120,7 @@ export function parseListInput(raw: string): string[] {
 }
 
 export function getTopicName(topicId: string | null | undefined, topics: TopicOption[]): string {
-  return topics.find(topic => topic.id === topicId)?.name ?? 'Unassigned';
+  return topics.find(topic => topic.id === topicId)?.name ?? 'Chưa phân loại';
 }
 
 export function buildBulkImportSample(): string {

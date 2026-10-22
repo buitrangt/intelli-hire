@@ -90,11 +90,11 @@ export class FileUploadComponent implements OnInit {
 
   private handleFile(file: File): void {
     if (!ALLOWED_MIME.includes(file.type)) {
-      this.snackBar.open('Invalid file type. Only PDF and DOCX are allowed.', 'Close', { duration: 4000 });
+      this.snackBar.open('Định dạng tệp không hợp lệ. Chỉ chấp nhận PDF và DOCX.', 'Đóng', { duration: 4000 });
       return;
     }
     if (file.size > MAX_SIZE_BYTES) {
-      this.snackBar.open('File size exceeds 5MB limit.', 'Close', { duration: 4000 });
+      this.snackBar.open('Kích thước tệp vượt quá giới hạn 5 MB.', 'Đóng', { duration: 4000 });
       return;
     }
     if (this.existingFile) {
@@ -108,7 +108,7 @@ export class FileUploadComponent implements OnInit {
         },
         error: () => {
           this.uploading = false;
-          this.snackBar.open('Failed to replace file. Please try again.', 'Close', { duration: 4000 });
+          this.snackBar.open('Không thể thay thế tệp. Vui lòng thử lại.', 'Đóng', { duration: 4000 });
         }
       });
     } else {
@@ -165,7 +165,7 @@ export class FileUploadComponent implements OnInit {
 
   deleteFile(): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Delete File', message: `Delete "${this.existingFile?.original_name}"? This cannot be undone.` }
+      data: { title: 'Xoá tệp', message: `Xoá "${this.existingFile?.original_name}"? Thao tác này không thể hoàn tác.` }
     });
     ref.afterClosed().subscribe(confirmed => {
       if (confirmed) {
@@ -184,6 +184,6 @@ export class FileUploadComponent implements OnInit {
   }
 
   formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(date).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 }

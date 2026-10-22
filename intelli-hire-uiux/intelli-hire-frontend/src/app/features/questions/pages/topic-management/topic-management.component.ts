@@ -139,8 +139,8 @@ export class TopicManagementComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete topic',
-        message: 'Deleting a topic can affect question taxonomy and related study articles. Continue only if the topic is no longer in use.'
+        title: 'Xoá chủ đề',
+        message: 'Xoá chủ đề có thể ảnh hưởng đến phân loại câu hỏi và các bài học liên quan. Chỉ tiếp tục khi chủ đề không còn được dùng.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

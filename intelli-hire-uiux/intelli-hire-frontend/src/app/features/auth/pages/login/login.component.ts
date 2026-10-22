@@ -35,7 +35,7 @@ export class LoginComponent implements OnInit {
     this.loading = true; this.error = '';
     this.auth.login(this.form.value).subscribe({
       next: () => { this.loading = false; this.router.navigate([this.homeRoute]); },
-      error: err => { this.error = err?.error?.message ?? 'Invalid credentials'; this.loading = false; }
+      error: err => { this.error = err?.error?.message ?? 'Thông tin đăng nhập không đúng'; this.loading = false; }
     });
   }
 
@@ -46,7 +46,7 @@ export class LoginComponent implements OnInit {
   loginWithOAuth(provider: string): void {
     this.auth.getOAuthAuthorizationUrl(provider).subscribe({
       next: res => { localStorage.setItem('oauth_state', res.state); window.location.href = res.authorization_url; },
-      error: () => { this.error = 'Failed to initiate OAuth login'; }
+      error: () => { this.error = 'Không thể bắt đầu đăng nhập OAuth'; }
     });
   }
 }

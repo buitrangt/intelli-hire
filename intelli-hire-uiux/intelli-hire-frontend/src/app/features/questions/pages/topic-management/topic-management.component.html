@@ -3,41 +3,41 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    Back
+    Quay lại
   </button>
 
   <div class="page-header">
     <div class="page-title-group">
       <div class="page-title">
         <span class="ai-dot"></span>
-        <h1>Topics</h1>
+        <h1>Chủ đề</h1>
         <span class="count-badge">{{ topics.length }}</span>
       </div>
       <p class="page-subtitle">
-        Maintain the taxonomy tree that feeds question search, interview setup and report recommendations.
+        Quản lý cây chủ đề dùng cho tìm kiếm câu hỏi, thiết lập phỏng vấn và gợi ý trong báo cáo.
       </p>
     </div>
 
     <div class="header-actions">
-      <button class="btn-ghost" type="button" (click)="startCreate()">New Topic</button>
+      <button class="btn-ghost" type="button" (click)="startCreate()">Chủ đề mới</button>
     </div>
   </div>
 
   <div class="metric-grid">
     <article class="card metric-card">
-      <p class="metric-label">Total Topics</p>
+      <p class="metric-label">Tổng số chủ đề</p>
       <h2 class="metric-value">{{ topics.length }}</h2>
-      <p class="metric-detail">Canonical taxonomy nodes currently available.</p>
+      <p class="metric-detail">Số nút chủ đề hiện có.</p>
     </article>
     <article class="card metric-card">
-      <p class="metric-label">Root Topics</p>
+      <p class="metric-label">Chủ đề gốc</p>
       <h2 class="metric-value">{{ rootCount }}</h2>
-      <p class="metric-detail">Top-level branches used to structure the topic tree.</p>
+      <p class="metric-detail">Các nhánh cấp cao nhất tạo nên cây chủ đề.</p>
     </article>
     <article class="card metric-card">
-      <p class="metric-label">Active Topics</p>
+      <p class="metric-label">Chủ đề đang hoạt động</p>
       <h2 class="metric-value">{{ activeCount }}</h2>
-      <p class="metric-detail">Enabled nodes visible to question assignment and lookup.</p>
+      <p class="metric-detail">Các chủ đề đang bật, dùng được khi gán và tra cứu câu hỏi.</p>
     </article>
   </div>
 
@@ -51,7 +51,7 @@
             <path d="M14 14h7v7h-7z"></path>
             <path d="M3 14h7v7H3z"></path>
           </svg>
-          <h2 class="section-title">Topic Tree</h2>
+          <h2 class="section-title">Cây chủ đề</h2>
         </div>
       </div>
 
@@ -65,21 +65,21 @@
             <span class="topic-label" [style.paddingLeft.px]="topic.depth * 18">{{ topic.label }}</span>
             <span class="status-badge" [class.active]="topic.is_active" [class.inactive]="!topic.is_active">
               <span class="dot" *ngIf="topic.is_active"></span>
-              {{ topic.is_active ? 'Active' : 'Inactive' }}
+              {{ topic.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
             </span>
           </div>
-          <p class="topic-description">{{ topic.description || 'No description provided.' }}</p>
+          <p class="topic-description">{{ topic.description || 'Chưa có mô tả.' }}</p>
           <div class="topic-node-footer">
             <span class="table-secondary">{{ formatDate(topic.last_updated_at) }}</span>
-            <button class="text-action danger" type="button" (click)="deleteTopic(topic, $event)">Delete</button>
+            <button class="text-action danger" type="button" (click)="deleteTopic(topic, $event)">Xoá</button>
           </div>
         </article>
       </div>
 
       <ng-template #emptyState>
         <div class="empty-panel compact">
-          <h3>No topics yet</h3>
-          <p>Create the first topic branch before assigning taxonomy to questions.</p>
+          <h3>Chưa có chủ đề</h3>
+          <p>Tạo nhánh chủ đề đầu tiên trước khi gán chủ đề cho câu hỏi.</p>
         </div>
       </ng-template>
     </section>
@@ -93,40 +93,40 @@
             <path d="M4 9h16"></path>
             <path d="M4 15h16"></path>
           </svg>
-          <h2 class="section-title">{{ selectedTopicId ? 'Edit Topic' : 'Create Topic' }}</h2>
+          <h2 class="section-title">{{ selectedTopicId ? 'Sửa chủ đề' : 'Tạo chủ đề' }}</h2>
         </div>
       </div>
 
       <form [formGroup]="form" class="stack-list">
         <mat-form-field appearance="outline">
-          <mat-label>Name</mat-label>
+          <mat-label>Tên</mat-label>
           <input matInput formControlName="name" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Description</mat-label>
+          <mat-label>Mô tả</mat-label>
           <textarea matInput rows="4" formControlName="description"></textarea>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Parent Topic</mat-label>
+          <mat-label>Chủ đề cha</mat-label>
           <mat-select formControlName="parent_id">
-            <mat-option value="">No parent</mat-option>
+            <mat-option value="">Không có chủ đề cha</mat-option>
             <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.label }}</mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Display Order</mat-label>
+          <mat-label>Thứ tự hiển thị</mat-label>
           <input matInput type="number" formControlName="order" />
         </mat-form-field>
 
-        <mat-checkbox formControlName="is_active">Active topic</mat-checkbox>
+        <mat-checkbox formControlName="is_active">Chủ đề đang hoạt động</mat-checkbox>
 
         <div class="editor-actions">
-          <button class="btn-ghost" type="button" (click)="startCreate()">Reset</button>
+          <button class="btn-ghost" type="button" (click)="startCreate()">Đặt lại</button>
           <button class="btn-primary" type="button" (click)="submit()">
-            {{ selectedTopicId ? 'Save Topic' : 'Create Topic' }}
+            {{ selectedTopicId ? 'Lưu chủ đề' : 'Tạo chủ đề' }}
           </button>
         </div>
       </form>
@@ -134,7 +134,7 @@
       <div class="divider"></div>
 
       <button class="text-action" type="button" [disabled]="!selectedTopicId" (click)="openTopicQuestions()">
-        Open topic questions
+        Mở câu hỏi của chủ đề
       </button>
     </aside>
   </div>

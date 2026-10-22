@@ -54,10 +54,12 @@ export class BulkImportComponent {
     try {
       request = JSON.parse(this.form.value.payload ?? '') as BulkImportRequest;
       if (!Array.isArray(request.questions)) {
-        throw new Error('Payload must contain a "questions" array.');
+        throw new Error('Dữ liệu phải chứa mảng "questions".');
       }
     } catch (error) {
-      this.parseError = error instanceof Error ? error.message : 'Invalid JSON payload.';
+      this.parseError = error instanceof SyntaxError
+        ? `JSON không hợp lệ: ${error.message}`
+        : error instanceof Error ? error.message : 'Dữ liệu JSON không hợp lệ.';
       return;
     }
 

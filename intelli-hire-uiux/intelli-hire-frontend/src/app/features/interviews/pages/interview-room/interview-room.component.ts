@@ -80,7 +80,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
           this.state = 'ready';
         } else if (this.state === 'ready' || this.state === 'question' || this.state === 'submitting') {
           this.state = 'error';
-          this.errorMessage = 'Connection lost. Please end the session and try again.';
+          this.errorMessage = 'Mất kết nối. Vui lòng kết thúc phiên và thử lại.';
         }
       })
     );
@@ -95,7 +95,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
           this.answerForm.reset();
         } else if (msg.type === 'ERROR') {
           this.state = 'error';
-          this.errorMessage = msg.question_text ?? 'Unknown error';
+          this.errorMessage = msg.question_text ?? 'Lỗi không xác định';
         }
       })
     );
@@ -134,7 +134,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
         if (grading.status === 'FAILED') {
           this.stopGradingPoll();
           this.state = 'error';
-          this.errorMessage = 'Grading failed. Please go back and contact support.';
+          this.errorMessage = 'Chấm điểm thất bại. Vui lòng quay lại và liên hệ bộ phận hỗ trợ.';
           return;
         }
       }
@@ -170,7 +170,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
 
   endSession(): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'End Session', message: 'Are you sure you want to end this interview session?' }
+      data: { title: 'Kết thúc phiên', message: 'Bạn có chắc muốn kết thúc phiên phỏng vấn này?' }
     });
     ref.afterClosed().subscribe(confirmed => {
       if (confirmed) {

@@ -14,6 +14,8 @@ Light/dark switch: `src/app/core/services/theme.service.ts` (`<html data-theme>`
 - **Tokens only:** never hardcode hex/rgb (and never `#fff`/`white` surfaces) in component files; new colors go into both palettes in `_variables.scss`.
 - **Accent:** one blue (`--accent-solid` fills, `--cyan` links/active). Status colors only for status; colored tags use `--chip-*` pairs.
 - **Fonts:** Space Grotesk headings, Be Vietnam Pro body, JetBrains Mono uppercase for small labels and table headers.
+- **Vietnamese UI:** all visible text in Vietnamese using the glossary in `src/design-system.md` §9; never translate API enum values or backend data.
+- **No fake logo:** brand is the IntelliHire wordmark only (text, "Hire" in accent); no letter-in-a-box mark.
 - **Square corners everywhere:** no `border-radius` except `0` / `--radius-*` tokens (all 0); only loading spinners stay round. Only gradient: the page backdrop.
 
 ## Project Structure

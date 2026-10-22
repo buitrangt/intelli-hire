@@ -90,8 +90,8 @@ export class QuestionDetailComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Archive question',
-        message: 'The question will be soft deleted from Question Service and removed from active catalog usage.'
+        title: 'Lưu trữ câu hỏi',
+        message: 'Câu hỏi sẽ được xoá mềm và không còn được sử dụng trong danh mục đang hoạt động.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed || !this.question) {

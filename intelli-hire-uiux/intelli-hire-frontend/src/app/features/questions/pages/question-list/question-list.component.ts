@@ -116,7 +116,7 @@ export class QuestionListComponent implements OnInit {
   getTagPreview(question: QuestionResponse): string {
     return question.tags.length
       ? question.tags.map(tag => tag.name).join(', ')
-      : 'No tags';
+      : 'Chưa có thẻ';
   }
 
   getStatusClass(question: QuestionResponse): string {
@@ -161,8 +161,8 @@ export class QuestionListComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Archive question',
-        message: 'This action performs a soft delete in Question Service and removes the question from the active pool.'
+        title: 'Lưu trữ câu hỏi',
+        message: 'Câu hỏi sẽ được xoá mềm và gỡ khỏi danh sách câu hỏi đang hoạt động.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

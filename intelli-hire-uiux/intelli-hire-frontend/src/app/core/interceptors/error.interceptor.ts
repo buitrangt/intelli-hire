@@ -14,19 +14,19 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      let message = 'An unexpected error occurred';
+      let message = 'Đã xảy ra lỗi không mong muốn';
 
       if (error.error?.message) {
         message = error.error.message;
       } else if (error.error?.errorCode) {
-        message = `Error ${error.error.errorCode}: ${error.error.message ?? error.statusText}`;
+        message = `Lỗi ${error.error.errorCode}: ${error.error.message ?? error.statusText}`;
       } else if (error.status === 403) {
-        message = 'Access denied. Missing required headers.';
+        message = 'Truy cập bị từ chối. Thiếu header bắt buộc.';
       } else if (error.status === 0) {
-        message = 'Cannot connect to server. Please check if the backend is running.';
+        message = 'Không thể kết nối máy chủ. Vui lòng kiểm tra backend đã chạy chưa.';
       }
 
-      snackBar.open(message, 'Close', {
+      snackBar.open(message, 'Đóng', {
         duration: 5000,
         panelClass: ['error-snackbar']
       });

@@ -6,11 +6,12 @@ import { InterviewSessionDetail, SessionStatus } from '../../../../core/models/i
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ReportService } from '../../../reports/services/report.service';
 import { ReportResponse } from '../../../../core/models/report.model';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-interview-detail',
   standalone: true,
-  imports: [
+  imports: [ViLabelPipe, 
     CommonModule,
     LoadingSpinnerComponent
   ],

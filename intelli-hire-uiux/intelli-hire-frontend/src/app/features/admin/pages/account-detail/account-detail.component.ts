@@ -5,11 +5,12 @@ import { switchMap } from 'rxjs';
 import { AdminService } from '../../../../core/services/admin.service';
 import { AdminAccount, AccountRole, AdminRole } from '../../../../core/models/admin.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-account-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingSpinnerComponent],
+  imports: [ViLabelPipe, CommonModule, RouterLink, LoadingSpinnerComponent],
   templateUrl: './account-detail.component.html',
   styleUrl: './account-detail.component.scss'
 })
@@ -47,16 +48,16 @@ export class AccountDetailComponent implements OnInit {
     this.adminService.assignRole(this.account.id, roleId).pipe(
       switchMap(() => this.adminService.getAccountRoles(this.account!.id))
     ).subscribe({
-      next: r => { this.roles = r; this.success = 'Role assigned.'; },
-      error: err => { this.error = err?.error?.message ?? 'Failed to assign role'; }
+      next: r => { this.roles = r; this.success = 'Đã gán vai trò.'; },
+      error: err => { this.error = err?.error?.message ?? 'Không thể gán vai trò'; }
     });
   }
 
   removeRole(roleId: number): void {
     if (!this.account) return;
     this.adminService.removeRole(this.account.id, roleId).subscribe({
-      next: () => { this.roles = this.roles.filter(r => r.role_id !== roleId); this.success = 'Role removed.'; },
-      error: err => { this.error = err?.error?.message ?? 'Failed to remove role'; }
+      next: () => { this.roles = this.roles.filter(r => r.role_id !== roleId); this.success = 'Đã gỡ vai trò.'; },
+      error: err => { this.error = err?.error?.message ?? 'Không thể gỡ vai trò'; }
     });
   }
 }

@@ -86,8 +86,8 @@ export class TagManagementComponent implements OnInit {
 
     this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete tag',
-        message: 'Deleting a tag can break saved filters and question classification. Continue only if the tag is unused.'
+        title: 'Xoá thẻ',
+        message: 'Xoá thẻ có thể làm hỏng bộ lọc đã lưu và phân loại câu hỏi. Chỉ tiếp tục khi thẻ không còn được dùng.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

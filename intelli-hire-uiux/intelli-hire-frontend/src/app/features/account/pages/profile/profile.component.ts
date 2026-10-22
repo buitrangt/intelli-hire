@@ -64,8 +64,8 @@ export class ProfileComponent implements OnInit {
       avatar_url: v.avatarUrl || null,
     };
     this.profileService.updateMyProfile(request).subscribe({
-      next: () => { this.success = 'Profile updated successfully.'; this.saving = false; },
-      error: err => { this.error = err?.error?.message ?? 'Update failed'; this.saving = false; }
+      next: () => { this.success = 'Đã cập nhật hồ sơ.'; this.saving = false; },
+      error: err => { this.error = err?.error?.message ?? 'Cập nhật thất bại'; this.saving = false; }
     });
   }
 }

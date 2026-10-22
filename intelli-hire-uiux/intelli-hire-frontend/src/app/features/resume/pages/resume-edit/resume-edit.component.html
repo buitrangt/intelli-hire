@@ -4,7 +4,7 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"/>
     </svg>
-    Back to Detail
+    Quay lại chi tiết
   </button>
 
   <div class="form-card card" *ngIf="!loading">
@@ -16,24 +16,24 @@
         </svg>
       </div>
       <div>
-        <h2>Edit Resume</h2>
-        <p class="form-subtitle">Update the resume title</p>
+        <h2>Sửa CV</h2>
+        <p class="form-subtitle">Cập nhật tiêu đề CV</p>
       </div>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-body">
       <mat-form-field appearance="outline" floatLabel="always" class="ih-field full-width">
-        <mat-label>Resume Title *</mat-label>
+        <mat-label>Tiêu đề CV *</mat-label>
         <input matInput formControlName="title">
-        <mat-error *ngIf="title.hasError('required')">Title is required</mat-error>
-        <mat-error *ngIf="title.hasError('minlength')">Title must be at least 3 characters</mat-error>
+        <mat-error *ngIf="title.hasError('required')">Vui lòng nhập tiêu đề</mat-error>
+        <mat-error *ngIf="title.hasError('minlength')">Tiêu đề phải có ít nhất 3 ký tự</mat-error>
       </mat-form-field>
 
 <div class="form-actions">
-        <button type="button" class="btn-ghost" (click)="router.navigate(['/resumes', resumeId])">Cancel</button>
+        <button type="button" class="btn-ghost" (click)="router.navigate(['/resumes', resumeId])">Huỷ</button>
         <button type="submit" class="btn-primary" [disabled]="loading">
-          <span *ngIf="!loading">Save Changes</span>
-          <span *ngIf="loading">Saving…</span>
+          <span *ngIf="!loading">Lưu thay đổi</span>
+          <span *ngIf="loading">Đang lưu…</span>
         </button>
       </div>
     </form>

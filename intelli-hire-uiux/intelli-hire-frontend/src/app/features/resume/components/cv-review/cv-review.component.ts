@@ -23,11 +23,11 @@ export class CvReviewComponent implements OnInit {
   errorMessage = '';
 
   readonly sectionLabels: Record<string, string> = {
-    contact: 'Contact',
-    experience: 'Experience',
-    education: 'Education',
-    skills: 'Skills',
-    presentation: 'Presentation'
+    contact: 'Liên hệ',
+    experience: 'Kinh nghiệm',
+    education: 'Học vấn',
+    skills: 'Kỹ năng',
+    presentation: 'Trình bày'
   };
 
   constructor(
@@ -45,7 +45,7 @@ export class CvReviewComponent implements OnInit {
       next: () => this.loadReview(),
       error: (err: HttpErrorResponse) => {
         this.state = err.status === 404 ? 'no-file' : 'error';
-        if (err.status !== 404) this.errorMessage = 'Failed to check file status.';
+        if (err.status !== 404) this.errorMessage = 'Không thể kiểm tra trạng thái tệp.';
       }
     });
   }
@@ -55,7 +55,7 @@ export class CvReviewComponent implements OnInit {
       next: review => { this.review = review; this.state = 'done'; },
       error: (err: HttpErrorResponse) => {
         this.state = err.status === 404 ? 'no-review' : 'error';
-        if (err.status !== 404) this.errorMessage = 'Failed to load review.';
+        if (err.status !== 404) this.errorMessage = 'Không thể tải bản đánh giá.';
       }
     });
   }
@@ -67,7 +67,7 @@ export class CvReviewComponent implements OnInit {
       next: review => { this.review = review; this.state = 'done'; },
       error: () => {
         this.state = 'error';
-        this.errorMessage = 'AI review failed. Please try again.';
+        this.errorMessage = 'AI đánh giá thất bại. Vui lòng thử lại.';
       }
     });
   }
@@ -92,7 +92,7 @@ export class CvReviewComponent implements OnInit {
   }
 
   formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('en-US', {
+    return new Date(date).toLocaleDateString('vi-VN', {
       year: 'numeric', month: 'short', day: 'numeric'
     });
   }

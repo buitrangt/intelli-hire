@@ -24,15 +24,15 @@ export class ResetPasswordComponent implements OnInit {
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token') ?? '';
-    if (!this.token) this.error = 'Missing reset token.';
+    if (!this.token) this.error = 'Thiếu mã đặt lại mật khẩu.';
   }
 
   submit(): void {
     if (this.form.invalid || !this.token) return;
     this.loading = true; this.error = '';
     this.auth.resetPassword(this.token, this.form.value.newPassword).subscribe({
-      next: () => { this.success = 'Password reset successfully! You can now sign in.'; this.loading = false; },
-      error: err => { this.error = err?.error?.message ?? 'Reset failed. Token may be expired.'; this.loading = false; }
+      next: () => { this.success = 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập.'; this.loading = false; },
+      error: err => { this.error = err?.error?.message ?? 'Đặt lại thất bại. Liên kết có thể đã hết hạn.'; this.loading = false; }
     });
   }
 }

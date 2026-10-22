@@ -36,12 +36,12 @@ export class InterviewWebSocketService {
         );
       },
       onStompError: (frame) => {
-        this.error$.next(frame.headers['message'] ?? 'WebSocket error');
+        this.error$.next(frame.headers['message'] ?? 'Lỗi WebSocket');
       },
       onWebSocketClose: () => {
         this.connected$.next(false);
         if (!this.hasConnected) {
-          this.error$.next('Could not connect to interview server. Please ensure the service is running.');
+          this.error$.next('Không kết nối được tới máy chủ phỏng vấn. Vui lòng kiểm tra dịch vụ đang chạy.');
         }
       }
     });

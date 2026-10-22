@@ -5,24 +5,23 @@
     <div class="topnav-inner">
       <!-- Brand -->
       <a class="brand" [routerLink]="auth.isAdmin ? '/admin/accounts' : '/resumes'">
-        <span class="brand-icon">IH</span>
         <span class="brand-name">Intelli<span class="brand-name-accent">Hire</span></span>
       </a>
 
       <!-- Nav -->
-      <nav class="nav-menu" aria-label="Main">
+      <nav class="nav-menu" aria-label="Điều hướng chính">
         <ng-container *ngIf="!auth.isAdmin">
-          <a class="nav-item" routerLink="/resumes" routerLinkActive="active">Resumes</a>
-          <a class="nav-item" routerLink="/questions" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Questions</a>
-          <a class="nav-item" routerLink="/questions/submitted" routerLinkActive="active">Submitted</a>
-          <a class="nav-item" routerLink="/interviews" routerLinkActive="active">Interviews</a>
-          <a class="nav-item" routerLink="/reports" routerLinkActive="active">Reports</a>
+          <a class="nav-item" routerLink="/resumes" routerLinkActive="active">CV</a>
+          <a class="nav-item" routerLink="/questions" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Câu hỏi</a>
+          <a class="nav-item" routerLink="/questions/submitted" routerLinkActive="active">Đã gửi</a>
+          <a class="nav-item" routerLink="/interviews" routerLinkActive="active">Phỏng vấn</a>
+          <a class="nav-item" routerLink="/reports" routerLinkActive="active">Báo cáo</a>
         </ng-container>
 
         <ng-container *ngIf="auth.isAdmin">
-          <a class="nav-item" routerLink="/admin/accounts" routerLinkActive="active">Accounts</a>
+          <a class="nav-item" routerLink="/admin/accounts" routerLinkActive="active">Tài khoản</a>
           <a class="nav-item" routerLink="/admin/questions" routerLinkActive="active">
-            Questions
+            Câu hỏi
             <span class="pending-badge" *ngIf="pendingCount > 0">{{ pendingCount }}</span>
           </a>
         </ng-container>
@@ -30,8 +29,8 @@
 
       <!-- Theme toggle -->
       <button type="button" class="icon-btn theme-toggle" (click)="theme.toggle()"
-              [attr.aria-label]="theme.current === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-              [attr.title]="theme.current === 'dark' ? 'Light theme' : 'Dark theme'">
+              [attr.aria-label]="theme.current === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
+              [attr.title]="theme.current === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'">
         @if (theme.current === 'dark') {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"/>
@@ -49,7 +48,7 @@
         <button type="button" class="user-chip" (click)="toggleMenu($event)" [class.open]="menuOpen"
                 [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
           <span class="user-avatar">{{ (auth.currentUser?.username ?? 'U')[0].toUpperCase() }}</span>
-          <span class="user-name">{{ auth.currentUser?.username ?? 'User' }}</span>
+          <span class="user-name">{{ auth.currentUser?.username ?? 'Người dùng' }}</span>
           <svg class="menu-chevron" [class.rotated]="menuOpen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <polyline points="6,9 12,15 18,9"/>
           </svg>
@@ -66,13 +65,13 @@
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
               </svg>
-              <span>Profile</span>
+              <span>Hồ sơ</span>
             </a>
             <a class="user-menu-item" routerLink="/account/security" (click)="closeMenu()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              <span>Security</span>
+              <span>Bảo mật</span>
             </a>
             <div class="user-menu-divider"></div>
             <button class="user-menu-item danger" (click)="logout()">
@@ -81,7 +80,7 @@
                 <polyline points="16,17 21,12 16,7"/>
                 <line x1="21" y1="12" x2="9" y2="12"/>
               </svg>
-              <span>Logout</span>
+              <span>Đăng xuất</span>
             </button>
           </div>
         }

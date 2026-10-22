@@ -8,11 +8,12 @@ import { InterviewService } from '../../services/interview.service';
 import { InterviewSession, SessionStatus } from '../../../../core/models/interview.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-interview-list',
   standalone: true,
-  imports: [
+  imports: [ViLabelPipe, 
     CommonModule,
     MatTableModule,
     MatPaginatorModule,
@@ -82,8 +83,8 @@ export class InterviewListComponent implements OnInit {
   deleteSession(session: InterviewSession): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        title: 'Delete Session',
-        message: `Are you sure you want to delete the session "${session.topic}"? This action cannot be undone.`
+        title: 'Xoá phiên',
+        message: `Bạn có chắc muốn xoá phiên "${session.topic}"? Hành động này không thể hoàn tác.`
       }
     });
     ref.afterClosed().subscribe(confirmed => {

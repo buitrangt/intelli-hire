@@ -6,13 +6,14 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionResponse } from '../../../../core/models/question.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-
+
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 const POLL_INTERVAL_MS = 10_000;
 
 @Component({
   selector: 'app-submitted-questions',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingSpinnerComponent],
+  imports: [ViLabelPipe, CommonModule, RouterLink, LoadingSpinnerComponent],
   templateUrl: './submitted-questions.component.html',
   styleUrl: './submitted-questions.component.scss'
 })
