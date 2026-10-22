@@ -31,7 +31,7 @@
   color: var(--text-secondary);
   font-size: 14px;
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
 }
 
 .form-icon {
@@ -82,7 +82,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(10, 101, 204, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.14), var(--glow-subtle);
   }
 
   &.disabled {
@@ -180,7 +180,7 @@
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(10, 101, 204, 0.1) !important;
+      background: rgba(59, 130, 246, 0.1) !important;
     }
   }
 }
@@ -219,7 +219,7 @@
 
   &.active {
     border-color: var(--cyan);
-    background: rgba(10, 101, 204, 0.05);
+    background: rgba(59, 130, 246, 0.05);
     color: var(--text-primary);
   }
 }
@@ -244,8 +244,8 @@
   }
 
   &.ai .source-option.active & {
-    border-color: rgba(10, 101, 204, 0.3);
-    background: rgba(10, 101, 204, 0.08);
+    border-color: rgba(59, 130, 246, 0.3);
+    background: rgba(59, 130, 246, 0.08);
     color: var(--magenta);
   }
 }
@@ -257,7 +257,7 @@
 
 .source-option-title {
   display: block;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   color: inherit;

@@ -2,24 +2,24 @@
 
 ## Design System
 
-**Read `src/design-system.md` before any UI work.** It is the SSOT for the look (theme "Horizon",
-modelled on x-interview.com): tokens, page anatomy, component recipes, do/don't and a pre-finish checklist.
+**Read `src/design-system.md` before any UI work.** It is the SSOT for the look (theme "Midnight",
+modelled on passinterview.app): tokens for both palettes, page anatomy, component recipes, do/don't and a pre-finish checklist.
 
-SCSS tokens: `src/styles/_variables.scss` · page chrome (hero band, cards, tables): `src/styles/_sections.scss`
-Global classes + Material overrides: `src/styles/_components.scss` · animations: `src/styles/_animations.scss`
+SCSS tokens: `src/styles/_variables.scss` · page chrome (page header, cards, tables): `src/styles/_sections.scss`
+Global classes + Material token mapping: `src/styles/_components.scss` · animations: `src/styles/_animations.scss`
+Light/dark switch: `src/app/core/services/theme.service.ts` (`<html data-theme>`, default dark)
 
 ### Core Rules (summary; the spec has the detail)
-- **Brand:** one blue, `--cyan` #0A65CC (old token name kept). Status colors only for status.
-- **Shell:** white top nav (no sidebar); every page starts with `.page-header`, which renders as the deep-blue hero band.
-- **Shapes:** buttons/chips are pills (`--radius-pill`), cards 12px, inputs 6px.
-- **Only gradient:** the hero band. No glows, blur, neon, rainbow icons.
-- **Font:** Inter. Labels in sentence case.
-- **Token-only rule:** never hardcode hex/rgb in component files; add a token to `_variables.scss` first.
+- **Dark by default, light via the nav toggle.** Every change must look right in both palettes.
+- **Tokens only:** never hardcode hex/rgb (and never `#fff`/`white` surfaces) in component files; new colors go into both palettes in `_variables.scss`.
+- **Accent:** one blue (`--accent-solid` fills, `--cyan` links/active). Status colors only for status; colored tags use `--chip-*` pairs.
+- **Fonts:** Space Grotesk headings, Be Vietnam Pro body, JetBrains Mono uppercase for small labels and table headers.
+- **Shapes:** buttons/inputs 8px, cards 12px, chips pill. Only gradient: the page backdrop.
 
 ## Project Structure
 
 - **Framework:** Angular 17+ (standalone components, lazy loading)
-- **UI Library:** Angular Material (overridden for the Horizon theme)
+- **UI Library:** Angular Material (mapped to the Midnight tokens)
 - **State:** services + observables (no NgRx)
 - **API:** `src/app/core/services/api.service.ts` — base URL from `environment.ts`
 - **Proxy:** `proxy.conf.json` routes `/api/*` → `localhost:8080/*` (fixes CORS in dev)

@@ -31,7 +31,7 @@
   color: var(--text-secondary);
   font-size: 14px;
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
 }
 
 .form-icon {
@@ -84,7 +84,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(10, 101, 204, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.14), var(--glow-subtle);
   }
 
   &.has-error {

@@ -157,7 +157,7 @@
       border-radius: var(--radius-lg);
       padding: 6px 8px;
       margin-bottom: 8px;
-      box-shadow: 0 0 0 1px rgba(10, 101, 204, 0.06);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.06);
     }
 
     .mat-mdc-tab-label-container {
@@ -198,7 +198,7 @@
       /* Active tab: cyan text + cyan-glow background */
       &.mdc-tab--active {
         background: var(--cyan-glow) !important;
-        border: 1px solid rgba(10, 101, 204, 0.18) !important;
+        border: 1px solid rgba(59, 130, 246, 0.18) !important;
         font-weight: 700 !important;
 
         .mdc-tab__text-label {
@@ -296,7 +296,7 @@
     font-weight: 600;
     color: var(--cyan);
     background: var(--cyan-glow);
-    border: 1px solid rgba(10, 101, 204, 0.2);
+    border: 1px solid rgba(59, 130, 246, 0.2);
     border-radius: var(--radius-xs);
     padding: 2px 8px;
     text-transform: uppercase;

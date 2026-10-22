@@ -4,7 +4,8 @@
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: var(--bg-void);
+  background: var(--page-backdrop);
+  background-color: var(--bg-void);
 }
 
 /* ---- Top navigation ---- */
@@ -12,6 +13,7 @@
   flex-shrink: 0;
   height: var(--nav-height);
   background: var(--nav-bg);
+  backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid var(--border);
   z-index: 50;
 }
@@ -23,7 +25,7 @@
   padding: 0 32px;
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 32px;
 }
 
 /* ---- Brand ---- */
@@ -36,10 +38,10 @@
 }
 
 .brand-icon {
-  width: 32px;
-  height: 32px;
-  background: var(--cyan);
-  color: var(--on-hero);
+  width: 30px;
+  height: 30px;
+  background: var(--accent-solid);
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 700;
   border-radius: var(--radius-md);
@@ -50,11 +52,13 @@
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--cyan);
+  color: var(--text-primary);
 }
+
+.brand-name-accent { color: var(--cyan); }
 
 /* ---- Nav links ---- */
 .nav-menu {
@@ -75,8 +79,8 @@
   white-space: nowrap;
   color: var(--nav-text);
   font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   transition: color 0.15s;
 
   &:hover { color: var(--nav-text-active); }
@@ -92,15 +96,40 @@
       bottom: -1px;
       height: 2px;
       border-radius: 2px 2px 0 0;
-      background: var(--cyan);
+      background: var(--nav-text-active);
     }
   }
 }
 
+/* ---- Icon button (theme toggle) ---- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--nav-text);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-bright);
+    color: var(--nav-text-active);
+  }
+
+  &:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+}
+
+.theme-toggle { margin-left: auto; }
+
 /* ---- User menu ---- */
 .user-menu-wrapper {
   position: relative;
-  margin-left: auto;
   flex-shrink: 0;
 }
 
@@ -108,27 +137,26 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 14px 0 6px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  height: 38px;
+  padding: 0 12px 0 4px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
   font-family: var(--font-body);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 
   &:hover, &.open {
     border-color: var(--border-accent);
-    background: var(--cyan-glow);
   }
 }
 
 .user-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--cyan-glow-strong);
-  color: var(--cyan);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-solid);
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -217,7 +245,7 @@
 
   &.danger {
     color: var(--danger);
-    &:hover { background: var(--warning-glow-subtle); }
+    &:hover { background: var(--danger-bg); }
   }
 }
 
@@ -229,9 +257,9 @@
 
 /* ---- Pending Badge ---- */
 .pending-badge {
-  background: var(--cyan);
+  background: var(--accent-solid);
   border-radius: var(--radius-pill);
-  color: var(--on-hero);
+  color: var(--on-accent);
   font-size: 11px;
   font-weight: 600;
   min-width: 18px;

@@ -26,8 +26,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  background: rgba(10, 101, 204, 0.05);
-  border: 1px solid rgba(10, 101, 204, 0.2);
+  background: rgba(59, 130, 246, 0.05);
+  border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: var(--radius-sm);
   color: var(--magenta);
   font-size: 0.85rem;
@@ -65,8 +65,8 @@
   border-radius: var(--radius-xs);
 
   &[data-status="PENDING"]  { color: var(--warning); background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.25); }
-  &[data-status="APPROVED"] { color: var(--cyan); background: rgba(10, 101, 204, 0.08); border: 1px solid var(--border-accent); }
-  &[data-status="REJECTED"] { color: var(--magenta); background: rgba(10, 101, 204, 0.08); border: 1px solid rgba(10, 101, 204, 0.25); }
+  &[data-status="APPROVED"] { color: var(--cyan); background: rgba(59, 130, 246, 0.08); border: 1px solid var(--border-accent); }
+  &[data-status="REJECTED"] { color: var(--magenta); background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); }
   &[data-status="ARCHIVED"] { color: var(--text-tertiary); background: var(--bg-elevated); border: 1px solid var(--border); }
 }
 
@@ -102,8 +102,8 @@
 }
 
 .btn-view     { @extend %btn-base; border: 1px solid var(--border-bright); color: var(--text-secondary); &:hover { border-color: var(--cyan); color: var(--cyan); } }
-.btn-edit     { @extend %btn-base; border: 1px solid var(--cyan); color: var(--cyan); &:hover { background: rgba(10, 101, 204, 0.08); } }
-.btn-resubmit { @extend %btn-base; border: 1px solid var(--magenta); color: var(--magenta); &:hover:not(:disabled) { background: rgba(10, 101, 204, 0.08); } }
+.btn-edit     { @extend %btn-base; border: 1px solid var(--cyan); color: var(--cyan); &:hover { background: rgba(59, 130, 246, 0.08); } }
+.btn-resubmit { @extend %btn-base; border: 1px solid var(--magenta); color: var(--magenta); &:hover:not(:disabled) { background: rgba(59, 130, 246, 0.08); } }
 .btn-withdraw { @extend %btn-base; border: 1px solid var(--danger); color: var(--danger); &:hover:not(:disabled) { background: rgba(220, 38, 38, 0.08); } }
 
 .pagination {

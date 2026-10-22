@@ -1,121 +1,128 @@
-# IntelliHire Design System — "Horizon"
+# IntelliHire Design System — "Midnight"
 
 **Status:** current theme, SSOT for every screen. Read this file before writing or restyling any UI.
-**Reference product:** [x-interview.com](https://x-interview.com/) (job + AI interview platform). Match its feel, not its pixels.
+**Reference product:** [passinterview.app](https://passinterview.app/vi) (IT interview practice platform). Match its feel, not its pixels.
 **Last updated:** 2026-10-22
 
-Horizon replaced "Ledger" (green, Stripe-style) and the older "Neon Cyberpunk" theme. Token names from those themes
-(`--cyan`, `--magenta`, `--glow-*`) are kept so old components still compile; their **values** are Horizon values.
+Midnight replaced "Horizon" (light, x-interview style), "Ledger" and the original "Neon Cyberpunk".
+Token names from those themes (`--cyan`, `--magenta`, `--glow-*`) are kept so old components compile; their **values** are Midnight values.
 
 ---
 
 ## 1. The look in one paragraph
 
-A clean job-platform UI: white top navigation, a **deep-blue hero band** at the top of every page, white cards
-on a very light cool-gray page, one blue brand color, **pill-shaped buttons**, Inter type. Calm and trustworthy,
-nothing decorative competing with content. If a screen would not look at home next to x-interview.com, it is off-style.
+A developer-tool feel: **dark by default**, a navy glow at the top of the page fading to near-black with faint stars,
+translucent zinc cards with thin borders, one blue accent, big **Space Grotesk** headings, **Be Vietnam Pro** body text,
+and small **JetBrains Mono uppercase** labels ("QUESTION TEXT", table headers). A sun/moon button in the top nav switches
+to a light palette that keeps the same structure. If a screen would not look at home next to passinterview.app, it is off-style.
 
 ## 2. Hard rules (an AI must follow all of them)
 
 1. **Tokens only.** Never write a hex/rgb value in a component file. Use the CSS variables in `src/styles/_variables.scss`.
-   Need a new color? Add a token there first, then document it in §3.
-2. **One brand color.** `--cyan` (#0A65CC) is the only accent: primary buttons, links, active nav, focus rings, selected state.
-   Status colors (`--success`, `--warning`, `--danger`, `--info`) are for status only.
-3. **One gradient.** Only the hero band (`--hero-gradient` + `--hero-motif`) may use a gradient. No gradients on buttons,
-   cards, text, backgrounds. No glows, blurred blobs, glassmorphism, neon.
-4. **Every page starts with a `.page-header`.** It renders as the hero band automatically (see §5). Do not restyle it per page.
-5. **Actions are pills.** `.btn-primary`, `.btn-ghost`, `.btn-danger`, chips, search bars use `--radius-pill`.
-   Cards use `--radius-lg` (12px); the hero band uses `--radius-xl` (16px); inputs use `--radius-sm` (6px).
-6. **Labels in sentence case.** "Question type", not "QUESTION TYPE". No letter-spaced uppercase in new code.
-   (Some existing components still use uppercase labels; do not copy them, convert them when you touch that file.)
-7. **Inter everywhere.** `--font-display` / `--font-body`. `--font-mono` only for real code snippets.
-8. **No AI-template tells:** no emoji icons, no rainbow icon tiles, no slogan-only heroes, no three-feature-card grids,
-   no "✨ AI-powered" decoration. Icons are 1.5px-stroke line icons in `currentColor`.
+   This is what makes light/dark work: tokens switch on `<html data-theme>`, hardcoded colors do not.
+   Need a new color? Add it to **both** palettes in `_variables.scss`, then document it in §3.
+2. **Both palettes, every time.** Check each change in dark *and* light (toggle in the top nav). Never use `#FFFFFF`/`white`
+   as a surface color; use `--bg-card` / `--bg-surface`. White is allowed only as text on a solid accent (`--on-accent`).
+3. **One accent.** Blue: `--accent-solid` for filled buttons, `--cyan` for links, active states and focus.
+   Status colors (`--success`, `--warning`, `--danger`, `--info`) only for status. Colored tags use the `--chip-*` pairs.
+4. **The page backdrop is the only gradient.** `--page-backdrop` (navy glow + stars) sits behind the app shell.
+   No gradients on buttons, cards or text; no neon glows, no blurred color blobs.
+5. **Three fonts, three jobs.** `--font-display` (Space Grotesk) for headings; `--font-body` (Be Vietnam Pro) for everything
+   you read; `--font-mono` (JetBrains Mono) for small uppercase labels, table headers, counts and code.
+6. **Shapes:** buttons and inputs `--radius-md` (8px); cards `--radius-lg` (12px); dialogs `--radius-xl` (16px);
+   chips, badges and eyebrow tags `--radius-pill`.
+7. **Every page starts with `.page-header`** (title, optional subtitle, actions). It is styled globally; do not restyle it per page.
+8. **No AI-template tells:** no emoji icons, no rainbow icon tiles, no "✨ AI" decoration. Icons are 1.5-1.75px-stroke
+   line icons in `currentColor`.
 
 ## 3. Tokens (`src/styles/_variables.scss`)
 
+Values are **dark / light**. Dark is the default (`:root` and `[data-theme="dark"]`); light is `[data-theme="light"]`.
+
 ### Surfaces
-| Token | Value | Use |
-|---|---|---|
-| `--bg-void` / `--bg-primary` | `#F6F7F9` | Page background |
-| `--bg-card` / `--bg-surface` / `--bg-elevated` | `#FFFFFF` | Cards, nav, menus, dialogs, inputs |
-| `--bg-card-hover` | `#F9FAFB` | Subtle hover on neutral rows |
-| `--bg-muted` | `#F1F2F4` | Table headers, neutral chips, disabled fills |
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--page-backdrop` | navy glow → `#09090B` + stars | faint blue glow → `#F9FAFB` | Behind the app shell / body |
+| `--bg-void` / `--bg-primary` | `#09090B` | `#F9FAFB` | Page base color |
+| `--bg-card` | `rgba(24,24,27,.92)` | `#FFFFFF` | Cards, panels |
+| `--bg-surface` / `--bg-elevated` | `#18181B` | `#FFFFFF` | Inputs, menus, dialogs, auth form side |
+| `--bg-card-hover` | `#1F1F23` | `#F2F4F5` | Row/card hover, table header |
+| `--bg-muted` | `#27272A` | `#F2F4F5` | Secondary button fill, user chip |
+| `--nav-bg` | `rgba(9,9,11,.72)` + blur | `rgba(255,255,255,.82)` + blur | Top nav |
 
-### Brand
-| Token | Value | Use |
-|---|---|---|
-| `--cyan` (alias `--accent`) | `#0A65CC` | Primary color |
-| `--cyan-dim` | `#0851A3` | Primary hover |
-| `--magenta` | `#063D7A` | Primary pressed / dark brand text |
-| `--cyan-glow` | `#E7F0FA` | Brand-tinted surface: selected row, soft chip, ghost hover, avatar bg |
-| `--cyan-glow-strong` | `#CEE0F5` | Stronger tint: text selection, avatar fill, spinner track |
-| `--brand-bright` | `#6CA3E0` | Brand on dark/blue surfaces only |
-| `--border-accent` | 32% blue | Hover/selected border |
+### Accent
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--accent-solid` / `-hover` | `#2563EB` / `#1D4ED8` | same | Filled buttons, brand mark, avatar |
+| `--cyan` (alias `--accent`) | `#3B82F6` | `#2563EB` | Links, icons, active state, focus |
+| `--cyan-dim` | `#60A5FA` | `#1D4ED8` | Link hover |
+| `--cyan-glow` / `-strong` | `#1E3A5F` / `#23497A` | `#DBEAFE` / `#BFDBFE` | Accent-tinted surfaces |
+| `--brand-bright` | `#93C5FD` | `#1E40AF` | Accent text on accent tints |
+| `--on-accent` | `#FFFFFF` | same | Text on solid accent |
 
-### Hero band
+### Text and borders
+| Token | Dark | Light |
+|---|---|---|
+| `--text-primary` | `#FAFAFA` | `#00060C` |
+| `--text-secondary` | `#D4D4D8` | `#38414A` |
+| `--text-tertiary` | `#A1A1AA` | `#606E7A` |
+| `--text-muted` | `#71717A` | `#8A95A0` |
+| `--border` / `--border-subtle` / `--border-bright` | `#27272A` / `#1F1F23` / `#3F3F46` | `#DADEE2` / `#ECEEF0` / `#B2BBC2` |
+
+### Status and chips
+| Token | Dark | Light |
+|---|---|---|
+| `--success` / `--warning` / `--danger` / `--info` | `#34D399` / `#E9C551` / `#F87171` / `#93C5FD` | `#047857` / `#B45309` / `#BE123C` / `#1D4ED8` |
+| `--danger-bg` / `--warning-bg` | `#482026` / `#4B2008` | `#FEDBDD` / `#FEF6DC` |
+| `--chip-{blue,green,amber,rose,purple}-bg` + `-ink` | dark tint + light ink | pastel tint + dark ink |
+
+Use chips as pairs: `background: var(--chip-green-bg); color: var(--chip-green-ink);` (e.g. difficulty "Cơ bản" green,
+"Trung cấp" amber, "Nâng cao" rose).
+
+### Depth, radius, layout
 | Token | Value |
 |---|---|
-| `--hero-start` → `--hero-end` | `#053781` → `#0966D0` |
-| `--hero-gradient` | `linear-gradient(115deg, start 24%, end)` |
-| `--hero-motif` | Two translucent white diagonal stripes on the right |
-| `--on-hero` / `--on-hero-muted` | `#FFFFFF` / 84% white |
-
-Always layer them as `background: var(--hero-motif), var(--hero-gradient);`.
-
-### Text
-| Token | Value | Use |
-|---|---|---|
-| `--text-primary` | `#18191C` | Headings, body |
-| `--text-secondary` | `#5E6670` | Supporting text, nav links, table headers |
-| `--text-tertiary` | `#767F8C` | Meta, timestamps |
-| `--text-muted` | `#9199A3` | Placeholders, empty-state icons |
-
-### Borders, status, depth, radius
-| Token | Value |
-|---|---|
-| `--border` / `--border-subtle` / `--border-bright` | `#E4E5E8` / `#F1F2F4` / `#C8CCD1` |
-| `--success` / `--warning` / `--danger` / `--info` | `#15803D` / `#C2410C` / `#D92D20` / `#0A65CC` |
-| `--shadow-card` | Hairline, resting cards |
-| `--shadow-hover` | Soft lift for hovered cards |
-| `--shadow-elevated` | Menus, dialogs, popovers |
-| `--glow-cyan` | 3px blue focus ring (name is historical; it is a focus ring, not a glow) |
+| `--shadow-card` | none (dark) / hairline (light) |
+| `--shadow-hover` | deep soft drop, `0 30px 60px -24px` |
+| `--shadow-elevated` | menus and dialogs (includes a 1px border ring) |
+| `--glow-cyan` | 3px blue focus ring (historical name; it is a focus ring) |
 | `--radius-xs/sm/md/lg/xl/pill` | 4 / 6 / 8 / 12 / 16 / 9999px |
-| `--nav-height` / `--content-max` | 68px / 1200px |
+| `--nav-height` / `--content-max` | 60px / 1200px |
 
 ## 4. Typography
 
-| Role | Size / weight | Color |
+| Role | Font / size / weight | Color |
 |---|---|---|
-| Hero title (`.page-header h1`) | 26px / 700, -0.02em | `--on-hero` |
-| Hero subtitle (`.page-subtitle`) | 15px / 400 | `--on-hero-muted` |
-| Section / card title | 16-18px / 600 | `--text-primary` |
-| Body | 14px / 400, line-height 1.55 | `--text-primary` |
-| Field label | 13px / 500, sentence case | `--text-primary` |
-| Meta / helper | 12-13px / 400 | `--text-tertiary` |
-| Nav link | 15px / 500 | `--text-secondary`, active `--cyan` |
+| Page title (`.page-header h1`) | Space Grotesk 32px / 700, -0.025em (26px on mobile) | `--text-primary` |
+| Page subtitle (`.page-subtitle`) | Be Vietnam Pro 15px / 400 | `--text-tertiary` |
+| Card / section title (h2, h3) | Space Grotesk 18-20px / 600-700 | `--text-primary` |
+| Body | Be Vietnam Pro 14px / 400, line-height 1.55 | `--text-primary` / `--text-secondary` |
+| Eyebrow, field label, table header | JetBrains Mono 11px / 600, UPPERCASE, 0.06em (`@include mono-label`) | `--text-tertiary` |
+| Count / number badge | JetBrains Mono 600 | chip ink |
+| Nav link | Be Vietnam Pro 14px / 600 | `--nav-text`, active `--nav-text-active` + 2px underline |
 
 ## 5. Layout and page anatomy
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ [IH] IntelliHire   Resumes  Questions  Interviews …   (S son ⌄)│  white top nav, 68px, bottom hairline
-├──────────────────────────────────────────────────────────────┤
-│  ╭────────────────────────────────────────────────────────╮  │
-│  │ Page Title  [12]                        (Ghost) (Primary)│  │  .page-header = hero band
-│  │ One-line subtitle                         ╱╱  ╱╱        │  │
-│  ╰────────────────────────────────────────────────────────╯  │
-│  ╭────────────── white card, 12px radius ─────────────────╮  │
-│  │ content: table / form / list                            │  │
-│  ╰─────────────────────────────────────────────────────────╯  │
-└──────────────────────────────────────────────────────────────┘
-          content column centred, max-width 1200px
+┌──────────────────────────────────────────────────────────────────┐
+│ [IH] IntelliHire  Resumes  Questions  Interviews  Reports   ☀  [S son ⌄] │ translucent nav, blur, 60px
+│ ░ navy glow + stars ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+│                                                                    │
+│   Page Title  [12]                                (Ghost) (Primary)│ .page-header: big heading on the backdrop
+│   One-line subtitle                                                │
+│   ──────────────────────────────────────────────────────────────── │ 1px divider
+│   ╭─────────── zinc card, 12px radius, thin border ────────────╮   │
+│   │ QUESTION TEXT            (mono eyebrow)                    │   │
+│   │ content: table / form / list                               │   │
+│   ╰────────────────────────────────────────────────────────────╯   │
+└──────────────────────────────────────────────────────────────────┘
+               content column centred, max-width 1200px
 ```
 
-- **Shell:** `src/app/layouts/main-layout`. Top nav: brand left, links in the middle (active = blue text + 2px blue underline),
-  user pill on the right opening a dropdown (Profile, Security, Logout). No sidebar.
-- **Page wrapper:** `<div class="page-container">` (max 1200px, 32px padding).
-- **Hero band:** the page's first block. Markup every page already uses:
+- **Shell:** `src/app/layouts/main-layout`. Nav: brand mark + two-tone wordmark ("Intelli" ink, "Hire" accent) left,
+  links middle, theme toggle and user chip right (dropdown: Profile, Security, Logout). No sidebar.
+- **Page wrapper:** `<div class="page-container">` (max 1200px).
+- **Page header markup** every page uses:
 
 ```html
 <div class="page-header">
@@ -133,58 +140,66 @@ Always layer them as `background: var(--hero-motif), var(--hero-gradient);`.
 </div>
 ```
 
-  Inside the band (rules in `src/styles/_sections.scss`), `.btn-primary` turns **white with blue text**,
-  `.btn-ghost` turns **transparent with a white outline**, `.count-badge` turns translucent white. A `.back-btn`
-  goes **above** the band, not inside it.
-- **Auth pages:** `src/app/layouts/auth-layout`, left half is the hero band with the product pitch, right half a white form column.
+  A `.back-btn` goes **above** `.page-header`.
+- **Auth pages:** `src/app/layouts/auth-layout`. Left half is always the night backdrop with stars (both palettes);
+  right half is the form on `--bg-surface`.
 
-## 6. Components (global classes in `src/styles/_components.scss`)
+## 6. Light / dark mechanics
+
+- The palette is `<html data-theme="dark|light">`. Default `dark` (set in `src/index.html`).
+- `src/app/core/services/theme.service.ts` (`ThemeService.toggle()/set()/current`) switches it and saves to
+  `localStorage['ih-theme']`. An inline script in `src/index.html` re-applies the saved choice before first paint.
+- Angular Material colors are mapped to our tokens at the top of `src/styles/_components.scss` (`:root` block), so
+  Material widgets follow the palette. Adding a new Material widget? Map its `--mat-*` / `--mdc-*` color tokens there.
+
+## 7. Components (global classes in `src/styles/_components.scss`)
 
 | Class | Look |
 |---|---|
-| `.btn-primary` | Blue pill, 40px tall, white text, hover `--cyan-dim`, focus `--glow-cyan` |
-| `.btn-ghost` | White pill, blue text, gray hairline; hover blue tint + blue border |
-| `.btn-danger` | White pill, red text, red hairline |
-| `.back-btn` | Text button with chevron, gray; hover muted fill |
-| `.card` | White, 1px `--border`, 12px radius; hover: blue border + `--shadow-hover` |
-| `.count-badge` | Pill, `--cyan-glow` bg, blue text |
-| `.status-badge` | Pill, status color text on a tint of the same color |
-| `.field-input` / `mat-form-field` | White, 1px border, 6px radius, focus: blue border (`.field-input` also gets the focus ring) |
-| Tables | Header row `--bg-muted`, 12.5px/600 `--text-secondary`, hairline rows, row hover `--cyan-glow` |
-| Empty state | Line icon in `--text-muted`, one sentence, one `.btn-primary` |
-| `app-loading-spinner` | White 72% overlay, single blue ring, "Loading..." in `--text-secondary` |
-| Dialogs / menus | White, 12-16px radius, `--shadow-elevated` |
+| `.btn-primary` | Solid `--accent-solid`, white text, 8px radius, 40px tall, 600 weight; focus ring `--glow-cyan` |
+| `.btn-ghost` | `--bg-muted` fill, `--border-bright` border, `--text-primary` text |
+| `.btn-danger` | Transparent, `--danger` text and border; hover `--danger-bg` |
+| `.back-btn` | Text button with chevron, muted; hover muted fill |
+| `.card` | `--bg-card`, 1px `--border`, 12px radius; hover `--border-bright` + `--shadow-hover` |
+| `.count-badge` | Pill, `--chip-blue-*`, mono numbers |
+| `.status-badge` / tags | Pill, `--chip-*` pair matching the meaning |
+| `.field-input` / `mat-form-field` | `--bg-surface`, 1px border, 8px radius; focus blue border |
+| Tables | Header `--bg-card-hover`, mono uppercase 11px `--text-tertiary`; hairline rows; hover `--bg-card-hover` |
+| Empty state | Line icon `--text-muted`, one sentence, one `.btn-primary` |
+| `app-loading-spinner` | Page-colored 72% overlay, single blue ring, "Loading..." `--text-secondary` |
+| Dialogs / menus | `--bg-elevated`, 12-16px radius, `--shadow-elevated` |
 
-## 7. Do / Don't
+## 8. Do / Don't
 
 | Do | Don't |
 |---|---|
-| Put the page title in `.page-header` and let it become the hero | Add a second big title inside the content |
-| One primary action per view, as `.btn-primary` | Two blue buttons side by side |
-| Tint with `--cyan-glow` for selection/soft emphasis | Invent new pastel colors per component |
-| Use status tokens for status badges only | Color a button green because it means "go" |
-| Keep cards white with a hairline border | Shadows on resting cards, colored card backgrounds |
-| Sentence-case labels | `UPPERCASE` + letter-spacing labels |
+| `background: var(--bg-card)` | `background: #fff` / `white` / `rgba(255,255,255,.9)` |
+| Mono uppercase for small labels and table headers | Mono for paragraphs or buttons |
+| Space Grotesk for headings only | Space Grotesk for body text |
+| One primary action per view | Two filled blue buttons side by side |
+| `--chip-*` pairs for colored tags | Inventing per-component pastel colors |
+| Test in dark and light | Ship after checking one palette |
 
-## 8. Checklist before you finish a UI change
+## 9. Checklist before you finish a UI change
 
 - [ ] No hex/rgb literals added to component files (`grep -nE "#[0-9a-fA-F]{3,6}|rgba?\(" <your files>`).
-- [ ] Page starts with `.page-header`; actions inside it use the shared button classes.
-- [ ] Buttons are pills; cards 12px; inputs 6px.
-- [ ] Only `--cyan` as accent; status colors only for status.
-- [ ] No gradient outside the hero band; no glows or blur.
-- [ ] Labels in sentence case.
-- [ ] Checked at 1440px and ~390px wide (nav scrolls horizontally, hero wraps actions below the title).
+- [ ] Looks right in **dark and light** (toggle in the nav).
+- [ ] Page starts with `.page-header`; actions use the shared button classes.
+- [ ] Headings Space Grotesk, body Be Vietnam Pro, small labels mono uppercase.
+- [ ] Buttons/inputs 8px, cards 12px, chips pill.
+- [ ] Only blue as accent; status colors only for status.
+- [ ] Checked at 1440px and ~390px wide.
 - [ ] `npx ng build --configuration development` passes.
 
-## 9. Files
+## 10. Files
 
 | File | Holds |
 |---|---|
-| `src/styles/_variables.scss` | All tokens (`:root`) |
-| `src/styles/_components.scss` | Global classes + Angular Material overrides |
-| `src/styles/_sections.scss` | Page chrome: hero band, cards, tables inside the shell |
-| `src/styles/_mixins.scss` | SCSS mixins (legacy names kept) |
+| `src/styles/_variables.scss` | All tokens: shared, dark palette, light palette |
+| `src/styles/_components.scss` | Material token mapping, global classes, Material overrides |
+| `src/styles/_sections.scss` | Page chrome: page header, cards, tables inside the shell |
+| `src/styles/_mixins.scss` | SCSS mixins (`mono-label` = the eyebrow label style) |
 | `src/styles/_animations.scss` | `@keyframes` (add new ones here, never inline) |
-| `src/app/layouts/main-layout` | Top nav shell |
-| `src/app/layouts/auth-layout` | Split hero/form auth shell |
+| `src/app/core/services/theme.service.ts` | Light/dark switch + persistence |
+| `src/app/layouts/main-layout` | Top nav shell with theme toggle |
+| `src/app/layouts/auth-layout` | Split night-panel/form auth shell |

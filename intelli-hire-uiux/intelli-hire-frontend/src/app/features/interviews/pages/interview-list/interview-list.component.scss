@@ -62,7 +62,7 @@
   }
 
   td {
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border);

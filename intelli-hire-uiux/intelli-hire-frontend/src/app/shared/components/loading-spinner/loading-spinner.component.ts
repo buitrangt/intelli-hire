@@ -20,7 +20,7 @@ import { CommonModule } from '@angular/common';
     .loader-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255, 255, 255, 0.72);
+      background: color-mix(in srgb, var(--bg-void) 72%, transparent);
       display: flex;
       flex-direction: column;
       align-items: center;

@@ -2,6 +2,38 @@
    IntelliHire — Global Components
    ========================================= */
 
+/* ---- Angular Material system tokens → our palette ----
+   The prebuilt indigo-pink theme sets these on `html`; `:root` outranks it, so
+   paginators, expansion panels and snackbars follow light/dark automatically. */
+:root {
+  --mat-paginator-container-background-color: transparent;
+  --mat-paginator-container-text-color: var(--text-secondary);
+  --mat-paginator-enabled-icon-color: var(--text-secondary);
+  --mat-paginator-disabled-icon-color: var(--text-muted);
+
+  --mat-expansion-container-background-color: var(--bg-card);
+  --mat-expansion-container-text-color: var(--text-primary);
+  --mat-expansion-header-text-color: var(--text-primary);
+  --mat-expansion-header-description-color: var(--text-tertiary);
+  --mat-expansion-header-indicator-color: var(--text-tertiary);
+  --mat-expansion-header-hover-state-layer-color: var(--bg-card-hover);
+  --mat-expansion-actions-divider-color: var(--border);
+
+  --mdc-snackbar-container-color: var(--bg-elevated);
+  --mdc-snackbar-supporting-text-color: var(--text-primary);
+  --mat-snack-bar-button-color: var(--cyan);
+
+  --mat-select-enabled-trigger-text-color: var(--text-primary);
+  --mat-select-placeholder-text-color: var(--text-muted);
+  --mat-select-enabled-arrow-color: var(--text-tertiary);
+  --mat-option-label-text-color: var(--text-secondary);
+  --mdc-outlined-text-field-input-text-color: var(--text-primary);
+  --mdc-outlined-text-field-label-text-color: var(--text-tertiary);
+  --mat-datepicker-calendar-container-background-color: var(--bg-elevated);
+  --mat-datepicker-calendar-date-text-color: var(--text-primary);
+  --mat-autocomplete-background-color: var(--bg-elevated);
+}
+
 /* ---- Skeleton Loading ---- */
 .skeleton {
   background: linear-gradient(
@@ -51,15 +83,15 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--cyan);
-  color: #FFFFFF;
+  background: var(--accent-solid);
+  color: var(--on-accent);
   font-family: var(--font-body);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0 20px;
   height: 40px;
-  border: 1px solid var(--cyan);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-solid);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   box-shadow: none;
@@ -67,8 +99,8 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   position: relative;
 
   &:hover:not(:disabled) {
-    background: var(--cyan-dim);
-    border-color: var(--cyan-dim);
+    background: var(--accent-solid-hover);
+    border-color: var(--accent-solid-hover);
   }
 
   &:focus-visible {
@@ -87,22 +119,22 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--bg-card);
-  color: var(--cyan);
+  background: var(--bg-muted);
+  color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0 18px;
   height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-md);
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   transition: background 0.15s, border-color 0.15s;
 
   &:hover {
-    background: var(--cyan-glow);
-    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+    border-color: var(--text-muted);
   }
 }
 
@@ -111,20 +143,20 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--bg-card);
+  background: transparent;
   color: var(--danger);
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 500;
   padding: 0 18px;
   height: 40px;
-  border: 1px solid rgba(217, 45, 32, 0.35);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 
   &:hover:not(:disabled) {
-    background: rgba(220, 38, 38, 0.06);
+    background: var(--danger-bg);
     border-color: var(--danger);
   }
 
@@ -283,7 +315,7 @@ mat-form-field {
 /* ---- Angular Material Global Overrides ---- */
 
 .error-snackbar {
-  --mdc-snackbar-container-color: #FEF2F2;
+  --mdc-snackbar-container-color: var(--danger-bg);
   --mdc-snackbar-supporting-text-color: var(--danger);
   border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: var(--radius-md) !important;
@@ -364,7 +396,7 @@ mat-form-field {
     margin: 2px 0;
 
     &:hover, &.mat-mdc-option-active {
-      background: rgba(10, 101, 204, 0.07) !important;
+      background: rgba(59, 130, 246, 0.07) !important;
       color: var(--text-primary) !important;
     }
 
@@ -598,7 +630,7 @@ mat-form-field {
   height: 42px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 13px;

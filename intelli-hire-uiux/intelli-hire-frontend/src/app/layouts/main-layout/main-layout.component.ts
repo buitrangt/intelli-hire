@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -20,6 +21,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   constructor(
     public auth: AuthService,
+    public theme: ThemeService,
     private adminQuestionService: AdminQuestionService,
     private router: Router
   ) {}

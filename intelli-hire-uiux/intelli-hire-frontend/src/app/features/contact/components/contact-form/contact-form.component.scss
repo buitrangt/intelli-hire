@@ -115,7 +115,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(10, 101, 204, 0.15), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.15), var(--glow-subtle);
   }
 
   &.has-error {
@@ -240,7 +240,7 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: rgba(10, 101, 204, 0.10);
+    background: rgba(59, 130, 246, 0.10);
     box-shadow: var(--shadow-card);
     transform: translateY(-1px);
   }

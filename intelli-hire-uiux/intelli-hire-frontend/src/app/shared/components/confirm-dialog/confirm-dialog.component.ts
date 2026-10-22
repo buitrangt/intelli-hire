@@ -15,7 +15,7 @@ export interface ConfirmDialogData {
   styles: [`
     .dialog-wrapper {
       background: var(--bg-elevated);
-      border-radius: 16px;
+      border-radius: var(--radius-xl);
       padding: 28px;
       min-width: 380px;
       max-width: 480px;
@@ -33,13 +33,13 @@ export interface ConfirmDialogData {
     .dialog-icon {
       width: 42px;
       height: 42px;
-      border-radius: 10px;
-      background: rgba(255, 170, 0, 0.1);
-      border: 1px solid rgba(255, 170, 0, 0.25);
+      border-radius: var(--radius-md);
+      background: var(--warning-glow);
+      border: 1px solid var(--warning-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #FFAA00;
+      color: var(--warning);
       flex-shrink: 0;
     }
 
@@ -57,7 +57,7 @@ export interface ConfirmDialogData {
     }
 
     .dialog-message {
-      font-family: 'DM Sans', sans-serif;
+      font-family: var(--font-body);
       font-size: 14px;
       color: var(--text-secondary);
       margin: 0;
@@ -73,39 +73,36 @@ export interface ConfirmDialogData {
 
     .btn-cancel {
       padding: 9px 20px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-family: 'DM Sans', sans-serif;
+      border-radius: var(--radius-md);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      font-family: var(--font-body);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.08);
-        color: var(--text-primary);
-        border-color: rgba(255, 255, 255, 0.12);
+        background: var(--bg-card-hover);
+        border-color: var(--text-muted);
       }
     }
 
     .btn-confirm {
       padding: 9px 20px;
-      border-radius: 9px;
-      background: rgba(255, 23, 68, 0.15);
-      border: 1px solid rgba(255, 23, 68, 0.35);
-      color: #FF3D71;
-      font-family: 'DM Sans', sans-serif;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-family: var(--font-body);
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
 
       &:hover {
-        background: rgba(255, 23, 68, 0.25);
-        border-color: rgba(255, 23, 68, 0.5);
-        box-shadow: 0 0 16px rgba(255, 23, 68, 0.2);
+        filter: brightness(1.12);
       }
     }
   `]

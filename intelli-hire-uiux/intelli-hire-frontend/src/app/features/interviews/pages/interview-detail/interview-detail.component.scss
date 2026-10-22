@@ -63,7 +63,7 @@
 .meta-text {
   font-size: 13px;
   color: var(--text-secondary);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
 }
 
 .meta-sep {
@@ -196,7 +196,7 @@
     line-height: 1.7;
     white-space: pre-wrap;
     margin: 0;
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-body);
   }
 }
 
