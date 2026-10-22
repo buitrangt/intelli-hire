@@ -20,13 +20,12 @@ import { CommonModule } from '@angular/common';
     .loader-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 10, 15, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.72);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 14px;
       z-index: 9999;
       animation: fadeIn 0.2s ease;
     }
@@ -38,75 +37,35 @@ import { CommonModule } from '@angular/common';
 
     .loader-core {
       position: relative;
-      width: 64px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 40px;
+      height: 40px;
     }
 
     .ring {
       position: absolute;
       border-radius: 50%;
-      border: 1.5px solid transparent;
     }
 
     .ring-outer {
       inset: 0;
+      border: 3px solid var(--cyan-glow-strong);
       border-top-color: var(--cyan);
-      border-right-color: var(--cyan-glow);
-      animation: rotate 1.2s linear infinite;
+      animation: rotate 0.8s linear infinite;
     }
 
-    .ring-middle {
-      inset: 8px;
-      border-top-color: transparent;
-      border-right-color: rgba(0, 245, 255, 0.6);
-      border-bottom-color: rgba(0, 245, 255, 0.15);
-      animation: rotate 0.9s linear infinite reverse;
-    }
-
-    .ring-inner {
-      inset: 18px;
-      border-top-color: rgba(0, 245, 255, 0.4);
-      border-bottom-color: rgba(0, 245, 255, 0.4);
-      animation: rotate 1.6s linear infinite;
-    }
-
-    .loader-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan), 0 0 24px var(--cyan-glow);
-      animation: pulse-dot 1.2s ease-in-out infinite;
-      position: relative;
-      z-index: 1;
-    }
+    /* Extra rings and dot are leftovers from the neon theme; markup kept, hidden */
+    .ring-middle, .ring-inner, .loader-dot { display: none; }
 
     .loader-label {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--cyan-glow);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      animation: blink-label 1.5s ease-in-out infinite;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
 
     @keyframes rotate {
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
-    }
-
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan-glow); }
-      50%       { opacity: 0.5; box-shadow: 0 0 4px var(--cyan); }
-    }
-
-    @keyframes blink-label {
-      0%, 100% { opacity: 0.6; }
-      50%       { opacity: 0.3; }
     }
   `]
 })

@@ -2,26 +2,24 @@
 
 ## Design System
 
-Full spec: `src/design-system.md`
-SCSS tokens: `src/styles/_variables.scss`
-Animations: `src/styles/_animations.scss`
-Mixins: `src/styles/_mixins.scss`
+**Read `src/design-system.md` before any UI work.** It is the SSOT for the look (theme "Horizon",
+modelled on x-interview.com): tokens, page anatomy, component recipes, do/don't and a pre-finish checklist.
 
-### Core Rules
-- **Theme:** "Ledger", product-grade in the style of Stripe/Attio. Replaced the old Neon Cyberpunk theme.
-- **Brand:** `--cyan` is the deep forest green (#166534), `--magenta` its pressed shade. Names kept for compatibility.
-- **Surfaces:** warm stone neutrals (`--bg-void` #FAFAF9, cards #FFFFFF, borders #E7E5E4). Sidebar `--sidebar-bg` #1C1917.
-- **Color = meaning:** brand green for primary actions and active state; success/warning/danger/info for status only. No decorative tints.
-- **Avoid AI-generated tells:** no gradients, blurred color blobs, glows, glassmorphism, rainbow icon tiles, slogan heroes or feature-card grids.
-- **Depth:** borders over shadows; shadows only on floating layers (menus, dialogs). Radius 3-10px.
-- **Font:** Be Vietnam Pro (`--font-display`, `--font-body`); `--font-mono` only for real code.
-- **Page chrome:** shared header/card/table rules live in `src/styles/_sections.scss`.
-- **Token-only rule:** never hardcode hex values in component files; use the CSS custom properties from `_variables.scss`.
+SCSS tokens: `src/styles/_variables.scss` · page chrome (hero band, cards, tables): `src/styles/_sections.scss`
+Global classes + Material overrides: `src/styles/_components.scss` · animations: `src/styles/_animations.scss`
+
+### Core Rules (summary; the spec has the detail)
+- **Brand:** one blue, `--cyan` #0A65CC (old token name kept). Status colors only for status.
+- **Shell:** white top nav (no sidebar); every page starts with `.page-header`, which renders as the deep-blue hero band.
+- **Shapes:** buttons/chips are pills (`--radius-pill`), cards 12px, inputs 6px.
+- **Only gradient:** the hero band. No glows, blur, neon, rainbow icons.
+- **Font:** Inter. Labels in sentence case.
+- **Token-only rule:** never hardcode hex/rgb in component files; add a token to `_variables.scss` first.
 
 ## Project Structure
 
 - **Framework:** Angular 17+ (standalone components, lazy loading)
-- **UI Library:** Angular Material (overridden for the light minimal theme)
+- **UI Library:** Angular Material (overridden for the Horizon theme)
 - **State:** services + observables (no NgRx)
 - **API:** `src/app/core/services/api.service.ts` — base URL from `environment.ts`
 - **Proxy:** `proxy.conf.json` routes `/api/*` → `localhost:8080/*` (fixes CORS in dev)

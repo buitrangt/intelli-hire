@@ -25,13 +25,13 @@
   position: relative;
 }
 
-/* Mono label style (JetBrains Mono uppercase label) */
+/* Field / section label (name kept from the neon theme): sentence case, no tracking */
 @mixin mono-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* Terminal cursor effect */

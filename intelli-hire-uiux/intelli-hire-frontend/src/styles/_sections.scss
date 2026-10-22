@@ -1,46 +1,129 @@
 /* =========================================
    IntelliHire — Page chrome inside the app shell
    Selectors start at .app-shell so they outrank component-scoped styles.
-   Product-grade rules: borders over shadows, tight radius, color only for meaning.
+   Horizon rules: every .page-header is the deep-blue hero band (the only
+   gradient in the app); content below sits on white cards with 12px radius.
    ========================================= */
 
 .app-shell .main-content {
   .page-container {
     animation: none;
     padding-top: 28px;
+    max-width: var(--content-max);
   }
 
+  /* ---- Hero band ---- */
   .page-header {
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
+    position: relative;
+    margin-bottom: 24px;
+    padding: 28px 32px;
+    min-height: 116px;
+    border: none;
+    border-radius: var(--radius-xl);
+    background: var(--hero-motif), var(--hero-gradient);
+    color: var(--on-hero);
+    overflow: hidden;
+
+    @media (max-width: 760px) {
+      padding: 22px 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-title > svg { color: var(--on-hero); }
   }
 
-  .page-title h1,
-  .page-title-group h1,
-  .page-header h1 {
-    font-size: 22px;
-    font-weight: 600;
+  /* Extra .page-header in the chain beats component rules like .page-title h1 */
+  .page-header .page-title h1,
+  .page-header .page-title-group h1,
+  .page-header > h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    color: var(--on-hero);
+    margin: 0;
   }
 
-  .page-subtitle {
-    color: var(--text-secondary);
-    font-size: 13.5px;
+  .page-header .page-subtitle {
+    color: var(--on-hero-muted);
+    font-size: 15px;
+    margin-top: 6px;
   }
 
+  .page-header .count-badge {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--on-hero);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+
+  /* Actions on the band invert: white primary, outline secondary */
+  .page-header .btn-primary {
+    background: var(--bg-card);
+    color: var(--cyan);
+    border-color: var(--bg-card);
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: var(--cyan-glow);
+      border-color: var(--cyan-glow);
+    }
+  }
+
+  .page-header .btn-ghost {
+    background: transparent;
+    color: var(--on-hero);
+    border-color: rgba(255, 255, 255, 0.45);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: var(--on-hero);
+    }
+  }
+
+  .page-header .btn-danger {
+    background: var(--bg-card);
+    border-color: var(--bg-card);
+  }
+
+  .page-header .back-btn {
+    color: var(--on-hero-muted);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--on-hero);
+    }
+  }
+
+  .page-header .status-badge {
+    background: var(--bg-card);
+  }
+
+  .page-header .overflow-hint,
+  .page-header a:not([class*="btn"]) {
+    color: var(--on-hero-muted);
+  }
+
+  /* ---- Cards: white, hairline border, lift on hover ---- */
   .card {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    box-shadow: none;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-hover);
+    }
   }
 
   .count-badge {
-    background: var(--bg-muted);
-    color: var(--text-secondary);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
+    background: var(--cyan-glow);
+    color: var(--cyan);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
     font-weight: 600;
     text-transform: none;
     letter-spacing: 0;
@@ -53,7 +136,7 @@
     opacity: 1;
   }
 
-  /* Tables: Stripe-style, compact header, hairline rows */
+  /* ---- Tables: compact gray header, hairline rows, blue-tinted hover ---- */
   table thead tr,
   .mat-mdc-header-row {
     background: var(--bg-muted);
@@ -61,15 +144,15 @@
 
   th.mat-mdc-header-cell,
   table th {
-    font-size: 12px !important;
-    font-weight: 500 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
     text-transform: none !important;
     letter-spacing: 0 !important;
-    color: var(--text-tertiary) !important;
+    color: var(--text-secondary) !important;
   }
 
   tr.mat-mdc-row:hover,
   table tbody tr:hover {
-    background: var(--bg-card-hover);
+    background: var(--cyan-glow);
   }
 }

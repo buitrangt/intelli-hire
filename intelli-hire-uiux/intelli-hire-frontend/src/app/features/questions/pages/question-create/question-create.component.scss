@@ -37,7 +37,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(22, 101, 52, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(10, 101, 204, 0.14), var(--glow-subtle);
   }
 }
 
@@ -169,7 +169,7 @@
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(22, 101, 52, 0.1) !important;
+      background: rgba(10, 101, 204, 0.1) !important;
       color: var(--text-primary) !important;
     }
   }
@@ -277,7 +277,7 @@
 
 .step-node--active .step-circle {
   border-color: var(--cyan);
-  background: rgba(22, 101, 52, 0.12);
+  background: rgba(10, 101, 204, 0.12);
   color: var(--cyan);
 }
 

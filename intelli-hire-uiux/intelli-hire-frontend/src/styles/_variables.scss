@@ -1,46 +1,58 @@
 /* =========================================
    IntelliHire — Design Tokens
-   Theme: "Ledger" — product-grade, Stripe/Attio-inspired.
-   Warm neutral surfaces, one deep-green brand color, color only for meaning.
-   No gradients, glows or decorative tints.
-   Token names are kept from the old theme so components keep compiling:
-   --cyan is the brand color, --magenta its pressed shade.
+   Theme: "Horizon" — job-platform look modelled on x-interview.com.
+   White surfaces, cool gray neutrals, one blue brand color, a deep-blue
+   hero band as the only gradient, pill-shaped actions.
+   Full spec: src/design-system.md (SSOT — read it before styling anything).
+   Token names are kept from older themes so components keep compiling:
+   --cyan is the brand color, --cyan-dim its hover, --magenta its pressed shade.
    ========================================= */
 
 :root {
-  /* ---- Surfaces (warm stone neutrals) ---- */
-  --bg-void:       #F1EFEB;
-  --bg-primary:    #F1EFEB;
+  /* ---- Surfaces (cool gray neutrals) ---- */
+  --bg-void:       #F6F7F9;
+  --bg-primary:    #F6F7F9;
   --bg-secondary:  #FFFFFF;
   --bg-surface:    #FFFFFF;
   --bg-card:       #FFFFFF;
-  --bg-card-hover: #FAFAF9;
+  --bg-card-hover: #F9FAFB;
   --bg-elevated:   #FFFFFF;
-  --bg-muted:      #F5F5F4;
+  --bg-muted:      #F1F2F4;
 
-  /* ---- Sidebar (warm near-black) ---- */
-  --sidebar-bg:        #1C1917;
-  --sidebar-text:      #D6D3D1;
-  --sidebar-text-dim:  #8A847F;
-  --sidebar-hover:     rgba(255, 255, 255, 0.05);
-  --sidebar-active:    rgba(255, 255, 255, 0.09);
-  --sidebar-border:    rgba(255, 255, 255, 0.07);
+  /* ---- Top navigation ---- */
+  --nav-bg:          #FFFFFF;
+  --nav-height:      68px;
+  --nav-text:        #474C54;
+  --nav-text-active: #0A65CC;
 
-  /* ---- Brand (deep forest green) ---- */
-  --cyan:               #166534;
-  --cyan-dim:           #14532D;
-  --cyan-glow:          rgba(22, 101, 52, 0.07);
-  --cyan-glow-strong:   rgba(22, 101, 52, 0.14);
-  --brand-bright:       #4ADE80;   /* on dark surfaces only */
+  /* ---- Brand (blue) ---- */
+  --cyan:               #0A65CC;
+  --cyan-dim:           #0851A3;
+  --cyan-glow:          #E7F0FA;   /* brand-tinted surface (selected rows, soft chips) */
+  --cyan-glow-strong:   #CEE0F5;
+  --brand-bright:       #6CA3E0;   /* on dark/blue surfaces only */
 
-  --magenta:            #14532D;
-  --magenta-dim:        #052E16;
-  --magenta-glow:       rgba(20, 83, 45, 0.10);
-  --magenta-glow-subtle: rgba(20, 83, 45, 0.05);
+  --magenta:            #063D7A;
+  --magenta-dim:        #042852;
+  --magenta-glow:       rgba(10, 101, 204, 0.10);
+  --magenta-glow-subtle: rgba(10, 101, 204, 0.05);
 
   --purple:             #6D28D9;
-  --purple-glow:        rgba(109, 40, 217, 0.10);
-  --purple-glow-subtle: rgba(109, 40, 217, 0.05);
+  --purple-glow:        rgba(109, 40, 217, 0.12);
+  --purple-glow-subtle: rgba(109, 40, 217, 0.06);
+
+  /* ---- Hero band (the single permitted gradient) ---- */
+  --hero-start:    #053781;
+  --hero-end:      #0966D0;
+  --hero-gradient: linear-gradient(115deg, var(--hero-start) 24%, var(--hero-end));
+  --hero-motif:    linear-gradient(125deg,
+                     transparent 58%,
+                     rgba(255, 255, 255, 0.07) 58% 72%,
+                     transparent 72% 76%,
+                     rgba(255, 255, 255, 0.05) 76% 84%,
+                     transparent 84%);
+  --on-hero:       #FFFFFF;
+  --on-hero-muted: rgba(255, 255, 255, 0.84);
 
   /* ---- Aliases ---- */
   --accent:             var(--cyan);
@@ -48,46 +60,51 @@
   --accent-glow:        var(--cyan-glow);
   --accent-glow-strong: var(--cyan-glow-strong);
 
-  /* ---- Status (the only other colors on screen) ---- */
+  /* ---- Status (meaning only) ---- */
   --success: #15803D;
-  --warning: #B45309;
-  --warning-glow:        rgba(180, 83, 9, 0.10);
-  --warning-glow-subtle: rgba(180, 83, 9, 0.06);
-  --warning-border:      rgba(180, 83, 9, 0.30);
-  --warning-bg:          #FFFBEB;
-  --danger:  #B91C1C;
-  --info:    #1D4ED8;
+  --warning: #C2410C;
+  --warning-glow:        rgba(194, 65, 12, 0.10);
+  --warning-glow-subtle: rgba(194, 65, 12, 0.06);
+  --warning-border:      rgba(194, 65, 12, 0.30);
+  --warning-bg:          #FFF6E6;
+  --danger:  #D92D20;
+  --info:    #0A65CC;
 
   /* ---- Text ---- */
-  --text-primary:   #1C1917;
-  --text-secondary: #57534E;
-  --text-tertiary:  #78716C;
-  --text-muted:     #A8A29E;
+  --text-primary:   #18191C;
+  --text-secondary: #5E6670;
+  --text-tertiary:  #767F8C;
+  --text-muted:     #9199A3;
 
   /* ---- Borders ---- */
-  --border:         #E7E5E4;
-  --border-subtle:  #F0EEEC;
-  --border-bright:  #D6D3D1;
-  --border-accent:  rgba(22, 101, 52, 0.35);
-  --border-magenta: rgba(20, 83, 45, 0.35);
+  --border:         #E4E5E8;
+  --border-subtle:  #F1F2F4;
+  --border-bright:  #C8CCD1;
+  --border-accent:  rgba(10, 101, 204, 0.32);
+  --border-magenta: rgba(6, 61, 122, 0.32);
 
-  /* ---- Shadows: borders do the work, shadows only for floating layers ---- */
-  --shadow-card:     0 1px 2px rgba(28, 25, 23, 0.04);
-  --shadow-glow:     0 1px 2px rgba(28, 25, 23, 0.04);
-  --shadow-elevated: 0 10px 28px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.06);
-  --glow-cyan:       0 0 0 3px rgba(22, 101, 52, 0.16);
-  --glow-magenta:    0 0 0 3px rgba(20, 83, 45, 0.16);
-  --glow-subtle:     0 1px 2px rgba(28, 25, 23, 0.04);
+  /* ---- Shadows: soft, used for cards on hover and floating layers ---- */
+  --shadow-card:     0 1px 2px rgba(24, 25, 28, 0.04);
+  --shadow-hover:    0 8px 24px rgba(25, 31, 51, 0.08);
+  --shadow-glow:     0 1px 2px rgba(24, 25, 28, 0.04);
+  --shadow-elevated: 0 12px 32px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --glow-cyan:       0 0 0 3px rgba(10, 101, 204, 0.18);
+  --glow-magenta:    0 0 0 3px rgba(6, 61, 122, 0.18);
+  --glow-subtle:     0 1px 2px rgba(24, 25, 28, 0.04);
 
-  /* ---- Radius (tight, not pill-shaped) ---- */
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
+  /* ---- Radius ---- */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-pill: 9999px;   /* buttons, chips, search bars */
+
+  /* ---- Layout ---- */
+  --content-max: 1200px;
 
   /* ---- Typography ---- */
-  --font-display: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body:    'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono:    'JetBrains Mono', ui-monospace, monospace;
 }

@@ -1,94 +1,50 @@
 <div class="app-shell">
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <!-- Brand -->
-    <a class="brand" [routerLink]="auth.isAdmin ? '/admin/accounts' : '/resumes'">
-      <div class="brand-icon">IH</div>
-      <span class="brand-name">IntelliHire</span>
-    </a>
+  <!-- Top navigation -->
+  <header class="topnav">
+    <div class="topnav-inner">
+      <!-- Brand -->
+      <a class="brand" [routerLink]="auth.isAdmin ? '/admin/accounts' : '/resumes'">
+        <span class="brand-icon">IH</span>
+        <span class="brand-name">IntelliHire</span>
+      </a>
 
-    <!-- Nav -->
-    <nav class="nav-menu">
-      <ng-container *ngIf="!auth.isAdmin">
-        <a class="nav-item" routerLink="/resumes" routerLinkActive="active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14,2 14,8 20,8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10,9 9,9 8,9"/>
-          </svg>
-          <span>Resumes</span>
-        </a>
+      <!-- Nav -->
+      <nav class="nav-menu" aria-label="Main">
+        <ng-container *ngIf="!auth.isAdmin">
+          <a class="nav-item" routerLink="/resumes" routerLinkActive="active">Resumes</a>
+          <a class="nav-item" routerLink="/questions" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Questions</a>
+          <a class="nav-item" routerLink="/questions/submitted" routerLinkActive="active">Submitted</a>
+          <a class="nav-item" routerLink="/interviews" routerLinkActive="active">Interviews</a>
+          <a class="nav-item" routerLink="/reports" routerLinkActive="active">Reports</a>
+        </ng-container>
 
-        <a class="nav-item" routerLink="/questions" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 3-3 3"/>
-            <path d="M12 17h.01"/>
-            <path d="M4 4h16v16H4z"/>
-          </svg>
-          <span>Questions</span>
-        </a>
-        <a class="nav-item nav-sub-item" routerLink="/questions/submitted" routerLinkActive="active">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14,2 14,8 20,8"/>
-            <line x1="12" y1="13" x2="8" y2="13"/>
-            <line x1="12" y1="17" x2="8" y2="17"/>
-          </svg>
-          <span>Submitted Questions</span>
-        </a>
+        <ng-container *ngIf="auth.isAdmin">
+          <a class="nav-item" routerLink="/admin/accounts" routerLinkActive="active">Accounts</a>
+          <a class="nav-item" routerLink="/admin/questions" routerLinkActive="active">
+            Questions
+            <span class="pending-badge" *ngIf="pendingCount > 0">{{ pendingCount }}</span>
+          </a>
+        </ng-container>
+      </nav>
 
-        <a class="nav-item" routerLink="/interviews" routerLinkActive="active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            <line x1="9" y1="9" x2="15" y2="9"/>
-            <line x1="9" y1="13" x2="13" y2="13"/>
-          </svg>
-          <span>Interviews</span>
-        </a>
-
-        <a class="nav-item" routerLink="/reports" routerLinkActive="active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M9 19V13"/>
-            <path d="M12 19V9"/>
-            <path d="M15 19V5"/>
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-          </svg>
-          <span>Reports</span>
-        </a>
-      </ng-container>
-
-      <ng-container *ngIf="auth.isAdmin">
-        <div class="nav-section-label">Admin</div>
-        <a class="nav-item" routerLink="/admin/accounts" routerLinkActive="active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span>Accounts</span>
-        </a>
-        <a class="nav-item" routerLink="/admin/questions" routerLinkActive="active">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <path d="M9 9h6M9 13h4"/>
-          </svg>
-          <span>Questions</span>
-          <span class="pending-badge" *ngIf="pendingCount > 0">{{ pendingCount }}</span>
-        </a>
-      </ng-container>
-    </nav>
-
-    <!-- Footer -->
-    <div class="sidebar-footer">
+      <!-- User menu -->
       <div class="user-menu-wrapper">
+        <button type="button" class="user-chip" (click)="toggleMenu($event)" [class.open]="menuOpen"
+                [attr.aria-expanded]="menuOpen" aria-haspopup="menu">
+          <span class="user-avatar">{{ (auth.currentUser?.username ?? 'U')[0].toUpperCase() }}</span>
+          <span class="user-name">{{ auth.currentUser?.username ?? 'User' }}</span>
+          <svg class="menu-chevron" [class.rotated]="menuOpen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <polyline points="6,9 12,15 18,9"/>
+          </svg>
+        </button>
 
-        <!-- Dropdown menu (mở lên phía trên) -->
         @if (menuOpen) {
-          <div class="user-menu" (click)="$event.stopPropagation()">
+          <div class="user-menu" role="menu" (click)="$event.stopPropagation()">
+            <div class="user-menu-head">
+              <span class="user-menu-email">{{ auth.currentUser?.email ?? auth.currentUser?.username }}</span>
+              <span class="user-role">{{ auth.currentUser?.roles?.[0] ?? 'ROLE_USER' }}</span>
+            </div>
             <a class="user-menu-item" routerLink="/account/profile" (click)="closeMenu()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -113,35 +69,12 @@
             </button>
           </div>
         }
-
-        <!-- User chip trigger -->
-        <div class="user-chip" (click)="toggleMenu($event)" [class.open]="menuOpen">
-          <div class="user-avatar">{{ (auth.currentUser?.username ?? 'U')[0].toUpperCase() }}</div>
-          <div class="user-info">
-            <span class="user-name">{{ auth.currentUser?.username ?? 'User' }}</span>
-            <span class="user-role">{{ auth.currentUser?.roles?.[0] ?? 'ROLE_USER' }}</span>
-          </div>
-          <svg class="menu-chevron" [class.rotated]="menuOpen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <polyline points="18,15 12,9 6,15"/>
-          </svg>
-        </div>
-
       </div>
     </div>
-  </aside>
+  </header>
 
   <!-- Main content -->
   <main class="main-content" [attr.data-section]="section">
-    <header class="topbar">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <span>Workspace</span>
-        <span class="sep">/</span>
-        <span class="current">{{ sectionLabel }}</span>
-      </nav>
-      <div class="topbar-user">
-        <span class="topbar-name">{{ auth.currentUser?.email ?? auth.currentUser?.username }}</span>
-      </div>
-    </header>
     <router-outlet />
   </main>
 
