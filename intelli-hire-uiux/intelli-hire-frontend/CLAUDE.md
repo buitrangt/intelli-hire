@@ -8,14 +8,15 @@ Animations: `src/styles/_animations.scss`
 Mixins: `src/styles/_mixins.scss`
 
 ### Core Rules
-- **Theme:** Clean Minimal (light, Linear-style). Replaced the old Neon Cyberpunk theme.
-- **Accent:** `--cyan` is now the primary blue (#2563EB); `--magenta` is its darker shade. Names kept for compatibility.
-- **Backgrounds:** light neutrals (`--bg-void` #F7F7F8 app, `--bg-card` #FFFFFF surfaces).
-- **No neon:** no glows, text-shadow, gradient text, clip-path corner cuts, glitch/scan-line animations. Use `--shadow-card` / `--shadow-elevated`.
-- **Buttons:** `.btn-primary` = solid near-black, `.btn-ghost` = white with border, `.btn-danger` = red outline.
-- **Font:** Inter for everything (`--font-display`, `--font-body`); `--font-mono` only for real code.
+- **Theme:** "Ledger", product-grade in the style of Stripe/Attio. Replaced the old Neon Cyberpunk theme.
+- **Brand:** `--cyan` is the deep forest green (#166534), `--magenta` its pressed shade. Names kept for compatibility.
+- **Surfaces:** warm stone neutrals (`--bg-void` #FAFAF9, cards #FFFFFF, borders #E7E5E4). Sidebar `--sidebar-bg` #1C1917.
+- **Color = meaning:** brand green for primary actions and active state; success/warning/danger/info for status only. No decorative tints.
+- **Avoid AI-generated tells:** no gradients, blurred color blobs, glows, glassmorphism, rainbow icon tiles, slogan heroes or feature-card grids.
+- **Depth:** borders over shadows; shadows only on floating layers (menus, dialogs). Radius 3-10px.
+- **Font:** Be Vietnam Pro (`--font-display`, `--font-body`); `--font-mono` only for real code.
+- **Page chrome:** shared header/card/table rules live in `src/styles/_sections.scss`.
 - **Token-only rule:** never hardcode hex values in component files; use the CSS custom properties from `_variables.scss`.
-- **Reduced motion:** handled globally in `_animations.scss`.
 
 ## Project Structure
 
