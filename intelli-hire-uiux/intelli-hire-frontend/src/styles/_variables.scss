@@ -1,51 +1,46 @@
 /* =========================================
    IntelliHire — Design Tokens
-   Theme: Clean Minimal, colorful (light surfaces, navy sidebar, multi-accent)
+   Theme: "Ledger" — product-grade, Stripe/Attio-inspired.
+   Warm neutral surfaces, one deep-green brand color, color only for meaning.
+   No gradients, glows or decorative tints.
    Token names are kept from the old theme so components keep compiling:
-   --cyan is now the primary accent, --magenta its pressed/hover shade.
+   --cyan is the brand color, --magenta its pressed shade.
    ========================================= */
 
 :root {
-  /* ---- Backgrounds ---- */
-  --bg-void:       #F4F6FB;
-  --bg-primary:    #F4F6FB;
+  /* ---- Surfaces (warm stone neutrals) ---- */
+  --bg-void:       #FAFAF9;
+  --bg-primary:    #FAFAF9;
   --bg-secondary:  #FFFFFF;
   --bg-surface:    #FFFFFF;
   --bg-card:       #FFFFFF;
-  --bg-card-hover: #FAFAFB;
+  --bg-card-hover: #FAFAF9;
   --bg-elevated:   #FFFFFF;
-  --bg-muted:      #F1F4F9;
+  --bg-muted:      #F5F5F4;
 
-  /* ---- Sidebar (navy) ---- */
-  --sidebar-bg:        #0F172A;
-  --sidebar-text:      #CBD5E1;
-  --sidebar-text-dim:  #64748B;
-  --sidebar-hover:     rgba(255, 255, 255, 0.06);
-  --sidebar-active:    rgba(255, 255, 255, 0.10);
-  --sidebar-border:    rgba(255, 255, 255, 0.08);
+  /* ---- Sidebar (warm near-black) ---- */
+  --sidebar-bg:        #1C1917;
+  --sidebar-text:      #D6D3D1;
+  --sidebar-text-dim:  #8A847F;
+  --sidebar-hover:     rgba(255, 255, 255, 0.05);
+  --sidebar-active:    rgba(255, 255, 255, 0.09);
+  --sidebar-border:    rgba(255, 255, 255, 0.07);
 
-  /* ---- Category palette (one per section) ---- */
-  --c-blue:     #2563EB;  --c-blue-soft:    #DBEAFE;
-  --c-violet:   #7C3AED;  --c-violet-soft:  #EDE9FE;
-  --c-emerald:  #059669;  --c-emerald-soft: #D1FAE5;
-  --c-amber:    #D97706;  --c-amber-soft:   #FEF3C7;
-  --c-rose:     #E11D48;  --c-rose-soft:    #FFE4E6;
-  --c-sky:      #0284C7;  --c-sky-soft:     #E0F2FE;
+  /* ---- Brand (deep forest green) ---- */
+  --cyan:               #166534;
+  --cyan-dim:           #14532D;
+  --cyan-glow:          rgba(22, 101, 52, 0.07);
+  --cyan-glow-strong:   rgba(22, 101, 52, 0.14);
+  --brand-bright:       #4ADE80;   /* on dark surfaces only */
 
-  /* ---- Accent (primary blue) ---- */
-  --cyan:               #2563EB;
-  --cyan-dim:           #1D4ED8;
-  --cyan-glow:          rgba(37, 99, 235, 0.08);
-  --cyan-glow-strong:   rgba(37, 99, 235, 0.16);
+  --magenta:            #14532D;
+  --magenta-dim:        #052E16;
+  --magenta-glow:       rgba(20, 83, 45, 0.10);
+  --magenta-glow-subtle: rgba(20, 83, 45, 0.05);
 
-  --magenta:            #1D4ED8;
-  --magenta-dim:        #1E40AF;
-  --magenta-glow:       rgba(29, 78, 216, 0.10);
-  --magenta-glow-subtle: rgba(29, 78, 216, 0.05);
-
-  --purple:             #7C3AED;
-  --purple-glow:        rgba(124, 58, 237, 0.10);
-  --purple-glow-subtle: rgba(124, 58, 237, 0.05);
+  --purple:             #6D28D9;
+  --purple-glow:        rgba(109, 40, 217, 0.10);
+  --purple-glow-subtle: rgba(109, 40, 217, 0.05);
 
   /* ---- Aliases ---- */
   --accent:             var(--cyan);
@@ -53,44 +48,45 @@
   --accent-glow:        var(--cyan-glow);
   --accent-glow-strong: var(--cyan-glow-strong);
 
-  /* ---- Status ---- */
-  --success: #16A34A;
-  --warning: #D97706;
-  --warning-glow:        rgba(217, 119, 6, 0.10);
-  --warning-glow-subtle: rgba(217, 119, 6, 0.06);
-  --warning-border:      rgba(217, 119, 6, 0.30);
-  --danger:  #DC2626;
+  /* ---- Status (the only other colors on screen) ---- */
+  --success: #15803D;
+  --warning: #B45309;
+  --warning-glow:        rgba(180, 83, 9, 0.10);
+  --warning-glow-subtle: rgba(180, 83, 9, 0.06);
+  --warning-border:      rgba(180, 83, 9, 0.30);
+  --danger:  #B91C1C;
+  --info:    #1D4ED8;
 
   /* ---- Text ---- */
-  --text-primary:   #0F172A;
-  --text-secondary: #475569;
-  --text-tertiary:  #64748B;
-  --text-muted:     #94A3B8;
+  --text-primary:   #1C1917;
+  --text-secondary: #57534E;
+  --text-tertiary:  #78716C;
+  --text-muted:     #A8A29E;
 
   /* ---- Borders ---- */
-  --border:         #E2E8F0;
-  --border-subtle:  #F0F0F2;
-  --border-bright:  #CBD5E1;
-  --border-accent:  rgba(37, 99, 235, 0.35);
-  --border-magenta: rgba(29, 78, 216, 0.35);
+  --border:         #E7E5E4;
+  --border-subtle:  #F0EEEC;
+  --border-bright:  #D6D3D1;
+  --border-accent:  rgba(22, 101, 52, 0.35);
+  --border-magenta: rgba(20, 83, 45, 0.35);
 
-  /* ---- Shadows (soft, no neon) ---- */
-  --shadow-card:     0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-glow:     0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-elevated: 0 12px 32px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
-  --glow-cyan:       0 0 0 3px rgba(37, 99, 235, 0.15);
-  --glow-magenta:    0 0 0 3px rgba(29, 78, 216, 0.15);
-  --glow-subtle:     0 1px 2px rgba(16, 24, 40, 0.05);
+  /* ---- Shadows: borders do the work, shadows only for floating layers ---- */
+  --shadow-card:     0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-glow:     0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-elevated: 0 10px 28px rgba(28, 25, 23, 0.12), 0 2px 6px rgba(28, 25, 23, 0.06);
+  --glow-cyan:       0 0 0 3px rgba(22, 101, 52, 0.16);
+  --glow-magenta:    0 0 0 3px rgba(20, 83, 45, 0.16);
+  --glow-subtle:     0 1px 2px rgba(28, 25, 23, 0.04);
 
-  /* ---- Radius ---- */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  /* ---- Radius (tight, not pill-shaped) ---- */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
 
   /* ---- Typography ---- */
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body:    'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono:    'JetBrains Mono', ui-monospace, monospace;
 }

@@ -44,7 +44,7 @@ export interface ConfirmDialogData {
     }
 
     .dialog-title {
-      font-family: 'Syne', sans-serif;
+      font-family: var(--font-display);
       font-size: 17px;
       font-weight: 700;
       color: var(--text-primary);

@@ -1,9 +1,18 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
+
+const SECTION_LABELS: Record<string, string> = {
+  resumes: 'Resumes',
+  questions: 'Questions',
+  interviews: 'Interviews',
+  reports: 'Reports',
+  account: 'Account',
+  admin: 'Admin'
+};
 
 @Component({
   selector: 'app-main-layout',
@@ -20,8 +29,18 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   constructor(
     public auth: AuthService,
-    private adminQuestionService: AdminQuestionService
+    private adminQuestionService: AdminQuestionService,
+    private router: Router
   ) {}
+
+  /** First URL segment of the current route, e.g. "resumes". */
+  get section(): string {
+    return this.router.url.split(/[/?#]/).filter(Boolean)[0] ?? '';
+  }
+
+  get sectionLabel(): string {
+    return SECTION_LABELS[this.section] ?? 'Home';
+  }
 
   ngOnInit(): void {
     if (this.auth.isAdmin) {

@@ -1,16 +1,17 @@
 /* =========================================
    IntelliHire — Global Styles Manifest
-   Theme: Clean Minimal (light)
+   Theme: Ledger (warm neutral, deep green brand)
    ========================================= */
 
 /* ---- Google Fonts ---- */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap&subset=vietnamese');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap&subset=vietnamese');
 
 /* ---- Design System Partials ---- */
 @import 'styles/variables';
 @import 'styles/animations';
 @import 'styles/mixins';
 @import 'styles/components';
+@import 'styles/sections';
 
 /* ---- Reset & Base ---- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -29,7 +30,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.55;
   font-size: 14px;
-  font-feature-settings: "cv11", "ss01";
+  letter-spacing: -0.005em;
 }
 
 h1, h2, h3, h4 { letter-spacing: -0.015em; }

@@ -39,7 +39,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(22, 101, 52, 0.14), var(--glow-subtle);
   }
 }
 
@@ -203,7 +203,7 @@
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(37, 99, 235, 0.1) !important;
+      background: rgba(22, 101, 52, 0.1) !important;
       color: var(--text-primary) !important;
     }
   }

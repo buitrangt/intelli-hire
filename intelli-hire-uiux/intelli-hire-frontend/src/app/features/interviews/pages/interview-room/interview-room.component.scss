@@ -16,7 +16,7 @@
   text-align: center;
 
   h2 {
-    font-family: 'Syne', sans-serif;
+    font-family: var(--font-display);
     font-size: 26px;
     font-weight: 700;
     color: var(--text-primary);
@@ -189,7 +189,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px rgba(22, 101, 52, 0.14), var(--glow-subtle);
   }
 
   &.disabled {
