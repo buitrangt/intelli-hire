@@ -28,11 +28,17 @@ public class PermissionEntity {
     @Column(name = "code", nullable = false, unique = true, length = 100)
     private String code;
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 200)
     private String name;
 
-    @Column(name = "category", nullable = false, length = 50)
+    @Column(name = "description", length = 500)
+    private String description;
+
+    @Column(name = "category", length = 50)
     private String category;
+
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
