@@ -28,6 +28,9 @@ public class RoleEntity {
     @Column(name = "name", nullable = false, unique = true, length = 50)
     private String name;
 
+    @Column(name = "description")
+    private String description;
+
     @Column(name = "is_system", nullable = false)
     private Boolean isSystem = false;
 
