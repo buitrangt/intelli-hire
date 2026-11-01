@@ -76,7 +76,7 @@ rtk test mvn test -f intelli-hire-auth/pom.xml
    - [ ] Màn hình Quản lý tài khoản (Account settings, đổi mật khẩu)
    - [ ] Màn hình Quên mật khẩu / Reset mật khẩu
    - [ ] Màn hình Admin (Quản lý Account, Roles, Permissions)
-3. **Sprint 3 (OAuth + Gateway)**:
-   - [ ] Google / GitHub OAuth callback handling (`/v1/oauth/**`)
-   - [ ] Spring Cloud Gateway routing & JWT token validation
-   - [ ] Eureka Service Discovery registration
+3. **Sprint 3 (OAuth + Gateway) - ĐÃ HOÀN THÀNH 100% (Backend)**:
+   - [x] Google / GitHub OAuth callback handling (`/v1/oauth/**`)
+   - [x] Spring Cloud Gateway routing & JWT token validation (`intelli-hire-gateway`)
+   - [x] Eureka Service Discovery registration (`intelli-hire-eureka-service` + `docs/EUREKA_REGISTRATION_GUIDE.md`)

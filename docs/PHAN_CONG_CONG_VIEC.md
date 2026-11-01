@@ -70,9 +70,9 @@
 - [ ] FE: forgot / reset, account settings, màn admin
 
 ### Sprint 3 (tuần 6–7) – OAuth + Gateway
-- [ ] OAuth Google/GitHub (`OAuthProvider`, `AccountOAuthLink`)
-- [ ] Spring Cloud Gateway: routing, JWT validation ở gateway, CORS, rate limit
-- [ ] Eureka server + hướng dẫn các service đăng ký
+- [x] OAuth Google/GitHub (`OAuthProvider`, `AccountOAuthLink`)
+- [x] Spring Cloud Gateway: routing, JWT validation ở gateway, CORS, rate limit
+- [x] Eureka server + hướng dẫn các service đăng ký (`docs/EUREKA_REGISTRATION_GUIDE.md`)
 - [ ] FE (phụ B): màn admin câu hỏi, dùng API của B
 
 ### Sprint 4 (tuần 8–9) – Report service
@@ -163,7 +163,7 @@
 | Cuối tuần 5 | B | C | AI OpenRouter Integration | [ ] |
 | Cuối tuần 5 | C | C (grading) | Event `session_completed` chạy thật | [ ] |
 | Cuối tuần 7 | C | A | Dữ liệu chấm điểm sang Report service | [ ] |
-| Cuối tuần 7 | A | Cả 3 | Gateway + Eureka sẵn sàng | [ ] |
+| Cuối tuần 7 | A | Cả 3 | Gateway + Eureka sẵn sàng | [x] |
 
 ---
 
