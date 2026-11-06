@@ -93,3 +93,7 @@ application:
   kafka:
     topics:
       grading-completed: ${KAFKA_TOPIC_GRADING_COMPLETED:grading_completed}
+
+kafka:
+  topics:
+    grading-completed: ${KAFKA_TOPIC_GRADING_COMPLETED:grading_completed}
