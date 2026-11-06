@@ -76,9 +76,9 @@
 - [ ] FE (phụ B): màn admin câu hỏi, dùng API của B
 
 ### Sprint 4 (tuần 8–9) – Report service
-- [ ] Consume `session_completed` / `grading_completed` → `InterviewReport`, `QuestionScore`, `SkillScore`, `UserProgress`
-- [ ] Idempotent theo `sessionId`
-- [ ] API: báo cáo chi tiết phiên, lịch sử, tiến bộ theo kỹ năng; cache Redis
+- [x] Consume `session_completed` / `grading_completed` → `InterviewReport`, `QuestionScore`, `SkillScore`, `UserProgress`
+- [x] Idempotent theo `sessionId`
+- [x] API: báo cáo chi tiết phiên, lịch sử, tiến bộ theo kỹ năng; cache Redis
 - [ ] FE: màn báo cáo + biểu đồ tiến bộ
 
 ### Sprint 5 (tuần 10) – Ổn định
