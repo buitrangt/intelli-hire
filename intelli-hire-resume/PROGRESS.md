@@ -2,7 +2,7 @@
 
 File này ghi lại resume-service đã làm tới đâu, để ai clone repo về đọc là chạy được và biết đang ở bước nào. Thiết kế đầy đủ nằm ở [docs/services/resume-service.md](../docs/services/resume-service.md). Quy ước chung nằm ở [README gốc](../README.md).
 
-Cập nhật lần cuối: 2026-11-10.
+Cập nhật lần cuối: 2026-10-11.
 
 ## Trạng thái
 
@@ -10,7 +10,7 @@ Cập nhật lần cuối: 2026-11-10.
 |---|---|---|
 | 0 | Nền móng: lỗi, response chuẩn, entity gốc, filter | Xong |
 | 1 | CRUD resume (bảng `resumes`) | Xong (6 trên 6 bước), chưa có test tự động |
-| 2 | Contact, experiences, educations, skills | Đang làm: contact xong (`GET/PUT /api/v1/resumes/{resumeId}/contact`) |
+| 2 | Contact, experiences, educations, skills | Chưa làm |
 | 3 | Upload file (MinIO), parse job, hàng đợi Redis, worker | Chưa làm |
 | 4 | AI provider, skill profile, review, `/profile` | Chưa làm |
 
