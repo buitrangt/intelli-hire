@@ -18,9 +18,6 @@ public enum ErrorCode {
     RES_001("Resume not found", HttpStatus.NOT_FOUND),
     RES_002("Resume title already exists", HttpStatus.CONFLICT),
 
-    // Contact
-    CON_001("Contact not found", HttpStatus.NOT_FOUND),
-
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
     FILE_002("Unsupported file type, only PDF and DOCX", HttpStatus.BAD_REQUEST),
