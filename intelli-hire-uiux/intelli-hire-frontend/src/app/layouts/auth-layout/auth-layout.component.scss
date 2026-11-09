@@ -1,0 +1,95 @@
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(360px, 40%) 1fr;
+  background: var(--bg-void);
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Left brand panel: the night backdrop with stars (same in both palettes) ---- */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 44px;
+  background: var(--hero-motif), var(--hero-gradient);
+  color: var(--on-hero);
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+.panel-copy {
+  margin-top: auto;
+  margin-bottom: auto;
+  max-width: 380px;
+}
+
+.panel-lead {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
+  margin: 0 0 32px;
+}
+
+.panel-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13.5px;
+  }
+
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--on-hero-muted); }
+}
+
+.auth-footer {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---- Right form column ---- */
+.auth-main {
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.brand-name-accent { color: var(--brand-bright); }

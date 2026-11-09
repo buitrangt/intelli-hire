@@ -1,0 +1,102 @@
+/* =========================================
+   IntelliHire — Page chrome inside the app shell
+   Selectors start at .app-shell so they outrank component-scoped styles.
+   Midnight rules: the page header is a large display heading sitting directly
+   on the night backdrop (no band); content sits on translucent zinc cards.
+   ========================================= */
+
+.app-shell .main-content {
+  .page-container {
+    animation: none;
+    padding-top: 40px;
+    max-width: var(--content-max);
+  }
+
+  /* ---- Page header: heading on the backdrop ---- */
+  .page-header {
+    margin-bottom: 28px;
+    padding: 0 0 24px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: none;
+
+    @media (max-width: 760px) {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+  }
+
+  /* Extra .page-header in the chain beats component rules like .page-title h1 */
+  .page-header .page-title h1,
+  .page-header .page-title-group h1,
+  .page-header > h1 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    margin: 0;
+
+    @media (max-width: 760px) { font-size: 26px; }
+  }
+
+  .page-header .page-subtitle {
+    color: var(--text-tertiary);
+    font-size: 15px;
+    margin-top: 8px;
+  }
+
+  /* ---- Cards: translucent zinc, thin border, deep shadow on hover ---- */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: var(--border-bright);
+      box-shadow: var(--shadow-hover);
+    }
+  }
+
+  .count-badge {
+    background: var(--chip-blue-bg);
+    color: var(--chip-blue-ink);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* Empty states: quiet, the action carries the weight */
+  .empty-state > svg:first-child {
+    color: var(--text-muted);
+    stroke: var(--text-muted);
+    opacity: 1;
+  }
+
+  /* ---- Tables: mono uppercase header, hairline rows ---- */
+  table thead tr,
+  .mat-mdc-header-row {
+    background: var(--bg-card-hover);
+  }
+
+  th.mat-mdc-header-cell,
+  table th {
+    font-family: var(--font-mono) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--text-tertiary) !important;
+  }
+
+  tr.mat-mdc-row:hover,
+  table tbody tr:hover {
+    background: var(--bg-card-hover);
+  }
+}

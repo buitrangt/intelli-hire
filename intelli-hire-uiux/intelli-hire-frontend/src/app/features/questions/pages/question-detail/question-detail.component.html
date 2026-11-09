@@ -1,0 +1,197 @@
+<div class="page-container" *ngIf="question as item">
+  <button class="back-btn" routerLink="/questions">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    Quay lại Ngân hàng câu hỏi
+  </button>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Chi tiết câu hỏi</h1>
+      </div>
+      <p class="page-subtitle">
+        Xem phân loại, thang chấm điểm và tài liệu học liên quan trước khi câu hỏi này
+        được dùng lại trong phiên luyện tập hoặc bộ câu hỏi ngẫu nhiên.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-ghost" type="button" (click)="edit()" *ngIf="canEdit">Sửa</button>
+      <button class="btn-danger" type="button" (click)="archive()" *ngIf="isAdmin">Lưu trữ</button>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <section class="card section-card main-card">
+      <div class="question-meta">
+        <span class="chip chip-accent">{{ formatType(item.question_type) }}</span>
+        <span class="status-badge" [ngClass]="getStatusClass()">
+          <span class="dot" *ngIf="item.is_active"></span>
+          {{ item.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
+        </span>
+      </div>
+
+      <p class="field-label">Văn bản câu hỏi</p>
+      <h2>{{ item.question_text }}</h2>
+
+      <div class="chip-list">
+        <span class="chip" *ngFor="let tag of item.tags">{{ tag.name }}</span>
+      </div>
+    </section>
+
+    <aside class="card section-card metadata-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M12 4h9"></path>
+            <path d="M4 9h16"></path>
+            <path d="M4 15h16"></path>
+          </svg>
+          <h2 class="section-title">Thông tin chung</h2>
+        </div>
+      </div>
+
+      <dl class="meta-list">
+        <div class="meta-item">
+          <dt>Chủ đề</dt>
+          <dd>{{ item.topic_name }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Độ khó</dt>
+          <dd>{{ item.difficulty_name }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Ngày tạo</dt>
+          <dd>{{ formatDate(item.created_at) }}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Cập nhật lần cuối</dt>
+          <dd>{{ formatDate(item.last_updated_at) }}</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <section class="card section-card rubric-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <h2 class="section-title">Thang chấm điểm</h2>
+        </div>
+        <button class="text-action" type="button" (click)="edit()" *ngIf="isAdmin">
+          {{ rubric ? 'Sửa thang điểm' : 'Tạo thang điểm' }}
+        </button>
+      </div>
+
+      <ng-container *ngIf="rubric as rubricItem; else rubricEmpty">
+        <div class="rubric-block">
+          <p class="field-label">Tiêu chí</p>
+          <p>{{ rubricItem.criteria }}</p>
+        </div>
+
+        <div class="rubric-grid">
+          <div class="rubric-block">
+            <p class="field-label">Từ khoá</p>
+            <div class="chip-list">
+              <span class="chip chip-accent" *ngFor="let keyword of rubricItem.keywords">{{ keyword }}</span>
+            </div>
+          </div>
+
+          <div class="rubric-block">
+            <p class="field-label">Điểm tối đa</p>
+            <p class="rubric-score">{{ rubricItem.max_score }}</p>
+          </div>
+        </div>
+
+        <div class="rubric-grid">
+          <div class="rubric-block">
+            <p class="field-label">Lỗi thường gặp</p>
+            <ul>
+              <li *ngFor="let mistake of rubricItem.common_mistakes">{{ mistake }}</li>
+            </ul>
+          </div>
+
+          <div class="rubric-block">
+            <p class="field-label">Gợi ý</p>
+            <ul>
+              <li *ngFor="let hint of rubricItem.hints">{{ hint }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rubric-block">
+          <p class="field-label">Câu trả lời mẫu</p>
+          <p>{{ rubricItem.example_answer || 'Chưa có câu trả lời mẫu.' }}</p>
+        </div>
+      </ng-container>
+
+      <ng-template #rubricEmpty>
+        <div class="empty-panel compact">
+          <h3>Chưa có thang chấm điểm</h3>
+          <p>
+            Thêm tiêu chí, từ khoá, gợi ý và lỗi thường gặp để hệ thống tạo báo cáo
+            đánh giá câu hỏi này một cách nhất quán.
+          </p>
+        </div>
+      </ng-template>
+    </section>
+
+    <aside class="card section-card article-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <h2 class="section-title">Bài học liên quan</h2>
+        </div>
+      </div>
+
+      <div class="stack-list" *ngIf="relatedArticles.length; else articleEmpty">
+        <article class="stack-item" *ngFor="let article of relatedArticles">
+          <p class="article-title">{{ article.title }}</p>
+          <p class="article-meta">{{ article.source || 'Không rõ nguồn' }}</p>
+          <p class="article-description">{{ article.description || 'Chưa có mô tả.' }}</p>
+          <a class="text-action" [href]="article.url" target="_blank" rel="noreferrer">Mở bài học</a>
+        </article>
+      </div>
+
+      <ng-template #articleEmpty>
+        <div class="empty-panel compact">
+          <h3>Chưa có bài học liên quan</h3>
+          <p>Thêm tài liệu học cùng chủ đề và độ khó để hoàn tất phần quản trị.</p>
+        </div>
+      </ng-template>
+
+      <button class="text-action" type="button" (click)="openRelatedArticles()">
+        Xem tất cả theo chủ đề + độ khó
+      </button>
+    </aside>
+  </div>
+
+  <section class="card section-card usage-card">
+    <div class="section-header">
+      <div class="section-header-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+        <h2 class="section-title">Công cụ sử dụng</h2>
+      </div>
+    </div>
+
+    <div class="quick-action-list">
+      <button class="text-action" type="button" (click)="openRandomLab()">Tạo bộ câu hỏi ngẫu nhiên theo chủ đề này</button>
+      <button class="text-action" type="button" (click)="openTopicQuestions()">Mở câu hỏi cùng chủ đề</button>
+      <button class="text-action" type="button" (click)="duplicate()">Nhân bản thành câu hỏi mới</button>
+    </div>
+  </section>
+</div>
+
+<app-loading-spinner [isLoading]="loading" />

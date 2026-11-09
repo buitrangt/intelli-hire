@@ -1,0 +1,121 @@
+<div class="page-container">
+  <button class="back-btn" routerLink="/questions">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    Quay lại
+  </button>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Mức độ khó</h1>
+        <span class="count-badge">{{ difficulties.length }}</span>
+      </div>
+      <p class="page-subtitle">
+        Giữ tên, trọng số và mô tả độ khó nhất quán giữa ngân hàng câu hỏi và tài liệu học.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-ghost" type="button" (click)="startCreate()">Độ khó mới</button>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <article class="card metric-card">
+      <p class="metric-label">Tổng số mức</p>
+      <h2 class="metric-value">{{ difficulties.length }}</h2>
+      <p class="metric-detail">Số mức độ khó hiện có để phân loại.</p>
+    </article>
+    <article class="card metric-card">
+      <p class="metric-label">Trọng số cao nhất</p>
+      <h2 class="metric-value">{{ maxWeight }}</h2>
+      <p class="metric-detail">Trọng số lớn nhất đang dùng trong danh mục độ khó.</p>
+    </article>
+  </div>
+
+  <div class="split-layout">
+    <section class="card section-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+            <path d="M12 20V10"></path>
+            <path d="M18 20V4"></path>
+            <path d="M6 20v-4"></path>
+          </svg>
+          <h2 class="section-title">Danh mục độ khó</h2>
+        </div>
+      </div>
+
+      <div class="stack-list" *ngIf="difficulties.length; else emptyState">
+        <article
+          class="stack-item difficulty-item"
+          *ngFor="let difficulty of difficulties"
+          [class.selected]="selectedDifficulty?.id === difficulty.id"
+          (click)="selectDifficulty(difficulty)">
+          <div class="difficulty-top">
+            <span class="table-primary">{{ difficulty.name }}</span>
+            <span class="chip chip-accent">Trọng số {{ difficulty.weight }}</span>
+          </div>
+          <p class="difficulty-description">{{ difficulty.description || 'Chưa có mô tả.' }}</p>
+          <button class="text-action danger" type="button" (click)="deleteDifficulty(difficulty, $event)">Xoá</button>
+        </article>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="empty-panel compact">
+          <h3>Chưa có mức độ khó</h3>
+          <p>Tạo ít nhất một mức trước khi phân loại độ khó cho câu hỏi.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <aside class="side-panel">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M12 4h9"></path>
+            <path d="M4 9h16"></path>
+            <path d="M4 15h16"></path>
+          </svg>
+          <h2 class="section-title">{{ selectedDifficulty ? 'Sửa độ khó' : 'Tạo độ khó' }}</h2>
+        </div>
+      </div>
+
+      <form [formGroup]="form" class="stack-list">
+        <mat-form-field appearance="outline">
+          <mat-label>Tên</mat-label>
+          <input matInput formControlName="name" placeholder="Trung bình" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Trọng số</mat-label>
+          <input matInput type="number" formControlName="weight" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mô tả</mat-label>
+          <textarea matInput rows="4" formControlName="description"></textarea>
+        </mat-form-field>
+
+        <div class="editor-actions">
+          <button class="btn-ghost" type="button" (click)="startCreate()">Đặt lại</button>
+          <button class="btn-primary" type="button" (click)="submit()">
+            {{ selectedDifficulty ? 'Lưu độ khó' : 'Tạo độ khó' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+
+      <button class="text-action" type="button" [disabled]="!selectedDifficulty" (click)="openQuestionBank()">
+        Mở ngân hàng câu hỏi với độ khó này
+      </button>
+    </aside>
+  </div>
+</div>
+
+<app-loading-spinner [isLoading]="loading || saving" />
