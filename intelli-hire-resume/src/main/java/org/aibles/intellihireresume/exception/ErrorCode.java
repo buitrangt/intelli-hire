@@ -20,6 +20,7 @@ public enum ErrorCode {
     CON_001("Contact not found", HttpStatus.NOT_FOUND),
     EXP_001("Experience not found", HttpStatus.NOT_FOUND),
     EXP_002("End date must be empty when current, and not before start date", HttpStatus.BAD_REQUEST),
+    EDU_001("Education not found", HttpStatus.NOT_FOUND),
 
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
