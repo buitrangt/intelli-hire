@@ -21,7 +21,8 @@ public enum ErrorCode {
     EXP_001("Experience not found", HttpStatus.NOT_FOUND),
     EXP_002("End date must be empty when current, and not before start date", HttpStatus.BAD_REQUEST),
     EDU_001("Education not found", HttpStatus.NOT_FOUND),
-
+    EDU_002("End year must not be before start year", HttpStatus.BAD_REQUEST),
+    
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
     FILE_002("Unsupported file type, only PDF and DOCX", HttpStatus.BAD_REQUEST),
