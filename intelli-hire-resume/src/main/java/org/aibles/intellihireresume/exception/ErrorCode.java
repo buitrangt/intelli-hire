@@ -33,6 +33,7 @@ public enum ErrorCode {
     FILE_003("File exceeds 5MB", HttpStatus.BAD_REQUEST),
     FILE_004("Resume already has a file", HttpStatus.CONFLICT),
     FILE_005("File storage is unavailable", HttpStatus.BAD_GATEWAY),
+    FILE_006("Cannot read text from the file (corrupt or password-protected)", HttpStatus.UNPROCESSABLE_ENTITY),
     // Parse job
     JOB_001("Parse job not found", HttpStatus.NOT_FOUND),
     JOB_002("Job cannot be canceled in its current state", HttpStatus.CONFLICT),

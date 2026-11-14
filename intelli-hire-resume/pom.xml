@@ -32,6 +32,13 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- MinIO pulls commons-compress 1.24.0, but POI 5.2.5 needs 1.25.0 to write/read DOCX
+                 (NoSuchMethodError ZipArchiveOutputStream.putArchiveEntry otherwise). -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>1.25.0</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
