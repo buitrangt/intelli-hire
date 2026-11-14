@@ -8,11 +8,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.dto.response.ResumeFileResponse;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.entity.enums.FileType;
+import org.aibles.intellihireresume.entity.enums.JobType;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.mapper.ResumeFileMapper;
 import org.aibles.intellihireresume.repository.ResumeFileRepository;
 import org.aibles.intellihireresume.repository.ResumeRepository;
+import org.aibles.intellihireresume.service.ParseJobService;
 import org.aibles.intellihireresume.service.ResumeFileService;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class ResumeFileServiceImpl implements ResumeFileService {
     private final ResumeFileRepository resumeFileRepository;
     private final ObjectStorageService storage;
     private final ResumeFileMapper resumeFileMapper;
+    private final ParseJobService parseJobService;
 
     @Override
     @Transactional
@@ -60,6 +63,8 @@ public class ResumeFileServiceImpl implements ResumeFileService {
                     .objectKey(key)
                     .objectEtag(etag)
                     .build());
+            // Reading the CV runs in the background; it is pushed to Redis after this commits.
+            parseJobService.queue(resumeId, JobType.PARSE);
             log.info("Uploaded file {} for resume {}", key, resumeId);
             return resumeFileMapper.toResponse(saved);
         } catch (RuntimeException e) {
