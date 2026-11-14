@@ -18,10 +18,11 @@ import org.aibles.intellihireresume.mapper.ResumeSkillMapper;
 import org.aibles.intellihireresume.repository.ResumeRepository;
 import org.aibles.intellihireresume.repository.ResumeSkillRepository;
 import org.aibles.intellihireresume.repository.SkillRepository;
+import org.aibles.intellihireresume.service.catalog.SkillCatalogService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -38,7 +39,14 @@ class ResumeSkillServiceImplTest {
     @Mock SkillRepository skillRepository;
     @Mock ResumeSkillRepository resumeSkillRepository;
     @Mock ResumeSkillMapper resumeSkillMapper;
-    @InjectMocks ResumeSkillServiceImpl resumeSkillService;
+    ResumeSkillServiceImpl resumeSkillService;
+
+    /** Real SkillCatalogService over the mocked repository, so find-or-create is tested too. */
+    @BeforeEach
+    void setUp() {
+        resumeSkillService = new ResumeSkillServiceImpl(resumeRepository, skillRepository,
+                resumeSkillRepository, resumeSkillMapper, new SkillCatalogService(skillRepository));
+    }
 
     private void resumeIsOwned() {
         when(resumeRepository.findByIdAndUserIdAndActiveTrue(RESUME, USER))
