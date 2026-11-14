@@ -22,6 +22,10 @@ public enum ErrorCode {
     EXP_002("End date must be empty when current, and not before start date", HttpStatus.BAD_REQUEST),
     EDU_001("Education not found", HttpStatus.NOT_FOUND),
     EDU_002("End year must not be before start year", HttpStatus.BAD_REQUEST),
+    SKL_001("Skill not found", HttpStatus.NOT_FOUND),
+    SKL_002("Skill already added to this resume", HttpStatus.CONFLICT),
+    SKL_003("Either skillId or skillName is required", HttpStatus.BAD_REQUEST),
+    RSK_001("Resume skill not found", HttpStatus.NOT_FOUND),
     
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
