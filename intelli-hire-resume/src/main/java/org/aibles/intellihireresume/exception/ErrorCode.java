@@ -32,7 +32,7 @@ public enum ErrorCode {
     FILE_002("Unsupported file type, only PDF and DOCX", HttpStatus.BAD_REQUEST),
     FILE_003("File exceeds 5MB", HttpStatus.BAD_REQUEST),
     FILE_004("Resume already has a file", HttpStatus.CONFLICT),
-
+    FILE_005("File storage is unavailable", HttpStatus.BAD_GATEWAY),
     // Parse job
     JOB_001("Parse job not found", HttpStatus.NOT_FOUND),
     JOB_002("Job cannot be canceled in its current state", HttpStatus.CONFLICT),
