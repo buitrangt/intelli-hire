@@ -12,6 +12,8 @@ import java.util.Optional;
 import org.aibles.intellihireresume.entity.Resume;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.entity.enums.FileType;
+import org.aibles.intellihireresume.entity.enums.JobType;
+import org.aibles.intellihireresume.service.ParseJobService;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.mapper.ResumeFileMapper;
@@ -36,6 +38,7 @@ class ResumeFileServiceImplTest {
     @Mock ResumeFileRepository resumeFileRepository;
     @Mock ObjectStorageService storage;
     @Mock ResumeFileMapper resumeFileMapper;
+    @Mock ParseJobService parseJobService;
     @InjectMocks ResumeFileServiceImpl resumeFileService;
 
     private void resumeIsOwned() {
@@ -119,6 +122,22 @@ class ResumeFileServiceImplTest {
         assertThat(saved.getValue().getFileType()).isEqualTo(FileType.PDF);
         assertThat(saved.getValue().getObjectKey()).isEqualTo(key.getValue());
         assertThat(saved.getValue().getObjectEtag()).isEqualTo("etag-1");
+        // and reading the CV is queued
+        verify(parseJobService).queue(RESUME, JobType.PARSE);
+    }
+
+    @Test
+    void upload_parseJobAlreadyRunning_deletesUploadedObject() {
+        resumeIsOwned();
+        when(storage.bucket()).thenReturn("resumes");
+        when(storage.put(anyString(), any(), anyLong(), anyString())).thenReturn("etag-1");
+        when(resumeFileRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doThrow(new BaseException(ErrorCode.JOB_003)).when(parseJobService).queue(RESUME, JobType.PARSE);
+
+        assertThatThrownBy(() -> resumeFileService.upload(USER, RESUME, file("cv.pdf", 10)))
+                .isInstanceOf(BaseException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.JOB_003);
+        verify(storage).delete(eq("resumes"), anyString());
     }
 
     @Test

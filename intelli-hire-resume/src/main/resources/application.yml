@@ -90,6 +90,8 @@ application:
   parse:
     queue-key: resume:parse:queue
     poll-interval-ms: 5000
+  worker:
+    pool-size: ${WORKER_POOL_SIZE:10}
   ai:
     provider: ${AI_PROVIDER:openrouter}
     openrouter:
