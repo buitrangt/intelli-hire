@@ -40,14 +40,22 @@ public class ParseJobStateService {
         jobRepository.findById(jobId).ifPresent(job -> job.setProgress(progress));
     }
 
-    /** Saves the extracted text on the resume, job -> SUCCEEDED, resume -> COMPLETED. */
+    /**
+     * Saves the extracted text before the AI step, so a failed or slow AI call still leaves
+     * the text on the resume (a reparse or the user can work from it).
+     */
     @Transactional
-    public void succeed(String jobId, String rawText) {
+    public void saveText(String jobId, String rawText) {
         ResumeParseJob job = jobRepository.findById(jobId).orElseThrow();
-        resumeRepository.findById(job.getResumeId()).ifPresent(resume -> {
-            resume.setRawText(rawText);
-            resume.setStatus(ResumeStatus.COMPLETED);
-        });
+        resumeRepository.findById(job.getResumeId()).ifPresent(resume -> resume.setRawText(rawText));
+        job.setProgress(60);
+    }
+
+    /** job -> SUCCEEDED, resume -> COMPLETED. */
+    @Transactional
+    public void succeed(String jobId) {
+        ResumeParseJob job = jobRepository.findById(jobId).orElseThrow();
+        setResumeStatus(job.getResumeId(), ResumeStatus.COMPLETED);
         job.setStatus(JobStatus.SUCCEEDED);
         job.setProgress(100);
         job.setFinishedAt(Instant.now());

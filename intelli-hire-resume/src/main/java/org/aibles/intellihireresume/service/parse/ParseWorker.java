@@ -3,10 +3,12 @@ package org.aibles.intellihireresume.service.parse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.config.AsyncConfig;
+import org.aibles.intellihireresume.dto.ai.ParsedResume;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.repository.ResumeFileRepository;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
+import org.aibles.intellihireresume.service.ai.AiResumeParser;
 import org.aibles.intellihireresume.service.extract.TextExtractor;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
 import org.springframework.scheduling.annotation.Async;
@@ -14,8 +16,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Runs one parse job on a worker thread:
- * claim -> download from MinIO -> extract text -> save it on the resume.
- * Stage 4 adds the AI step after the text is extracted.
+ * claim -> download from MinIO -> extract text -> save it -> AI reads it -> write the sections -> succeed.
  */
 @Slf4j
 @Component
@@ -30,6 +31,8 @@ public class ParseWorker {
     private final ResumeFileRepository resumeFileRepository;
     private final ObjectStorageService storage;
     private final TextExtractor textExtractor;
+    private final AiResumeParser aiResumeParser;
+    private final ParsedResumeWriter resumeWriter;
 
     @Async(AsyncConfig.WORKER_POOL)
     public void process(String jobId) {
@@ -50,7 +53,11 @@ public class ParseWorker {
             if (text.isBlank()) {
                 throw new ParseFailure(NO_TEXT);
             }
-            state.succeed(jobId, text);
+            state.saveText(jobId, text);
+
+            ParsedResume parsed = aiResumeParser.parse(text);
+            resumeWriter.write(resumeId, parsed);
+            state.succeed(jobId);
             log.info("Parse job {} succeeded in {} ms ({} chars)", jobId, System.currentTimeMillis() - start, text.length());
         } catch (ParseFailure e) {
             failQuietly(jobId, e.getMessage());

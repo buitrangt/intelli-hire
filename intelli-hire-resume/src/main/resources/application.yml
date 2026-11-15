@@ -97,3 +97,6 @@ application:
     openrouter:
       api-key: ${OPENROUTER_API_KEY:}
       model: ${OPENROUTER_MODEL:}
+      base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+      timeout-seconds: 60
+      max-retries: 3

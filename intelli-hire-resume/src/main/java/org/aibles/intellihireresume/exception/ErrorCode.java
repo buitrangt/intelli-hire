@@ -34,6 +34,11 @@ public enum ErrorCode {
     FILE_004("Resume already has a file", HttpStatus.CONFLICT),
     FILE_005("File storage is unavailable", HttpStatus.BAD_GATEWAY),
     FILE_006("Cannot read text from the file (corrupt or password-protected)", HttpStatus.UNPROCESSABLE_ENTITY),
+    // AI
+    AI_001("AI provider is not configured (missing API key)", HttpStatus.SERVICE_UNAVAILABLE),
+    AI_002("AI request failed", HttpStatus.BAD_GATEWAY),
+    AI_003("AI returned an answer that could not be read", HttpStatus.BAD_GATEWAY),
+
     // Parse job
     JOB_001("Parse job not found", HttpStatus.NOT_FOUND),
     JOB_002("Job cannot be canceled in its current state", HttpStatus.CONFLICT),

@@ -7,7 +7,6 @@ import org.aibles.intellihireresume.dto.request.ResumeSkillRequest;
 import org.aibles.intellihireresume.dto.response.ResumeSkillResponse;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.Skill;
-import org.aibles.intellihireresume.entity.enums.SkillType;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.mapper.ResumeSkillMapper;
@@ -15,6 +14,7 @@ import org.aibles.intellihireresume.repository.ResumeRepository;
 import org.aibles.intellihireresume.repository.ResumeSkillRepository;
 import org.aibles.intellihireresume.repository.SkillRepository;
 import org.aibles.intellihireresume.service.ResumeSkillService;
+import org.aibles.intellihireresume.service.catalog.SkillCatalogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +27,7 @@ public class ResumeSkillServiceImpl implements ResumeSkillService {
     private final SkillRepository skillRepository;
     private final ResumeSkillRepository resumeSkillRepository;
     private final ResumeSkillMapper resumeSkillMapper;
+    private final SkillCatalogService skillCatalogService;
 
     @Override
     @Transactional(readOnly = true)
@@ -89,22 +90,11 @@ public class ResumeSkillServiceImpl implements ResumeSkillService {
         if (request.getSkillName() == null || request.getSkillName().isBlank()) {
             throw new BaseException(ErrorCode.SKL_003);
         }
-        String name = request.getSkillName().trim();
-        Skill skill = skillRepository.findByNameIgnoreCase(name)
-                .orElseGet(() -> createSkill(name, request.getSkillType()));
+        Skill skill = skillCatalogService.findOrCreate(request.getSkillName(), request.getSkillType());
         if (!skill.isActive()) {
             throw new BaseException(ErrorCode.SKL_001);
         }
         return skill;
-    }
-
-    private Skill createSkill(String name, SkillType type) {
-        Skill created = skillRepository.save(Skill.builder()
-                .name(name)
-                .type(type != null ? type : SkillType.TECHNICAL)
-                .build());
-        log.info("Added new skill '{}' to the catalogue", name);
-        return created;
     }
 
     private void ensureNotAdded(String resumeId, String skillId) {

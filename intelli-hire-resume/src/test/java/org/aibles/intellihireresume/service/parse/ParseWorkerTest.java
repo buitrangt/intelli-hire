@@ -4,7 +4,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+import java.util.List;
 import java.util.Optional;
+import org.aibles.intellihireresume.dto.ai.ParsedResume;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.entity.ResumeParseJob;
 import org.aibles.intellihireresume.entity.enums.FileType;
@@ -12,11 +14,12 @@ import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.repository.ResumeFileRepository;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
+import org.aibles.intellihireresume.service.ai.AiResumeParser;
 import org.aibles.intellihireresume.service.extract.TextExtractor;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,6 +36,8 @@ class ParseWorkerTest {
     @Mock ResumeFileRepository resumeFileRepository;
     @Mock ObjectStorageService storage;
     @Mock TextExtractor textExtractor;
+    @Mock AiResumeParser aiResumeParser;
+    @Mock ParsedResumeWriter resumeWriter;
     @InjectMocks ParseWorker worker;
 
     private void claimedJobWithFile() {
@@ -49,21 +54,42 @@ class ParseWorkerTest {
 
         worker.process(JOB);
 
-        verifyNoInteractions(storage, textExtractor);
-        verify(state, never()).succeed(anyString(), anyString());
+        verifyNoInteractions(storage, textExtractor, aiResumeParser, resumeWriter);
+        verify(state, never()).succeed(anyString());
         verify(state, never()).fail(anyString(), anyString());
     }
 
     @Test
-    void textFound_savesItAndSucceeds() {
+    void textFound_savesTextThenAiFillsSectionsAndSucceeds() {
         claimedJobWithFile();
-        when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn("Nguyen Van A\nJava Developer");
+        String text = "Nguyen Van A\nJava Developer";
+        ParsedResume parsed = new ParsedResume(null, List.of(), List.of(), List.of(), null);
+        when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn(text);
+        when(aiResumeParser.parse(text)).thenReturn(parsed);
 
         worker.process(JOB);
 
-        verify(state).progress(JOB, 40);
-        verify(state).succeed(JOB, "Nguyen Van A\nJava Developer");
+        InOrder order = inOrder(state, aiResumeParser, resumeWriter);
+        order.verify(state).progress(JOB, 40);
+        order.verify(state).saveText(JOB, text);
+        order.verify(aiResumeParser).parse(text);
+        order.verify(resumeWriter).write(RESUME, parsed);
+        order.verify(state).succeed(JOB);
         verify(state, never()).fail(anyString(), anyString());
+    }
+
+    @Test
+    void aiFails_textIsKeptAndJobFailsWithAiMessage() {
+        claimedJobWithFile();
+        when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn("some cv");
+        when(aiResumeParser.parse("some cv")).thenThrow(new BaseException(ErrorCode.AI_002));
+
+        worker.process(JOB);
+
+        verify(state).saveText(JOB, "some cv");
+        verify(state).fail(JOB, ErrorCode.AI_002.getMessage());
+        verifyNoInteractions(resumeWriter);
+        verify(state, never()).succeed(anyString());
     }
 
     @Test
@@ -74,7 +100,8 @@ class ParseWorkerTest {
         worker.process(JOB);
 
         verify(state).fail(JOB, ParseWorker.NO_TEXT);
-        verify(state, never()).succeed(anyString(), anyString());
+        verify(state, never()).succeed(anyString());
+        verifyNoInteractions(aiResumeParser);
     }
 
     @Test
