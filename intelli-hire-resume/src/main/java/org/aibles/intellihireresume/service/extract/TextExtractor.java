@@ -2,12 +2,18 @@ package org.aibles.intellihireresume.service.extract;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.entity.enums.FileType;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.interactive.action.PDActionURI;
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotation;
+import org.apache.pdfbox.pdmodel.interactive.annotation.PDAnnotationLink;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
@@ -39,8 +45,25 @@ public class TextExtractor {
         try (PDDocument doc = Loader.loadPDF(content)) {
             PDFTextStripper stripper = new PDFTextStripper();
             stripper.setSortByPosition(true);
-            return stripper.getText(doc);
+            return withHiddenLinks(stripper.getText(doc), doc);
         }
+    }
+
+    /**
+     * A link put on a word (e.g. "Demo" or "GitHub") keeps its URL only in the PDF's link annotations, not
+     * in the text; those URLs are added at the end so the AI and the GitHub reader can see them.
+     */
+    private static String withHiddenLinks(String text, PDDocument doc) throws IOException {
+        Set<String> links = new LinkedHashSet<>();
+        for (PDPage page : doc.getPages()) {
+            for (PDAnnotation annotation : page.getAnnotations()) {
+                if (annotation instanceof PDAnnotationLink link && link.getAction() instanceof PDActionURI uri
+                        && uri.getURI() != null && !text.contains(uri.getURI())) {
+                    links.add(uri.getURI());
+                }
+            }
+        }
+        return links.isEmpty() ? text : text + "\nLinks:\n" + String.join("\n", links);
     }
 
     private String fromDocx(byte[] content) throws IOException {

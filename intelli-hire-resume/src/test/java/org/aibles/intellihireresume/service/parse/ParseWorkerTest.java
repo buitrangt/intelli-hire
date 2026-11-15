@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import java.util.Optional;
 import org.aibles.intellihireresume.dto.ai.ParsedResume;
+import org.aibles.intellihireresume.dto.github.RepoSnapshot;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.entity.ResumeParseJob;
 import org.aibles.intellihireresume.entity.enums.FileType;
@@ -16,6 +17,7 @@ import org.aibles.intellihireresume.repository.ResumeFileRepository;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
 import org.aibles.intellihireresume.service.ai.AiResumeParser;
 import org.aibles.intellihireresume.service.extract.TextExtractor;
+import org.aibles.intellihireresume.service.github.GithubRepoReader;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +38,7 @@ class ParseWorkerTest {
     @Mock ResumeFileRepository resumeFileRepository;
     @Mock ObjectStorageService storage;
     @Mock TextExtractor textExtractor;
+    @Mock GithubRepoReader githubRepoReader;
     @Mock AiResumeParser aiResumeParser;
     @Mock ParsedResumeWriter resumeWriter;
     @InjectMocks ParseWorker worker;
@@ -65,14 +68,18 @@ class ParseWorkerTest {
         String text = "Nguyen Van A\nJava Developer";
         ParsedResume parsed = new ParsedResume(null, List.of(), List.of(), List.of(), null);
         when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn(text);
-        when(aiResumeParser.parse(text)).thenReturn(parsed);
+        List<RepoSnapshot> repos = List.of(new RepoSnapshot("u/game", false, 1, List.of()));
+        when(githubRepoReader.readLinkedRepos(text)).thenReturn(repos);
+        when(aiResumeParser.parse(text, repos)).thenReturn(parsed);
 
         worker.process(JOB);
 
-        InOrder order = inOrder(state, aiResumeParser, resumeWriter);
+        InOrder order = inOrder(state, githubRepoReader, aiResumeParser, resumeWriter);
         order.verify(state).progress(JOB, 40);
         order.verify(state).saveText(JOB, text);
-        order.verify(aiResumeParser).parse(text);
+        order.verify(githubRepoReader).readLinkedRepos(text);
+        order.verify(state).progress(JOB, 70);
+        order.verify(aiResumeParser).parse(text, repos);
         order.verify(resumeWriter).write(RESUME, parsed);
         order.verify(state).succeed(JOB);
         verify(state, never()).fail(anyString(), anyString());
@@ -82,7 +89,7 @@ class ParseWorkerTest {
     void aiFails_textIsKeptAndJobFailsWithAiMessage() {
         claimedJobWithFile();
         when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn("some cv");
-        when(aiResumeParser.parse("some cv")).thenThrow(new BaseException(ErrorCode.AI_002));
+        when(aiResumeParser.parse("some cv", List.of())).thenThrow(new BaseException(ErrorCode.AI_002));
 
         worker.process(JOB);
 
