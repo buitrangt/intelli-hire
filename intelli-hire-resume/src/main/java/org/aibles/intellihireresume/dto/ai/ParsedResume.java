@@ -12,7 +12,9 @@ public record ParsedResume(
         List<Experience> experiences,
         List<Education> educations,
         List<Skill> skills,
-        String summary) {
+        String summary,
+        String codeLevel,
+        String codeLevelReason) {
 
     public record Contact(String fullName, String email, String phone, String location, String linkedinUrl) {
     }

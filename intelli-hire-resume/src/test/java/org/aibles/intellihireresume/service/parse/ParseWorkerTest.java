@@ -66,7 +66,7 @@ class ParseWorkerTest {
     void textFound_savesTextThenAiFillsSectionsAndSucceeds() {
         claimedJobWithFile();
         String text = "Nguyen Van A\nJava Developer";
-        ParsedResume parsed = new ParsedResume(null, List.of(), List.of(), List.of(), null);
+        ParsedResume parsed = new ParsedResume(null, List.of(), List.of(), List.of(), null, null, null);
         when(textExtractor.extract(BYTES, FileType.PDF)).thenReturn(text);
         List<RepoSnapshot> repos = List.of(new RepoSnapshot("u/game", false, 1, List.of()));
         when(githubRepoReader.readLinkedRepos(text)).thenReturn(repos);

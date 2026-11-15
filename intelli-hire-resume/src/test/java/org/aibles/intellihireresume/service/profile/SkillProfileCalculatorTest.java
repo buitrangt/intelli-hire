@@ -78,6 +78,26 @@ class SkillProfileCalculatorTest {
     }
 
     @Test
+    void seniority_internUntilFirstJob_evenWithManyProjectsAndInternships() {
+        List<ResumeExperience> student = List.of(project("2020-01-01", "2025-12-01"), internship("2026-01-01", "2026-03-01"));
+        assertThat(SkillProfileCalculator.seniority(student, new BigDecimal("0.3"))).isEqualTo(SeniorityLevel.INTERN);
+
+        List<ResumeExperience> hired = List.of(job("2023-11-15", null, true));
+        assertThat(SkillProfileCalculator.seniority(hired, new BigDecimal("0.4"))).isEqualTo(SeniorityLevel.JUNIOR);
+        assertThat(SkillProfileCalculator.seniority(hired, new BigDecimal("3.0"))).isEqualTo(SeniorityLevel.MID);
+    }
+
+    @Test
+    void practiceMonths_onlyPersonalProjects_overlapsOnce() {
+        List<ResumeExperience> all = List.of(
+                project("2024-06-01", "2024-07-01"),          // 2 months
+                project("2024-07-01", "2024-08-01"),          // overlaps July: +1 month
+                internship("2026-01-01", "2026-03-01"),       // not practice
+                job("2022-01-01", "2022-12-01", false));      // not practice
+        assertThat(SkillProfileCalculator.practiceMonths(all, TODAY)).isEqualTo(3);
+    }
+
+    @Test
     void years_noExperience_isZero() {
         assertThat(SkillProfileCalculator.yearsEstimated(List.of(), TODAY)).isEqualByComparingTo("0");
     }

@@ -10,7 +10,7 @@ import org.aibles.intellihireresume.dto.response.SkillProfileResponse;
 import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
+import org.aibles.intellihireresume.entity.enums.CodeLevel;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.mapper.SkillProfileMapper;
@@ -70,8 +70,12 @@ public class SkillProfileServiceImpl implements SkillProfileService {
 
     @Override
     @Transactional
-    public void rebuild(String resumeId, String summary) {
-        compute(resumeId, summary);
+    public void rebuild(String resumeId, String summary, CodeLevel codeLevel, String codeLevelReason) {
+        ResumeSkillProfile profile = compute(resumeId, summary);
+        // From this parse's GitHub code; null clears an old judgement when the CV no longer links readable code.
+        profile.setCodeLevel(codeLevel);
+        profile.setCodeLevelReason(codeLevel == null || codeLevelReason == null || codeLevelReason.isBlank()
+                ? null : codeLevelReason.trim());
     }
 
     private ResumeSkillProfile compute(String resumeId, String newSummary) {
@@ -82,15 +86,17 @@ public class SkillProfileServiceImpl implements SkillProfileService {
         ResumeSkillProfile profile = profileRepository.findByResumeId(resumeId)
                 .orElseGet(() -> ResumeSkillProfile.builder().resumeId(resumeId).build());
         profile.setYearsEstimated(SkillProfileCalculator.yearsEstimated(experiences, LocalDate.now(clock)));
-        profile.setSeniority(SeniorityLevel.fromYears(profile.getYearsEstimated()));
+        profile.setSeniority(SkillProfileCalculator.seniority(experiences, profile.getYearsEstimated()));
+        profile.setPracticeMonths(SkillProfileCalculator.practiceMonths(experiences, LocalDate.now(clock)));
         profile.setTopSkills(SkillProfileCalculator.topSkills(skills));
         profile.setSignals(SkillProfileCalculator.signals(experiences, educationCount, skills));
         if (newSummary != null && !newSummary.isBlank()) {
             profile.setSummary(newSummary.trim());
         }
         ResumeSkillProfile saved = profileRepository.save(profile);
-        log.info("Skill profile of resume {}: {} years, {}, {} top skills",
-                resumeId, saved.getYearsEstimated(), saved.getSeniority(), saved.getTopSkills().size());
+        log.info("Skill profile of resume {}: {} years, {}, {} practice months, {} top skills",
+                resumeId, saved.getYearsEstimated(), saved.getSeniority(), saved.getPracticeMonths(),
+                saved.getTopSkills().size());
         return saved;
     }
 

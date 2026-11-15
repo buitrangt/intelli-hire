@@ -14,6 +14,8 @@ import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.ExperienceType;
+import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
 
 /** Pure calculations for the skill profile (no DB, no AI), so they are easy to test. */
@@ -33,9 +35,29 @@ public final class SkillProfileCalculator {
      * ("06/2024 - 07/2024" = 2 months); a current job runs to today; a job with only a start counts 1 month.
      */
     public static BigDecimal yearsEstimated(List<ResumeExperience> experiences, LocalDate today) {
+        long months = months(experiences.stream().filter(e -> e.getType().isWork()).toList(), today);
+        return BigDecimal.valueOf(months).divide(BigDecimal.valueOf(12), 1, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Months on personal projects, counted like work time. Shown only: ten projects of the same kind add time,
+     * not level (the level of the code itself is the AI's codeLevel).
+     */
+    public static int practiceMonths(List<ResumeExperience> experiences, LocalDate today) {
+        return (int) months(experiences.stream()
+                .filter(e -> e.getType() == ExperienceType.PERSONAL_PROJECT).toList(), today);
+    }
+
+    /** INTERN until the CV has a real job (WORK); then by years of work experience. */
+    public static SeniorityLevel seniority(List<ResumeExperience> experiences, BigDecimal years) {
+        boolean hadJob = experiences.stream().anyMatch(e -> e.getType() == ExperienceType.WORK);
+        return hadJob ? SeniorityLevel.fromYears(years) : SeniorityLevel.INTERN;
+    }
+
+    private static long months(List<ResumeExperience> experiences, LocalDate today) {
         List<LocalDate[]> ranges = new ArrayList<>();
         for (ResumeExperience e : experiences) {
-            if (!e.getType().isWork() || e.getStartDate() == null || e.getStartDate().isAfter(today)) {
+            if (e.getStartDate() == null || e.getStartDate().isAfter(today)) {
                 continue;
             }
             LocalDate end = e.isCurrent() ? today
@@ -58,7 +80,7 @@ public final class SkillProfileCalculator {
             }
         }
         months += current == null ? 0 : ChronoUnit.MONTHS.between(current[0], current[1]);
-        return BigDecimal.valueOf(months).divide(BigDecimal.valueOf(12), 1, RoundingMode.HALF_UP);
+        return months;
     }
 
     public static List<TopSkill> topSkills(List<ResumeSkill> skills) {

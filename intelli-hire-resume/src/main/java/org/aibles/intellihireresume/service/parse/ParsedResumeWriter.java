@@ -16,6 +16,7 @@ import org.aibles.intellihireresume.entity.ResumeEducation;
 import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.CodeLevel;
 import org.aibles.intellihireresume.entity.enums.ExperienceType;
 import org.aibles.intellihireresume.entity.enums.ProficiencyLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
@@ -60,7 +61,8 @@ public class ParsedResumeWriter {
         int educations = writeEducations(resumeId, parsed.educations());
         int skills = writeSkills(resumeId, parsed.skills());
         log.info("AI filled resume {}: {} experiences, {} educations, {} skills", resumeId, experiences, educations, skills);
-        skillProfileService.rebuild(resumeId, parsed.summary());
+        skillProfileService.rebuild(resumeId, parsed.summary(),
+                parseEnum(CodeLevel.class, parsed.codeLevel()).orElse(null), cut(parsed.codeLevelReason(), 1000));
     }
 
     private void writeContact(String resumeId, ParsedResume.Contact c) {

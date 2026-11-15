@@ -16,6 +16,7 @@ import org.aibles.intellihireresume.entity.ResumeEducation;
 import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.CodeLevel;
 import org.aibles.intellihireresume.entity.enums.ExperienceType;
 import org.aibles.intellihireresume.entity.enums.ProficiencyLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
@@ -60,7 +61,7 @@ class ParsedResumeWriterTest {
     @Test
     void deletesOldSectionsBeforeInsertingNewOnes() {
         ParsedResume parsed = new ParsedResume(null,
-                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false, "WORK")), null, null, "Java dev");
+                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false, "WORK")), null, null, "Java dev", null, null);
 
         writer.write(RESUME, parsed);
 
@@ -69,8 +70,17 @@ class ParsedResumeWriterTest {
         order.verify(educationRepository).deleteAllByResumeId(RESUME);
         order.verify(resumeSkillRepository).deleteAllByResumeId(RESUME);
         order.verify(experienceRepository).save(any());
-        order.verify(skillProfileService).rebuild(RESUME, "Java dev");
+        order.verify(skillProfileService).rebuild(RESUME, "Java dev", null, null);
         verifyNoInteractions(contactRepository);
+    }
+
+    @Test
+    void codeLevel_parsedCaseInsensitive_unknownDropped() {
+        writer.write(RESUME, new ParsedResume(null, null, null, null, "s", "intermediate", " Clear managers "));
+        writer.write(RESUME, new ParsedResume(null, null, null, null, "s", "GURU", "x"));
+
+        verify(skillProfileService).rebuild(RESUME, "s", CodeLevel.INTERMEDIATE, "Clear managers");
+        verify(skillProfileService).rebuild(RESUME, "s", null, "x");
     }
 
     @Test
@@ -79,7 +89,7 @@ class ParsedResumeWriterTest {
         when(contactRepository.findByResumeId(RESUME)).thenReturn(Optional.of(existing));
 
         writer.write(RESUME, new ParsedResume(
-                new ParsedResume.Contact(" Nguyen Van A ", "a@x.com", "0".repeat(40), null, "  "), null, null, null, null));
+                new ParsedResume.Contact(" Nguyen Van A ", "a@x.com", "0".repeat(40), null, "  "), null, null, null, null, null, null));
 
         verify(contactRepository).save(existing);
         assertThat(existing.getFullName()).isEqualTo("Nguyen Van A");
@@ -93,7 +103,7 @@ class ParsedResumeWriterTest {
                 new ParsedResume.Experience("FPT", "Dev", "2022-03", "2024-13", false, "internship"),
                 new ParsedResume.Experience("Viettel", "Lead", "2024-05", "2023", false, "PERSONAL_PROJECT"),
                 new ParsedResume.Experience("Now Co", "Senior", "2024", "2025-01", true, "boss"),
-                new ParsedResume.Experience(null, "No company", "2020", null, false, null)), null, null, null));
+                new ParsedResume.Experience(null, "No company", "2020", null, false, null)), null, null, null, null, null));
 
         ArgumentCaptor<ResumeExperience> saved = ArgumentCaptor.forClass(ResumeExperience.class);
         verify(experienceRepository, times(3)).save(saved.capture());
@@ -112,7 +122,7 @@ class ParsedResumeWriterTest {
         writer.write(RESUME, new ParsedResume(null, null, List.of(
                 new ParsedResume.Education("PTIT", "Engineer", "IT", 2019, 2023),
                 new ParsedResume.Education("Old School", null, null, 1800, 3000),
-                new ParsedResume.Education(" ", "x", "y", 2019, 2023)), null, null));
+                new ParsedResume.Education(" ", "x", "y", 2019, 2023)), null, null, null, null));
 
         ArgumentCaptor<ResumeEducation> saved = ArgumentCaptor.forClass(ResumeEducation.class);
         verify(educationRepository, times(2)).save(saved.capture());
@@ -130,7 +140,7 @@ class ParsedResumeWriterTest {
 
         writer.write(RESUME, new ParsedResume(null, null, null, List.of(
                 aiSkill("Java", true), aiSkill("java", true), aiSkill("Flash", false),
-                new ParsedResume.Skill(null, null, null, null, null, null, true)), null));
+                new ParsedResume.Skill(null, null, null, null, null, null, true)), null, null, null));
 
         ArgumentCaptor<ResumeSkill> saved = ArgumentCaptor.forClass(ResumeSkill.class);
         verify(resumeSkillRepository, times(1)).save(saved.capture());
@@ -149,7 +159,7 @@ class ParsedResumeWriterTest {
             skills.add(new ParsedResume.Skill("S" + i, "weird", "guru", new BigDecimal("99"), new BigDecimal("-1"), null, true));
         }
 
-        writer.write(RESUME, new ParsedResume(null, null, null, skills, null));
+        writer.write(RESUME, new ParsedResume(null, null, null, skills, null, null, null));
 
         ArgumentCaptor<ResumeSkill> saved = ArgumentCaptor.forClass(ResumeSkill.class);
         verify(resumeSkillRepository, times(7)).save(saved.capture());
