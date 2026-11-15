@@ -51,7 +51,12 @@ public class ResumeSkillProfile extends BaseEntity {
     }
 
     /** Counts the profile was computed from; categories = number of skills per catalogue category. */
-    public record Signals(int experienceCount, int educationCount, int skillCount, int primarySkillCount,
-                          boolean currentlyWorking, Map<String, Integer> categories) {
+    /**
+     * experienceCount = jobs and internships; projectCount = personal/school projects, which give breadth
+     * (and question topics) but no years of experience.
+     */
+    public record Signals(int experienceCount, int projectCount, int educationCount, int skillCount,
+                          int technicalSkillCount, int primarySkillCount, boolean currentlyWorking,
+                          Map<String, Integer> categories) {
     }
 }

@@ -11,6 +11,7 @@ import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.ExperienceType;
 import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,18 @@ class SkillProfileCalculatorTest {
                 .startDate(start == null ? null : LocalDate.parse(start))
                 .endDate(end == null ? null : LocalDate.parse(end))
                 .current(current).build();
+    }
+
+    private static ResumeExperience project(String start, String end) {
+        ResumeExperience e = job(start, end, end == null);
+        e.setType(ExperienceType.PERSONAL_PROJECT);
+        return e;
+    }
+
+    private static ResumeExperience internship(String start, String end) {
+        ResumeExperience e = job(start, end, false);
+        e.setType(ExperienceType.INTERNSHIP);
+        return e;
     }
 
     private static ResumeSkill skill(String name, SkillType type, String category, String confidence, boolean primary) {
@@ -52,6 +65,16 @@ class SkillProfileCalculatorTest {
                 job("2027-01-01", "2027-06-01", false),    // future: ignored
                 job(null, "2020-01-01", false));           // no start: ignored
         assertThat(SkillProfileCalculator.yearsEstimated(jobs, TODAY)).isEqualByComparingTo("3.0");
+    }
+
+    @Test
+    void years_personalProjectsDoNotCount_internshipsDo() {
+        List<ResumeExperience> jobs = List.of(
+                project("2024-06-01", "2024-07-01"),          // personal project: not work experience
+                project("2025-06-01", null),
+                internship("2026-01-01", "2026-03-01"));      // Jan + Feb + Mar = 3 months
+        assertThat(SkillProfileCalculator.yearsEstimated(jobs, TODAY)).isEqualByComparingTo("0.3"); // 3 / 12
+        assertThat(SkillProfileCalculator.yearsEstimated(jobs.subList(0, 2), TODAY)).isEqualByComparingTo("0");
     }
 
     @Test
@@ -90,16 +113,28 @@ class SkillProfileCalculatorTest {
     @Test
     void signals_countCategoriesAndCurrentJob() {
         Signals signals = SkillProfileCalculator.signals(
-                List.of(job("2024-01-01", null, true), job("2022-01-01", "2023-01-01", false)), 1,
+                List.of(job("2024-01-01", null, true), job("2022-01-01", "2023-01-01", false),
+                        project("2025-01-01", null)), 1,
                 List.of(skill("Unity", SkillType.TECHNICAL, "Game", "0.9", true),
                         skill("C#", SkillType.TECHNICAL, "Game", "0.9", false),
                         skill("Rider", SkillType.TOOL, null, "0.5", false)));
 
         assertThat(signals.experienceCount()).isEqualTo(2);
+        assertThat(signals.projectCount()).isEqualTo(1);
+        assertThat(signals.technicalSkillCount()).isEqualTo(2);
         assertThat(signals.educationCount()).isEqualTo(1);
         assertThat(signals.skillCount()).isEqualTo(3);
         assertThat(signals.primarySkillCount()).isEqualTo(1);
         assertThat(signals.currentlyWorking()).isTrue();
         assertThat(signals.categories()).containsEntry("Game", 2).containsEntry("Other", 1);
+    }
+
+    @Test
+    void signals_ongoingProjectIsNotAJob() {
+        Signals signals = SkillProfileCalculator.signals(List.of(project("2025-01-01", null)), 0, List.of());
+
+        assertThat(signals.currentlyWorking()).isFalse();
+        assertThat(signals.experienceCount()).isZero();
+        assertThat(signals.projectCount()).isEqualTo(1);
     }
 }

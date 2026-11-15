@@ -31,7 +31,8 @@ public class AiResumeParser {
             Reply with ONE JSON object and nothing else, exactly in this shape:
             {
               "contact": {"fullName": str|null, "email": str|null, "phone": str|null, "location": str|null, "linkedinUrl": str|null},
-              "experiences": [{"company": str, "title": str, "startDate": "YYYY-MM"|"YYYY"|null, "endDate": "YYYY-MM"|"YYYY"|null, "current": bool}],
+              "experiences": [{"company": str, "title": str, "startDate": "YYYY-MM"|"YYYY"|null, "endDate": "YYYY-MM"|"YYYY"|null, "current": bool,
+                               "type": "WORK"|"INTERNSHIP"|"PERSONAL_PROJECT"}],
               "educations": [{"school": str, "degree": str|null, "field": str|null, "startYear": int|null, "endYear": int|null}],
               "skills": [{"name": str, "type": "TECHNICAL"|"TOOL"|"SOFT", "proficiencyLevel": "BEGINNER"|"INTERMEDIATE"|"ADVANCED"|"EXPERT"|null,
                           "yearsExperience": number|null, "confidence": number, "evidence": str|null, "primary": bool}],
@@ -40,6 +41,12 @@ public class AiResumeParser {
             Rules:
             - Only use what the CV says. Use null when something is not there. Never invent companies, dates or skills.
             - "current": true only when the CV says the job is ongoing (e.g. "present", "hiện tại"); then endDate is null.
+            - experiences: every job, internship AND project. "type": WORK = a job for a company or a client;
+              INTERNSHIP = an internship at a company ("intern", "thực tập"); PERSONAL_PROJECT = a personal, school,
+              game jam, hackathon or side project with no employer (e.g. items under "Projects" or
+              "Personal experience"). A headline like "Unity developer intern" does not make a project an internship.
+              For a project, "company" = the project name and "title" = the role the CV states, or "Personal project"
+              when it states none; never invent a job title.
             - Skills: list EVERY skill the candidate has: each item of the skills section (programming concepts,
               engines, frameworks, libraries, tools, IDEs, soft skills) AND the languages/technologies used in the
               experience and project descriptions (e.g. a Unity project implies C#).

@@ -16,6 +16,7 @@ import org.aibles.intellihireresume.entity.ResumeEducation;
 import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.ExperienceType;
 import org.aibles.intellihireresume.entity.enums.ProficiencyLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
 import org.aibles.intellihireresume.repository.ResumeContactRepository;
@@ -59,7 +60,7 @@ class ParsedResumeWriterTest {
     @Test
     void deletesOldSectionsBeforeInsertingNewOnes() {
         ParsedResume parsed = new ParsedResume(null,
-                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false)), null, null, "Java dev");
+                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false, "WORK")), null, null, "Java dev");
 
         writer.write(RESUME, parsed);
 
@@ -89,10 +90,10 @@ class ParsedResumeWriterTest {
     @Test
     void experiences_skipIncompleteAndFixDates() {
         writer.write(RESUME, new ParsedResume(null, List.of(
-                new ParsedResume.Experience("FPT", "Dev", "2022-03", "2024-13", false),
-                new ParsedResume.Experience("Viettel", "Lead", "2024-05", "2023", false),
-                new ParsedResume.Experience("Now Co", "Senior", "2024", "2025-01", true),
-                new ParsedResume.Experience(null, "No company", "2020", null, false)), null, null, null));
+                new ParsedResume.Experience("FPT", "Dev", "2022-03", "2024-13", false, "internship"),
+                new ParsedResume.Experience("Viettel", "Lead", "2024-05", "2023", false, "PERSONAL_PROJECT"),
+                new ParsedResume.Experience("Now Co", "Senior", "2024", "2025-01", true, "boss"),
+                new ParsedResume.Experience(null, "No company", "2020", null, false, null)), null, null, null));
 
         ArgumentCaptor<ResumeExperience> saved = ArgumentCaptor.forClass(ResumeExperience.class);
         verify(experienceRepository, times(3)).save(saved.capture());
@@ -102,6 +103,8 @@ class ParsedResumeWriterTest {
         assertThat(rows.get(1).getEndDate()).as("end before start is dropped").isNull();
         assertThat(rows.get(2).isCurrent()).isTrue();
         assertThat(rows.get(2).getEndDate()).as("current job has no end").isNull();
+        assertThat(rows).extracting(ResumeExperience::getType).as("case-insensitive; unknown -> WORK")
+                .containsExactly(ExperienceType.INTERNSHIP, ExperienceType.PERSONAL_PROJECT, ExperienceType.WORK);
     }
 
     @Test

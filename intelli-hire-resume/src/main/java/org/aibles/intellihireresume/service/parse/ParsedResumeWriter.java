@@ -16,6 +16,7 @@ import org.aibles.intellihireresume.entity.ResumeEducation;
 import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.ExperienceType;
 import org.aibles.intellihireresume.entity.enums.ProficiencyLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
 import org.aibles.intellihireresume.repository.ResumeContactRepository;
@@ -93,6 +94,7 @@ public class ParsedResumeWriter {
             experienceRepository.save(ResumeExperience.builder()
                     .resumeId(resumeId).company(company).title(title)
                     .startDate(start).endDate(end).current(current)
+                    .type(parseEnum(ExperienceType.class, e.type()).orElse(ExperienceType.WORK))
                     .build());
             count++;
         }
