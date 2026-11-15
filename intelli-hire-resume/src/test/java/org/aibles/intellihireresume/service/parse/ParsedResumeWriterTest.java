@@ -22,6 +22,7 @@ import org.aibles.intellihireresume.repository.ResumeContactRepository;
 import org.aibles.intellihireresume.repository.ResumeEducationRepository;
 import org.aibles.intellihireresume.repository.ResumeExperienceRepository;
 import org.aibles.intellihireresume.repository.ResumeSkillRepository;
+import org.aibles.intellihireresume.service.SkillProfileService;
 import org.aibles.intellihireresume.service.catalog.SkillCatalogService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,6 +42,7 @@ class ParsedResumeWriterTest {
     @Mock ResumeEducationRepository educationRepository;
     @Mock ResumeSkillRepository resumeSkillRepository;
     @Mock SkillCatalogService skillCatalogService;
+    @Mock SkillProfileService skillProfileService;
     @InjectMocks ParsedResumeWriter writer;
 
     private static Skill skill(String id, String name, boolean active) {
@@ -57,15 +59,16 @@ class ParsedResumeWriterTest {
     @Test
     void deletesOldSectionsBeforeInsertingNewOnes() {
         ParsedResume parsed = new ParsedResume(null,
-                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false)), null, null, null);
+                List.of(new ParsedResume.Experience("FPT", "Dev", "2022", null, false)), null, null, "Java dev");
 
         writer.write(RESUME, parsed);
 
-        InOrder order = inOrder(experienceRepository, educationRepository, resumeSkillRepository);
+        InOrder order = inOrder(experienceRepository, educationRepository, resumeSkillRepository, skillProfileService);
         order.verify(experienceRepository).deleteAllByResumeId(RESUME);
         order.verify(educationRepository).deleteAllByResumeId(RESUME);
         order.verify(resumeSkillRepository).deleteAllByResumeId(RESUME);
         order.verify(experienceRepository).save(any());
+        order.verify(skillProfileService).rebuild(RESUME, "Java dev");
         verifyNoInteractions(contactRepository);
     }
 

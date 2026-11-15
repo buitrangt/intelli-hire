@@ -22,12 +22,14 @@ import org.aibles.intellihireresume.repository.ResumeContactRepository;
 import org.aibles.intellihireresume.repository.ResumeEducationRepository;
 import org.aibles.intellihireresume.repository.ResumeExperienceRepository;
 import org.aibles.intellihireresume.repository.ResumeSkillRepository;
+import org.aibles.intellihireresume.service.SkillProfileService;
 import org.aibles.intellihireresume.service.catalog.SkillCatalogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Replaces a resume's contact, experiences, educations and skills with what the AI read.
+ * Replaces a resume's contact, experiences, educations and skills with what the AI read,
+ * then rebuilds the skill profile in the same transaction.
  * The AI answer is untrusted input: every value is checked against the column it goes into,
  * and an item that cannot be stored (no company, no school, no skill name) is dropped.
  */
@@ -44,6 +46,7 @@ public class ParsedResumeWriter {
     private final ResumeEducationRepository educationRepository;
     private final ResumeSkillRepository resumeSkillRepository;
     private final SkillCatalogService skillCatalogService;
+    private final SkillProfileService skillProfileService;
 
     @Transactional
     public void write(String resumeId, ParsedResume parsed) {
@@ -56,6 +59,7 @@ public class ParsedResumeWriter {
         int educations = writeEducations(resumeId, parsed.educations());
         int skills = writeSkills(resumeId, parsed.skills());
         log.info("AI filled resume {}: {} experiences, {} educations, {} skills", resumeId, experiences, educations, skills);
+        skillProfileService.rebuild(resumeId, parsed.summary());
     }
 
     private void writeContact(String resumeId, ParsedResume.Contact c) {

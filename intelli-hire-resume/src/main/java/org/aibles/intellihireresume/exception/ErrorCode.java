@@ -26,6 +26,7 @@ public enum ErrorCode {
     SKL_002("Skill already added to this resume", HttpStatus.CONFLICT),
     SKL_003("Either skillId or skillName is required", HttpStatus.BAD_REQUEST),
     RSK_001("Resume skill not found", HttpStatus.NOT_FOUND),
+    PRF_001("Skill profile not found; parse the CV or call generate first", HttpStatus.NOT_FOUND),
     
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
