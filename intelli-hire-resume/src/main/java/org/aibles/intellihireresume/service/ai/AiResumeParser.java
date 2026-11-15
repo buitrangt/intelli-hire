@@ -36,7 +36,9 @@ public class AiResumeParser {
               "educations": [{"school": str, "degree": str|null, "field": str|null, "startYear": int|null, "endYear": int|null}],
               "skills": [{"name": str, "type": "TECHNICAL"|"TOOL"|"SOFT", "proficiencyLevel": "BEGINNER"|"INTERMEDIATE"|"ADVANCED"|"EXPERT"|null,
                           "yearsExperience": number|null, "confidence": number, "evidence": str|null, "primary": bool}],
-              "summary": str|null
+              "summary": str|null,
+              "codeLevel": "BEGINNER"|"INTERMEDIATE"|"ADVANCED"|null,
+              "codeLevelReason": str|null
             }
             Rules:
             - Only use what the CV says. Use null when something is not there. Never invent companies, dates or skills.
@@ -66,6 +68,13 @@ public class AiResumeParser {
               (e.g. Coroutines, ScriptableObject, Singleton Pattern, Input System, PlayerPrefs) with confidence ~0.9 and
               evidence "GitHub <repo> <file>: <what it shows>". A CV skill seen in the code gets confidence ~0.9.
             - Never take contact, experiences, educations or seniority from it.
+            - codeLevel: your judgement of the code itself; null when there is no GitHub code block.
+              Judge DEPTH and VARIETY, never quantity: many small projects of the same kind that repeat the same
+              techniques (e.g. several simple 2D games with one manager script each) do not raise the level.
+              BEGINNER = simple scripts, logic mixed with UI, little structure; INTERMEDIATE = clear structure,
+              common patterns used on purpose (events, ScriptableObject data, state handling), some reuse;
+              ADVANCED = clean architecture, testable separated layers, performance work, varied problem types.
+              codeLevelReason: 1-3 sentences in the CV's language naming files or classes that show the level.
             """;
 
     private final AiProvider aiProvider;

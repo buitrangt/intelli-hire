@@ -18,6 +18,7 @@ import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.CodeLevel;
 import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
 import org.aibles.intellihireresume.entity.enums.SkillType;
 import org.aibles.intellihireresume.exception.ErrorCode;
@@ -76,7 +77,7 @@ class SkillProfileServiceImplTest {
         resumeData();
         when(profileRepository.findByResumeId(RESUME)).thenReturn(Optional.empty());
 
-        service.rebuild(RESUME, " Unity developer ");
+        service.rebuild(RESUME, " Unity developer ", CodeLevel.INTERMEDIATE, " Uses events ");
 
         ArgumentCaptor<ResumeSkillProfile> saved = ArgumentCaptor.forClass(ResumeSkillProfile.class);
         verify(profileRepository).save(saved.capture());
@@ -87,6 +88,9 @@ class SkillProfileServiceImplTest {
         assertThat(p.getTopSkills()).singleElement().satisfies(t -> assertThat(t.name()).isEqualTo("Unity"));
         assertThat(p.getSummary()).isEqualTo("Unity developer");
         assertThat(p.getSignals().currentlyWorking()).isTrue();
+        assertThat(p.getCodeLevel()).isEqualTo(CodeLevel.INTERMEDIATE);
+        assertThat(p.getCodeLevelReason()).isEqualTo("Uses events");
+        assertThat(p.getPracticeMonths()).isZero();
     }
 
     @Test
@@ -94,12 +98,13 @@ class SkillProfileServiceImplTest {
         owned();
         resumeData();
         ResumeSkillProfile existing = ResumeSkillProfile.builder().resumeId(RESUME)
-                .summary("Kept").seniority(SeniorityLevel.LEAD).build();
+                .summary("Kept").seniority(SeniorityLevel.LEAD).codeLevel(CodeLevel.ADVANCED).build();
         when(profileRepository.findByResumeId(RESUME)).thenReturn(Optional.of(existing));
 
         service.generate(USER, RESUME);
 
         assertThat(existing.getSummary()).isEqualTo("Kept");
+        assertThat(existing.getCodeLevel()).as("generate has no AI call: keeps the code level").isEqualTo(CodeLevel.ADVANCED);
         assertThat(existing.getSeniority()).isEqualTo(SeniorityLevel.MID);
     }
 

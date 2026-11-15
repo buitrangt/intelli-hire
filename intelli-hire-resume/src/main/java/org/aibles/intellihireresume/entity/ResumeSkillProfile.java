@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.aibles.intellihireresume.entity.enums.CodeLevel;
 import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -41,6 +42,18 @@ public class ResumeSkillProfile extends BaseEntity {
 
     @Column(name = "summary", columnDefinition = "TEXT")
     private String summary;
+
+    /** Months on personal projects (overlaps once); shown to the user, not used for the level. */
+    @Column(name = "practice_months", nullable = false)
+    private int practiceMonths;
+
+    /** Null when the CV links no readable GitHub code. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "code_level", length = 20)
+    private CodeLevel codeLevel;
+
+    @Column(name = "code_level_reason", columnDefinition = "TEXT")
+    private String codeLevelReason;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "signals", nullable = false, columnDefinition = "jsonb")
