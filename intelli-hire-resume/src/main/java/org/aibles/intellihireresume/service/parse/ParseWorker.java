@@ -3,20 +3,24 @@ package org.aibles.intellihireresume.service.parse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.config.AsyncConfig;
+import java.util.List;
 import org.aibles.intellihireresume.dto.ai.ParsedResume;
+import org.aibles.intellihireresume.dto.github.RepoSnapshot;
 import org.aibles.intellihireresume.entity.ResumeFile;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.repository.ResumeFileRepository;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
 import org.aibles.intellihireresume.service.ai.AiResumeParser;
 import org.aibles.intellihireresume.service.extract.TextExtractor;
+import org.aibles.intellihireresume.service.github.GithubRepoReader;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 /**
  * Runs one parse job on a worker thread:
- * claim -> download from MinIO -> extract text -> save it -> AI reads it -> write the sections -> succeed.
+ * claim -> download from MinIO -> extract text -> save it -> read linked GitHub repos -> AI reads both
+ * -> write the sections -> succeed.
  */
 @Slf4j
 @Component
@@ -31,6 +35,7 @@ public class ParseWorker {
     private final ResumeFileRepository resumeFileRepository;
     private final ObjectStorageService storage;
     private final TextExtractor textExtractor;
+    private final GithubRepoReader githubRepoReader;
     private final AiResumeParser aiResumeParser;
     private final ParsedResumeWriter resumeWriter;
 
@@ -55,10 +60,14 @@ public class ParseWorker {
             }
             state.saveText(jobId, text);
 
-            ParsedResume parsed = aiResumeParser.parse(text);
+            List<RepoSnapshot> repos = githubRepoReader.readLinkedRepos(text);
+            state.progress(jobId, 70);
+
+            ParsedResume parsed = aiResumeParser.parse(text, repos);
             resumeWriter.write(resumeId, parsed);
             state.succeed(jobId);
-            log.info("Parse job {} succeeded in {} ms ({} chars)", jobId, System.currentTimeMillis() - start, text.length());
+            log.info("Parse job {} succeeded in {} ms ({} chars, {} GitHub repos)", jobId,
+                    System.currentTimeMillis() - start, text.length(), repos.size());
         } catch (ParseFailure e) {
             failQuietly(jobId, e.getMessage());
         } catch (BaseException e) {
