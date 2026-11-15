@@ -36,8 +36,13 @@ public class AiResumeParser {
             Rules:
             - Only use what the CV says. Use null when something is not there. Never invent companies, dates or skills.
             - "current": true only when the CV says the job is ongoing (e.g. "present", "hiện tại"); then endDate is null.
-            - Skills: when the CV means a skill that is in the given catalogue, use the catalogue name exactly
-              (e.g. "ReactJS" -> "React"). Otherwise use the name as written in the CV.
+            - Skills: list EVERY skill the candidate has: each item of the skills section (programming concepts,
+              engines, frameworks, libraries, tools, IDEs, soft skills) AND the languages/technologies used in the
+              experience and project descriptions (e.g. a Unity project implies C#). The catalogue is NOT a limit:
+              most CVs have skills that are not in it, include them too.
+            - Skill names: when a skill is in the catalogue, use the catalogue name exactly ("ReactJS" -> "React",
+              "Unity Engine" -> "Unity"). Otherwise use a short standard name ("Object Pooling", "DOTween").
+              One skill per item: split lists ("Rider, Visual Studio" -> two skills); no duplicates.
             - confidence: 0.0-1.0, how clearly the CV shows the skill (listed only ~0.5, used in a described project ~0.9).
             - evidence: a short quote from the CV (max 200 characters) that shows the skill, or null.
             - primary: true for at most 5 skills that are the candidate's main skills.

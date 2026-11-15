@@ -89,4 +89,10 @@ class TextExtractorTest {
         assertThat(TextExtractor.normalize("  A \t B \r\n\r\n\r\n\r\n  C  \n"))
                 .isEqualTo("A B\n\nC");
     }
+
+    @Test
+    void normalize_dropsNulAndControlChars_keepsVietnamese() {
+        assertThat(TextExtractor.normalize("Ph\u0000ạm V\u0001ăn\u007F Sơn\n\u0000Java"))
+                .isEqualTo("Phạm Văn Sơn\nJava");
+    }
 }
