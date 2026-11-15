@@ -18,7 +18,8 @@ public record ParsedResume(
     }
 
     /** Dates as "YYYY-MM" or "YYYY". */
-    public record Experience(String company, String title, String startDate, String endDate, Boolean current) {
+    public record Experience(String company, String title, String startDate, String endDate, Boolean current,
+                             String type) {
     }
 
     public record Education(String school, String degree, String field, Integer startYear, Integer endYear) {

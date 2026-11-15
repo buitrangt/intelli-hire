@@ -79,6 +79,7 @@ erDiagram
         date start_date
         date end_date
         boolean is_current
+        varchar experience_type "WORK|INTERNSHIP|PERSONAL_PROJECT; only WORK/INTERNSHIP count toward years_estimated"
     }
     resume_educations {
         varchar id PK

@@ -14,6 +14,7 @@ import org.aibles.intellihireresume.entity.ResumeSkill;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
 import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
 import org.aibles.intellihireresume.entity.Skill;
+import org.aibles.intellihireresume.entity.enums.SkillType;
 
 /** Pure calculations for the skill profile (no DB, no AI), so they are easy to test. */
 public final class SkillProfileCalculator {
@@ -27,13 +28,14 @@ public final class SkillProfileCalculator {
     }
 
     /**
-     * Total working time in years. Overlapping jobs count once; the end month counts
+     * Total working time in years, from jobs and internships only (a personal project is not work experience).
+     * Overlapping jobs count once; the end month counts
      * ("06/2024 - 07/2024" = 2 months); a current job runs to today; a job with only a start counts 1 month.
      */
     public static BigDecimal yearsEstimated(List<ResumeExperience> experiences, LocalDate today) {
         List<LocalDate[]> ranges = new ArrayList<>();
         for (ResumeExperience e : experiences) {
-            if (e.getStartDate() == null || e.getStartDate().isAfter(today)) {
+            if (!e.getType().isWork() || e.getStartDate() == null || e.getStartDate().isAfter(today)) {
                 continue;
             }
             LocalDate end = e.isCurrent() ? today
@@ -85,7 +87,10 @@ public final class SkillProfileCalculator {
             categories.merge(category, 1, Integer::sum);
         }
         int primary = (int) skills.stream().filter(ResumeSkill::isPrimary).count();
-        boolean working = experiences.stream().anyMatch(ResumeExperience::isCurrent);
-        return new Signals(experiences.size(), educationCount, skills.size(), primary, working, categories);
+        int technical = (int) skills.stream().filter(rs -> rs.getSkill().getType() == SkillType.TECHNICAL).count();
+        List<ResumeExperience> work = experiences.stream().filter(e -> e.getType().isWork()).toList();
+        boolean working = work.stream().anyMatch(ResumeExperience::isCurrent);
+        return new Signals(work.size(), experiences.size() - work.size(), educationCount, skills.size(), technical,
+                primary, working, categories);
     }
 }

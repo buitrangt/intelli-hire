@@ -7,6 +7,7 @@ import org.aibles.intellihireresume.entity.ResumeExperience;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(componentModel = "spring")
 public interface ExperienceMapper {
@@ -21,5 +22,6 @@ public interface ExperienceMapper {
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
+    @Mapping(target = "type", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void update(ExperienceRequest request, @MappingTarget ResumeExperience experience);
 }
