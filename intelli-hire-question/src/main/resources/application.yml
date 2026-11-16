@@ -46,10 +46,9 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
 
+  # TTLs and key prefix: config/RedisCacheConfig (1h catalogue, 5 min random-question pools)
   cache:
     type: redis
-    redis:
-      time-to-live: 10m
 
 eureka:
   client:
