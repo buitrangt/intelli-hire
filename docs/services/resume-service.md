@@ -128,6 +128,7 @@ erDiagram
         json strengths
         json weaknesses
         json priority_actions
+        json claim_checks "CV project claims vs linked GitHub code"
     }
 ```
 
@@ -279,11 +280,32 @@ Mọi provider cài đặt đầy đủ `parse()` và `complete()`; do đó cả
   },
   "strengths": ["…"],
   "weaknesses": ["…"],
-  "priorityActions": ["…"]
+  "priorityActions": ["…"],
+  "claimChecks": [{"claim": "Built an FSM for enemies", "repo": "owner/2D", "verdict": "CONFIRMED|PARTLY|NOT_FOUND", "evidence": "Monster.cs …"}]
 }
 ```
 
-Đồng bộ; yêu cầu resume có file (`REVIEW_002`); AI lỗi hoặc JSON thiếu → 502 `REVIEW_003`; kết quả upsert vào `resume_reviews`.
+Đồng bộ (10–40 s, không giữ transaction trong lúc gọi GitHub/AI); cần CV đã parse có `raw_text` (`REVIEW_002`); đọc lại code GitHub các repo link trong CV để điền `claimChecks` (không có link → `[]`); AI lỗi hoặc JSON thiếu điểm → 502 `REVIEW_003` và review cũ giữ nguyên; kết quả upsert vào `resume_reviews`.
+
+### Hồ sơ tổng hợp cho question service – `GET /resumes/{resumeId}/profile`
+
+Một lần gọi, không có dữ liệu liên hệ (tên, email, SĐT). `PRF_001` khi CV chưa parse; `review` = null khi chưa review.
+
+```json
+{
+  "resumeId": "…", "title": "…",
+  "seniority": "INTERN", "yearsEstimated": 0.0, "practiceMonths": 7,
+  "codeLevel": "INTERMEDIATE", "codeLevelReason": "…", "summary": "…",
+  "topSkills": [{"skillId": "…", "name": "Unity", "type": "TECHNICAL", "category": "Game", "score": 4.05}],
+  "skills": [{"name": "Unity", "type": "TECHNICAL", "category": "Game", "proficiencyLevel": null, "yearsExperience": null, "confidence": 0.9, "primary": true, "evidence": "…"}],
+  "experiences": [{"company": "PuzzleOrange", "title": "Personal project", "type": "PERSONAL_PROJECT", "startDate": "2024-06-01", "endDate": "2024-07-01", "current": false}],
+  "educations": [{"school": "PTIT", "degree": null, "field": "IT", "startYear": 2022, "endYear": 2027}],
+  "signals": {"experienceCount": 0, "projectCount": 4, "…": "…"},
+  "review": {"overallScore": 7.5, "weaknesses": ["…"], "claimChecks": [{"…": "…"}]}
+}
+```
+
+Gợi ý cho question service: độ khó theo `seniority` + `codeLevel`; chủ đề từ `topSkills`; claim `NOT_FOUND`/`PARTLY` là câu hỏi đào sâu tốt.
 
 ## 6. Hạ tầng phụ trợ
 
