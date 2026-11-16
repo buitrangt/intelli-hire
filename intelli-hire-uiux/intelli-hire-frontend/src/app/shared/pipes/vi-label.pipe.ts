@@ -44,6 +44,10 @@ const VI_LABELS: Record<string, string> = {
   INTERMEDIATE: 'Trung cấp',
   ADVANCED: 'Nâng cao',
   EXPERT: 'Chuyên gia',
+  // CV review claim check (CV claim vs GitHub code)
+  CONFIRMED: 'Đã xác nhận',
+  PARTLY: 'Một phần',
+  NOT_FOUND: 'Không tìm thấy',
 };
 
 const CONTEXT_LABELS: Record<string, Record<string, string>> = {
