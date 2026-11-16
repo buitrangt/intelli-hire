@@ -11,6 +11,7 @@ import org.aibles.intellihireresume.dto.response.JobDescriptionResponse;
 import org.aibles.intellihireresume.dto.response.PageResponse;
 import org.aibles.intellihireresume.service.JobDescriptionService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,8 +21,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Job Description")
 @RestController
@@ -39,6 +42,17 @@ public class JobDescriptionController {
     public BaseResponse<JobDescriptionResponse> create(@RequestHeader(USER_ID_HEADER) String userId,
                                                        @Valid @RequestBody CreateJobDescriptionRequest request) {
         return BaseResponse.ok(jdService.create(userId, request));
+    }
+
+    @Operation(summary = "Create a job description from a PDF/DOCX file (max 5MB); text over 30000 characters is cut")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public BaseResponse<JobDescriptionResponse> upload(@RequestHeader(USER_ID_HEADER) String userId,
+                                                       @RequestPart("file") MultipartFile file,
+                                                       @RequestParam("title") String title,
+                                                       @RequestParam(value = "companyName", required = false)
+                                                       String companyName) {
+        return BaseResponse.ok(jdService.upload(userId, title, companyName, file));
     }
 
     @Operation(summary = "List my job descriptions (newest first, no rawText)")
