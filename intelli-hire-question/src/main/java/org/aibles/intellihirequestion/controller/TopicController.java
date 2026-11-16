@@ -7,10 +7,15 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.aibles.intellihirequestion.dto.request.TopicRequest;
 import org.aibles.intellihirequestion.dto.response.BaseResponse;
+import org.aibles.intellihirequestion.dto.response.PageResponse;
+import org.aibles.intellihirequestion.dto.response.QuestionResponse;
 import org.aibles.intellihirequestion.dto.response.TopicResponse;
 import org.aibles.intellihirequestion.dto.response.TopicTreeNode;
 import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
+import org.aibles.intellihirequestion.service.QuestionService;
 import org.aibles.intellihirequestion.service.TopicService;
+import org.aibles.intellihirequestion.specification.QuestionFilter;
+import org.aibles.intellihirequestion.utils.Pages;
 import org.aibles.intellihirequestion.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +26,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -31,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TopicController {
 
     private final TopicService topicService;
+    private final QuestionService questionService;
 
     @Operation(summary = "List active topics (flat)")
     @GetMapping
@@ -48,6 +55,17 @@ public class TopicController {
     @GetMapping("/{id}")
     public BaseResponse<TopicResponse> get(@PathVariable String id) {
         return BaseResponse.ok(topicService.get(id));
+    }
+
+    @Operation(summary = "Approved, active questions of a topic (paged)")
+    @GetMapping("/{id}/questions")
+    public BaseResponse<PageResponse<QuestionResponse>> questions(
+            @PathVariable String id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        topicService.get(id);
+        QuestionFilter filter = QuestionFilter.builder().topicId(id).active(true).build();
+        return BaseResponse.ok(questionService.search(filter, Pages.newestFirst(page, size), null));
     }
 
     @Operation(summary = "Create a topic (ADMIN)")

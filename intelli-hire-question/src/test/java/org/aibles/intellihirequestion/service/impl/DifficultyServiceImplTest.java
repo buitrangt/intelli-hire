@@ -12,6 +12,7 @@ import org.aibles.intellihirequestion.dto.request.DifficultyRequest;
 import org.aibles.intellihirequestion.exception.BaseException;
 import org.aibles.intellihirequestion.exception.ErrorCode;
 import org.aibles.intellihirequestion.mapper.CatalogMapper;
+import org.aibles.intellihirequestion.repository.QuestionRepository;
 import org.aibles.intellihirequestion.repository.DifficultyLevelRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,11 +25,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DifficultyServiceImplTest {
 
     @Mock DifficultyLevelRepository difficultyRepository;
+    @Mock QuestionRepository questionRepository;
     DifficultyServiceImpl difficultyService;
 
     @BeforeEach
     void setUp() {
-        difficultyService = new DifficultyServiceImpl(difficultyRepository, Mappers.getMapper(CatalogMapper.class));
+        difficultyService = new DifficultyServiceImpl(difficultyRepository, questionRepository, Mappers.getMapper(CatalogMapper.class));
     }
 
     private static DifficultyRequest request(String name) {

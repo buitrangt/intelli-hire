@@ -15,6 +15,7 @@ import org.aibles.intellihirequestion.entity.Topic;
 import org.aibles.intellihirequestion.exception.BaseException;
 import org.aibles.intellihirequestion.exception.ErrorCode;
 import org.aibles.intellihirequestion.mapper.CatalogMapper;
+import org.aibles.intellihirequestion.repository.QuestionRepository;
 import org.aibles.intellihirequestion.repository.TopicRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,11 +28,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class TopicServiceImplTest {
 
     @Mock TopicRepository topicRepository;
+    @Mock QuestionRepository questionRepository;
     TopicServiceImpl topicService;
 
     @BeforeEach
     void setUp() {
-        topicService = new TopicServiceImpl(topicRepository, Mappers.getMapper(CatalogMapper.class));
+        topicService = new TopicServiceImpl(topicRepository, questionRepository, Mappers.getMapper(CatalogMapper.class));
     }
 
     private static Topic topic(String id, String parentId) {
