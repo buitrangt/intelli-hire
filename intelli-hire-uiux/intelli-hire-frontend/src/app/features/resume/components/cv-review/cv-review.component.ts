@@ -4,14 +4,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ResumeFileService } from '../../../file/services/resume-file.service';
 import { ResumeReviewService } from '../../services/resume-review.service';
-import { ResumeReview, SectionScore } from '../../../../core/models/resume-review.model';
+import { ClaimVerdict, ResumeReview, SectionScore } from '../../../../core/models/resume-review.model';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 
 type ReviewState = 'loading' | 'no-file' | 'no-review' | 'generating' | 'done' | 'error';
 
 @Component({
   selector: 'app-cv-review',
   standalone: true,
-  imports: [CommonModule, MatButtonModule],
+  imports: [CommonModule, MatButtonModule, ViLabelPipe],
   templateUrl: './cv-review.component.html',
   styleUrl: './cv-review.component.scss'
 })
@@ -89,6 +90,10 @@ export class CvReviewComponent implements OnInit {
     if (score >= 8) return 'score-good';
     if (score >= 6) return 'score-warn';
     return 'score-danger';
+  }
+
+  verdictClass(verdict: ClaimVerdict): string {
+    return 'verdict-' + verdict.toLowerCase().replace(/_/g, '-');
   }
 
   formatDate(date: string): string {

@@ -42,7 +42,7 @@
   <div class="state-center" *ngIf="state === 'generating'">
     <div class="spinner-ring cyan"></div>
     <p class="state-msg cyan-text">AI đang phân tích CV của bạn…</p>
-    <p class="state-sub">Quá trình này có thể mất đến 15 giây</p>
+    <p class="state-sub">Quá trình này có thể mất từ 10 đến 40 giây</p>
   </div>
 
   <!-- Error -->
@@ -66,11 +66,11 @@
     <div class="scorecard-header">
       <div class="overall-block">
         <span class="overall-label">Điểm tổng</span>
-        <span class="overall-score" [ngClass]="scoreClass(review.overall_score)">
-          {{ review.overall_score | number:'1.1-1' }}
+        <span class="overall-score" [ngClass]="scoreClass(review.overallScore)">
+          {{ review.overallScore | number:'1.1-1' }}
           <span class="overall-denom">/ 10</span>
         </span>
-        <span class="generated-at">Tạo lúc: {{ formatDate(review.generated_at) }}</span>
+        <span class="generated-at">Cập nhật lần cuối: {{ formatDate(review.updatedAt) }}</span>
       </div>
       <button class="btn-reanalyze" (click)="analyze()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -121,8 +121,23 @@
     <div class="priority-block">
       <h4 class="priority-title">Việc cần ưu tiên</h4>
       <ol class="priority-list">
-        <li *ngFor="let action of review.priority_actions">{{ action }}</li>
+        <li *ngFor="let action of review.priorityActions">{{ action }}</li>
       </ol>
+    </div>
+
+    <!-- Claim checks: CV claims vs linked GitHub code (hidden when the CV links no repo) -->
+    <div class="claims-block" *ngIf="review.claimChecks?.length">
+      <h4 class="claims-title">Đối chiếu với mã nguồn GitHub</h4>
+      <ul class="claims-list">
+        <li class="claim-item" *ngFor="let check of review.claimChecks">
+          <div class="claim-top">
+            <span class="claim-verdict" [ngClass]="verdictClass(check.verdict)">{{ check.verdict | viLabel }}</span>
+            <span class="claim-repo" *ngIf="check.repo">{{ check.repo }}</span>
+          </div>
+          <p class="claim-text">{{ check.claim }}</p>
+          <p class="claim-evidence" *ngIf="check.evidence">{{ check.evidence }}</p>
+        </li>
+      </ul>
     </div>
 
   </div>
