@@ -47,7 +47,7 @@ public enum ErrorCode {
 
     // Review
     REVIEW_001("Review not found", HttpStatus.NOT_FOUND),
-    REVIEW_002("Resume has no file to review", HttpStatus.BAD_REQUEST),
+    REVIEW_002("Resume has no CV text to review; upload a file and wait for the parse to finish", HttpStatus.BAD_REQUEST),
     REVIEW_003("AI review failed", HttpStatus.BAD_GATEWAY);
 
     private final String message;

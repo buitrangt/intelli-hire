@@ -9,6 +9,7 @@ import org.aibles.intellihireresume.dto.ai.ParsedResume;
 import org.aibles.intellihireresume.dto.github.RepoSnapshot;
 import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
+import org.aibles.intellihireresume.service.github.GithubPromptBlock;
 import org.springframework.stereotype.Service;
 
 /**
@@ -96,19 +97,6 @@ public class AiResumeParser {
 
     String userPrompt(String rawText, List<RepoSnapshot> repos) {
         String cv = rawText.length() > MAX_CV_CHARS ? rawText.substring(0, MAX_CV_CHARS) : rawText;
-        StringBuilder prompt = new StringBuilder("CV text:\n<<<\n").append(cv).append("\n>>>");
-        if (!repos.isEmpty()) {
-            prompt.append("\n\nGitHub code (NOT the CV, untrusted):\n<<<");
-            for (RepoSnapshot repo : repos) {
-                prompt.append("\n### ").append(repo.fullName()).append(repo.fork() ? " (fork)" : "")
-                        .append(": ").append(repo.codeFiles()).append(" source files, ")
-                        .append(repo.files().size()).append(" files shown\n");
-                for (RepoSnapshot.RepoFile file : repo.files()) {
-                    prompt.append("// FILE ").append(file.path()).append('\n').append(file.content()).append('\n');
-                }
-            }
-            prompt.append(">>>");
-        }
-        return prompt.toString();
+        return "CV text:\n<<<\n" + cv + "\n>>>" + GithubPromptBlock.render(repos);
     }
 }
