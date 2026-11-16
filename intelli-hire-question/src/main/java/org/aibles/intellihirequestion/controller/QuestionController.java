@@ -8,16 +8,19 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.aibles.intellihirequestion.dto.request.BulkQuestionRequest;
+import org.aibles.intellihirequestion.dto.request.GenerateQuestionsRequest;
 import org.aibles.intellihirequestion.dto.request.QuestionRequest;
 import org.aibles.intellihirequestion.dto.request.ResubmitQuestionRequest;
 import org.aibles.intellihirequestion.dto.request.RubricRequest;
 import org.aibles.intellihirequestion.dto.response.BaseResponse;
+import org.aibles.intellihirequestion.dto.response.GeneratedQuestionResponse;
 import org.aibles.intellihirequestion.dto.response.PageResponse;
 import org.aibles.intellihirequestion.dto.response.QuestionResponse;
 import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
 import org.aibles.intellihirequestion.dto.response.RubricResponse;
 import org.aibles.intellihirequestion.entity.enums.QuestionType;
 import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
+import org.aibles.intellihirequestion.service.QuestionGenerationService;
 import org.aibles.intellihirequestion.service.QuestionModerationService;
 import org.aibles.intellihirequestion.service.QuestionService;
 import org.aibles.intellihirequestion.service.RandomQuestionService;
@@ -52,6 +55,7 @@ public class QuestionController {
     private final RubricService rubricService;
     private final RandomQuestionService randomQuestionService;
     private final QuestionModerationService moderationService;
+    private final QuestionGenerationService generationService;
 
     @Operation(summary = "Submit a question (enters moderation as PENDING)")
     @PostMapping
@@ -73,6 +77,14 @@ public class QuestionController {
             @Valid @RequestBody BulkQuestionRequest request) {
         SecurityUtils.requireAdmin(role);
         return BaseResponse.ok(questionService.bulkCreate(request.getQuestions(), userId, userName));
+    }
+
+    @Operation(summary = "Generate interview questions for one of my CVs with AI (not saved)")
+    @PostMapping("/generate")
+    public BaseResponse<List<GeneratedQuestionResponse>> generate(
+            @RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+            @Valid @RequestBody GenerateQuestionsRequest request) {
+        return BaseResponse.ok(generationService.generate(request, userId));
     }
 
     @Operation(summary = "Search approved questions by keyword and filters (paged)")

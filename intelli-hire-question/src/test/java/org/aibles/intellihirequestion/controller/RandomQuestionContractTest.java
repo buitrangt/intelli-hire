@@ -16,6 +16,7 @@ import org.aibles.intellihirequestion.entity.enums.QuestionType;
 import org.aibles.intellihirequestion.exception.BaseException;
 import org.aibles.intellihirequestion.exception.ErrorCode;
 import org.aibles.intellihirequestion.exception.GlobalExceptionHandler;
+import org.aibles.intellihirequestion.service.QuestionGenerationService;
 import org.aibles.intellihirequestion.service.QuestionModerationService;
 import org.aibles.intellihirequestion.service.QuestionService;
 import org.aibles.intellihirequestion.service.RandomQuestionService;
@@ -42,7 +43,7 @@ class RandomQuestionContractTest {
         conversion.addConverter(String.class, QuestionType.class, QuestionType::from);
         mvc = MockMvcBuilders.standaloneSetup(new QuestionController(
                         mock(QuestionService.class), mock(RubricService.class), randomService,
-                        mock(QuestionModerationService.class)))
+                        mock(QuestionModerationService.class), mock(QuestionGenerationService.class)))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .setConversionService(conversion)
                 .build();

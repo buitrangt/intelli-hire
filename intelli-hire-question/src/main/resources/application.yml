@@ -77,11 +77,18 @@ logging:
   pattern:
     level: "%5p [%X{requestId:-}] [%X{userId:-}]"
 
+clients:
+  resume:
+    # resume-service has no context path; the profile endpoint is {base-url}/api/v1/resumes/{id}/profile
+    base-url: ${RESUME_SERVICE_URL:http://localhost:8082}
+    timeout-seconds: ${RESUME_CLIENT_TIMEOUT_SECONDS:10}
+
 application:
-  clients:
-    resume-service-url: ${RESUME_SERVICE_URL:http://localhost:8082}
   ai:
     provider: ${AI_PROVIDER:openrouter}
     openrouter:
       api-key: ${OPENROUTER_API_KEY:}
-      model: ${OPENROUTER_MODEL:}
+      model: ${OPENROUTER_MODEL:x-ai/grok-4.1-fast}
+      base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+      timeout-seconds: 60
+      max-retries: 3
