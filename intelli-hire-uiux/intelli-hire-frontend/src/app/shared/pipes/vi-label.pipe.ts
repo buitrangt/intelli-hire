@@ -40,9 +40,11 @@ const VI_LABELS: Record<string, string> = {
   EASY: 'Dễ',
   MEDIUM: 'Trung bình',
   HARD: 'Khó',
+  INTERN: 'Intern',
   JUNIOR: 'Junior',
   MID: 'Mid',
   SENIOR: 'Senior',
+  LEAD: 'Lead',
   BEGINNER: 'Cơ bản',
   INTERMEDIATE: 'Trung cấp',
   ADVANCED: 'Nâng cao',
@@ -55,6 +57,8 @@ const VI_LABELS: Record<string, string> = {
 
 const CONTEXT_LABELS: Record<string, Record<string, string>> = {
   report: { PENDING: 'Đang chấm' },
+  // job description: the AI parse of the JD text, and where the text came from
+  jd: { UPLOADED: 'Chờ đọc', PARSING: 'Đang đọc', PARSED: 'Đã đọc', FAILED: 'Đọc lỗi', TEXT: 'Văn bản', FILE: 'Tệp' },
 };
 
 @Pipe({ name: 'viLabel', standalone: true })

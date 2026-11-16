@@ -79,7 +79,8 @@ public class QuestionController {
         return BaseResponse.ok(questionService.bulkCreate(request.getQuestions(), userId, userName));
     }
 
-    @Operation(summary = "Generate interview questions for one of my CVs with AI (not saved)")
+    @Operation(summary = "Generate interview questions with AI for one of my CVs (resumeId) or a completed JD analysis "
+            + "(jdAnalysisId; bank questions with fallback=true when the AI fails); not saved")
     @PostMapping("/generate")
     public BaseResponse<List<GeneratedQuestionResponse>> generate(
             @RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,

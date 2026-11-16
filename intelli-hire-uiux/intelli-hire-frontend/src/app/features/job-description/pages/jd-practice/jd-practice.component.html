@@ -1,0 +1,64 @@
+<div class="page-container">
+  <button class="back-btn" (click)="back()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Quay lại JD
+  </button>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Luyện theo JD</h1>
+        <span class="count-badge" *ngIf="state === 'done'">{{ questions.length }}</span>
+      </div>
+      <p class="page-subtitle">Câu hỏi nhắm vào các kỹ năng nên luyện của JD và CV bạn đã chọn.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-ghost" [disabled]="state === 'loading'" (click)="generate()">Tạo bộ khác</button>
+    </div>
+  </div>
+
+  <div class="card state-center" *ngIf="state === 'loading'">
+    <div class="spinner-ring"></div>
+    <p class="muted">AI đang soạn {{ count }} câu hỏi cho bạn…</p>
+  </div>
+
+  <div class="card notice danger" *ngIf="state === 'error'">
+    <p>{{ errorMessage }}</p>
+    <button class="btn-ghost small" (click)="generate()">Thử lại</button>
+  </div>
+
+  <div class="card notice" *ngIf="state === 'done' && usedFallback">
+    <p>AI đang gặp sự cố, các câu hỏi dưới đây được lấy từ ngân hàng câu hỏi theo kỹ năng trong danh sách nên luyện.</p>
+  </div>
+
+  <ol class="question-list" *ngIf="state === 'done'">
+    <li class="card question" *ngFor="let q of questions; let i = index">
+      <div class="question-head">
+        <span class="number">{{ i + 1 }}</span>
+        <div class="chip-row">
+          <span class="chip info" *ngIf="q.skill">{{ q.skill }}</span>
+          <span class="chip" *ngIf="q.topicName">{{ q.topicName }}</span>
+          <span class="chip" *ngIf="q.difficultyName">{{ q.difficultyName | viLabel }}</span>
+          <span class="chip">{{ q.questionType | viLabel }}</span>
+          <span class="chip weak" *ngIf="q.fallback">Ngân hàng câu hỏi</span>
+        </div>
+      </div>
+      <p class="question-text">{{ q.questionText }}</p>
+      <p class="muted rationale" *ngIf="q.rationale">{{ q.rationale }}</p>
+
+      <div class="hint-block" *ngIf="q.keywords?.length || q.hints?.length">
+        <p class="eyebrow">Gợi ý trả lời</p>
+        <div class="chip-row" *ngIf="q.keywords?.length">
+          <span class="chip" *ngFor="let k of q.keywords">{{ k }}</span>
+        </div>
+        <ul class="hint-list" *ngIf="q.hints?.length">
+          <li *ngFor="let h of q.hints">{{ h }}</li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+
+  <div class="card empty" *ngIf="state === 'done' && !questions.length">
+    <p class="muted">Chưa có câu hỏi nào. Hãy thử tạo lại.</p>
+  </div>
+</div>

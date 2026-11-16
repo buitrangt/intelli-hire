@@ -9,6 +9,12 @@ public record GeneratedQuestionsAi(List<Item> questions) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Item(String questionText, String questionType, String topic, String difficulty,
-                       String rationale, List<String> keywords) {
+                       String rationale, List<String> keywords, String skill) {
+
+        /** CV questions carry no skill. */
+        public Item(String questionText, String questionType, String topic, String difficulty, String rationale,
+                    List<String> keywords) {
+            this(questionText, questionType, topic, difficulty, rationale, keywords, null);
+        }
     }
 }

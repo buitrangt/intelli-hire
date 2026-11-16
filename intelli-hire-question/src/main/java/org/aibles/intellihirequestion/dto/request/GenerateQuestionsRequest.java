@@ -1,5 +1,7 @@
 package org.aibles.intellihirequestion.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -9,15 +11,20 @@ import java.util.List;
 import lombok.Data;
 import org.aibles.intellihirequestion.entity.enums.QuestionType;
 
-/** POST /v1/questions/generate. */
+/**
+ * POST /v1/questions/generate. Exactly one of resumeId (questions for a CV) or jdAnalysisId (practice questions
+ * for a completed CV-vs-JD analysis) is required.
+ */
 @Data
 public class GenerateQuestionsRequest {
 
     public static final int DEFAULT_COUNT = 8;
 
-    @NotBlank
     @Size(max = 36)
     private String resumeId;
+
+    @Size(max = 36)
+    private String jdAnalysisId;
 
     /** 1-20, default 8. */
     @Min(1)
@@ -38,6 +45,20 @@ public class GenerateQuestionsRequest {
     /** Optional skills or subjects to concentrate on. */
     @Size(max = 10)
     private List<@NotBlank @Size(max = 100) String> focusAreas;
+
+    @JsonIgnore
+    @AssertTrue(message = "exactly one of resumeId or jdAnalysisId is required")
+    public boolean isSourceValid() {
+        return hasText(resumeId) != hasText(jdAnalysisId);
+    }
+
+    public boolean forJdAnalysis() {
+        return hasText(jdAnalysisId);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
 
     public int countOrDefault() {
         return count == null ? DEFAULT_COUNT : count;

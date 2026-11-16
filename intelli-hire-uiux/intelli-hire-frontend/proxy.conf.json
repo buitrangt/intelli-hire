@@ -49,6 +49,16 @@
     "secure": false,
     "changeOrigin": true
   },
+  "/api/v1/job-descriptions": {
+    "target": "http://localhost:8082",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/api/v1/jd-analyses": {
+    "target": "http://localhost:8082",
+    "secure": false,
+    "changeOrigin": true
+  },
   "/api/v1/interviews": {
     "target": "http://localhost:8083",
     "secure": false,

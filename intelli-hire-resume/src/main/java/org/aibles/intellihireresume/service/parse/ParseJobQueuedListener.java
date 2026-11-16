@@ -20,7 +20,7 @@ public class ParseJobQueuedListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onQueued(ParseJobQueuedEvent event) {
         try {
-            queue.push(event.jobId());
+            queue.push(event.queueEntry());
         } catch (RuntimeException e) {
             // The job stays QUEUED in Postgres; ParseJobScheduler.recover() pushes it again later.
             log.error("Could not push parse job {} to Redis, recovery will retry: {}", event.jobId(), e.toString());

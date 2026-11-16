@@ -39,6 +39,7 @@ features/
   parse-job/      — Job description parsing status
   skill-profile/  — Skill profile cards
   skills/         — Global skill search
+  job-description/ — JD list/upload, CV-vs-JD analysis, practice questions ("Luyện ngay")
 ```
 
 ## SCSS Architecture

@@ -35,7 +35,9 @@ public enum ErrorCode {
     QUE_021("AI request failed", HttpStatus.BAD_GATEWAY),
     QUE_022("AI returned an answer that could not be read", HttpStatus.BAD_GATEWAY),
     QUE_023("Resume service is unavailable", HttpStatus.BAD_GATEWAY),
-    QUE_024("Resume not found, not yours, or not parsed yet", HttpStatus.NOT_FOUND);
+    QUE_024("Resume not found, not yours, or not parsed yet", HttpStatus.NOT_FOUND),
+    QUE_025("JD analysis not found or not yours", HttpStatus.NOT_FOUND),
+    QUE_026("JD analysis is not completed yet", HttpStatus.CONFLICT);
 
     private final String message;
     private final HttpStatus status;
