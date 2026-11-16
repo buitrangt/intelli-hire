@@ -92,6 +92,8 @@ instance. `depends_on`/healthcheck hạ tầng không thay thế readiness ứng
 Frontend build bằng `npm ci`/Angular production, Nginx chạy user `nginx`,
 có Angular routing fallback và proxy `/api/`, `/ws/` đến Gateway. Proxy `/ws/`
 chỉ cung cấp transport, chưa giải quyết xác thực STOMP còn tồn đọng.
+Production build không inline Google Fonts để không phụ thuộc kết nối tới
+Google trong container/CI; browser vẫn tải stylesheet font đã khai báo trong CSS.
 
 Khi B/C đã bàn giao đủ phụ thuộc, chạy thêm:
 
