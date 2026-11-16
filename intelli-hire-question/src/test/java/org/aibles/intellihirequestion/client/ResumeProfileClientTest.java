@@ -80,4 +80,42 @@ class ResumeProfileClientTest {
         assertThatThrownBy(() -> client.getProfile("r1", "u1"))
                 .extracting("errorCode").isEqualTo(ErrorCode.QUE_023);
     }
+
+    private static final String PRACTICE_URL = "http://resume/api/v1/jd-analyses/a1/practice-profile";
+
+    @Test
+    void getPracticeProfile_forwardsUserIdAndReadsPlan() {
+        server.expect(requestTo(PRACTICE_URL)).andExpect(header("X-User-Id", "u1"))
+                .andRespond(withSuccess("""
+                        {"success":true,"data":{"analysisId":"a1","jobTitle":"Backend","matchScore":62.5,
+                         "requirements":{"seniority":"MID","mustHaveSkills":[{"name":"Java","minYears":2}]},
+                         "practicePlan":[{"skill":"Kafka","topic":"Consumers","priority":1,"questionTypes":["technical"]}],
+                         "candidate":{"resumeId":"r1","seniority":"JUNIOR"}}}
+                        """, MediaType.APPLICATION_JSON));
+
+        var profile = client.getPracticeProfile("a1", "u1");
+
+        assertThat(profile.practicePlan().get(0).skill()).isEqualTo("Kafka");
+        assertThat(profile.requirements().mustHaveSkills().get(0).minYears()).isEqualTo(2);
+        assertThat(profile.candidate().seniority()).isEqualTo("JUNIOR");
+        server.verify();
+    }
+
+    @Test
+    void getPracticeProfile_404_throwsQue025() {
+        server.expect(requestTo(PRACTICE_URL)).andRespond(withResourceNotFound());
+
+        assertThatThrownBy(() -> client.getPracticeProfile("a1", "u1"))
+                .extracting("errorCode").isEqualTo(ErrorCode.QUE_025);
+    }
+
+    @Test
+    void getPracticeProfile_409_throwsQue026() {
+        server.expect(requestTo(PRACTICE_URL)).andRespond(
+                org.springframework.test.web.client.response.MockRestResponseCreators.withStatus(
+                        org.springframework.http.HttpStatus.CONFLICT));
+
+        assertThatThrownBy(() -> client.getPracticeProfile("a1", "u1"))
+                .extracting("errorCode").isEqualTo(ErrorCode.QUE_026);
+    }
 }
