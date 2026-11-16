@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.aibles.intellihirequestion.dto.request.QuestionRequest;
+import org.aibles.intellihirequestion.dto.request.ResubmitQuestionRequest;
 import org.aibles.intellihirequestion.dto.request.RubricRequest;
 import org.aibles.intellihirequestion.dto.response.BaseResponse;
 import org.aibles.intellihirequestion.dto.response.PageResponse;
@@ -16,6 +17,7 @@ import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
 import org.aibles.intellihirequestion.dto.response.RubricResponse;
 import org.aibles.intellihirequestion.entity.enums.QuestionType;
 import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
+import org.aibles.intellihirequestion.service.QuestionModerationService;
 import org.aibles.intellihirequestion.service.QuestionService;
 import org.aibles.intellihirequestion.service.RandomQuestionService;
 import org.aibles.intellihirequestion.service.RubricService;
@@ -26,6 +28,7 @@ import org.aibles.intellihirequestion.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -47,6 +50,7 @@ public class QuestionController {
     private final QuestionService questionService;
     private final RubricService rubricService;
     private final RandomQuestionService randomQuestionService;
+    private final QuestionModerationService moderationService;
 
     @Operation(summary = "Submit a question (enters moderation as PENDING)")
     @PostMapping
@@ -98,6 +102,23 @@ public class QuestionController {
             @RequestParam(required = false) List<String> excludeIds) {
         RandomQuestionFilter filter = new RandomQuestionFilter(blankToNull(topicId), blankToNull(difficultyId), type, tags);
         return BaseResponse.ok(randomQuestionService.pick(filter, count, excludeIds));
+    }
+
+    @Operation(summary = "My submitted questions, any moderation status (paged)")
+    @GetMapping("/submitted")
+    public BaseResponse<PageResponse<QuestionResponse>> submitted(
+            @RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return BaseResponse.ok(moderationService.listSubmitted(userId, Pages.newestFirst(page, size)));
+    }
+
+    @Operation(summary = "Owner resubmits a REJECTED question (back to PENDING), optionally with fixes")
+    @PatchMapping("/{id}/moderation-status")
+    public BaseResponse<QuestionResponse> resubmit(@RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+                                                   @PathVariable String id,
+                                                   @Valid @RequestBody(required = false) ResubmitQuestionRequest changes) {
+        return BaseResponse.ok(moderationService.resubmit(id, userId, changes));
     }
 
     @Operation(summary = "Get a question")
