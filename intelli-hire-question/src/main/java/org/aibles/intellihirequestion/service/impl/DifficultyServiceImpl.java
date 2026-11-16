@@ -12,6 +12,7 @@ import org.aibles.intellihirequestion.exception.ErrorCode;
 import org.aibles.intellihirequestion.mapper.CatalogMapper;
 import org.aibles.intellihirequestion.repository.DifficultyLevelRepository;
 import org.aibles.intellihirequestion.repository.QuestionRepository;
+import org.aibles.intellihirequestion.repository.StudyArticleRepository;
 import org.aibles.intellihirequestion.service.DifficultyService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -24,6 +25,7 @@ public class DifficultyServiceImpl implements DifficultyService {
 
     private final DifficultyLevelRepository difficultyRepository;
     private final QuestionRepository questionRepository;
+    private final StudyArticleRepository articleRepository;
     private final CatalogMapper mapper;
 
     @Override
@@ -75,7 +77,7 @@ public class DifficultyServiceImpl implements DifficultyService {
     @CacheEvict(cacheNames = CacheNames.DIFFICULTIES, allEntries = true)
     public void delete(String id) {
         DifficultyLevel difficulty = find(id);
-        if (questionRepository.existsByDifficultyId(id)) {
+        if (questionRepository.existsByDifficultyId(id) || articleRepository.existsByDifficultyId(id)) {
             throw new BaseException(ErrorCode.QUE_010);
         }
         difficultyRepository.delete(difficulty);

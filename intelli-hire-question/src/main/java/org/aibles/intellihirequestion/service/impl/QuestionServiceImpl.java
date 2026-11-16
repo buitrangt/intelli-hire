@@ -1,5 +1,6 @@
 package org.aibles.intellihirequestion.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.aibles.intellihirequestion.dto.request.QuestionRequest;
 import org.aibles.intellihirequestion.dto.response.PageResponse;
@@ -50,6 +51,12 @@ public class QuestionServiceImpl implements QuestionService {
             rubricRepository.save(rubric);
         }
         return support.toResponse(question);
+    }
+
+    @Override
+    @Transactional
+    public List<QuestionResponse> bulkCreate(List<QuestionRequest> requests, String userId, String userName) {
+        return requests.stream().map(request -> create(request, userId, userName)).toList();
     }
 
     @Override

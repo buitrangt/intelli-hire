@@ -16,6 +16,7 @@ import org.aibles.intellihirequestion.exception.BaseException;
 import org.aibles.intellihirequestion.exception.ErrorCode;
 import org.aibles.intellihirequestion.mapper.CatalogMapper;
 import org.aibles.intellihirequestion.repository.QuestionRepository;
+import org.aibles.intellihirequestion.repository.StudyArticleRepository;
 import org.aibles.intellihirequestion.repository.TopicRepository;
 import org.aibles.intellihirequestion.service.TopicService;
 import org.springframework.cache.annotation.CacheEvict;
@@ -29,6 +30,7 @@ public class TopicServiceImpl implements TopicService {
 
     private final TopicRepository topicRepository;
     private final QuestionRepository questionRepository;
+    private final StudyArticleRepository articleRepository;
     private final CatalogMapper mapper;
 
     @Override
@@ -107,7 +109,7 @@ public class TopicServiceImpl implements TopicService {
     @CacheEvict(cacheNames = CacheNames.TOPICS, allEntries = true)
     public void delete(String id) {
         Topic topic = findActive(id);
-        if (questionRepository.existsByTopicIdAndActiveTrue(id)) {
+        if (questionRepository.existsByTopicIdAndActiveTrue(id) || articleRepository.existsByTopicIdAndActiveTrue(id)) {
             throw new BaseException(ErrorCode.QUE_010);
         }
         topic.setActive(false);

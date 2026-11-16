@@ -98,6 +98,18 @@ class QuestionServiceImplTest {
     }
 
     @Test
+    void bulkCreate_createsEveryQuestionAsPending() {
+        when(questionRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        questionService.bulkCreate(List.of(request(), request()), "admin1", "Admin");
+
+        ArgumentCaptor<Question> saved = ArgumentCaptor.forClass(Question.class);
+        verify(questionRepository, org.mockito.Mockito.times(2)).save(saved.capture());
+        assertThat(saved.getAllValues()).allMatch(q -> q.getStatus() == QuestionStatus.PENDING
+                && "admin1".equals(q.getSubmittedById()));
+    }
+
+    @Test
     void create_unknownTopic_throwsBeforeSaving() {
         doThrow(new BaseException(ErrorCode.QUE_002)).when(support).validateReferences(eq("t"), eq("d"), anyList());
 

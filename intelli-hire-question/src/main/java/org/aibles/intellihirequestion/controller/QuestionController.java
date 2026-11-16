@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.aibles.intellihirequestion.dto.request.BulkQuestionRequest;
 import org.aibles.intellihirequestion.dto.request.QuestionRequest;
 import org.aibles.intellihirequestion.dto.request.ResubmitQuestionRequest;
 import org.aibles.intellihirequestion.dto.request.RubricRequest;
@@ -60,6 +61,18 @@ public class QuestionController {
             @RequestHeader(value = MdcLoggingFilter.USER_NAME_HEADER, required = false) String userName,
             @Valid @RequestBody QuestionRequest request) {
         return BaseResponse.ok(questionService.create(request, userId, userName));
+    }
+
+    @Operation(summary = "Import up to 100 questions at once, all-or-nothing (ADMIN); each enters as PENDING")
+    @PostMapping("/bulk")
+    @ResponseStatus(HttpStatus.CREATED)
+    public BaseResponse<List<QuestionResponse>> bulk(
+            @RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+            @RequestHeader(value = MdcLoggingFilter.USER_NAME_HEADER, required = false) String userName,
+            @RequestHeader(value = ROLE, required = false) String role,
+            @Valid @RequestBody BulkQuestionRequest request) {
+        SecurityUtils.requireAdmin(role);
+        return BaseResponse.ok(questionService.bulkCreate(request.getQuestions(), userId, userName));
     }
 
     @Operation(summary = "Search approved questions by keyword and filters (paged)")
