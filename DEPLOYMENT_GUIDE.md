@@ -70,6 +70,8 @@ cũ không còn pull được. Client Docker dùng `kafka:29092`, client host d�
 Script `docker/postgres/init-schemas.sql` tạo sáu schema bằng user đang kết nối,
 hỗ trợ `DB_USERNAME` tùy chỉnh. Script chỉ tự chạy với volume Postgres mới.
 Flyway từng service chịu trách nhiệm tạo bảng bên trong schema.
+Auth cấu hình cả Hikari `schema`, để JdbcTemplate dùng cùng schema với
+Hibernate/Flyway. Chỉ đặt `hibernate.default_schema` chưa đủ cho JdbcTemplate.
 
 **Đã có volume DB:** áp dụng schema bổ sung mà giữ dữ liệu:
 
