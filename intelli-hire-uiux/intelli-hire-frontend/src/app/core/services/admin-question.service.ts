@@ -60,7 +60,7 @@ export class AdminQuestionService {
 
   getPendingCount(): Observable<number> {
     return this.listAll({ status: 'PENDING', page: 0, size: 0 }).pipe(
-      map(res => res.total_elements)
+      map(res => res.totalElements)
     );
   }
 

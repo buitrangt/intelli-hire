@@ -22,7 +22,7 @@
           <!-- Rejection reason banner -->
           <div class="rejection-banner" *ngIf="q.status === 'REJECTED'">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <span><strong>Bị từ chối:</strong> {{ q.rejection_reason ?? 'Không có lý do.' }}</span>
+            <span><strong>Bị từ chối:</strong> {{ q.rejectionReason ?? 'Không có lý do.' }}</span>
           </div>
 
           <!-- Archived banner -->
@@ -33,10 +33,10 @@
 
           <div class="card-header">
             <span class="status-badge" [attr.data-status]="q.status">{{ q.status | viLabel }}</span>
-            <span class="card-meta">{{ q.topic_name }} · {{ q.question_type | viLabel }} · {{ q.created_at | date:'dd MMM yyyy' }}</span>
+            <span class="card-meta">{{ topicNames.get(q.topicId) ?? '—' }} · {{ q.questionType | viLabel }} · {{ q.createdAt | date:'dd MMM yyyy' }}</span>
           </div>
 
-          <p class="question-text">{{ q.question_text }}</p>
+          <p class="question-text">{{ q.questionText }}</p>
 
           <div class="card-actions">
             <button class="btn-view" (click)="viewDetail(q.id)">Xem</button>

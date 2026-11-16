@@ -3,36 +3,32 @@
     <div class="page-title-group">
       <div class="page-title">
         <span class="ai-dot"></span>
-        <h1>Câu hỏi</h1>
-        <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+        <h1>Ngân hàng câu hỏi</h1>
+        @if (totalElements() > 0) {
+          <span class="count-badge">{{ totalElements() }}</span>
+        }
       </div>
       <p class="page-subtitle">
-        Quản lý câu hỏi phỏng vấn: thêm, sửa, xoá trực tiếp và lọc theo chủ đề, độ khó,
-        loại, thẻ và trạng thái hoạt động.
+        Tìm câu hỏi phỏng vấn đã duyệt theo từ khoá, chủ đề, độ khó, loại và thẻ.
       </p>
-    </div>
-
-    <div class="header-actions">
-      <a class="btn-ghost" routerLink="/questions/bulk-import">Nhập hàng loạt</a>
-      <a class="btn-primary" routerLink="/questions/create">Tạo câu hỏi</a>
     </div>
   </div>
 
   <section class="card section-card filter-card">
     <div class="section-header">
       <div class="section-header-left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" aria-hidden="true">
           <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
         </svg>
         <h2 class="section-title">Bộ lọc</h2>
       </div>
     </div>
 
-    <div class="filter-grid">
+    <form class="filter-grid" (ngSubmit)="applyFilters()">
       <div class="field-group">
         <label class="field-label" for="question-filter-keyword">Từ khoá</label>
         <div class="input-wrap">
-          <span class="field-icon">
+          <span class="field-icon" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.5-3.5"></path>
@@ -41,246 +37,169 @@
           <input
             id="question-filter-keyword"
             class="field-input"
+            type="search"
             [formControl]="filterForm.controls.keyword"
             placeholder="Tìm theo nội dung câu hỏi" />
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="question-filter-topic">Chủ đề</label>
+        <label class="field-label" id="question-filter-topic-label">Chủ đề</label>
         <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 6h18"></path>
-              <path d="M7 12h10"></path>
-              <path d="M10 18h4"></path>
-            </svg>
-          </span>
           <mat-select
-            id="question-filter-topic"
             class="field-input field-select"
+            aria-labelledby="question-filter-topic-label"
             [formControl]="filterForm.controls.topicId"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả chủ đề</mat-option>
-            <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">
-              {{ topic.label }}
-            </mat-option>
+            @for (topic of topicOptions(); track topic.id) {
+              <mat-option [value]="topic.id">{{ topic.label }}</mat-option>
+            }
           </mat-select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="question-filter-difficulty">Độ khó</label>
+        <label class="field-label" id="question-filter-difficulty-label">Độ khó</label>
         <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 3 4 8l8 5 8-5-8-5Z"></path>
-              <path d="m4 16 8 5 8-5"></path>
-              <path d="m4 12 8 5 8-5"></path>
-            </svg>
-          </span>
           <mat-select
-            id="question-filter-difficulty"
             class="field-input field-select"
+            aria-labelledby="question-filter-difficulty-label"
             [formControl]="filterForm.controls.difficultyId"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả độ khó</mat-option>
-            <mat-option *ngFor="let difficulty of difficulties" [value]="difficulty.id">
-              {{ difficulty.name }}
-            </mat-option>
+            @for (difficulty of difficulties(); track difficulty.id) {
+              <mat-option [value]="difficulty.id">{{ difficulty.name | viLabel }}</mat-option>
+            }
           </mat-select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="question-filter-type">Loại</label>
+        <label class="field-label" id="question-filter-type-label">Loại</label>
         <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 7h16"></path>
-              <path d="M4 12h10"></path>
-              <path d="M4 17h7"></path>
-            </svg>
-          </span>
           <mat-select
-            id="question-filter-type"
             class="field-input field-select"
+            aria-labelledby="question-filter-type-label"
             [formControl]="filterForm.controls.type"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả loại</mat-option>
-            <mat-option *ngFor="let type of questionTypes" [value]="type">
-              {{ formatType(type) }}
-            </mat-option>
+            @for (type of questionTypes; track type) {
+              <mat-option [value]="type">{{ type | viLabel }}</mat-option>
+            }
           </mat-select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="field-label" for="question-filter-tags">Thẻ</label>
+        <label class="field-label" id="question-filter-tags-label">Thẻ</label>
         <div class="input-wrap input-wrap--multiple">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20.59 13.41 11 3H4v7l9.59 9.59a2 2 0 0 0 2.82 0l4.18-4.18a2 2 0 0 0 0-2.82Z"></path>
-              <path d="M7 7h.01"></path>
-            </svg>
-          </span>
           <mat-select
-            id="question-filter-tags"
             class="field-input field-select field-select-multiple"
+            aria-labelledby="question-filter-tags-label"
             [formControl]="filterForm.controls.tagIds"
             multiple
+            placeholder="Tất cả thẻ"
             panelClass="filter-select-panel filter-select-panel--multiple">
-            <mat-option *ngFor="let tag of tags" [value]="tag.id">{{ tag.name }}</mat-option>
+            @for (tag of tags(); track tag.id) {
+              <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+            }
           </mat-select>
         </div>
       </div>
 
-      <div class="field-group" *ngIf="isAdmin">
-        <label class="field-label" for="question-filter-status">Trạng thái</label>
-        <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
-          </span>
-          <mat-select
-            id="question-filter-status"
-            class="field-input field-select"
-            [formControl]="filterForm.controls.isActive"
-            panelClass="filter-select-panel">
-            <mat-option value="">Tất cả</mat-option>
-            <mat-option [value]="true">Đang hoạt động</mat-option>
-            <mat-option [value]="false">Ngừng hoạt động</mat-option>
-          </mat-select>
-        </div>
+      <div class="filter-actions full-span">
+        <button class="btn-ghost" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
+        <button class="btn-primary" type="submit">Áp dụng bộ lọc</button>
       </div>
-
-      <div class="field-group">
-        <label class="field-label" for="question-filter-sort">Sắp xếp</label>
-        <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 5h10"></path>
-              <path d="M11 12h7"></path>
-              <path d="M11 19h4"></path>
-              <path d="m3 17 3 3 3-3"></path>
-              <path d="M6 20V4"></path>
-            </svg>
-          </span>
-          <mat-select
-            id="question-filter-sort"
-            class="field-input field-select"
-            [formControl]="filterForm.controls.sort"
-            panelClass="filter-select-panel">
-            <mat-option *ngFor="let option of sortOptions" [value]="option.value">
-              {{ option.label }}
-            </mat-option>
-          </mat-select>
-        </div>
-      </div>
-    </div>
-
-    <div class="filter-actions">
-      <button class="btn-ghost" type="button" (click)="resetFilters()">Đặt lại</button>
-      <button class="btn-primary" type="button" (click)="applyFilters()">Áp dụng bộ lọc</button>
-    </div>
+    </form>
   </section>
 
   <section class="card table-card">
-    <div class="table-wrapper" *ngIf="questions.length; else emptyState">
-      <table mat-table [dataSource]="questions" class="ih-table">
-        <ng-container matColumnDef="question_text">
-          <th mat-header-cell *matHeaderCellDef>Câu hỏi</th>
-          <td mat-cell *matCellDef="let question">
-            <div class="table-title">
-              <span class="table-primary">{{ question.question_text }}</span>
-              <span class="table-secondary">{{ getTagPreview(question) }}</span>
-            </div>
-          </td>
-        </ng-container>
+    @if (loadError()) {
+      <div class="error-banner" role="alert">
+        Không tải được danh sách câu hỏi. Kiểm tra kết nối rồi bấm "Tải lại danh sách".
+        <button class="text-action" type="button" (click)="loadQuestions()">Tải lại danh sách</button>
+      </div>
+    } @else if (questions().length) {
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="questions()" class="ih-table">
+          <ng-container matColumnDef="questionText">
+            <th mat-header-cell *matHeaderCellDef>Câu hỏi</th>
+            <td mat-cell *matCellDef="let question">
+              <div class="table-title">
+                <span class="table-primary">{{ question.questionText }}</span>
+                @if (question.tags?.length) {
+                  <div class="chip-list">
+                    @for (tag of question.tags; track tag.id) {
+                      <span class="chip">{{ tag.name }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="topic">
-          <th mat-header-cell *matHeaderCellDef>Chủ đề</th>
-          <td mat-cell *matCellDef="let question">{{ question.topic_name }}</td>
-        </ng-container>
+          <ng-container matColumnDef="topic">
+            <th mat-header-cell *matHeaderCellDef>Chủ đề</th>
+            <td mat-cell *matCellDef="let question">{{ topicName(question.topicId) }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="difficulty">
-          <th mat-header-cell *matHeaderCellDef>Độ khó</th>
-          <td mat-cell *matCellDef="let question">{{ question.difficulty_name }}</td>
-        </ng-container>
+          <ng-container matColumnDef="difficulty">
+            <th mat-header-cell *matHeaderCellDef>Độ khó</th>
+            <td mat-cell *matCellDef="let question">{{ difficultyName(question.difficultyId) | viLabel }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="type">
-          <th mat-header-cell *matHeaderCellDef>Loại</th>
-          <td mat-cell *matCellDef="let question">
-            <span class="chip chip-accent">{{ formatType(question.question_type) }}</span>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Loại</th>
+            <td mat-cell *matCellDef="let question">
+              <span class="chip chip-accent">{{ question.questionType | viLabel }}</span>
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="tags">
-          <th mat-header-cell *matHeaderCellDef>Thẻ</th>
-          <td mat-cell *matCellDef="let question">
-            <div class="chip-list">
-              <span class="chip" *ngFor="let tag of question.tags.slice(0, 2)">{{ tag.name }}</span>
-              <span class="chip chip-magenta" *ngIf="question.tags.length > 2">+{{ question.tags.length - 2 }}</span>
-            </div>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+            <td mat-cell *matCellDef="let question">
+              <span [class]="'status-badge ' + statusClass(question.status)">{{ question.status | viLabel }}</span>
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
-          <td mat-cell *matCellDef="let question">
-            <span class="status-badge" [ngClass]="getStatusClass(question)">
-              <span class="dot" *ngIf="question.is_active"></span>
-              {{ question.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
-            </span>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Thao tác</th>
+            <td mat-cell *matCellDef="let question" (click)="$event.stopPropagation()">
+              <a class="text-action" [routerLink]="['/questions', question.id]">Xem chi tiết</a>
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="updated">
-          <th mat-header-cell *matHeaderCellDef>Cập nhật lần cuối</th>
-          <td mat-cell *matCellDef="let question">{{ formatDate(question.last_updated_at) }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>Thao tác</th>
-          <td mat-cell *matCellDef="let question" (click)="$event.stopPropagation()">
-            <div class="row-actions">
-              <button type="button" class="text-action" (click)="openQuestion(question.id)">Xem</button>
-              <button type="button" class="text-action" (click)="editQuestion($event, question.id)" *ngIf="isAdmin">Sửa</button>
-              <button type="button" class="text-action danger" (click)="archiveQuestion($event, question)" *ngIf="isAdmin">Lưu trữ</button>
-            </div>
-          </td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row" (click)="openQuestion(row.id)"></tr>
-      </table>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row" (click)="openQuestion(row.id)"></tr>
+        </table>
+      </div>
 
       <div class="table-footer">
         <span class="footer-info">
-          <span class="result-count">{{ totalElements }}</span> kết quả
+          <span class="result-count">{{ totalElements() }}</span> kết quả
         </span>
-        <span class="footer-note">Bộ lọc chủ đề được áp dụng qua API tìm kiếm của hệ thống.</span>
+        <span class="footer-note">Lọc theo chủ đề chỉ lấy câu hỏi của đúng chủ đề đó, không gồm chủ đề con.</span>
       </div>
-    </div>
-
-    <ng-template #emptyState>
+    } @else if (!loading()) {
       <div class="empty-panel compact">
-        <h3>Không tìm thấy câu hỏi</h3>
-        <p>Hãy nới rộng bộ lọc hoặc tạo câu hỏi mới cho danh sách này.</p>
+        <h3>Không có kết quả</h3>
+        <p>Chưa có câu hỏi nào khớp bộ lọc này.</p>
+        <button class="text-action" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
       </div>
-    </ng-template>
+    }
 
-    <mat-paginator
-      *ngIf="totalElements > 0"
-      [length]="totalElements"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[5, 10, 20]"
-      (page)="onPageChange($event)">
-    </mat-paginator>
+    @if (totalElements() > 0) {
+      <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="onPageChange($event)">
+      </mat-paginator>
+    }
   </section>
 </div>
 
-<app-loading-spinner [isLoading]="loading" />
+<app-loading-spinner [isLoading]="loading()" />

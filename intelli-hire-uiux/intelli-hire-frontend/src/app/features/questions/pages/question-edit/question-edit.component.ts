@@ -191,18 +191,18 @@ export class QuestionEditComponent implements OnInit {
   private patchForm(question: QuestionDetail, rubric: RubricResponse | null): void {
     this.rubricExists = !!rubric;
     this.form.patchValue({
-      question_text: question.question_text,
-      topic_id: question.topic_id,
-      difficulty_id: question.difficulty_id,
-      question_type: question.question_type,
-      tag_ids: question.tags.map((tag: TagResponse) => tag.id),
-      is_active: question.is_active,
+      question_text: question.questionText,
+      topic_id: question.topicId,
+      difficulty_id: question.difficultyId,
+      question_type: question.questionType,
+      tag_ids: (question.tags ?? []).map((tag: TagResponse) => tag.id),
+      is_active: question.active,
       criteria: rubric?.criteria ?? '',
-      keywords: rubric?.keywords.join('\n') ?? '',
-      example_answer: rubric?.example_answer ?? '',
-      common_mistakes: rubric?.common_mistakes.join('\n') ?? '',
-      hints: rubric?.hints.join('\n') ?? '',
-      max_score: rubric?.max_score ?? 10
+      keywords: rubric?.keywords?.join('\n') ?? '',
+      example_answer: rubric?.exampleAnswer ?? '',
+      common_mistakes: rubric?.commonMistakes?.join('\n') ?? '',
+      hints: rubric?.hints?.join('\n') ?? '',
+      max_score: rubric?.maxScore ?? 10
     });
   }
 

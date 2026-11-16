@@ -8,6 +8,8 @@ import { QuestionResponse } from '../../../../core/models/question.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
+import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
+import { buildTopicNameMap } from '../../questions.utils';
 const POLL_INTERVAL_MS = 10_000;
 
 @Component({
@@ -27,15 +29,21 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
   size = 20;
   resubmittingId: string | null = null;
   withdrawingId: string | null = null;
+  topicNames = new Map<string, string>();
 
   private pollSub: Subscription | null = null;
 
   constructor(
     private questionSubmissionService: QuestionSubmissionService,
-    private router: Router
+    private router: Router,
+    private taxonomyService: QuestionTaxonomyService
   ) {}
 
   ngOnInit(): void {
+    this.taxonomyService.getTopicTree().subscribe({
+      next: tree => { this.topicNames = buildTopicNameMap(tree); },
+      error: () => {}
+    });
     this.load();
   }
 
