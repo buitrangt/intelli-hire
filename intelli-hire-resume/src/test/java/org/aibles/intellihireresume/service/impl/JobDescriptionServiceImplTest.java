@@ -17,6 +17,8 @@ import org.aibles.intellihireresume.exception.BaseException;
 import org.aibles.intellihireresume.exception.ErrorCode;
 import org.aibles.intellihireresume.mapper.JobDescriptionMapper;
 import org.aibles.intellihireresume.repository.JobDescriptionRepository;
+import org.aibles.intellihireresume.service.parse.ParseJobQueuedEvent;
+import org.aibles.intellihireresume.service.parse.QueuedWorkType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -35,6 +37,7 @@ class JobDescriptionServiceImplTest {
 
     @Mock JobDescriptionRepository jdRepository;
     @Mock JobDescriptionMapper jdMapper;
+    @Mock org.springframework.context.ApplicationEventPublisher events;
     @InjectMocks JobDescriptionServiceImpl service;
 
     private static CreateJobDescriptionRequest createReq(String text) {
@@ -128,6 +131,7 @@ class JobDescriptionServiceImplTest {
         assertThat(jd.getStatus()).isEqualTo(JdStatus.UPLOADED);
         assertThat(jd.getRequirements()).isNull();
         assertThat(jd.getCompanyName()).isEqualTo("FPT");
+        verify(events).publishEvent(new ParseJobQueuedEvent(JD, QueuedWorkType.PARSE_JD));
     }
 
     @Test
@@ -139,6 +143,37 @@ class JobDescriptionServiceImplTest {
 
         assertThat(jd.getStatus()).isEqualTo(JdStatus.PARSED);
         assertThat(jd.getRequirements()).isNotNull();
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void reparse_failedJd_queuesAgain() {
+        JobDescription jd = owned(JdStatus.FAILED);
+        jd.setErrorMessage("AI request failed");
+        when(jdRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.reparse(USER, JD);
+
+        assertThat(jd.getStatus()).isEqualTo(JdStatus.UPLOADED);
+        assertThat(jd.getErrorMessage()).isNull();
+        verify(events).publishEvent(new ParseJobQueuedEvent(JD, QueuedWorkType.PARSE_JD));
+    }
+
+    @Test
+    void reparse_whileParsing_throwsJd009() {
+        owned(JdStatus.PARSING);
+
+        assertThatThrownBy(() -> service.reparse(USER, JD))
+                .isInstanceOf(BaseException.class).extracting("errorCode").isEqualTo(ErrorCode.JD_009);
+        verifyNoInteractions(events);
+    }
+
+    @Test
+    void reparse_otherUsersJd_throwsJd001() {
+        when(jdRepository.findByIdAndUserIdAndStatusNot(JD, "intruder", JdStatus.DELETED)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.reparse("intruder", JD))
+                .isInstanceOf(BaseException.class).extracting("errorCode").isEqualTo(ErrorCode.JD_001);
     }
 
     @Test

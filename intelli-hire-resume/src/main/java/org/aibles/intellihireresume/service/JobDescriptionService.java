@@ -22,8 +22,11 @@ public interface JobDescriptionService {
 
     JobDescriptionResponse get(String userId, String id);
 
-    /** A changed text is parsed again; JD_009 while a parse is queued or running. */
+    /** A changed text is parsed again; JD_009 while the parse is running. */
     JobDescriptionResponse update(String userId, String id, UpdateJobDescriptionRequest request);
+
+    /** Runs the AI parse again (after a FAILED parse); JD_009 while one is running. */
+    JobDescriptionResponse reparse(String userId, String id);
 
     /** Soft delete (status DELETED). */
     void delete(String userId, String id);

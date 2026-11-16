@@ -78,6 +78,14 @@ public class JobDescriptionController {
         return BaseResponse.ok(jdService.update(userId, id, request));
     }
 
+    @Operation(summary = "Parse the text again with AI (e.g. after a FAILED parse)")
+    @PostMapping("/{id}/reparse")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public BaseResponse<JobDescriptionResponse> reparse(@RequestHeader(USER_ID_HEADER) String userId,
+                                                        @PathVariable String id) {
+        return BaseResponse.ok(jdService.reparse(userId, id));
+    }
+
     @Operation(summary = "Delete a job description (soft delete)")
     @DeleteMapping("/{id}")
     public BaseResponse<Void> delete(@RequestHeader(USER_ID_HEADER) String userId, @PathVariable String id) {

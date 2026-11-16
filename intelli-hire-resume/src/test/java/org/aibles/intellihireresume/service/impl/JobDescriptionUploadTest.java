@@ -44,6 +44,7 @@ class JobDescriptionUploadTest {
 
     @Mock JobDescriptionRepository jdRepository;
     @Mock JobDescriptionMapper jdMapper;
+    @Mock org.springframework.context.ApplicationEventPublisher events;
     @Mock ObjectStorageService storage;
     @Spy TextExtractor textExtractor = new TextExtractor();
     @InjectMocks JobDescriptionServiceImpl service;

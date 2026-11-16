@@ -19,7 +19,10 @@ import org.aibles.intellihireresume.mapper.JobDescriptionMapper;
 import org.aibles.intellihireresume.repository.JobDescriptionRepository;
 import org.aibles.intellihireresume.service.JobDescriptionService;
 import org.aibles.intellihireresume.service.extract.TextExtractor;
+import org.aibles.intellihireresume.service.parse.ParseJobQueuedEvent;
+import org.aibles.intellihireresume.service.parse.QueuedWorkType;
 import org.aibles.intellihireresume.service.storage.ObjectStorageService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -40,6 +43,7 @@ public class JobDescriptionServiceImpl implements JobDescriptionService {
     private final JobDescriptionMapper jdMapper;
     private final ObjectStorageService storage;
     private final TextExtractor textExtractor;
+    private final ApplicationEventPublisher events;
 
     @Override
     @Transactional
@@ -52,6 +56,7 @@ public class JobDescriptionServiceImpl implements JobDescriptionService {
                 .rawText(checkedText(request.getRawText()))
                 .status(JdStatus.UPLOADED)
                 .build());
+        queueParse(saved);
         log.info("Created job description {} from pasted text ({} chars)", saved.getId(), saved.getRawText().length());
         return jdMapper.toResponse(saved);
     }
@@ -91,6 +96,7 @@ public class JobDescriptionServiceImpl implements JobDescriptionService {
                     .objectKey(key)
                     .status(JdStatus.UPLOADED)
                     .build());
+            queueParse(saved);
             log.info("Created job description {} from file {} ({} chars)", saved.getId(), key, text.length());
             return jdMapper.toResponse(saved);
         } catch (RuntimeException e) {
@@ -130,9 +136,25 @@ public class JobDescriptionServiceImpl implements JobDescriptionService {
                 jd.setRawText(text);
                 jd.setTextTruncated(false);
                 resetParse(jd);
+                JobDescription saved = jdRepository.save(jd);
+                queueParse(saved);
+                return jdMapper.toResponse(saved);
             }
         }
         return jdMapper.toResponse(jdRepository.save(jd));
+    }
+
+    @Override
+    @Transactional
+    public JobDescriptionResponse reparse(String userId, String id) {
+        JobDescription jd = findOwned(userId, id);
+        if (jd.getStatus() == JdStatus.PARSING) {
+            throw new BaseException(ErrorCode.JD_009);
+        }
+        resetParse(jd);
+        JobDescription saved = jdRepository.save(jd);
+        queueParse(saved);
+        return jdMapper.toResponse(saved);
     }
 
     @Override
@@ -150,6 +172,11 @@ public class JobDescriptionServiceImpl implements JobDescriptionService {
         jd.setRequirements(null);
         jd.setErrorMessage(null);
         jd.setParseStartedAt(null);
+    }
+
+    /** The AI parse runs in the background; the id is pushed to Redis after this transaction commits. */
+    private void queueParse(JobDescription jd) {
+        events.publishEvent(new ParseJobQueuedEvent(jd.getId(), QueuedWorkType.PARSE_JD));
     }
 
     private JobDescription findOwned(String userId, String id) {
