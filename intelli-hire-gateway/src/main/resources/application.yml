@@ -42,7 +42,7 @@ spring:
         - id: resume
           uri: lb://resume-service
           predicates:
-            - Path=/api/v1/resumes/**,/api/v1/skills/**,/api/v1/parse-jobs/**
+            - Path=/api/v1/resumes/**,/api/v1/skills/**,/api/v1/parse-jobs/**,/api/v1/job-descriptions/**,/api/v1/jd-analyses/**
         - id: interview
           uri: lb://interview-service
           predicates:
