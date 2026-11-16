@@ -19,12 +19,26 @@ public enum ErrorCode {
     RES_002("Resume title already exists", HttpStatus.CONFLICT),
     CON_001("Contact not found", HttpStatus.NOT_FOUND),
     EXP_001("Experience not found", HttpStatus.NOT_FOUND),
-
+    EXP_002("End date must be empty when current, and not before start date", HttpStatus.BAD_REQUEST),
+    EDU_001("Education not found", HttpStatus.NOT_FOUND),
+    EDU_002("End year must not be before start year", HttpStatus.BAD_REQUEST),
+    SKL_001("Skill not found", HttpStatus.NOT_FOUND),
+    SKL_002("Skill already added to this resume", HttpStatus.CONFLICT),
+    SKL_003("Either skillId or skillName is required", HttpStatus.BAD_REQUEST),
+    RSK_001("Resume skill not found", HttpStatus.NOT_FOUND),
+    PRF_001("Skill profile not found; parse the CV or call generate first", HttpStatus.NOT_FOUND),
+    
     // File
     FILE_001("File not found", HttpStatus.NOT_FOUND),
     FILE_002("Unsupported file type, only PDF and DOCX", HttpStatus.BAD_REQUEST),
     FILE_003("File exceeds 5MB", HttpStatus.BAD_REQUEST),
     FILE_004("Resume already has a file", HttpStatus.CONFLICT),
+    FILE_005("File storage is unavailable", HttpStatus.BAD_GATEWAY),
+    FILE_006("Cannot read text from the file (corrupt or password-protected)", HttpStatus.UNPROCESSABLE_ENTITY),
+    // AI
+    AI_001("AI provider is not configured (missing API key)", HttpStatus.SERVICE_UNAVAILABLE),
+    AI_002("AI request failed", HttpStatus.BAD_GATEWAY),
+    AI_003("AI returned an answer that could not be read", HttpStatus.BAD_GATEWAY),
 
     // Parse job
     JOB_001("Parse job not found", HttpStatus.NOT_FOUND),

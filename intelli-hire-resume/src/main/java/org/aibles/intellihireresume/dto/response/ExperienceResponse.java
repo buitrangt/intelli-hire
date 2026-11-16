@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import lombok.Builder;
 import lombok.Data;
+import org.aibles.intellihireresume.entity.enums.ExperienceType;
 
 @Data
 @Builder
@@ -16,5 +17,6 @@ public class ExperienceResponse {
     private LocalDate startDate;
     private LocalDate endDate;
     private boolean current;
+    private ExperienceType type;
     private Instant updatedAt;
 }

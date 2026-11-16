@@ -32,7 +32,7 @@ services:
       KAFKA_CFG_INTER_BROKER_LISTENER_NAME: PLAINTEXT
 
   minio:
-    image: minio/minio
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     ports: ["9000:9000", "9001:9001"]
     environment:

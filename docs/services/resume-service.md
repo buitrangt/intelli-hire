@@ -79,6 +79,7 @@ erDiagram
         date start_date
         date end_date
         boolean is_current
+        varchar experience_type "WORK|INTERNSHIP|PERSONAL_PROJECT; only WORK/INTERNSHIP count toward years_estimated"
     }
     resume_educations {
         varchar id PK
@@ -114,6 +115,9 @@ erDiagram
         numeric years_estimated
         varchar seniority
         text summary
+        int practice_months "personal projects only; shown, not used for the level"
+        varchar code_level "BEGINNER|INTERMEDIATE|ADVANCED from GitHub code; null without code"
+        text code_level_reason
         json signals
     }
     resume_reviews {
@@ -137,7 +141,8 @@ erDiagram
 | `JobStatus` | QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELED |
 | `JobType` | PARSE (ưu tiên 1, ~2'), REPARSE (2, ~2'), ANALYZE (3, ~5') |
 | `FileType` | PDF (`application/pdf`), DOCX (`…wordprocessingml.document`), tối đa 5MB |
-| `SeniorityLevel` | JUNIOR 0–2, MID 2–5, SENIOR 5–8, LEAD 8–12, PRINCIPAL 12+ năm |
+| `SeniorityLevel` | INTERN = chưa có việc WORK nào (chỉ dự án/thực tập); còn lại theo năm đi làm: JUNIOR 0–2, MID 2–5, SENIOR 5–8, LEAD 8–12, PRINCIPAL 12+ năm |
+| `CodeLevel` | BEGINNER / INTERMEDIATE / ADVANCED: AI chấm code GitHub theo độ sâu và độ đa dạng, không theo số lượng dự án |
 | `SkillType` | TECHNICAL (trọng số 3), TOOL (2), SOFT (1) |
 
 ## 3. API

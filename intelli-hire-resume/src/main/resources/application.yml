@@ -90,8 +90,22 @@ application:
   parse:
     queue-key: resume:parse:queue
     poll-interval-ms: 5000
+  worker:
+    pool-size: ${WORKER_POOL_SIZE:10}
   ai:
     provider: ${AI_PROVIDER:openrouter}
     openrouter:
       api-key: ${OPENROUTER_API_KEY:}
       model: ${OPENROUTER_MODEL:}
+      base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+      timeout-seconds: 60
+      max-retries: 3
+  github:
+    enabled: ${GITHUB_READ_ENABLED:true}
+    token: ${GITHUB_TOKEN:}
+    api-url: https://api.github.com
+    raw-url: https://raw.githubusercontent.com
+    max-repos: 5
+    max-chars-per-repo: 30000
+    max-file-chars: 15000
+    timeout-seconds: 15
