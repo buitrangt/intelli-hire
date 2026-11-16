@@ -27,10 +27,8 @@ public class HeaderAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // TODO: temporarily disabled for local dev without auth service
-        return true;
-        // String path = request.getRequestURI();
-        // return path.startsWith("/actuator") || path.startsWith("/ws/");
+        String path = request.getRequestURI();
+        return path.startsWith("/actuator") || path.startsWith("/ws/");
     }
 
     @Override
