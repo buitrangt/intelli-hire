@@ -37,6 +37,9 @@ const VI_LABELS: Record<string, string> = {
   SUCCEEDED: 'Thành công',
   ERROR: 'Lỗi',
   // difficulty / level
+  EASY: 'Dễ',
+  MEDIUM: 'Trung bình',
+  HARD: 'Khó',
   JUNIOR: 'Junior',
   MID: 'Mid',
   SENIOR: 'Senior',

@@ -76,13 +76,11 @@ export class QuestionDashboardComponent implements OnInit {
     this.loading = true;
 
     forkJoin({
-      activePage: this.questionBankService.search({ page: 0, size: 1, isActive: true }).pipe(
+      // /search only returns active questions and has no sort param (always newest first).
+      activePage: this.questionBankService.search({ page: 0, size: 1 }).pipe(
         catchError(() => of(this.emptyPage<QuestionResponse>()))
       ),
-      inactivePage: this.questionBankService.search({ page: 0, size: 1, isActive: false }).pipe(
-        catchError(() => of(this.emptyPage<QuestionResponse>()))
-      ),
-      latestQuestions: this.questionBankService.search({ page: 0, size: 4, sort: 'lastUpdatedAt,desc' }).pipe(
+      latestQuestions: this.questionBankService.search({ page: 0, size: 4 }).pipe(
         catchError(() => of(this.emptyPage<QuestionResponse>()))
       ),
       topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
@@ -94,12 +92,13 @@ export class QuestionDashboardComponent implements OnInit {
     }).subscribe({
       next: result => {
         this.metrics = {
-          active_questions: result.activePage.total_elements,
-          inactive_questions: result.inactivePage.total_elements,
+          active_questions: result.activePage.totalElements,
+          // The question API exposes no count of inactive (soft-deleted) questions.
+          inactive_questions: 0,
           topics: result.topics.length,
           tags: result.tags.length,
           difficulties: result.difficulties.length,
-          study_articles: result.articles.total_elements
+          study_articles: result.articles.totalElements
         };
 
         this.latestQuestions = result.latestQuestions.content;
@@ -188,9 +187,9 @@ export class QuestionDashboardComponent implements OnInit {
 
   private buildActivityItems(): ActivityItem[] {
     const questionItems = this.latestQuestions.slice(0, 3).map(question => ({
-      title: `Câu hỏi ${formatQuestionType(question.question_type)} vừa cập nhật`,
-      detail: question.question_text,
-      timestamp: question.last_updated_at,
+      title: `Câu hỏi ${formatQuestionType(question.questionType)} vừa cập nhật`,
+      detail: question.questionText,
+      timestamp: question.lastUpdatedAt ?? question.createdAt,
       tone: 'accent' as const
     }));
 
@@ -218,10 +217,8 @@ export class QuestionDashboardComponent implements OnInit {
       content: [],
       page: 0,
       size: 0,
-      total_elements: 0,
-      total_pages: 0,
-      is_first: true,
-      is_last: true
+      totalElements: 0,
+      totalPages: 0
     };
   }
 }

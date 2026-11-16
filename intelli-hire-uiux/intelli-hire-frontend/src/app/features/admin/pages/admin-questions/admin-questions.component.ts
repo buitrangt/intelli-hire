@@ -11,6 +11,8 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { RejectDialogComponent } from '../../../../shared/components/reject-dialog/reject-dialog.component';
 
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
+import { QuestionTaxonomyService } from '../../../questions/services/question-taxonomy.service';
+import { buildTopicNameMap } from '../../../questions/questions.utils';
 const POLL_INTERVAL_MS = 10_000;
 
 @Component({
@@ -29,6 +31,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   page = 0;
   size = 20;
   actionError = '';
+  topicNames = new Map<string, string>();
 
   statusFilter: QuestionModerationStatus | '' = '';
   keywordFilter = '';
@@ -54,10 +57,15 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   constructor(
     private adminQuestionService: AdminQuestionService,
     private dialog: MatDialog,
-    private router: Router
+    private router: Router,
+    private taxonomyService: QuestionTaxonomyService
   ) {}
 
   ngOnInit(): void {
+    this.taxonomyService.getTopicTree().subscribe({
+      next: tree => { this.topicNames = buildTopicNameMap(tree); },
+      error: () => {}
+    });
     this.load();
   }
 
@@ -71,7 +79,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
     this.adminQuestionService.listAll(this.buildParams()).subscribe({
       next: res => {
         this.questions = res.content;
-        this.totalElements = res.total_elements;
+        this.totalElements = res.totalElements;
         this.loading = false;
         this.managePoll();
       },
@@ -112,7 +120,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
 
   openRejectDialog(question: QuestionResponse): void {
     this.dialog.open(RejectDialogComponent, {
-      data: { questionText: question.question_text }
+      data: { questionText: question.questionText }
     }).afterClosed().subscribe((reason: string | null) => {
       if (!reason) return;
       this.adminQuestionService.patchModerationStatus(question.id, 'REJECTED', reason).subscribe({
@@ -192,7 +200,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
       ))
     ).subscribe({
       next: res => {
-        const hasChanges = res.total_elements !== this.totalElements
+        const hasChanges = res.totalElements !== this.totalElements
           || res.content.some(incoming => {
             const existing = this.questions.find(q => q.id === incoming.id);
             return !existing || existing.status !== incoming.status;
@@ -200,7 +208,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
 
         if (hasChanges) {
           this.questions = res.content;
-          this.totalElements = res.total_elements;
+          this.totalElements = res.totalElements;
           this.adminQuestionService.refreshPendingCount();
         }
       }

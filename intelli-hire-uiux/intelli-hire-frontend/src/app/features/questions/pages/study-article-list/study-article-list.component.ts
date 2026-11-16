@@ -220,10 +220,8 @@ export class StudyArticleListComponent implements OnInit {
       content: [],
       page: 0,
       size: 0,
-      total_elements: 0,
-      total_pages: 0,
-      is_first: true,
-      is_last: true
+      totalElements: 0,
+      totalPages: 0
     }))).subscribe({
       next: page => {
         this.articles = page.content;

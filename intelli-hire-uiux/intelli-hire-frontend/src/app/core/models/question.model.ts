@@ -1,19 +1,22 @@
+/**
+ * Question-service JSON is camelCase (except GET /v1/questions/random, which is snake_case for
+ * interview-service). Question types are serialised lower-case; the API parses them case-insensitively.
+ */
 export enum QuestionType {
-  TECHNICAL = 'TECHNICAL',
-  CODING = 'CODING',
-  BEHAVIORAL = 'BEHAVIORAL'
+  TECHNICAL = 'technical',
+  CODING = 'coding',
+  BEHAVIORAL = 'behavioral'
 }
 
 export type QuestionModerationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'ARCHIVED';
 
+/** Question-service page: 0-based `page`, `size` clamped to 1..100, newest first. */
 export interface PageResponse<T> {
   content: T[];
   page: number;
   size: number;
-  total_elements: number;
-  total_pages: number;
-  is_first: boolean;
-  is_last: boolean;
+  totalElements: number;
+  totalPages: number;
 }
 
 export interface TagResponse {
@@ -65,22 +68,26 @@ export interface DifficultyLevelRequest {
   description: string;
 }
 
+/**
+ * The API returns ids only for topic and difficulty (no names): resolve names from
+ * GET /v1/topics/tree and GET /v1/difficulties. Null fields are omitted from the JSON.
+ */
 export interface QuestionResponse {
   id: string;
-  topic_id: string;
-  topic_name: string;
-  difficulty_id: string;
-  difficulty_name: string;
-  question_text: string;
-  question_type: QuestionType;
-  tags: TagResponse[];
-  is_active: boolean;
+  topicId: string;
+  difficultyId: string;
+  questionText: string;
+  questionType: QuestionType;
+  tags?: TagResponse[];
+  active: boolean;
   status: QuestionModerationStatus;
-  submitted_by?: string;
-  submitted_by_id?: number;
-  rejection_reason?: string | null;
-  created_at: string;
-  last_updated_at: string;
+  submittedBy?: string;
+  submittedById?: string;
+  rejectionReason?: string;
+  createdAt: string;
+  createdBy?: string;
+  lastUpdatedAt?: string;
+  lastUpdatedBy?: string;
 }
 
 export type QuestionDetail = QuestionResponse;
@@ -97,28 +104,24 @@ export interface QuestionRequest {
 export interface QuestionSearchParams {
   page?: number;
   size?: number;
-  sort?: string;
   topicId?: string;
   difficultyId?: string;
   type?: QuestionType | '';
   tagIds?: string[];
   keyword?: string;
-  isActive?: boolean | '';
-  status?: QuestionModerationStatus | '';
 }
 
+/** GET /v1/questions/{id}/rubric; 404 (QUE_006) means the question has no rubric yet. */
 export interface RubricResponse {
   id: string;
-  question_id: string;
+  questionId: string;
   criteria: string;
-  keywords: string[];
-  example_answer: string;
-  common_mistakes: string[];
-  hints: string[];
-  max_score: number;
-  is_active: boolean;
-  created_at: string;
-  last_updated_at: string;
+  keywords?: string[];
+  commonMistakes?: string[];
+  hints?: string[];
+  exampleAnswer?: string;
+  maxScore: number;
+  lastUpdatedAt?: string;
 }
 
 export interface RubricRequest {
@@ -158,6 +161,15 @@ export interface StudyArticleSearchParams {
   difficultyId?: string;
   page?: number;
   size?: number;
+}
+
+/** Item of GET /v1/questions/random: snake_case on purpose (interview-service contract), no tags. */
+export interface RandomQuestionResponse {
+  id: string;
+  question_text: string;
+  question_type: QuestionType;
+  topic_id?: string;
+  difficulty_id?: string;
 }
 
 export interface RandomQuestionRequest {
