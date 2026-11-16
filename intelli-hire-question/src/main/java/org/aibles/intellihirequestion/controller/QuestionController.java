@@ -3,6 +3,8 @@ package org.aibles.intellihirequestion.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.aibles.intellihirequestion.dto.request.QuestionRequest;
@@ -10,12 +12,15 @@ import org.aibles.intellihirequestion.dto.request.RubricRequest;
 import org.aibles.intellihirequestion.dto.response.BaseResponse;
 import org.aibles.intellihirequestion.dto.response.PageResponse;
 import org.aibles.intellihirequestion.dto.response.QuestionResponse;
+import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
 import org.aibles.intellihirequestion.dto.response.RubricResponse;
 import org.aibles.intellihirequestion.entity.enums.QuestionType;
 import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
 import org.aibles.intellihirequestion.service.QuestionService;
+import org.aibles.intellihirequestion.service.RandomQuestionService;
 import org.aibles.intellihirequestion.service.RubricService;
 import org.aibles.intellihirequestion.specification.QuestionFilter;
+import org.aibles.intellihirequestion.specification.RandomQuestionFilter;
 import org.aibles.intellihirequestion.utils.Pages;
 import org.aibles.intellihirequestion.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
@@ -41,6 +46,7 @@ public class QuestionController {
 
     private final QuestionService questionService;
     private final RubricService rubricService;
+    private final RandomQuestionService randomQuestionService;
 
     @Operation(summary = "Submit a question (enters moderation as PENDING)")
     @PostMapping
@@ -75,6 +81,23 @@ public class QuestionController {
     public BaseResponse<Long> count(@RequestParam(required = false) String topicId,
                                     @RequestParam(required = false) String difficultyId) {
         return BaseResponse.ok(questionService.count(topicId, difficultyId));
+    }
+
+    /**
+     * Called by interview-service without user headers (HeaderAuthFilter lets GET through).
+     * topic_id / difficulty_id are snake_case because QuestionServiceClient sends them that way.
+     */
+    @Operation(summary = "Random APPROVED, active questions; QUE_005 when not enough match")
+    @GetMapping("/random")
+    public BaseResponse<List<RandomQuestionResponse>> random(
+            @RequestParam(defaultValue = "5") @Min(1) @Max(50) int count,
+            @RequestParam(name = "topic_id", required = false) String topicId,
+            @RequestParam(name = "difficulty_id", required = false) String difficultyId,
+            @RequestParam(required = false) QuestionType type,
+            @RequestParam(required = false) List<String> tags,
+            @RequestParam(required = false) List<String> excludeIds) {
+        RandomQuestionFilter filter = new RandomQuestionFilter(blankToNull(topicId), blankToNull(difficultyId), type, tags);
+        return BaseResponse.ok(randomQuestionService.pick(filter, count, excludeIds));
     }
 
     @Operation(summary = "Get a question")
@@ -126,5 +149,9 @@ public class QuestionController {
                                                      @Valid @RequestBody RubricRequest request) {
         SecurityUtils.requireAdmin(role);
         return BaseResponse.ok(rubricService.update(id, request));
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 }

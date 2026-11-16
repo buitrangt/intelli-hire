@@ -44,12 +44,13 @@ class QuestionServiceImplTest {
     @Mock QuestionRepository questionRepository;
     @Mock RubricRepository rubricRepository;
     @Mock QuestionSupport support;
+    @Mock RandomQuestionPool randomPool;
     QuestionServiceImpl questionService;
 
     @BeforeEach
     void setUp() {
         questionService = new QuestionServiceImpl(questionRepository, rubricRepository, support,
-                Mappers.getMapper(QuestionMapper.class));
+                Mappers.getMapper(QuestionMapper.class), randomPool);
     }
 
     static Question question(String id, QuestionStatus status, String ownerId) {
@@ -136,6 +137,7 @@ class QuestionServiceImplTest {
         assertThat(q.isActive()).isFalse();
         assertThat(rubric.isActive()).isFalse();
         verify(rubricRepository).save(rubric);
+        verify(randomPool).evictAll();
     }
 
     @Test

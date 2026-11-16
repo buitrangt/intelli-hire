@@ -28,6 +28,7 @@ public class QuestionServiceImpl implements QuestionService {
     private final RubricRepository rubricRepository;
     private final QuestionSupport support;
     private final QuestionMapper questionMapper;
+    private final RandomQuestionPool randomPool;
 
     @Override
     @Transactional
@@ -75,6 +76,7 @@ public class QuestionServiceImpl implements QuestionService {
         question.setQuestionType(request.getQuestionType());
         questionRepository.save(question);
         support.replaceTags(id, request.getTagIds());
+        randomPool.evictAll();
         return support.toResponse(question);
     }
 
@@ -88,6 +90,7 @@ public class QuestionServiceImpl implements QuestionService {
             rubric.setActive(false);
             rubricRepository.save(rubric);
         });
+        randomPool.evictAll();
     }
 
     @Override
