@@ -244,7 +244,7 @@ sequenceDiagram
 | `difficulties` (`all`) | Danh sách độ khó | create/update/delete |
 | `tags` (`all`) | Danh sách tag | ghi tag |
 | `topics:all`, `topics:tree` | Danh sách, cây topic | mọi ghi topic (allEntries) |
-| `questions:random:{filterKey}` | Danh sách id theo bộ lọc (`t=…;d=…;type=…;tags=…`, ghép bằng dấu gạch đứng), TTL 5 phút | hết hạn; đổi trạng thái kiểm duyệt, sửa, xóa câu hỏi (allEntries) |
+| `questions:random:{filterKey}` | Danh sách id theo bộ lọc (topic, độ khó, type, tag đã sắp xếp), TTL 5 phút | hết hạn; đổi trạng thái kiểm duyệt, sửa, xóa câu hỏi (allEntries) |
 
 ## 7. Cấu trúc package
 
