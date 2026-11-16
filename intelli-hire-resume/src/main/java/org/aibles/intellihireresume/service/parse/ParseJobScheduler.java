@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.entity.ResumeParseJob;
 import org.aibles.intellihireresume.entity.enums.JobStatus;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
+import org.aibles.intellihireresume.service.jd.JdAnalysisWorker;
 import org.aibles.intellihireresume.service.jd.JdParseWorker;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * dispatch(): every few seconds, takes entries off the Redis queue and hands each to its worker
- * (CV parse, JD parse; see QueuedWorkType).
+ * (CV parse, JD parse, JD analysis; see QueuedWorkType).
  * recover(): every minute, repairs jobs that Redis or a crash left behind.
  */
 @Slf4j
@@ -29,6 +30,7 @@ public class ParseJobScheduler {
     private final ParseQueue queue;
     private final ParseWorker worker;
     private final JdParseWorker jdParseWorker;
+    private final JdAnalysisWorker jdAnalysisWorker;
     private final ParseJobStateService state;
     private final ResumeParseJobRepository jobRepository;
 
@@ -54,7 +56,7 @@ public class ParseJobScheduler {
         switch (entry.type()) {
             case RESUME_PARSE -> worker.process(entry.id());
             case PARSE_JD -> jdParseWorker.process(entry.id());
-            case ANALYZE_MATCH -> log.warn("No worker for queue entry {} yet", entry);
+            case ANALYZE_MATCH -> jdAnalysisWorker.process(entry.id());
         }
     }
 
