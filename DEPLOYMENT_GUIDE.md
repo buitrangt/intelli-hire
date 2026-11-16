@@ -1,255 +1,207 @@
-# IntelliHire – Hướng dẫn triển khai & vận hành hệ thống
+# IntelliHire – Triển khai hạ tầng Sprint 5
 
-Tài liệu này hướng dẫn chi tiết cách thiết lập môi trường, cấu hình và khởi chạy toàn bộ hệ sinh thái vi dịch vụ (Microservices Architecture) của **IntelliHire**.
+## Phạm vi bàn giao
 
----
+Sprint 5 của người A cung cấp CI, schema PostgreSQL, Kafka topics, Compose
+và frontend đi qua Gateway. Cấu hình phục vụ phát triển/demo local; khi đưa lên
+máy chủ công khai cần TLS và giới hạn truy cập các cổng hạ tầng.
 
-## 1. Tổng quan Kiến trúc & Danh mục Dịch vụ
+| Thành phần | Port nội bộ | Schema |
+|---|---:|---|
+| Frontend Nginx | 8080 (publish ra localhost:4200) | — |
+| Gateway | 8080 | — |
+| Eureka | 8761 | — |
+| Auth | 8090 | auth |
+| Question | 8081 | question |
+| Resume | 8082 | resume |
+| Interview | 8083 | interviews |
+| Grading | 8084 | grading |
+| Report | 8085 | report |
 
-### Sơ đồ kiến trúc tổng thể
-```mermaid
-flowchart TD
-    Client["Client / Frontend (Angular :4200)"] -->|HTTP / REST| Gateway["Spring Cloud Gateway (:8080)\nJWT Filter & Rate Limiter"]
-    Client -.->|WebSocket| Gateway
+Frontend dùng URL tương đối `/api`; proxy local hoặc Nginx chuyển tiếp nguyên
+đường dẫn đến Gateway. Gateway bỏ prefix `/api` cho Auth, giữ prefix này cho
+các service còn lại. Browser không gọi trực tiếp cổng backend.
 
-    Gateway -->|lb://auth-service| Auth["Auth Service (:8090)\nSchema: auth"]
-    Gateway -->|lb://report-service| Report["Report Service (:8085)\nSchema: report"]
-    Gateway -->|lb://question-service| Question["Question Service (:8081)\nSchema: question"]
-    Gateway -->|lb://resume-service| Resume["Resume Service (:8082)\nSchema: resume"]
-    Gateway -->|lb://interview-service| Interview["Interview Service (:8083)\nSchema: interviews"]
-    Gateway -->|lb://grading-service| Grading["Grading Service (:8086)\nSchema: grading"]
+**Phụ thuộc còn tồn đọng:** Question và Grading mới có khung ứng dụng;
+Interview chưa có migration và thiếu property `kafka.topics.answers-submitted`.
+Xác thực STOMP qua Gateway cần phối hợp A/C. Các vấn đề JWT Gateway, quyền sở
+hữu Report và transaction đăng nhập sai Auth cần PR riêng trước khi phát hành.
+Do đó Compose không phải bằng chứng luồng phỏng vấn → chấm → báo cáo đã hoàn thành.
 
-    Auth & Report & Question & Resume & Interview & Grading -->|Đăng ký dịch vụ| Eureka["Eureka Discovery Server (:8761)"]
-    
-    Grading -->|Publish: grading_completed| Kafka[("Kafka Broker (:9092)")]
-    Kafka -->|Consume: grading_completed| Report
+## Chuẩn bị
 
-    Auth & Report & Question & Resume & Interview & Grading -->|Dữ liệu nghiệp vụ| Postgres[("PostgreSQL 16 (:5432)\nMulti-Schema")]
-    Auth & Report & Gateway -->|Session / Cache / RateLimit| Redis[("Redis 7 (:6379)")]
-    Resume -->|Lưu trữ file CV / PDF| MinIO[("MinIO (:9000/:9001)")]
-```
-
-### Danh mục dịch vụ và cổng (Port Matrix)
-
-| Tên Dịch Vụ | Module | Port nội bộ | Schema Database | Mục đích chính |
-|---|---|:---:|:---:|---|
-| **Eureka Server** | `intelli-hire-eureka-service` | `8761` | – | Quản lý định danh và trạng thái (Service Discovery) |
-| **API Gateway** | `intelli-hire-gateway` | `8080` | – | Cổng vào duy nhất, xác thực JWT, định tuyến, CORS, Rate Limit |
-| **Auth Service** | `intelli-hire-auth` | `8090` | `auth` | Quản lý tài khoản, đăng nhập, JWT, OAuth2, RBAC, Profile |
-| **Report Service** | `intelli-hire-report` | `8085` | `report` | Tổng hợp điểm, báo cáo buổi phỏng vấn, theo dõi tiến độ kỹ năng |
-| **Interview Service** | `intelli-hire-interviews` | `8083` | `interviews` | Phiên phỏng vấn, WebSocket STOMP thời gian thực |
-| **Question Service** | `intelli-hire-question` | `8081` | `question` | Ngân hàng câu hỏi, chủ đề, độ khó, rubric chấm điểm |
-| **Resume Service** | `intelli-hire-resume` | `8082` | `resume` | Quản lý thông tin hồ sơ ứng viên, tải lên & trích xuất CV |
-| **Grading Service** | `intelli-hire-grading` | `8086` | `grading` | Chấm điểm tự động qua OpenRouter AI / LLM Client |
-| **Frontend UI** | `intelli-hire-frontend` | `4200` | – | Ứng dụng giao diện người dùng Angular 17+ |
-
----
-
-## 2. Yêu cầu môi trường (Prerequisites)
-
-1. **Docker & Docker Compose**:
-   - Docker Engine phiên bản `24.0+`
-   - Docker Compose phiên bản `v2.20+`
-2. **Java & Maven** (nếu muốn build/chạy độc lập trên máy chủ):
-   - OpenJDK / Eclipse Temurin `21`
-   - Apache Maven `3.9+`
-3. **Node.js** (nếu chạy frontend độc lập):
-   - Node.js phiên bản `20.x LTS`
-   - npm `10.x+`
-
----
-
-## 3. Cấu hình biến môi trường (`.env`)
-
-Trước khi khởi động, tạo file `.env` từ file mẫu `.env.example`:
+- Docker Engine và Compose v2 trở lên.
+- Nếu chạy ngoài Docker: JDK 21, Maven 3.9+, Node.js 20 và npm 10+.
 
 ```bash
 cp .env.example .env
+openssl rand -hex 32
 ```
 
-### Các thông số quan trọng cần lưu ý trong `.env`:
+Điền chuỗi vừa sinh vào `JWT_SECRET` trong `.env`. Auth/Gateway dùng cùng
+chuỗi UTF-8, không giải mã base64. Đổi mật khẩu DB/MinIO theo môi trường;
+cấu hình SMTP cho Auth profile `prod`, OAuth và OpenRouter nếu sử dụng.
 
-- **`JWT_SECRET`**: Khóa bí mật dùng để ký và xác thực JWT token (sử dụng thuật toán HS512, tối thiểu 32 bytes base64 hoặc 64 ký tự). Giá trị này phải **đồng nhất** giữa `intelli-hire-auth` và `intelli-hire-gateway`.
-- **`DB_USERNAME` / `DB_PASSWORD` / `DB_NAME`**: Thông tin kết nối PostgreSQL (`postgres` / `postgres` / `intellihire`).
-- **`EUREKA_URL`**: Địa chỉ Eureka Server (`http://eureka:8761/eureka` trong Docker mạng nội bộ, hoặc `http://localhost:8761/eureka` khi chạy local).
-- **`KAFKA_SERVERS`**: Địa chỉ Kafka Broker (`kafka:29092` trong Docker, hoặc `localhost:9092` khi chạy local).
-- **`GOOGLE_CLIENT_ID` / `GITHUB_CLIENT_ID`**: Cấu hình OAuth2 tương ứng nếu dùng tính năng đăng nhập mạng xã hội.
+Template dùng localhost để chạy bằng IDE; Compose ghi đè các host hạ tầng
+thành tên container. `GATEWAY_PORT`/`FRONTEND_PORT` điều khiển port publish.
+Nếu đổi port frontend, cập nhật cả `APP_BASE_URL`, CORS và OAuth redirect URI.
+Nếu dùng file môi trường riêng, truyền cả `ENV_FILE=/đường/dẫn/file.env` và
+`docker compose --env-file /đường/dẫn/file.env ...` để cấu hình interpolation
+và environment của container cùng lấy một nguồn.
 
----
-
-## 4. Khởi chạy bằng Docker Compose (Khuyến nghị)
-
-Toàn bộ hệ sinh thái được định nghĩa trong file `docker-compose.yml`.
-
-### Bước 1: Khởi động cụm hạ tầng cơ sở
-Khởi chạy PostgreSQL, Redis, Kafka và MinIO trước:
+Kiểm tra cấu hình mà không in thông tin bí mật:
 
 ```bash
-docker compose up -d postgres redis kafka minio
+docker compose config --quiet
 ```
 
-Script `docker/postgres/init-schemas.sql` sẽ tự động tạo đủ 6 schema (`auth`, `report`, `question`, `resume`, `interviews`, `grading`).
+## Chạy Docker Compose
 
-### Bước 2: Khởi động Eureka Server & API Gateway
 ```bash
-docker compose up -d eureka
-# Đợi 5-10 giây để Eureka khởi động xong, sau đó bật Gateway:
-docker compose up -d gateway
+docker compose up -d --wait postgres redis kafka minio
+docker compose run --rm kafka-init
 ```
 
-### Bước 3: Khởi động các Microservices
+Kafka dùng `apache/kafka:3.8.1`, KRaft một broker; image `bitnami/kafka:3.7`
+cũ không còn pull được. Client Docker dùng `kafka:29092`, client host dùng
+`localhost:9092`. Job `kafka-init` tạo idempotent các topic `answers_submitted`,
+`session_completed`, `grading_completed`, theo tên cấu hình trong `.env`.
+
+Script `docker/postgres/init-schemas.sql` tạo sáu schema bằng user đang kết nối,
+hỗ trợ `DB_USERNAME` tùy chỉnh. Script chỉ tự chạy với volume Postgres mới.
+Flyway từng service chịu trách nhiệm tạo bảng bên trong schema.
+
+**Đã có volume DB:** áp dụng schema bổ sung mà giữ dữ liệu:
+
 ```bash
-docker compose up -d auth report interviews question resume grading
+docker compose exec -T postgres sh -ec 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < docker/postgres/init-schemas.sql
 ```
 
-### Bước 4: Kiểm tra trạng thái toàn bộ containers
+Chạy các service thuộc A và frontend:
+
 ```bash
-docker compose ps
+docker compose up -d --build eureka gateway auth report frontend
+docker compose ps -a
+docker compose logs --tail=100 auth report gateway
 ```
 
-Xem log thời gian thực của một service:
+Frontend: `http://localhost:4200`; Gateway: `http://localhost:8080`;
+Eureka: `http://localhost:8761`. Đợi backend đăng ký Eureka và Gateway cập nhật
+instance. `depends_on`/healthcheck hạ tầng không thay thế readiness ứng dụng.
+
+Frontend build bằng `npm ci`/Angular production, Nginx chạy user `nginx`,
+có Angular routing fallback và proxy `/api/`, `/ws/` đến Gateway. Proxy `/ws/`
+chỉ cung cấp transport, chưa giải quyết xác thực STOMP còn tồn đọng.
+
+Khi B/C đã bàn giao đủ phụ thuộc, chạy thêm:
+
 ```bash
-docker compose logs -f auth
-docker compose logs -f gateway
-docker compose logs -f report
+docker compose up -d --build question resume interviews grading
 ```
 
-### Dừng hệ thống
+Kiểm tra log Resume/MinIO khi thử upload/parse thật. Dừng hệ thống và giữ dữ liệu:
+
 ```bash
 docker compose down
-# Hoặc dừng và xóa sạch dữ liệu volumes:
-docker compose down -v
 ```
 
----
+Không dùng `down -v` để chữa lỗi schema: lệnh đó xóa dữ liệu volume của project.
 
-## 5. Khởi chạy cục bộ phục vụ Lập trình (Local Development)
+## Chạy bằng IDE hoặc Maven
 
-Nếu muốn debug hoặc lập trình từng service bằng IDE (IntelliJ IDEA / Eclipse / VS Code):
+Chạy hạ tầng bằng Compose. Mở terminal riêng cho Eureka, Auth, Report và Gateway,
+chạy Maven tại thư mục service. Copy `.env` gốc vào thư mục service nếu chạy từ
+thư mục đó (`spring-dotenv` đọc theo thư mục làm việc); không commit `.env`.
 
-### Bước 1: Khởi động hạ tầng nền tảng bằng Docker
-```bash
-docker compose up -d postgres redis kafka minio
-```
+Ví dụ Auth:
 
-### Bước 2: Khởi chạy Eureka Server
-```bash
-cd intelli-hire-eureka-service
-mvn spring-boot:run
-```
-Kiểm tra giao diện Eureka Dashboard tại: `http://localhost:8761`
-
-### Bước 3: Khởi chạy Auth Service
 ```bash
 cd intelli-hire-auth
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-### Bước 4: Khởi chạy Report Service
-```bash
-cd intelli-hire-report
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
-```
+Auth profile `dev` dùng ConsoleEmailService, profile `prod` dùng SMTP.
+Không đưa email/token thật trong log công khai.
 
-### Bước 5: Khởi chạy API Gateway
-```bash
-cd intelli-hire-gateway
-mvn spring-boot:run
-```
+Frontend local:
 
-### Bước 6: Khởi chạy Frontend (Angular)
 ```bash
 cd intelli-hire-uiux/intelli-hire-frontend
-npm install
+npm ci
 npm start
 ```
-Ứng dụng giao diện sẽ chạy tại: `http://localhost:4200` và tự động kết nối qua API Gateway tại `http://localhost:8080`.
 
----
+`proxy.conf.json` chuyển `/api` và `/ws` tới Gateway, không rewrite prefix.
+Giữ proxy cho dev server; production dùng Nginx.
 
-## 6. Kiểm tra & Smoke Test hệ thống qua Gateway
+## Smoke test qua Gateway
 
-Tất cả các lệnh gọi API từ client hoặc kiểm thử **bắt buộc đi qua API Gateway tại cổng `8080`**.
-
-### 1. Kiểm tra sức khỏe dịch vụ (Health Check)
-- **Gateway Health:** `curl http://localhost:8080/actuator/health`
-- **Eureka Dashboard:** Mở trình duyệt truy cập `http://localhost:8761` xem danh sách các service đã đăng ký UP (`AUTH-SERVICE`, `REPORT-SERVICE`,...).
-
-### 2. Smoke Test Auth Service qua Gateway
-**Đăng ký tài khoản mới:**
 ```bash
-curl -X POST http://localhost:8080/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "candidate@example.com",
-    "username": "candidate01",
-    "password": "Password@123",
-    "full_name": "Nguyen Van A"
-  }'
+curl --fail http://localhost:8080/actuator/health
+
+curl -i http://localhost:8080/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"candidate@example.com","username":"candidate01","password":"Password@123","confirmPassword":"Password@123","firstName":"Van A","lastName":"Nguyen"}'
 ```
 
-**Đăng nhập lấy Access Token:**
-```bash
-curl -X POST http://localhost:8080/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "candidate01",
-    "password": "Password@123"
-  }'
-```
-Lưu lại `access_token` từ phản hồi JSON.
+Xác thực email bằng token nhận được, sau đó đăng nhập:
 
-**Truy cập Profile qua Bearer Token:**
 ```bash
-curl -X GET http://localhost:8080/api/v1/profiles/me \
-  -H "Authorization: Bearer <access_token>"
+curl -i http://localhost:8080/api/v1/auth/verify-email \
+  -H 'Content-Type: application/json' \
+  -d '{"token":"<email-verification-token>"}'
+
+curl -i http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"identifier":"candidate01","password":"Password@123"}'
 ```
 
-### 3. Smoke Test Report Service qua Gateway
-**Tạo báo cáo phỏng vấn:**
+Lấy `data.access_token`/`data.account_id`, thay các placeholder sau bằng giá trị
+của chính tài khoản kiểm thử:
+
 ```bash
-curl -X POST http://localhost:8080/api/v1/reports \
-  -H "Content-Type: application/json" \
-  -d '{
-    "session_id": "session-test-001",
-    "user_id": 1,
-    "topic": "Java Core",
-    "summary": "Ứng viên trả lời tốt các câu hỏi về OOP và Concurrency",
-    "question_scores": [
-      {
-        "question_id": "q-01",
-        "question_text": "Trình bày về nguyên lý SOLID",
-        "answer_text": "SOLID là tập hợp 5 nguyên tắc...",
-        "score": 9.0,
-        "max_score": 10.0,
-        "feedback": "Rất chi tiết",
-        "skill_name": "OOP"
-      }
-    ]
-  }'
+curl -i http://localhost:8080/api/v1/profiles/me \
+  -H 'Authorization: Bearer <access-token>'
+
+curl -i 'http://localhost:8080/api/v1/reports/history/<account-id>' \
+  -H 'Authorization: Bearer <access-token>'
+
+curl -i 'http://localhost:8080/api/v1/reports/stats/<account-id>' \
+  -H 'Authorization: Bearer <access-token>'
 ```
 
-**Xem lịch sử báo cáo của người dùng:**
+Protected API không có Bearer phải trả 401. Gateway xóa identity headers client
+gửi và tự gắn từ token. Report còn cần ownership ở PR riêng.
+
+## CI và điều kiện merge
+
+Workflow `.github/workflows/ci.yml` chạy khi push hoặc mở PR vào `develop`/`main`:
+
+- Tám backend: JDK 21, `mvn clean verify`; cache theo pom từng service.
+- Frontend: Node.js 20, cache theo lockfile đúng frontend, `npm ci`, production
+  build; không fallback npm install khi lockfile lệch.
+- Compose: validation với `.env.example`/JWT giả chỉ dùng cho bước kiểm tra.
+- Workflow chỉ có quyền đọc repo, từng job có timeout.
+
+Ví dụ kiểm tra local:
+
 ```bash
-curl -X GET http://localhost:8080/api/v1/reports/history/1
+mvn --batch-mode --no-transfer-progress clean verify -f intelli-hire-auth/pom.xml
+mvn --batch-mode --no-transfer-progress clean verify -f intelli-hire-report/pom.xml
 ```
 
-**Xem thống kê và tiến độ kỹ năng:**
-```bash
-curl -X GET http://localhost:8080/api/v1/reports/stats/1
-curl -X GET http://localhost:8080/api/v1/reports/progress/1
-```
+CI xanh chưa chứng minh E2E: integration Report dùng H2, tắt Flyway và Kafka
+listener. Maintainer cần bật review/required checks trong branch protection
+hoặc ruleset GitHub; YAML không tự chặn nút merge.
 
----
+## Xử lý sự cố
 
-## 7. Xử lý sự cố thường gặp (Troubleshooting)
-
-1. **Lỗi `Schema "auth" / "report" not found` khi khởi động:**
-   - Nguyên nhân: PostgreSQL chưa khởi tạo schema tương ứng.
-   - Khắc phục: Chạy lệnh SQL trong file `docker/postgres/init-schemas.sql` hoặc xóa volume postgres để container chạy lại script khởi tạo: `docker compose down -v && docker compose up -d postgres`.
-2. **Lỗi `JWT signature does not match locally computed signature`:**
-   - Nguyên nhân: Giá trị `JWT_SECRET` trong `.env` của `intelli-hire-gateway` khác với `intelli-hire-auth`.
-   - Khắc phục: Đảm bảo cả hai dịch vụ cùng đọc chung biến `JWT_SECRET` từ `.env`.
-3. **Gateway trả về lỗi `503 Service Unavailable`:**
-   - Nguyên nhân: Microservice đích chưa đăng ký thành công lên Eureka Server hoặc Eureka Client đang trong quá trình heartbeat ban đầu.
-   - Khắc phục: Đợi 15-30 giây để Eureka đồng bộ metadata, hoặc kiểm tra dashboard `http://localhost:8761` để xem instance service đã ở trạng thái `UP` chưa.
+- Schema thiếu: áp dụng script bằng `psql` như trên, giữ nguyên volume.
+- Gateway 503: kiểm tra backend UP trên Eureka, log startup/migration và thời
+  gian đồng bộ discovery.
+- JWT lỗi chữ ký: kiểm tra Auth/Gateway dùng cùng key; không in key/token ra log.
+- Login 400: request cần `identifier`, không phải `username`.
+- OAuth chưa cấu hình: điền client ID/secret, đăng ký redirect URI
+  `/auth/callback/google` hoặc `/auth/callback/github` đúng origin frontend.
+- Interview không khởi động: C cần bổ sung migration/topic property;
+  schema rỗng không tự tạo bảng.

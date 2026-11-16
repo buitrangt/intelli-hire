@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ develop, main ]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -14,6 +17,7 @@ jobs:
   backend-build-and-test:
     name: Test ${{ matrix.service }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -37,13 +41,15 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
 
       - name: Test ${{ matrix.service }}
-        run: mvn clean test -B -f ${{ matrix.service }}/pom.xml
+        run: mvn --batch-mode --no-transfer-progress clean verify -f ${{ matrix.service }}/pom.xml
 
   frontend-check:
     name: Build & Check Frontend
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -53,10 +59,25 @@ jobs:
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: intelli-hire-uiux/package-lock.json
+          cache-dependency-path: intelli-hire-uiux/intelli-hire-frontend/package-lock.json
 
       - name: Install & Build Frontend
         working-directory: intelli-hire-uiux/intelli-hire-frontend
         run: |
-          npm ci || npm install
+          npm ci
           npm run build -- --configuration=production
+
+  compose-check:
+    name: Validate Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate deployment configuration
+        env:
+          JWT_SECRET: ci-only-placeholder-key-for-compose-validation-32-bytes
+        run: |
+          cp .env.example .env
+          docker compose config --quiet

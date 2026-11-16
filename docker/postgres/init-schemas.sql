@@ -11,10 +11,5 @@ CREATE SCHEMA IF NOT EXISTS resume;
 CREATE SCHEMA IF NOT EXISTS interviews;
 CREATE SCHEMA IF NOT EXISTS grading;
 
--- Grant permissions to public/postgres
-GRANT ALL ON SCHEMA auth TO postgres;
-GRANT ALL ON SCHEMA report TO postgres;
-GRANT ALL ON SCHEMA question TO postgres;
-GRANT ALL ON SCHEMA resume TO postgres;
-GRANT ALL ON SCHEMA interviews TO postgres;
-GRANT ALL ON SCHEMA grading TO postgres;
+-- The connection user (POSTGRES_USER / DB_USERNAME) owns the schemas it creates.
+-- Do not assume a role named postgres exists when a custom DB_USERNAME is used.
