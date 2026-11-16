@@ -5,18 +5,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
 import org.springframework.data.domain.AuditorAware;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Collections;
-import java.util.Optional;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class JpaAuditingConfigTest {
 
     private final JpaAuditingConfig config = new JpaAuditingConfig();
-    private final AuditorAware<String> auditorAware = config.auditorProvider();
+    private final AuditorAware<?> auditorAware = config.auditorProvider();
 
     @AfterEach
     void tearDown() {
@@ -25,29 +26,42 @@ class JpaAuditingConfigTest {
     }
 
     @Test
-    @DisplayName("Should resolve auditor from SecurityContext when authenticated")
+    @DisplayName("Should use numeric JWT account ID instead of the email authentication name")
     void shouldResolveFromSecurityContext() {
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("auth-user-123", "credentials", Collections.emptyList())
+                new JwtAuthenticationToken(123L, "candidate@example.test", "candidate", Collections.emptyList())
         );
 
-        Optional<String> auditor = auditorAware.getCurrentAuditor();
-        assertThat(auditor).contains("auth-user-123");
+        assertThat(auditorAware.getCurrentAuditor().orElse(null)).isEqualTo(123L);
     }
 
     @Test
-    @DisplayName("Should resolve auditor from MDC userId when SecurityContext is empty")
-    void shouldResolveFromMdc() {
-        MDC.put("userId", "mdc-user-456");
+    @DisplayName("Should ignore client-supplied MDC userId without an authenticated principal")
+    void shouldIgnoreMdcIdentity() {
+        MDC.put("userId", "456");
 
-        Optional<String> auditor = auditorAware.getCurrentAuditor();
-        assertThat(auditor).contains("mdc-user-456");
+        assertThat(auditorAware.getCurrentAuditor()).isEmpty();
     }
 
     @Test
-    @DisplayName("Should fallback to system when neither SecurityContext nor MDC has user")
-    void shouldFallbackToSystem() {
-        Optional<String> auditor = auditorAware.getCurrentAuditor();
-        assertThat(auditor).contains("system");
+    @DisplayName("Public requests should leave nullable numeric audit fields unset")
+    void shouldLeaveAnonymousAuditUnset() {
+        assertThat(auditorAware.getCurrentAuditor()).isEmpty();
+    }
+
+    @Test
+    void shouldIgnoreAnonymousAuthentication() {
+        SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken(
+                "test-key", "anonymousUser", List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))));
+        assertThat(auditorAware.getCurrentAuditor()).isEmpty();
+    }
+
+    @Test
+    void shouldIgnoreUnauthenticatedJwt() {
+        JwtAuthenticationToken authentication = new JwtAuthenticationToken(
+                123L, "candidate@example.test", "candidate", Collections.emptyList());
+        authentication.setAuthenticated(false);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        assertThat(auditorAware.getCurrentAuditor()).isEmpty();
     }
 }
