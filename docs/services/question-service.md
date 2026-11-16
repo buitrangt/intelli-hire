@@ -112,7 +112,7 @@ Xóa: câu hỏi, rubric, topic, bài học là xóa mềm (`is_active = false`)
 |---|---|---|---|
 | POST | `/` | Tạo câu hỏi (status `PENDING`); header `X-User-Id`, `X-User-Name` | Đăng nhập |
 | POST | `/bulk` | Nhập hàng loạt (≤ 100, tất cả hoặc không; mỗi câu vào `PENDING`) | ADMIN |
-| POST | `/generate` | Sinh câu hỏi bằng AI từ CV; body `resumeId`, `count` 1–20 (8), `questionType`, `difficultyName`, `language` (en), `focusAreas`; cần `X-User-Id` | Đăng nhập (chủ CV) |
+| POST | `/generate` | Sinh câu hỏi bằng AI từ CV (`resumeId`) hoặc từ một phân tích CV vs JD đã xong (`jdAnalysisId`, đúng một trong hai); `count` 1–20 (8), `questionType`, `difficultyName`, `language` (en), `focusAreas`; cần `X-User-Id`. Xem 5.3 | Đăng nhập (chủ CV / chủ phân tích) |
 | GET | `/{id}` | Chi tiết | Đăng nhập |
 | PUT | `/{id}` | Cập nhật | ADMIN |
 | DELETE | `/{id}` | Xóa mềm (kèm rubric) | ADMIN |
@@ -178,6 +178,7 @@ Toàn bộ nhóm endpoint yêu cầu `X-User-Role` chứa `ADMIN`.
 | `QUE_403` / `QUE_409` | 403 / 409 | Sai quyền hoặc không phải chủ sở hữu / gửi lại câu không ở `REJECTED` |
 | `QUE_020` / `QUE_021` / `QUE_022` | 503 / 502 / 502 | AI chưa cấu hình key / gọi AI lỗi / AI trả JSON không đọc được hoặc không có câu nào |
 | `QUE_023` / `QUE_024` | 502 / 404 | resume-service lỗi / CV không tồn tại, không thuộc người gọi hoặc chưa parse |
+| `QUE_025` / `QUE_026` | 404 / 409 | Phân tích JD không tồn tại hoặc không thuộc người gọi / phân tích chưa xong |
 
 ## 4. State machine kiểm duyệt
 
@@ -236,6 +237,32 @@ sequenceDiagram
     Q->>Q: map tên topic/độ khó (không phân biệt hoa thường)
     Q-->>FE: danh sách câu hỏi (không lưu)
 ```
+
+### 5.3 Câu hỏi luyện theo JD (`jdAnalysisId`)
+
+```mermaid
+sequenceDiagram
+    participant FE
+    participant Q as question-service
+    participant RS as resume-service
+    participant AI as OpenRouter
+    FE->>Q: POST /api/v1/questions/generate {jdAnalysisId, count}
+    Q->>RS: GET /api/v1/jd-analyses/{id}/practice-profile (X-User-Id)
+    RS-->>Q: yêu cầu JD + practicePlan + hồ sơ CV
+    Q->>AI: prompt JD (dữ liệu trong <practice_profile>, focusAreas = practicePlan)
+    alt AI trả câu hỏi
+        AI-->>Q: JSON câu hỏi, mỗi câu có skill của practicePlan
+    else AI lỗi (QUE_020/021/022)
+        Q->>Q: câu APPROVED có tag hoặc topic trùng tên skill/topic trong plan, fallback = true
+    end
+    Q-->>FE: danh sách câu hỏi (không lưu)
+```
+
+- Lỗi từ resume-service: 404 → `QUE_025`, 409 → `QUE_026`, khác → `QUE_023`; các lỗi này không dùng fallback.
+- `focusAreas` bỏ trống → lấy từ `practicePlan` (`"Kafka (Consumer group)"`, tối đa 10).
+- Fallback (`PracticeFallbackPicker`): so tên tag và tên topic (không phân biệt hoa thường) với `skill`/`topic` của từng mục, lấy lần lượt theo thứ tự plan, dùng pool id đã cache của `/random`; chỉ câu `APPROVED` còn `is_active`. Không có câu nào khớp → trả lỗi AI gốc.
+
+Mỗi câu trong response (camelCase): `questionText`, `questionType`, `topicId`, `topicName`, `difficultyId`, `difficultyName`, `rationale`, `keywords`, cộng thêm `skill` (mục practicePlan câu đó luyện), `questionId` và `hints` (chỉ câu từ ngân hàng, `hints`/`keywords` lấy từ rubric), `fallback` (true khi câu lấy từ ngân hàng vì AI lỗi).
 
 ## 6. Cache (Redis, TTL mặc định 1h, `config/RedisCacheConfig`)
 
