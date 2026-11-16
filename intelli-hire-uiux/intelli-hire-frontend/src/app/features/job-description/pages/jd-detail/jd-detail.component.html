@@ -1,0 +1,180 @@
+<div class="page-container">
+  <button class="back-btn" (click)="router.navigate(['/job-descriptions'])">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Quay lại JD của tôi
+  </button>
+
+  <p class="field-error" *ngIf="jdError && !jd">{{ jdError }}</p>
+
+  <ng-container *ngIf="jd">
+    <div class="page-header">
+      <div class="page-title-group">
+        <div class="page-title">
+          <h1>{{ jd.title }}</h1>
+          <span class="status-tag" [ngClass]="'jd-' + jd.status.toLowerCase()">{{ jd.status | viLabel:'jd' }}</span>
+        </div>
+        <p class="page-subtitle">
+          {{ jd.companyName || 'Chưa có tên công ty' }}
+          <ng-container *ngIf="jd.originalName"> · {{ jd.originalName }}</ng-container>
+        </p>
+      </div>
+    </div>
+
+    <!-- Requirements -->
+    <section class="card">
+      <p class="eyebrow">Yêu cầu của JD</p>
+
+      <div class="state-center" *ngIf="parsing">
+        <div class="spinner-ring"></div>
+        <p class="muted">AI đang đọc JD, thường mất 10 đến 40 giây…</p>
+      </div>
+
+      <div class="notice danger" *ngIf="jd.status === 'FAILED'">
+        <p>Không đọc được JD{{ jd.errorMessage ? ': ' + jd.errorMessage : '.' }}</p>
+        <button class="btn-ghost small" (click)="reparse()">Thử lại</button>
+      </div>
+      <p class="field-error" *ngIf="jdError">{{ jdError }}</p>
+
+      <div class="notice" *ngIf="jd.textTruncated">
+        <p>Tệp dài hơn 30000 ký tự nên phần cuối đã bị cắt.</p>
+      </div>
+
+      <div class="requirements" *ngIf="jd.requirements as req">
+        <div class="req-meta">
+          <span *ngIf="req.roleTitle"><span class="meta-label">Vị trí</span>{{ req.roleTitle }}</span>
+          <span *ngIf="req.seniority"><span class="meta-label">Cấp bậc</span>{{ req.seniority | viLabel }}</span>
+          <span *ngIf="req.domain"><span class="meta-label">Lĩnh vực</span>{{ req.domain }}</span>
+        </div>
+
+        <div class="req-block" *ngIf="req.mustHaveSkills.length">
+          <p class="eyebrow">Kỹ năng bắt buộc</p>
+          <div class="chip-row">
+            <span class="chip info" *ngFor="let s of req.mustHaveSkills">
+              {{ s.name }}<ng-container *ngIf="s.minYears"> · {{ s.minYears }}+ năm</ng-container>
+            </span>
+          </div>
+        </div>
+
+        <div class="req-block" *ngIf="req.niceToHaveSkills.length">
+          <p class="eyebrow">Kỹ năng cộng điểm</p>
+          <div class="chip-row">
+            <span class="chip" *ngFor="let s of req.niceToHaveSkills">{{ s.name }}</span>
+          </div>
+        </div>
+
+        <div class="req-block" *ngIf="req.responsibilities.length">
+          <p class="eyebrow">Trách nhiệm chính</p>
+          <ul class="plain-list">
+            <li *ngFor="let r of req.responsibilities">{{ r }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <button class="link-btn" *ngIf="jd.rawText" (click)="showText = !showText">
+        {{ showText ? 'Ẩn nội dung gốc' : 'Xem nội dung gốc' }}
+      </button>
+      <pre class="raw-text" *ngIf="showText">{{ jd.rawText }}</pre>
+    </section>
+
+    <!-- Analysis -->
+    <section class="card">
+      <p class="eyebrow">So với CV của bạn</p>
+
+      <div class="analyze-row">
+        <mat-form-field appearance="outline" class="ih-field cv-select">
+          <mat-label>Chọn CV</mat-label>
+          <mat-select [(ngModel)]="resumeId" [disabled]="analysisState === 'waiting'">
+            <mat-option *ngFor="let r of resumes" [value]="r.id">{{ r.title }}</mat-option>
+          </mat-select>
+          <mat-hint *ngIf="!resumes.length">Bạn chưa có CV nào. Hãy tạo CV trước.</mat-hint>
+        </mat-form-field>
+        <button class="btn-primary" [disabled]="!canAnalyze" (click)="analyze()">
+          {{ starting ? 'Đang gửi...' : (analysisState === 'done' ? 'Phân tích lại' : 'Phân tích') }}
+        </button>
+      </div>
+      <p class="muted small-text" *ngIf="!parsed && !parsing">JD cần được đọc xong trước khi phân tích.</p>
+
+      <div class="state-center" *ngIf="analysisState === 'waiting'">
+        <div class="spinner-ring"></div>
+        <p class="muted">AI đang so CV với JD{{ analysis?.status === 'QUEUED' ? ' (đang chờ lượt)' : '' }}…</p>
+      </div>
+
+      <div class="notice danger" *ngIf="analysisState === 'failed' || analysisState === 'timeout' || analysisError">
+        <p>{{ analysisError }}</p>
+        <button class="btn-ghost small" *ngIf="analysisState === 'failed'" [disabled]="!canAnalyze" (click)="analyze()">Thử lại</button>
+        <button class="btn-ghost small" *ngIf="analysisState === 'timeout'" (click)="checkAgain()">Kiểm tra lại</button>
+      </div>
+
+      <div class="result" *ngIf="analysisState === 'done' && analysis as a">
+        <div class="score-row">
+          <div class="score-block">
+            <span class="meta-label">Mức khớp</span>
+            <span class="score" [ngClass]="scoreClass(a.matchScore)">{{ a.matchScore | number:'1.0-1' }}<span class="denom">/ 100</span></span>
+            <span class="muted small-text" *ngIf="analysedResumeTitle">CV: {{ analysedResumeTitle }}</span>
+          </div>
+          <p class="summary" *ngIf="a.summary">{{ a.summary }}</p>
+        </div>
+
+        <div class="skills-grid">
+          <div>
+            <p class="eyebrow">Đã có</p>
+            <div class="chip-row">
+              <span class="chip good" *ngFor="let s of a.matchedSkills" [title]="s.evidence || ''">{{ s.skill }}</span>
+              <span class="muted small-text" *ngIf="!a.matchedSkills.length">Không có</span>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow">Còn thiếu</p>
+            <div class="chip-row">
+              <span class="chip missing" *ngFor="let s of a.missingSkills">
+                {{ s.skill }}<ng-container *ngIf="!s.required"> (cộng điểm)</ng-container>
+              </span>
+              <span class="muted small-text" *ngIf="!a.missingSkills.length">Không có</span>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow">Còn yếu</p>
+            <ul class="plain-list">
+              <li *ngFor="let s of a.weakSkills"><span class="chip weak">{{ s.skill }}</span> <span class="muted">{{ s.reason }}</span></li>
+            </ul>
+            <span class="muted small-text" *ngIf="!a.weakSkills.length">Không có</span>
+          </div>
+        </div>
+
+        <div>
+          <p class="eyebrow">Nên luyện</p>
+          <ol class="plan-list">
+            <li *ngFor="let p of sortedPlan" class="plan-item">
+              <span class="priority">{{ p.priority }}</span>
+              <div class="plan-body">
+                <div class="plan-head">
+                  <strong>{{ p.skill }}</strong>
+                  <span class="muted" *ngIf="p.topic">· {{ p.topic }}</span>
+                  <span class="chip">{{ p.difficulty | viLabel }}</span>
+                  <span class="chip" *ngFor="let t of p.questionTypes">{{ t | viLabel }}</span>
+                </div>
+                <p class="muted" *ngIf="p.reason">{{ p.reason }}</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="practice-row">
+          <mat-form-field appearance="outline" class="ih-field count-field">
+            <mat-label>Số câu hỏi</mat-label>
+            <input matInput type="number" min="1" max="20" [(ngModel)]="questionCount">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="ih-field lang-field">
+            <mat-label>Ngôn ngữ</mat-label>
+            <mat-select [(ngModel)]="language">
+              <mat-option *ngFor="let l of languageOptions" [value]="l.value">{{ l.label }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button class="btn-primary" [disabled]="!canPractice" (click)="practice()">Luyện ngay</button>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<app-loading-spinner [isLoading]="loading" />

@@ -30,6 +30,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/resume/resume.routes').then(m => m.RESUME_ROUTES)
       },
       {
+        path: 'job-descriptions',
+        loadChildren: () => import('./features/job-description/job-description.routes').then(m => m.JOB_DESCRIPTION_ROUTES)
+      },
+      {
         path: 'questions',
         loadChildren: () => import('./features/questions/questions.routes').then(m => m.QUESTION_ROUTES)
       },
