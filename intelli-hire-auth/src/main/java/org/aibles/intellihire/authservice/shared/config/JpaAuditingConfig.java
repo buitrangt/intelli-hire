@@ -1,6 +1,5 @@
 package org.aibles.intellihire.authservice.shared.config;
 
-import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
@@ -14,20 +13,15 @@ import java.util.Optional;
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
 
-    private static final String SYSTEM_AUDITOR = "system";
-
     @Bean
-    public AuditorAware<String> auditorProvider() {
+    public AuditorAware<Long> auditorProvider() {
         return () -> {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null && authentication.isAuthenticated() && !"anonymousUser".equals(authentication.getPrincipal())) {
-                return Optional.of(authentication.getName());
+            if (authentication instanceof JwtAuthenticationToken jwt && jwt.isAuthenticated()) {
+                return Optional.ofNullable(jwt.getAccountId());
             }
-            String userId = MDC.get("userId");
-            if (userId != null && !userId.isBlank()) {
-                return Optional.of(userId);
-            }
-            return Optional.of(SYSTEM_AUDITOR);
+            // Public/system requests have no account ID. Audit columns are nullable BIGINTs.
+            return Optional.empty();
         };
     }
 }

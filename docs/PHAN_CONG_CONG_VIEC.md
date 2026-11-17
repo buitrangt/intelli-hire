@@ -42,7 +42,7 @@
 |---|---|---|---|---|
 | 0.1 | `docker-compose` chung: Postgres multi-schema, Redis, Kafka (tạo sẵn topics), MinIO | A | `docker compose up` chạy đủ hạ tầng | [x] |
 | 0.2 | Repo template Spring Boot 3: Flyway, `GlobalExceptionHandler`, `ApiResponse`/error chuẩn, springdoc, Lombok, MapStruct | A | Template repo | [x] |
-| 0.3 | CI GitHub Actions: build + test, chặn merge khi đỏ | A | Pipeline mẫu | [ ] |
+| 0.3 | CI GitHub Actions: build + test; maintainer cấu hình required checks để chặn merge khi đỏ | A | Pipeline mẫu; branch protection cần xác nhận riêng | [ ] |
 | 0.4 | JWT contract: claims `sub`, `roles`, `permissions`, `exp`; thuật toán ký; TTL access/refresh | A | `docs/jwt-contract.md` | [x] |
 | 0.5 | OpenAPI spec question + resume | B | `question.yaml`, `resume.yaml` | [ ] |
 | 0.6 | Thiết kế interface `LlmClient` dùng chung | B | Interface + mô tả | [ ] |
@@ -82,8 +82,9 @@
 - [ ] FE: màn báo cáo + biểu đồ tiến bộ
 
 ### Sprint 5 (tuần 10) – Ổn định
-- [ ] FE bỏ `proxy.conf.json`, đi qua gateway
-- [ ] Compose chạy toàn hệ thống + hướng dẫn deploy
+- [x] FE đi qua Gateway: proxy local và Nginx production, không gọi trực tiếp service
+- [x] Compose + khởi tạo schema/topic + frontend và hướng dẫn deploy (`DEPLOYMENT_GUIDE.md`)
+- [ ] Xác nhận E2E toàn hệ thống sau khi B/C bàn giao Question, Grading, migration và xác thực WebSocket Interview
 
 ---
 
