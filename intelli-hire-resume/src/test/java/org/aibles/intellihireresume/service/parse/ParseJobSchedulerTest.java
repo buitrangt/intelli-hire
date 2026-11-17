@@ -21,6 +21,8 @@ class ParseJobSchedulerTest {
 
     @Mock ParseQueue queue;
     @Mock ParseWorker worker;
+    @Mock org.aibles.intellihireresume.service.jd.JdParseWorker jdParseWorker;
+    @Mock org.aibles.intellihireresume.service.jd.JdAnalysisWorker jdAnalysisWorker;
     @Mock ParseJobStateService state;
     @Mock ResumeParseJobRepository jobRepository;
     @InjectMocks ParseJobScheduler scheduler;
@@ -45,6 +47,18 @@ class ParseJobSchedulerTest {
         verify(worker).process("a");
         verify(worker).process("b");
         verify(worker, times(2)).process(any());
+    }
+
+    @Test
+    void dispatch_routesJdEntriesToTheJdWorker() {
+        when(queue.pop()).thenReturn("PARSE_JD:jd1", "ANALYZE_MATCH:a1", "job1");
+
+        scheduler.dispatch();
+
+        verify(jdParseWorker).process("jd1");
+        verify(jdAnalysisWorker).process("a1");
+        verify(worker).process("job1");
+        verify(worker, times(1)).process(any());
     }
 
     @Test

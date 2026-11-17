@@ -160,16 +160,9 @@
         <article class="stack-item question-card" *ngFor="let question of generatedQuestions">
           <div class="question-top">
             <span class="chip chip-accent">{{ formatType(question.question_type) }}</span>
-            <span class="status-badge" [class.active]="question.is_active" [class.inactive]="!question.is_active">
-              <span class="dot" *ngIf="question.is_active"></span>
-              {{ question.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
-            </span>
           </div>
           <h3>{{ question.question_text }}</h3>
-          <p>{{ question.topic_name }} • {{ question.difficulty_name }}</p>
-          <div class="chip-list">
-            <span class="chip" *ngFor="let tag of question.tags">{{ tag.name }}</span>
-          </div>
+          <p>{{ topicName(question.topic_id) }} • {{ difficultyName(question.difficulty_id) }}</p>
           <button class="text-action" type="button" (click)="openQuestion(question.id)">Xem chi tiết</button>
         </article>
       </div>

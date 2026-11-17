@@ -7,12 +7,15 @@ import lombok.extern.slf4j.Slf4j;
 import org.aibles.intellihireresume.entity.ResumeParseJob;
 import org.aibles.intellihireresume.entity.enums.JobStatus;
 import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
+import org.aibles.intellihireresume.service.jd.JdAnalysisWorker;
+import org.aibles.intellihireresume.service.jd.JdParseWorker;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * dispatch(): every few seconds, takes job ids off the Redis queue and hands them to workers.
+ * dispatch(): every few seconds, takes entries off the Redis queue and hands each to its worker
+ * (CV parse, JD parse, JD analysis; see QueuedWorkType).
  * recover(): every minute, repairs jobs that Redis or a crash left behind.
  */
 @Slf4j
@@ -26,6 +29,8 @@ public class ParseJobScheduler {
 
     private final ParseQueue queue;
     private final ParseWorker worker;
+    private final JdParseWorker jdParseWorker;
+    private final JdAnalysisWorker jdAnalysisWorker;
     private final ParseJobStateService state;
     private final ResumeParseJobRepository jobRepository;
 
@@ -36,14 +41,22 @@ public class ParseJobScheduler {
     public void dispatch() {
         try {
             for (int i = 0; i < batchSize; i++) {
-                String jobId = queue.pop();
-                if (jobId == null) {
+                String entry = queue.pop();
+                if (entry == null) {
                     return;
                 }
-                worker.process(jobId);
+                route(QueuedWorkType.decode(entry));
             }
         } catch (RuntimeException e) {
             log.warn("Parse queue poll failed (is Redis running?): {}", e.toString());
+        }
+    }
+
+    private void route(QueuedWorkType.Entry entry) {
+        switch (entry.type()) {
+            case RESUME_PARSE -> worker.process(entry.id());
+            case PARSE_JD -> jdParseWorker.process(entry.id());
+            case ANALYZE_MATCH -> jdAnalysisWorker.process(entry.id());
         }
     }
 

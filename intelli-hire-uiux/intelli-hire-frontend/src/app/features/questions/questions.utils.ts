@@ -46,7 +46,7 @@ export function formatQuestionType(type: QuestionType | string | null | undefine
     return 'Không xác định';
   }
 
-  const label = QUESTION_TYPE_LABELS[type.toUpperCase()];
+  const label = QUESTION_TYPE_LABELS[type.toLowerCase()];
   if (label) {
     return label;
   }
@@ -103,13 +103,18 @@ export function buildTopicLookup(topics: TopicResponse[]): Map<string, TopicResp
 
 export function createQuestionDuplicationDraft(question: QuestionResponse) {
   return {
-    topic_id: question.topic_id,
-    difficulty_id: question.difficulty_id,
-    question_text: question.question_text,
-    question_type: question.question_type,
-    tag_ids: question.tags.map(tag => tag.id),
-    is_active: question.is_active
+    topic_id: question.topicId,
+    difficulty_id: question.difficultyId,
+    question_text: question.questionText,
+    question_type: question.questionType,
+    tag_ids: (question.tags ?? []).map(tag => tag.id),
+    is_active: question.active
   };
+}
+
+/** id -> name for every node of GET /v1/topics/tree (question responses carry only `topicId`). */
+export function buildTopicNameMap(nodes: TopicTreeResponse[]): Map<string, string> {
+  return new Map(flattenTopicTree(nodes).map(topic => [topic.id, topic.name]));
 }
 
 export function parseListInput(raw: string): string[] {
@@ -131,7 +136,7 @@ export function buildBulkImportSample(): string {
           topic_id: 'topic-uuid',
           difficulty_id: 'difficulty-uuid',
           question_text: 'Explain dependency injection in Spring Boot.',
-          question_type: 'TECHNICAL',
+          question_type: 'technical',
           tag_ids: ['tag-uuid-1', 'tag-uuid-2'],
           is_active: true
         }

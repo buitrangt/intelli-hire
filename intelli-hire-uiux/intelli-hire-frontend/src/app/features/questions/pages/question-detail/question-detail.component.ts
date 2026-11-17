@@ -1,57 +1,62 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, forkJoin, of, switchMap } from 'rxjs';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { Observable, catchError, forkJoin, map, of, throwError } from 'rxjs';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import {
-  PageResponse,
   QuestionDetail,
+  QuestionModerationStatus,
   RubricResponse,
   StudyArticleResponse
 } from '../../../../core/models/question.model';
 import { QuestionBankService } from '../../services/question-bank.service';
 import { QuestionStudyArticleService } from '../../services/question-study-article.service';
-import { AuthService } from '../../../../core/services/auth.service';
-import {
-  createQuestionDuplicationDraft,
-  formatDateTime,
-  formatQuestionType
-} from '../../questions.utils';
+import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
+import { buildTopicNameMap } from '../../questions.utils';
 
+type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
+type RubricState = 'loading' | 'ready' | 'none' | 'error';
+
+const STATUS_CLASS: Record<QuestionModerationStatus, string> = {
+  APPROVED: 'success',
+  PENDING: 'warning',
+  REJECTED: 'danger',
+  ARCHIVED: 'muted'
+};
+
+/**
+ * Read-only question detail: GET /v1/questions/{id} plus its rubric (GET /v1/questions/{id}/rubric,
+ * where 404 means "no rubric yet"). Topic and difficulty names come from the catalog endpoints
+ * because the question response only carries their ids.
+ */
 @Component({
   selector: 'app-question-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatDialogModule, LoadingSpinnerComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DatePipe, RouterLink, LoadingSpinnerComponent, ViLabelPipe],
   templateUrl: './question-detail.component.html',
   styleUrl: './question-detail.component.scss'
 })
 export class QuestionDetailComponent implements OnInit {
-  question: QuestionDetail | null = null;
-  rubric: RubricResponse | null = null;
-  relatedArticles: StudyArticleResponse[] = [];
-  loading = false;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly questionBankService = inject(QuestionBankService);
+  private readonly taxonomyService = inject(QuestionTaxonomyService);
+  private readonly studyArticleService = inject(QuestionStudyArticleService);
 
-  get isAdmin(): boolean {
-    return this.auth.isAdmin;
-  }
+  readonly state = signal<LoadState>('loading');
+  readonly rubricState = signal<RubricState>('loading');
+  readonly question = signal<QuestionDetail | null>(null);
+  readonly rubric = signal<RubricResponse | null>(null);
+  readonly topicName = signal('—');
+  readonly difficultyName = signal('—');
+  readonly relatedArticles = signal<StudyArticleResponse[]>([]);
 
-  get canEdit(): boolean {
-    if (!this.question) return false;
-    const status = this.question.status;
-    if (status !== 'PENDING' && status !== 'REJECTED') return false;
-    return this.auth.currentUser?.accountId === this.question.submitted_by_id;
-  }
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private dialog: MatDialog,
-    private questionBankService: QuestionBankService,
-    private studyArticleService: QuestionStudyArticleService,
-    private auth: AuthService
-  ) {}
+  private questionId = '';
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -60,143 +65,81 @@ export class QuestionDetailComponent implements OnInit {
       return;
     }
 
-    this.loadQuestion(id);
+    this.questionId = id;
+    this.loadQuestion();
   }
 
-  formatDate(value: string): string {
-    return formatDateTime(value);
+  statusClass(status: QuestionModerationStatus): string {
+    return STATUS_CLASS[status] ?? 'muted';
   }
 
-  formatType(value: string): string {
-    return formatQuestionType(value);
-  }
+  loadQuestion(): void {
+    this.state.set('loading');
 
-  getStatusClass(): string {
-    return this.question?.is_active ? 'active' : 'inactive';
-  }
-
-  edit(): void {
-    if (!this.question) {
-      return;
-    }
-
-    this.router.navigate(['/questions', this.question.id, 'edit']);
-  }
-
-  archive(): void {
-    if (!this.question) {
-      return;
-    }
-
-    this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        title: 'Lưu trữ câu hỏi',
-        message: 'Câu hỏi sẽ được xoá mềm và không còn được sử dụng trong danh mục đang hoạt động.'
-      }
-    }).afterClosed().subscribe(confirmed => {
-      if (!confirmed || !this.question) {
-        return;
-      }
-
-      this.loading = true;
-      this.questionBankService.delete(this.question.id).subscribe({
-        next: () => this.router.navigate(['/questions']),
-        error: () => {
-          this.loading = false;
+    this.questionBankService.getById(this.questionId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: question => {
+          this.question.set(question);
+          this.state.set('ready');
+          this.loadRubric();
+          this.loadTaxonomyNames(question);
+          this.loadRelatedArticles(question);
+        },
+        error: (error: unknown) => {
+          // QUE_001 (404) also covers a not-yet-approved question the caller does not own.
+          this.state.set(error instanceof HttpErrorResponse && error.status === 404 ? 'not-found' : 'error');
         }
       });
-    });
   }
 
-  duplicate(): void {
-    if (!this.question) {
-      return;
-    }
+  loadRubric(): void {
+    this.rubricState.set('loading');
 
-    this.router.navigate(['/questions/create'], {
-      state: {
-        draft: createQuestionDuplicationDraft(this.question)
-      }
-    });
+    this.fetchRubric()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: rubric => {
+          this.rubric.set(rubric);
+          this.rubricState.set(rubric ? 'ready' : 'none');
+        },
+        error: () => this.rubricState.set('error')
+      });
   }
 
-  openRandomLab(): void {
-    if (!this.question) {
-      return;
-    }
-
-    this.router.navigate(['/questions/random-lab'], {
-      queryParams: {
-        topicId: this.question.topic_id,
-        difficultyId: this.question.difficulty_id,
-        type: this.question.question_type
-      }
-    });
+  /** 404 (QUE_006) is a normal "no rubric" answer, not an error. */
+  private fetchRubric(): Observable<RubricResponse | null> {
+    return this.questionBankService.getRubric(this.questionId).pipe(
+      catchError((error: unknown) =>
+        error instanceof HttpErrorResponse && error.status === 404 ? of(null) : throwError(() => error)
+      )
+    );
   }
 
-  openTopicQuestions(): void {
-    if (!this.question) {
-      return;
-    }
-
-    this.router.navigate(['/questions'], {
-      queryParams: {
-        topicId: this.question.topic_id
-      }
-    });
+  private loadTaxonomyNames(question: QuestionDetail): void {
+    forkJoin({
+      topicNames: this.taxonomyService.getTopicTree().pipe(map(buildTopicNameMap), catchError(() => of(new Map<string, string>()))),
+      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ topicNames, difficulties }) => {
+        this.topicName.set(topicNames.get(question.topicId) ?? 'Chưa phân loại');
+        this.difficultyName.set(difficulties.find(level => level.id === question.difficultyId)?.name ?? '—');
+      });
   }
 
-  openRelatedArticles(): void {
-    if (!this.question) {
-      return;
-    }
-
-    this.router.navigate(['/questions/articles'], {
-      queryParams: {
-        topicId: this.question.topic_id,
-        difficultyId: this.question.difficulty_id
-      }
-    });
-  }
-
-  private loadQuestion(id: string): void {
-    this.loading = true;
-
-    this.questionBankService.getById(id).pipe(
-      switchMap(question => {
-        this.question = question;
-        return forkJoin({
-          rubric: this.questionBankService.getRubric(id).pipe(catchError(() => of(null))),
-          related: this.studyArticleService.getAll({
-            topicId: question.topic_id,
-            difficultyId: question.difficulty_id,
-            page: 0,
-            size: 3
-          }).pipe(catchError(() => of(this.emptyPage<StudyArticleResponse>())))
-        });
-      })
-    ).subscribe({
-      next: result => {
-        this.rubric = result.rubric;
-        this.relatedArticles = result.related.content;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-        this.router.navigate(['/questions']);
-      }
-    });
-  }
-
-  private emptyPage<T>(): PageResponse<T> {
-    return {
-      content: [],
+  private loadRelatedArticles(question: QuestionDetail): void {
+    this.studyArticleService.getAll({
+      topicId: question.topicId,
+      difficultyId: question.difficultyId,
       page: 0,
-      size: 0,
-      total_elements: 0,
-      total_pages: 0,
-      is_first: true,
-      is_last: true
-    };
+      size: 3
+    })
+      .pipe(
+        map(page => page.content),
+        catchError(() => of([])),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(articles => this.relatedArticles.set(articles));
   }
 }

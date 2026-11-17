@@ -47,8 +47,19 @@ public enum ErrorCode {
 
     // Review
     REVIEW_001("Review not found", HttpStatus.NOT_FOUND),
-    REVIEW_002("Resume has no file to review", HttpStatus.BAD_REQUEST),
-    REVIEW_003("AI review failed", HttpStatus.BAD_GATEWAY);
+    REVIEW_002("Resume has no CV text to review; upload a file and wait for the parse to finish", HttpStatus.BAD_REQUEST),
+    REVIEW_003("AI review failed", HttpStatus.BAD_GATEWAY),
+
+    // Job description (JD) and CV-vs-JD analysis
+    JD_001("Job description not found", HttpStatus.NOT_FOUND),
+    JD_002("Job description is not parsed yet; wait for the parse to finish or retry it", HttpStatus.CONFLICT),
+    JD_003("Invalid job description file: only PDF or DOCX up to 5MB with readable text", HttpStatus.BAD_REQUEST),
+    JD_004("Job description text is empty or longer than 30000 characters", HttpStatus.BAD_REQUEST),
+    JD_005("Resume has no CV text yet; upload a CV file and wait for the parse to finish", HttpStatus.BAD_REQUEST),
+    JD_006("AI could not read the job description or analyse the match", HttpStatus.BAD_GATEWAY),
+    JD_007("JD analysis not found", HttpStatus.NOT_FOUND),
+    JD_008("JD analysis is not completed yet", HttpStatus.CONFLICT),
+    JD_009("Job description is being parsed; try again when the parse finishes", HttpStatus.CONFLICT);
 
     private final String message;
     private final HttpStatus status;

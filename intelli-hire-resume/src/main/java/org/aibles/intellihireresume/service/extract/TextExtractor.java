@@ -78,7 +78,7 @@ public class TextExtractor {
      * Control characters are dropped first: some PDF exports (e.g. TopCV) put NUL (0x00) in the text,
      * and PostgreSQL refuses to store NUL in a TEXT column.
      */
-    static String normalize(String text) {
+    public static String normalize(String text) {
         return text.replaceAll("[\\x00-\\x08\\x0E-\\x1F\\x7F]", "")
                 .replace("\r\n", "\n").replace('\r', '\n')
                 .replaceAll("[ \\t\\x0B\\f\\u00A0]+", " ")

@@ -5,9 +5,9 @@ Question service quản lý ngân hàng câu hỏi (topic dạng cây, tag, đ�
 | Thuộc tính | Giá trị |
 |---|---|
 | Repo | `intelli-hire-question` |
-| Stack | Spring Boot 3.2.1, Java 17, Data JPA, Redis cache, Flyway, MapStruct |
+| Stack | Spring Boot 3.4.2, Java 21, Data JPA, Redis cache, Flyway, MapStruct |
 | Port / context | `${SERVER_PORT:8081}` / `${CONTEXT_PATH:/api}` |
-| DB | PostgreSQL schema `question`, Flyway `V1..V6` (bảng `flyway_schema_history_question`) |
+| DB | PostgreSQL schema `question`, Flyway `V1..V4` (bảng `flyway_schema_history_question`) |
 | Package gốc | `org.aibles.intellihirequestion` |
 
 ## 1. Trách nhiệm
@@ -91,14 +91,16 @@ Mọi bảng kế thừa `BaseEntity`: `id` UUID (sinh ở `@PrePersist`), `crea
 
 `questions.status` ánh xạ enum `QuestionStatus` (`@Enumerated(STRING)`); mặc định `PENDING` ở cả entity và DB.
 
+Lịch sử V1..V6 ban đầu được gộp lại (service chưa từng deploy); schema cuối giữ nguyên.
+
 | Migration | Nội dung |
 |---|---|
-| V1 | Schema ban đầu |
-| V2 | `rubrics.is_active` |
-| V3 | Default `study_articles.is_active` |
-| V4 | Index (`topic_id`, `is_active`) |
-| V5 | Seed: EASY(1), MEDIUM(2), HARD(3) … |
-| V6 | Cột kiểm duyệt: `status` (mặc định `PENDING`; câu hỏi seed đặt `APPROVED`), `submitted_by`, `submitted_by_id`, `rejection_reason` |
+| V1 | `difficulty_levels`, `topics`, `tags` + seed EASY(1), MEDIUM(2), HARD(3), vài topic, tag |
+| V2 | `questions` (cột kiểm duyệt `status` mặc định `PENDING` + CHECK, `submitted_by`, `submitted_by_id`, `rejection_reason`; CHECK `question_type`; index (`topic_id`, `is_active`)), `rubrics` (jsonb, `is_active`, `max_score` 1–100), `question_tags` |
+| V3 | Seed 11 câu hỏi `APPROVED` kèm rubric và tag, để `/random` dùng được ngay |
+| V4 | `study_articles` (`is_active` mặc định TRUE, `difficulty_id` tùy chọn) |
+
+Xóa: câu hỏi, rubric, topic, bài học là xóa mềm (`is_active = false`); độ khó và tag xóa cứng. Topic / độ khó còn được dùng → `QUE_010`.
 
 ## 3. API
 
@@ -109,16 +111,16 @@ Mọi bảng kế thừa `BaseEntity`: `id` UUID (sinh ở `@PrePersist`), `crea
 | Method | Path | Mô tả | Quyền |
 |---|---|---|---|
 | POST | `/` | Tạo câu hỏi (status `PENDING`); header `X-User-Id`, `X-User-Name` | Đăng nhập |
-| POST | `/bulk` | Nhập hàng loạt | ADMIN |
-| POST | `/generate` | Sinh câu hỏi bằng AI từ CV; body `resumeId`, `count` 1–20 (8), `questionType`, `difficultyName`, `language` (en), `focusAreas`; cần `X-User-Id` | Đăng nhập (chủ CV) |
+| POST | `/bulk` | Nhập hàng loạt (≤ 100, tất cả hoặc không; mỗi câu vào `PENDING`) | ADMIN |
+| POST | `/generate` | Sinh câu hỏi bằng AI từ CV (`resumeId`) hoặc từ một phân tích CV vs JD đã xong (`jdAnalysisId`, đúng một trong hai); `count` 1–20 (8), `questionType`, `difficultyName`, `language` (en), `focusAreas`; cần `X-User-Id`. Xem 5.3 | Đăng nhập (chủ CV / chủ phân tích) |
 | GET | `/{id}` | Chi tiết | Đăng nhập |
 | PUT | `/{id}` | Cập nhật | ADMIN |
 | DELETE | `/{id}` | Xóa mềm (kèm rubric) | ADMIN |
 | GET | `/search` | Tìm theo từ khóa, phân trang | Đăng nhập |
-| GET | `/random` | Ngẫu nhiên trong các câu `APPROVED` và `is_active`: `count`, `topic_id`, `difficulty_id` (interview-service truyền theo lựa chọn của người dùng), type, tags, `excludeIds` | Đăng nhập / interview-service |
+| GET | `/random` | Ngẫu nhiên trong các câu `APPROVED` và `is_active`: `count` (1–50, mặc định 5), `topic_id`, `difficulty_id` (interview-service truyền theo lựa chọn của người dùng), `type`, `tags`, `excludeIds`. Không cần `X-User-*` (xem 3.5) | interview-service / mọi người |
 | GET | `/count` | Đếm theo `topicId`, `difficultyId` | Đăng nhập |
 | GET | `/submitted` | Câu hỏi do chính mình gửi (`X-User-Id`) | Đăng nhập |
-| PATCH | `/{id}/moderation-status` | Gửi lại câu bị từ chối | Chủ sở hữu |
+| PATCH | `/{id}/moderation-status` | Gửi lại câu bị từ chối về `PENDING`; body tùy chọn (`questionText`, `questionType`, `topicId`, `difficultyId`, `tagIds`) để sửa trước khi gửi | Chủ sở hữu |
 | POST / GET / PUT | `/{id}/rubric` | Tạo / xem / sửa rubric | GET: Đăng nhập; ghi: ADMIN |
 
 ### 3.2 Quản trị – `/api/v1/admin/questions`
@@ -143,6 +145,10 @@ Toàn bộ nhóm endpoint yêu cầu `X-User-Role` chứa `ADMIN`.
 | Bài học `/api/v1/study-articles` | GET (phân trang), POST, GET/PUT/DELETE `/{id}` |
 | Health | GET `/api/health` |
 
+`GET /{id}`: câu chưa `APPROVED` chỉ chủ sở hữu hoặc ADMIN xem được (người khác nhận `QUE_001`). `/search`, `/count`, `GET /topics/{id}/questions` chỉ trả câu `APPROVED` và `is_active` cho người không phải ADMIN.
+
+`/generate` trả danh sách `{questionText, questionType, topicId, topicName, difficultyId, difficultyName, rationale, keywords}`; `topicId` / `difficultyId` = null khi AI nêu tên không có trong danh mục (tên vẫn giữ). `questionType` / `difficultyName` trong request (nếu có) ghi đè lựa chọn của AI.
+
 ### 3.4 Rubric request (camelCase)
 
 | Trường | Ràng buộc |
@@ -151,6 +157,28 @@ Toàn bộ nhóm endpoint yêu cầu `X-User-Role` chứa `ADMIN`.
 | `keywords`, `commonMistakes`, `hints` | `List<String>` → jsonb (`keywords`, `common_mistakes`, `hints`) |
 | `exampleAnswer` | ≤ 10000 ký tự |
 | `maxScore` | 1–100, mặc định 10 |
+
+### 3.5 Hợp đồng `/random` với interview-service
+
+`intelli-hire-interviews` (`client/QuestionServiceClient`, `client/dto/QuestionDto`) đã gọi service này; client hiện có là hợp đồng:
+
+- `GET {QUESTION_SERVICE_URL}/api/v1/questions/random?count=&topic_id=&difficulty_id=`, không gửi header `X-User-*` → `HeaderAuthFilter` cho `GET /v1/questions/random` đi qua không cần `X-User-Id` (chỉ trả câu đã duyệt).
+- Body `{"success": true, "data": [{"id", "question_text", "question_type", "topic_id", "difficulty_id"}]}`: riêng endpoint này dùng snake_case (khác quy ước camelCase của các endpoint khác) vì `QuestionDto` đọc `question_text`, `topic_id`, `difficulty_id`.
+- Không đủ câu → HTTP 422 `QUE_005`; client hiện bắt mọi lỗi và trả danh sách rỗng.
+
+### 3.6 Mã lỗi
+
+| Mã | HTTP | Ý nghĩa |
+|---|---|---|
+| `COM_001` / `COM_002` / `COM_003` / `COM_004` | 400 / 401 / 404 / 409 | Dữ liệu không hợp lệ / thiếu `X-User-Id` / không có route / vi phạm ràng buộc DB |
+| `QUE_001` … `QUE_004`, `QUE_006`, `QUE_008` | 404 | Không tìm thấy câu hỏi, topic, độ khó, tag, rubric, bài học |
+| `QUE_005` | 422 | Không đủ câu `APPROVED` cho `/random` |
+| `QUE_007` / `QUE_009` / `QUE_010` | 409 | Đã có rubric / trùng tên / còn được dùng |
+| `QUE_011` | 400 | Topic cha tạo vòng |
+| `QUE_403` / `QUE_409` | 403 / 409 | Sai quyền hoặc không phải chủ sở hữu / gửi lại câu không ở `REJECTED` |
+| `QUE_020` / `QUE_021` / `QUE_022` | 503 / 502 / 502 | AI chưa cấu hình key / gọi AI lỗi / AI trả JSON không đọc được hoặc không có câu nào |
+| `QUE_023` / `QUE_024` | 502 / 404 | resume-service lỗi / CV không tồn tại, không thuộc người gọi hoặc chưa parse |
+| `QUE_025` / `QUE_026` | 404 / 409 | Phân tích JD không tồn tại hoặc không thuộc người gọi / phân tích chưa xong |
 
 ## 4. State machine kiểm duyệt
 
@@ -210,14 +238,40 @@ sequenceDiagram
     Q-->>FE: danh sách câu hỏi (không lưu)
 ```
 
-## 6. Cache (Redis, TTL mặc định 1h)
+### 5.3 Câu hỏi luyện theo JD (`jdAnalysisId`)
+
+```mermaid
+sequenceDiagram
+    participant FE
+    participant Q as question-service
+    participant RS as resume-service
+    participant AI as OpenRouter
+    FE->>Q: POST /api/v1/questions/generate {jdAnalysisId, count}
+    Q->>RS: GET /api/v1/jd-analyses/{id}/practice-profile (X-User-Id)
+    RS-->>Q: yêu cầu JD + practicePlan + hồ sơ CV
+    Q->>AI: prompt JD (dữ liệu trong <practice_profile>, focusAreas = practicePlan)
+    alt AI trả câu hỏi
+        AI-->>Q: JSON câu hỏi, mỗi câu có skill của practicePlan
+    else AI lỗi (QUE_020/021/022)
+        Q->>Q: câu APPROVED có tag hoặc topic trùng tên skill/topic trong plan, fallback = true
+    end
+    Q-->>FE: danh sách câu hỏi (không lưu)
+```
+
+- Lỗi từ resume-service: 404 → `QUE_025`, 409 → `QUE_026`, khác → `QUE_023`; các lỗi này không dùng fallback.
+- `focusAreas` bỏ trống → lấy từ `practicePlan` (`"Kafka (Consumer group)"`, tối đa 10).
+- Fallback (`PracticeFallbackPicker`): so tên tag và tên topic (không phân biệt hoa thường) với `skill`/`topic` của từng mục, lấy lần lượt theo thứ tự plan, dùng pool id đã cache của `/random`; chỉ câu `APPROVED` còn `is_active`. Không có câu nào khớp → trả lỗi AI gốc.
+
+Mỗi câu trong response (camelCase): `questionText`, `questionType`, `topicId`, `topicName`, `difficultyId`, `difficultyName`, `rationale`, `keywords`, cộng thêm `skill` (mục practicePlan câu đó luyện), `questionId` và `hints` (chỉ câu từ ngân hàng, `hints`/`keywords` lấy từ rubric), `fallback` (true khi câu lấy từ ngân hàng vì AI lỗi).
+
+## 6. Cache (Redis, TTL mặc định 1h, `config/RedisCacheConfig`)
 
 | Cache / key | Nội dung | Evict |
 |---|---|---|
 | `difficulties` (`all`) | Danh sách độ khó | create/update/delete |
 | `tags` (`all`) | Danh sách tag | ghi tag |
 | `topics:all`, `topics:tree` | Danh sách, cây topic | mọi ghi topic (allEntries) |
-| `questions:random:*` | Danh sách id theo bộ lọc, TTL 5 phút | hết hạn; đổi trạng thái kiểm duyệt |
+| `questions:random:{filterKey}` | Danh sách id theo bộ lọc (topic, độ khó, type, tag đã sắp xếp), TTL 5 phút | hết hạn; đổi trạng thái kiểm duyệt, sửa, xóa câu hỏi (allEntries) |
 
 ## 7. Cấu trúc package
 
@@ -228,7 +282,8 @@ intellihirequestion/
 ├── dto             request/response · dto.ai · dto.resume
 ├── entity          + converter (QuestionTypeConverter) · enums · key (QuestionTagId)
 ├── exception · mapper (MapStruct) · projection · repository · specification (JPA Specification cho search)
-├── service         + impl · ai (QuestionGenerationAiClient) · ai.impl (OpenRouter) · client (ResumeAggregateClient)
+├── service         + impl · ai (QuestionGenerationAiClient, AiProvider) · ai.impl (OpenRouterProvider)
+├── client          ResumeProfileClient
 └── utils           SecurityUtils (đọc header, kiểm role)
 ```
 
@@ -237,10 +292,13 @@ intellihirequestion/
 | Biến | Ý nghĩa |
 |---|---|
 | `SERVER_PORT`, `CONTEXT_PATH` | 8081, `/api` |
-| `DB_HOST`, `DB_PORT`, `DATABASE_NAME`, `DB_SCHEMA` (question), `DATABASE_USERNAME`, `DATABASE_PASSWORD` | DB |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_SCHEMA` (question), `DB_USERNAME`, `DB_PASSWORD` | DB |
 | `REDIS_HOST`, `REDIS_PORT` | Cache |
-| `clients.resume.base-url` (http://localhost:8082), `RESUME_QUESTION_CONTEXT_PATH` | Gọi resume |
-| OpenRouter API key, model (`x-ai/grok-4.1-fast`), timeout 60s | Sinh câu hỏi |
+| `EUREKA_ENABLED`, `EUREKA_URL` | Service discovery |
+| `clients.resume.base-url` ← `RESUME_SERVICE_URL` (http://localhost:8082), `RESUME_CLIENT_TIMEOUT_SECONDS` (10) | Gọi resume (resume-service không có context path) |
+| `AI_PROVIDER` (openrouter), `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `OPENROUTER_MODEL` (`x-ai/grok-4.1-fast`), timeout 60 s, retry 3 | Sinh câu hỏi (API tương thích OpenAI, giống resume-service) |
+
+Mẫu: `intelli-hire-question/.env.example`.
 
 ## 9. Rủi ro & lưu ý khi triển khai
 

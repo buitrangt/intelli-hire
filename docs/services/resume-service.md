@@ -17,6 +17,7 @@ Resume service quản lý CV có cấu trúc, lưu file lên MinIO, parse CV b�
 - Parse CV bất đồng bộ qua hàng đợi Redis + worker pool.
 - Skill profile, AI review CV.
 - Danh mục kỹ năng dùng chung; hồ sơ tổng hợp cho question service.
+- JD (mô tả công việc): nhập text / upload file, AI đọc yêu cầu, phân tích CV so với JD và danh sách nên luyện (§10).
 - Đảm bảo mỗi người dùng chỉ truy cập được resume của chính mình.
 
 ## 2. Mô hình dữ liệu
@@ -128,6 +129,7 @@ erDiagram
         json strengths
         json weaknesses
         json priority_actions
+        json claim_checks "CV project claims vs linked GitHub code"
     }
 ```
 
@@ -165,6 +167,13 @@ erDiagram
 | GET / POST `/generate` | `/api/v1/resumes/{resumeId}/review` | AI review |
 | GET | `/api/v1/resumes/{resumeId}/profile` | Hồ sơ tổng hợp (question service gọi, chuyển tiếp `X-User-Id` của người dùng) |
 | GET | `/api/v1/skills`, `/{id}`, `/search` | Danh mục kỹ năng |
+| POST / GET | `/api/v1/job-descriptions` | Tạo JD từ text (201) / danh sách của tôi (phân trang `page`, `size` ≤ 50, không kèm `rawText`) |
+| POST | `/api/v1/job-descriptions/upload` | Upload JD multipart `file` (PDF/DOCX ≤ 5MB) + `title`, `companyName?` |
+| GET / PUT / DELETE | `/api/v1/job-descriptions/{id}` | Chi tiết + `requirements` / sửa (đổi text → đọc lại) / xoá mềm |
+| POST | `/api/v1/job-descriptions/{id}/reparse` | AI đọc lại JD (202) |
+| POST / GET | `/api/v1/job-descriptions/{id}/analyses` | Phân tích CV vs JD `{resumeId}` (202) / lịch sử, mới nhất trước |
+| GET | `/api/v1/jd-analyses/{analysisId}` | Kết quả phân tích (FE poll) |
+| GET | `/api/v1/jd-analyses/{analysisId}/practice-profile` | Dữ liệu cho question service (chuyển tiếp `X-User-Id`) |
 
 Header: `X-User-Id` (bắt buộc trừ `/skills`), `X-User-Role`, do gateway gắn.
 
@@ -279,11 +288,32 @@ Mọi provider cài đặt đầy đủ `parse()` và `complete()`; do đó cả
   },
   "strengths": ["…"],
   "weaknesses": ["…"],
-  "priorityActions": ["…"]
+  "priorityActions": ["…"],
+  "claimChecks": [{"claim": "Built an FSM for enemies", "repo": "owner/2D", "verdict": "CONFIRMED|PARTLY|NOT_FOUND", "evidence": "Monster.cs …"}]
 }
 ```
 
-Đồng bộ; yêu cầu resume có file (`REVIEW_002`); AI lỗi hoặc JSON thiếu → 502 `REVIEW_003`; kết quả upsert vào `resume_reviews`.
+Đồng bộ (10–40 s, không giữ transaction trong lúc gọi GitHub/AI); cần CV đã parse có `raw_text` (`REVIEW_002`); đọc lại code GitHub các repo link trong CV để điền `claimChecks` (không có link → `[]`); AI lỗi hoặc JSON thiếu điểm → 502 `REVIEW_003` và review cũ giữ nguyên; kết quả upsert vào `resume_reviews`.
+
+### Hồ sơ tổng hợp cho question service – `GET /resumes/{resumeId}/profile`
+
+Một lần gọi, không có dữ liệu liên hệ (tên, email, SĐT). `PRF_001` khi CV chưa parse; `review` = null khi chưa review.
+
+```json
+{
+  "resumeId": "…", "title": "…",
+  "seniority": "INTERN", "yearsEstimated": 0.0, "practiceMonths": 7,
+  "codeLevel": "INTERMEDIATE", "codeLevelReason": "…", "summary": "…",
+  "topSkills": [{"skillId": "…", "name": "Unity", "type": "TECHNICAL", "category": "Game", "score": 4.05}],
+  "skills": [{"name": "Unity", "type": "TECHNICAL", "category": "Game", "proficiencyLevel": null, "yearsExperience": null, "confidence": 0.9, "primary": true, "evidence": "…"}],
+  "experiences": [{"company": "PuzzleOrange", "title": "Personal project", "type": "PERSONAL_PROJECT", "startDate": "2024-06-01", "endDate": "2024-07-01", "current": false}],
+  "educations": [{"school": "PTIT", "degree": null, "field": "IT", "startYear": 2022, "endYear": 2027}],
+  "signals": {"experienceCount": 0, "projectCount": 4, "…": "…"},
+  "review": {"overallScore": 7.5, "weaknesses": ["…"], "claimChecks": [{"…": "…"}]}
+}
+```
+
+Gợi ý cho question service: độ khó theo `seniority` + `codeLevel`; chủ đề từ `topSkills`; claim `NOT_FOUND`/`PARTLY` là câu hỏi đào sâu tốt.
 
 ## 6. Hạ tầng phụ trợ
 
@@ -323,3 +353,78 @@ intellihireresume/
 3. Mỗi provider AI trả JSON với định dạng khác nhau: cần test hợp đồng cho `parse()` và `complete()` của từng provider trước khi cho phép chọn qua `AI_PROVIDER`.
 4. Pipeline parse (MinIO → worker → AI → DB) cần được kiểm thử end-to-end sớm vì FE phụ thuộc kết quả parse; job kẹt ở `RUNNING` khi instance dừng đột ngột cần cơ chế timeout để đưa về `FAILED`/`QUEUED`.
 5. CV chứa dữ liệu cá nhân: không ghi `raw_text` hay nội dung CV vào log, và cần cân nhắc chính sách dữ liệu của provider AI bên ngoài.
+
+## 10. JD và phân tích CV vs JD
+
+Kế hoạch gốc: `plans/261110-jd-practice/plan.md` (phase 1-5, 7). Phiên phỏng vấn theo JD (phase 6, interview service) chưa làm.
+
+### Bảng (Flyway V13, V14)
+
+| Bảng | Cột chính |
+|---|---|
+| `job_descriptions` | `user_id`, `title`, `company_name`, `source_type` TEXT/FILE, `raw_text` (≤ 30000 ký tự), `text_truncated`, `file_type`, `original_name`, `object_bucket`, `object_key` (MinIO `job-descriptions/{userId}/{uuid}.{ext}`), `status`, `requirements` jsonb, `error_message`, `parse_started_at` |
+| `jd_analyses` | `user_id`, `job_description_id` FK, `resume_id` FK, `status`, `match_score` numeric(4,1) 0-100, `matched_skills`, `missing_skills`, `weak_skills`, `practice_plan` (jsonb), `summary`, `ai_model`, `error_message`, `started_at`, `finished_at` |
+
+Không có UQ(`job_description_id`, `resume_id`): phân tích lại khi CV đổi tạo bản mới, danh sách lấy bản mới nhất.
+
+| Enum | Giá trị |
+|---|---|
+| `JdStatus` | UPLOADED (chờ AI đọc) → PARSING → PARSED / FAILED; DELETED = xoá mềm |
+| `JdAnalysisStatus` | QUEUED → RUNNING → COMPLETED / FAILED (thử lại = phân tích mới) |
+
+### Luồng
+
+- Text dán vào được chuẩn hoá như text trích từ file (`TextExtractor.normalize`); rỗng hoặc > 30000 ký tự → `JD_004`. File: trích text ngay khi upload (sai loại / > 5MB / không đọc được → `JD_003`, không có chữ → `JD_004`), dài quá thì cắt và `textTruncated = true`.
+- Tạo, upload, sửa text, reparse → đẩy `PARSE_JD:{jdId}` vào cùng hàng đợi Redis `resume:parse:queue` sau commit. Sửa với text y hệt giữ kết quả cũ; sửa text khi đang PARSING → `JD_009`.
+- `ParseJobScheduler.dispatch()` đọc mục hàng đợi theo `QueuedWorkType`: id trơn = job parse CV (định dạng cũ), `PARSE_JD:` → `JdParseWorker`, `ANALYZE_MATCH:` → `JdAnalysisWorker`. `JdQueueRecovery` (mỗi phút) đẩy lại mục bị mất (UPLOADED/QUEUED quá 2 phút) và đánh FAILED khi chạy quá 10 phút.
+- Phân tích: JD phải PARSED (`JD_002`), CV phải của mình (`RES_001` 404) và có `raw_text` (`JD_005`). Worker gửi yêu cầu JD + text CV + kỹ năng đã đọc từ CV (nếu có) cho `AiJdMatcher`.
+- Mọi lời gọi AI trả JSON; sai schema (JSON hỏng, không có kỹ năng/trách nhiệm, thiếu `matchScore`/`practicePlan`) → hỏi lại 1 lần rồi `JD_006`; lỗi provider (`AI_001`/`AI_002`) → FAILED với `error_message`.
+- An toàn (plan 6.3, `PromptSafety`): text JD/CV nằm trong khối `<job_description>`, `<jd_requirements>`, `<cv>` (bản sao thẻ trong dữ liệu bị xoá); system prompt yêu cầu bỏ qua mọi chỉ dẫn trong dữ liệu; email và số điện thoại bị thay bằng `[email]` / `[phone]` trước khi gửi.
+
+### `requirements` (camelCase)
+
+```json
+{"roleTitle": "Backend Developer (Java)", "seniority": "MID",
+ "mustHaveSkills": [{"name": "Java", "minYears": 2}, {"name": "Spring Boot", "minYears": null}],
+ "niceToHaveSkills": [{"name": "Kafka", "minYears": null}],
+ "responsibilities": ["Thiết kế REST API"], "domain": "fintech", "language": "vi"}
+```
+
+### Kết quả phân tích `GET /jd-analyses/{id}`
+
+```json
+{"id": "…", "jobDescriptionId": "…", "resumeId": "…", "status": "COMPLETED", "matchScore": 62.5,
+ "matchedSkills": [{"skill": "Java", "evidence": "3 năm Java tại FPT"}],
+ "missingSkills": [{"skill": "Kafka", "required": true}],
+ "weakSkills": [{"skill": "SQL", "reason": "chỉ liệt kê"}],
+ "practicePlan": [{"skill": "Kafka", "topic": "Consumer group", "priority": 1, "reason": "…",
+                   "questionTypes": ["technical"], "difficulty": "MEDIUM"}],
+ "summary": "…", "aiModel": "…", "errorMessage": null, "startedAt": "…", "finishedAt": "…"}
+```
+
+`practicePlan` tối đa 8 mục, sắp theo `priority` (1 = trước), `questionTypes` ⊂ technical/behavioral/coding, `difficulty` EASY/MEDIUM/HARD.
+
+### `GET /jd-analyses/{id}/practice-profile`
+
+`JD_008` khi analysis chưa COMPLETED. Không có dữ liệu liên hệ, không có text JD/CV.
+
+```json
+{"analysisId": "…", "jobDescriptionId": "…", "resumeId": "…", "jobTitle": "Backend Java", "companyName": "FPT",
+ "requirements": {"…": "như trên"}, "matchScore": 62.5, "missingSkills": [], "weakSkills": [], "practicePlan": [],
+ "summary": "…", "candidate": {"…": "như GET /resumes/{id}/profile, null khi CV chưa parse"}}
+```
+
+### Mã lỗi
+
+| Mã | HTTP | Ý nghĩa |
+|---|---|---|
+| `JD_001` | 404 | Không tìm thấy JD (hoặc của người khác, hoặc đã xoá) |
+| `JD_002` | 409 | JD chưa đọc xong |
+| `JD_003` | 400 | File JD không hợp lệ (loại, > 5MB, không đọc được; cả lỗi multipart trên đường dẫn JD) |
+| `JD_004` | 400 | Text JD rỗng hoặc > 30000 ký tự |
+| `JD_005` | 400 | CV chưa có nội dung (`raw_text` rỗng) |
+| `JD_006` | 502 | AI không đọc được JD / không phân tích được |
+| `JD_007` | 404 | Không tìm thấy analysis (hoặc của người khác) |
+| `JD_008` | 409 | Analysis chưa COMPLETED |
+| `JD_009` | 409 | JD đang được đọc, chưa sửa text / đọc lại được |
+

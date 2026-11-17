@@ -7,7 +7,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import {
   DifficultyLevelResponse,
-  QuestionResponse,
+  RandomQuestionResponse,
   QuestionType,
   TagResponse
 } from '../../../../core/models/question.model';
@@ -17,7 +17,8 @@ import {
   QUESTION_TYPE_OPTIONS,
   TopicOption,
   flattenTopicTree,
-  formatQuestionType
+  formatQuestionType,
+  getTopicName
 } from '../../questions.utils';
 
 @Component({
@@ -42,7 +43,7 @@ export class RandomLabComponent implements OnInit {
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
   tags: TagResponse[] = [];
-  generatedQuestions: QuestionResponse[] = [];
+  generatedQuestions: RandomQuestionResponse[] = [];
 
   readonly form = this.fb.group({
     topic_id: [''],
@@ -67,6 +68,14 @@ export class RandomLabComponent implements OnInit {
 
   formatType(value: string): string {
     return formatQuestionType(value);
+  }
+
+  topicName(topicId: string | undefined): string {
+    return getTopicName(topicId, this.topicOptions);
+  }
+
+  difficultyName(difficultyId: string | undefined): string {
+    return this.difficulties.find(level => level.id === difficultyId)?.name ?? '—';
   }
 
   runLab(): void {

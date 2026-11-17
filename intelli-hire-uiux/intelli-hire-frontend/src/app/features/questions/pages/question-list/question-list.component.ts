@@ -1,149 +1,109 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import {
   DifficultyLevelResponse,
-  PageResponse,
+  QuestionModerationStatus,
   QuestionResponse,
   QuestionType,
-  TagResponse,
-  TopicTreeResponse
+  TagResponse
 } from '../../../../core/models/question.model';
-import { AuthService } from '../../../../core/services/auth.service';
 import { QuestionBankService } from '../../services/question-bank.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import {
-  QUESTION_SORT_OPTIONS,
-  QUESTION_TYPE_OPTIONS,
-  TopicOption,
-  flattenTopicTree,
-  formatDateTime,
-  formatQuestionType
-} from '../../questions.utils';
+import { QUESTION_TYPE_OPTIONS, TopicOption, flattenTopicTree, getTopicName } from '../../questions.utils';
 
+const STATUS_CLASS: Record<QuestionModerationStatus, string> = {
+  APPROVED: 'success',
+  PENDING: 'warning',
+  REJECTED: 'danger',
+  ARCHIVED: 'muted'
+};
+
+/**
+ * Read-only question bank: GET /v1/questions/search with keyword, topic, difficulty, type and tag
+ * filters. Filters live in the URL so back navigation from the detail page keeps them.
+ */
 @Component({
   selector: 'app-question-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    RouterLink,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatSelectModule,
-    MatTableModule,
-    LoadingSpinnerComponent
-  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ReactiveFormsModule, RouterLink, MatPaginatorModule, MatSelectModule, MatTableModule, LoadingSpinnerComponent, ViLabelPipe],
   templateUrl: './question-list.component.html',
   styleUrl: './question-list.component.scss'
 })
 export class QuestionListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-
-  readonly displayedColumns = [
-    'question_text',
-    'topic',
-    'difficulty',
-    'type',
-    'tags',
-    'status',
-    'updated',
-    'actions'
-  ];
-  readonly questionTypes = QUESTION_TYPE_OPTIONS;
-  readonly sortOptions = QUESTION_SORT_OPTIONS;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly questionBankService = inject(QuestionBankService);
+  private readonly taxonomyService = inject(QuestionTaxonomyService);
 
-  loading = false;
-  questions: QuestionResponse[] = [];
-  topicTree: TopicTreeResponse[] = [];
-  topicOptions: TopicOption[] = [];
-  difficulties: DifficultyLevelResponse[] = [];
-  tags: TagResponse[] = [];
-  totalElements = 0;
-  pageIndex = 0;
-  pageSize = 10;
+  readonly displayedColumns = ['questionText', 'topic', 'difficulty', 'type', 'status', 'actions'];
+  readonly questionTypes = QUESTION_TYPE_OPTIONS;
+  readonly pageSizeOptions = [10, 20, 50];
 
-  readonly filterForm = this.fb.group({
+  readonly loading = signal(false);
+  readonly loadError = signal(false);
+  readonly questions = signal<QuestionResponse[]>([]);
+  readonly totalElements = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly topicOptions = signal<TopicOption[]>([]);
+  readonly difficulties = signal<DifficultyLevelResponse[]>([]);
+  readonly tags = signal<TagResponse[]>([]);
+
+  private readonly difficultyById = computed(
+    () => new Map(this.difficulties().map(level => [level.id, level]))
+  );
+
+  readonly filterForm = this.fb.nonNullable.group({
     keyword: [''],
     topicId: [''],
     difficultyId: [''],
     type: ['' as QuestionType | ''],
-    tagIds: [[] as string[]],
-    isActive: ['' as boolean | ''],
-    sort: [this.sortOptions[0].value]
+    tagIds: [[] as string[]]
   });
-
-  get isAdmin(): boolean {
-    return this.auth.isAdmin;
-  }
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private dialog: MatDialog,
-    private auth: AuthService,
-    private questionBankService: QuestionBankService,
-    private taxonomyService: QuestionTaxonomyService
-  ) {}
 
   ngOnInit(): void {
     this.patchFiltersFromQuery();
-    this.loadCatalogOptions();
+    this.loadCatalog();
+    this.loadQuestions();
   }
 
-  formatDate(value: string): string {
-    return formatDateTime(value);
+  topicName(topicId: string): string {
+    return getTopicName(topicId, this.topicOptions());
   }
 
-  formatType(value: string | QuestionType | null | undefined): string {
-    return formatQuestionType(value);
+  difficultyName(difficultyId: string): string {
+    return this.difficultyById().get(difficultyId)?.name ?? '—';
   }
 
-  getTagPreview(question: QuestionResponse): string {
-    return question.tags.length
-      ? question.tags.map(tag => tag.name).join(', ')
-      : 'Chưa có thẻ';
-  }
-
-  getStatusClass(question: QuestionResponse): string {
-    return question.is_active ? 'active' : 'inactive';
+  statusClass(status: QuestionModerationStatus): string {
+    return STATUS_CLASS[status] ?? 'muted';
   }
 
   applyFilters(): void {
-    this.pageIndex = 0;
+    this.pageIndex.set(0);
+    this.syncQueryParams();
     this.loadQuestions();
   }
 
   resetFilters(): void {
-    this.filterForm.reset({
-      keyword: '',
-      topicId: '',
-      difficultyId: '',
-      type: '',
-      tagIds: [],
-      isActive: '',
-      sort: this.sortOptions[0].value
-    });
+    this.filterForm.reset();
     this.applyFilters();
   }
 
   onPageChange(event: PageEvent): void {
-    this.pageIndex = event.pageIndex;
-    this.pageSize = event.pageSize;
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
     this.loadQuestions();
   }
 
@@ -151,96 +111,76 @@ export class QuestionListComponent implements OnInit {
     this.router.navigate(['/questions', id]);
   }
 
-  editQuestion(event: Event, id: string): void {
-    event.stopPropagation();
-    this.router.navigate(['/questions', id, 'edit']);
-  }
+  loadQuestions(): void {
+    const filters = this.filterForm.getRawValue();
+    this.loading.set(true);
+    this.loadError.set(false);
 
-  archiveQuestion(event: Event, question: QuestionResponse): void {
-    event.stopPropagation();
-
-    this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        title: 'Lưu trữ câu hỏi',
-        message: 'Câu hỏi sẽ được xoá mềm và gỡ khỏi danh sách câu hỏi đang hoạt động.'
-      }
-    }).afterClosed().subscribe(confirmed => {
-      if (!confirmed) {
-        return;
-      }
-
-      this.loading = true;
-      this.questionBankService.delete(question.id).subscribe({
-        next: () => this.loadQuestions(),
+    this.questionBankService.search({
+      page: this.pageIndex(),
+      size: this.pageSize(),
+      keyword: filters.keyword.trim(),
+      topicId: filters.topicId,
+      difficultyId: filters.difficultyId,
+      type: filters.type,
+      tagIds: filters.tagIds
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: page => {
+          this.questions.set(page.content);
+          this.totalElements.set(page.totalElements);
+          this.loading.set(false);
+        },
         error: () => {
-          this.loading = false;
+          this.questions.set([]);
+          this.totalElements.set(0);
+          this.loadError.set(true);
+          this.loading.set(false);
         }
       });
-    });
   }
 
-  private loadCatalogOptions(): void {
-    this.loading = true;
-
+  /** Filter options only; a failed catalog call leaves that filter empty but the list still loads. */
+  private loadCatalog(): void {
     forkJoin({
       topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
       tags: this.taxonomyService.getTags().pipe(catchError(() => of([])))
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: result => {
-          this.topicTree = result.topicTree;
-          this.topicOptions = flattenTopicTree(result.topicTree);
-          this.difficulties = result.difficulties;
-          this.tags = result.tags;
-          this.loadQuestions();
-        },
-        error: () => {
-          this.loading = false;
-        }
+      .subscribe(result => {
+        this.topicOptions.set(flattenTopicTree(result.topicTree));
+        this.difficulties.set(result.difficulties);
+        this.tags.set(result.tags);
       });
   }
 
-  private loadQuestions(): void {
-    this.loading = true;
-
-    this.questionBankService.search({
-      page: this.pageIndex,
-      size: this.pageSize,
-      sort: this.filterForm.value.sort ?? this.sortOptions[0].value,
-      topicId: this.filterForm.value.topicId ?? '',
-      difficultyId: this.filterForm.value.difficultyId ?? '',
-      type: this.filterForm.value.type ?? '',
-      tagIds: this.filterForm.value.tagIds ?? [],
-      keyword: this.filterForm.value.keyword ?? '',
-      isActive: !this.isAdmin ? true : (this.filterForm.value.isActive === '' ? undefined : this.filterForm.value.isActive ?? undefined),
-      status: 'APPROVED'
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page: PageResponse<QuestionResponse>) => {
-          this.questions = page.content;
-          this.totalElements = page.total_elements;
-          this.loading = false;
-        },
-        error: () => {
-          this.questions = [];
-          this.totalElements = 0;
-          this.loading = false;
-        }
-      });
+  private syncQueryParams(): void {
+    const filters = this.filterForm.getRawValue();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      replaceUrl: true,
+      queryParams: {
+        keyword: filters.keyword.trim() || null,
+        topicId: filters.topicId || null,
+        difficultyId: filters.difficultyId || null,
+        type: filters.type || null,
+        tagId: filters.tagIds.length ? filters.tagIds : null
+      }
+    });
   }
 
   private patchFiltersFromQuery(): void {
     const query = this.route.snapshot.queryParamMap;
-    const tagId = query.get('tagId');
+    const type = query.get('type')?.toLowerCase() ?? '';
 
     this.filterForm.patchValue({
+      keyword: query.get('keyword') ?? '',
       topicId: query.get('topicId') ?? '',
       difficultyId: query.get('difficultyId') ?? '',
-      tagIds: tagId ? [tagId] : [],
-      keyword: query.get('keyword') ?? ''
+      type: (this.questionTypes as readonly string[]).includes(type) ? type as QuestionType : '',
+      tagIds: query.getAll('tagId')
     });
   }
 }

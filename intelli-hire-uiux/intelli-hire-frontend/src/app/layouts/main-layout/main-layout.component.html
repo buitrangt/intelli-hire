@@ -12,6 +12,7 @@
       <nav class="nav-menu" aria-label="Điều hướng chính">
         <ng-container *ngIf="!auth.isAdmin">
           <a class="nav-item" routerLink="/resumes" routerLinkActive="active">CV</a>
+          <a class="nav-item" routerLink="/job-descriptions" routerLinkActive="active">JD</a>
           <a class="nav-item" routerLink="/questions" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Câu hỏi</a>
           <a class="nav-item" routerLink="/questions/submitted" routerLinkActive="active">Đã gửi</a>
           <a class="nav-item" routerLink="/interviews" routerLinkActive="active">Phỏng vấn</a>

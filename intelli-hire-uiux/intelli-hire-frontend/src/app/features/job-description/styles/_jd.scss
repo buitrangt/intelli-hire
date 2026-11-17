@@ -1,0 +1,128 @@
+// Shared look of the JD pages (list, detail, practice). Tokens only, square corners.
+
+@mixin mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@mixin page {
+  .page-container {
+    padding: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+    animation: fadeInUp 0.45s ease-out both;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .eyebrow {
+    @include mono-label;
+    color: var(--text-tertiary);
+    margin: 0 0 10px;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+  }
+
+  .field-error {
+    color: var(--danger);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .btn-primary.small,
+  .btn-ghost.small {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  // Status of a JD or an analysis
+  .status-tag {
+    @include mono-label;
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 0;
+    background: var(--chip-blue-bg);
+    color: var(--chip-blue-ink);
+
+    &.jd-parsed, &.an-completed { background: var(--chip-green-bg); color: var(--chip-green-ink); }
+    &.jd-uploaded, &.jd-parsing, &.an-queued, &.an-running { background: var(--chip-amber-bg); color: var(--chip-amber-ink); }
+    &.jd-failed, &.an-failed { background: var(--chip-rose-bg); color: var(--chip-rose-ink); }
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 0;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--bg-muted);
+    color: var(--text-primary);
+
+    &.good { background: var(--chip-green-bg); color: var(--chip-green-ink); border-color: transparent; }
+    &.missing { background: var(--chip-rose-bg); color: var(--chip-rose-ink); border-color: transparent; }
+    &.weak { background: var(--chip-amber-bg); color: var(--chip-amber-ink); border-color: transparent; }
+    &.info { background: var(--chip-blue-bg); color: var(--chip-blue-ink); border-color: transparent; }
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .score-good { color: var(--success); }
+  .score-warn { color: var(--warning); }
+  .score-danger { color: var(--danger); }
+
+  .spinner-ring {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--cyan);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  .state-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .page-container { padding: 20px 14px; }
+  }
+}

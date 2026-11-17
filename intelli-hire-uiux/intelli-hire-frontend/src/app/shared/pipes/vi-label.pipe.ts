@@ -37,17 +37,28 @@ const VI_LABELS: Record<string, string> = {
   SUCCEEDED: 'Thành công',
   ERROR: 'Lỗi',
   // difficulty / level
+  EASY: 'Dễ',
+  MEDIUM: 'Trung bình',
+  HARD: 'Khó',
+  INTERN: 'Intern',
   JUNIOR: 'Junior',
   MID: 'Mid',
   SENIOR: 'Senior',
+  LEAD: 'Lead',
   BEGINNER: 'Cơ bản',
   INTERMEDIATE: 'Trung cấp',
   ADVANCED: 'Nâng cao',
   EXPERT: 'Chuyên gia',
+  // CV review claim check (CV claim vs GitHub code)
+  CONFIRMED: 'Đã xác nhận',
+  PARTLY: 'Một phần',
+  NOT_FOUND: 'Không tìm thấy',
 };
 
 const CONTEXT_LABELS: Record<string, Record<string, string>> = {
   report: { PENDING: 'Đang chấm' },
+  // job description: the AI parse of the JD text, and where the text came from
+  jd: { UPLOADED: 'Chờ đọc', PARSING: 'Đang đọc', PARSED: 'Đã đọc', FAILED: 'Đọc lỗi', TEXT: 'Văn bản', FILE: 'Tệp' },
 };
 
 @Pipe({ name: 'viLabel', standalone: true })

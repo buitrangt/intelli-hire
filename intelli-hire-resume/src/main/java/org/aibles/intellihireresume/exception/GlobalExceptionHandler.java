@@ -43,14 +43,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleUploadTooLarge(MaxUploadSizeExceededException ex,
                                                               HttpServletRequest request) {
-        return build(ErrorCode.FILE_003, request, null);
+        return build(isJobDescriptionUpload(request) ? ErrorCode.JD_003 : ErrorCode.FILE_003, request, null);
     }
 
     /** Upload request without the "file" part. */
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<ErrorResponse> handleMissingPart(MissingServletRequestPartException ex,
                                                            HttpServletRequest request) {
-        return build(ErrorCode.FILE_002, request, null);
+        return build(isJobDescriptionUpload(request) ? ErrorCode.JD_003 : ErrorCode.FILE_002, request, null);
+    }
+
+    /** A JD upload reports every file problem as JD_003 (plan section 5), a CV upload keeps FILE_00x. */
+    private static boolean isJobDescriptionUpload(HttpServletRequest request) {
+        return request.getRequestURI() != null && request.getRequestURI().contains("/job-descriptions");
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

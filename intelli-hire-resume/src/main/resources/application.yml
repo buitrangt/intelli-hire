@@ -106,6 +106,6 @@ application:
     api-url: https://api.github.com
     raw-url: https://raw.githubusercontent.com
     max-repos: 5
-    max-chars-per-repo: 30000
-    max-file-chars: 15000
+    max-chars-per-repo: 40000
+    max-file-chars: 25000
     timeout-seconds: 15

@@ -63,11 +63,11 @@
               {{ q.status | viLabel }}
             </span>
           </td>
-          <td class="question-text-cell" [title]="q.question_text">{{ truncate(q.question_text) }}</td>
-          <td class="mono-cell">{{ q.topic_name }}</td>
-          <td class="mono-cell">{{ q.question_type | viLabel }}</td>
-          <td class="mono-cell">{{ q.submitted_by ?? '—' }}</td>
-          <td class="mono-cell">{{ q.created_at | date:'dd MMM yyyy' }}</td>
+          <td class="question-text-cell" [title]="q.questionText">{{ truncate(q.questionText) }}</td>
+          <td class="mono-cell">{{ topicNames.get(q.topicId) ?? '—' }}</td>
+          <td class="mono-cell">{{ q.questionType | viLabel }}</td>
+          <td class="mono-cell">{{ q.submittedBy ?? '—' }}</td>
+          <td class="mono-cell">{{ q.createdAt | date:'dd MMM yyyy' }}</td>
           <td class="actions-cell">
             <button *ngIf="q.status === 'PENDING'" class="action-btn approve" (click)="approve(q)">Duyệt</button>
             <button *ngIf="q.status === 'PENDING'" class="action-btn reject" (click)="openRejectDialog(q)">Từ chối</button>
