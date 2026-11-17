@@ -46,7 +46,7 @@ class PromptBuilderTest {
 
         String prompt = promptBuilder.build(answer, null);
 
-        assertTrue(prompt.contains("Topic: General"));
+        assertTrue(prompt.contains("Chủ đề: General"));
     }
 
     @Test
@@ -61,7 +61,7 @@ class PromptBuilderTest {
 
         String prompt = promptBuilder.build(answer, "Java");
 
-        assertTrue(prompt.contains("Skill: General"));
+        assertTrue(prompt.contains("Kỹ năng: General"));
     }
 
     @Test
@@ -89,7 +89,7 @@ class PromptBuilderTest {
 
         String prompt = promptBuilder.build(answer, "Java");
 
-        assertTrue(prompt.contains("Question: \n"));
+        assertTrue(prompt.contains("Câu hỏi: \n"));
     }
 
     @Test

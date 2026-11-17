@@ -22,9 +22,14 @@ Frontend dùng URL tương đối `/api`; proxy local hoặc Nginx chuyển ti�
 đường dẫn đến Gateway. Gateway bỏ prefix `/api` cho Auth, giữ prefix này cho
 các service còn lại. Browser không gọi trực tiếp cổng backend.
 
-**Phụ thuộc còn tồn đọng:** Question và Grading mới có khung ứng dụng;
-Interview chưa có migration và thiếu property `kafka.topics.answers-submitted`.
-Xác thực STOMP qua Gateway cần phối hợp A/C. Các vấn đề JWT Gateway, quyền sở
+Question và Grading đã có implementation trên `develop`; Interview đã bổ sung
+migration và cấu hình topic. Compose ánh xạ `DB_USER`/`DB_PASS` cho Interview,
+`DATABASE_*` cho Grading, chọn schema `grading` qua JDBC và đăng ký tên
+`grading-service` đúng route Gateway. Địa chỉ Eureka được cung cấp qua cả
+`EUREKA_URL` và property Spring để các cấu hình service hiện tại cùng sử dụng.
+
+**Tích hợp còn cần xác nhận:** xác thực STOMP qua Gateway cần phối hợp A/C.
+Các vấn đề JWT Gateway, quyền sở
 hữu Report và transaction đăng nhập sai Auth cần PR riêng trước khi phát hành.
 Do đó Compose không phải bằng chứng luồng phỏng vấn → chấm → báo cáo đã hoàn thành.
 
@@ -97,7 +102,7 @@ chỉ cung cấp transport, chưa giải quyết xác thực STOMP còn tồn đ
 Production build không inline Google Fonts để không phụ thuộc kết nối tới
 Google trong container/CI; browser vẫn tải stylesheet font đã khai báo trong CSS.
 
-Khi B/C đã bàn giao đủ phụ thuộc, chạy thêm:
+Để kiểm tra các backend nghiệp vụ đã tích hợp từ `develop`, chạy thêm:
 
 ```bash
 docker compose up -d --build question resume interviews grading
@@ -182,6 +187,9 @@ gửi và tự gắn từ token. Report còn cần ownership ở PR riêng.
 Workflow `.github/workflows/ci.yml` chạy khi push hoặc mở PR vào `develop`/`main`:
 
 - Tám backend: JDK 21, `mvn clean verify`; cache theo pom từng service.
+- Maven truyền `-Dapi.version=1.44` để Testcontainers 1.20.x kết nối được với
+  Docker engine mới. Khi chạy test dùng container trên máy local gặp lỗi
+  `client version 1.32 is too old`, thêm cùng tham số này vào lệnh Maven.
 - Frontend: Node.js 20, cache theo lockfile đúng frontend, `npm ci`, production
   build; không fallback npm install khi lockfile lệch.
 - Compose: validation với `.env.example`/JWT giả chỉ dùng cho bước kiểm tra.
@@ -207,5 +215,6 @@ hoặc ruleset GitHub; YAML không tự chặn nút merge.
 - Login 400: request cần `identifier`, không phải `username`.
 - OAuth chưa cấu hình: điền client ID/secret, đăng ký redirect URI
   `/auth/callback/google` hoặc `/auth/callback/github` đúng origin frontend.
-- Interview không khởi động: C cần bổ sung migration/topic property;
-  schema rỗng không tự tạo bảng.
+- Interview/Grading không khởi động: kiểm tra thông tin DB và schema từ Compose,
+  migration Flyway và địa chỉ Eureka; không dùng cấu hình IDE với host
+  `localhost` để kết nối hạ tầng từ bên trong container.

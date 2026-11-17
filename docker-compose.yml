@@ -99,6 +99,7 @@ services:
       REDIS_HOST: redis
       KAFKA_SERVERS: kafka:29092
       EUREKA_URL: http://eureka:8761/eureka
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
       SPRING_PROFILES_ACTIVE: prod
       DB_SCHEMA: auth
     depends_on: &svc-deps
@@ -132,6 +133,8 @@ services:
     environment:
       <<: *svc-env
       DB_SCHEMA: interviews
+      DB_USER: ${DB_USERNAME:-postgres}
+      DB_PASS: ${DB_PASSWORD:-postgres}
       QUESTION_SERVICE_URL: http://question:8081
     depends_on:
       <<: *svc-deps
@@ -143,6 +146,10 @@ services:
     environment:
       <<: *svc-env
       DB_SCHEMA: grading
+      SPRING_APPLICATION_NAME: grading-service
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-intellihire}?currentSchema=grading
+      DATABASE_USERNAME: ${DB_USERNAME:-postgres}
+      DATABASE_PASSWORD: ${DB_PASSWORD:-postgres}
       INTERVIEW_SERVICE_URL: http://interviews:8083
       QUESTION_SERVICE_URL: http://question:8081
     depends_on:
