@@ -1,4 +1,4 @@
-package org.aibles.intellihiregateway;
+package org.intellihiregateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

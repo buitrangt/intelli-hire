@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.oauth.client;
+package org.intellihire.authservice.oauth.client;
 
-import org.aibles.intellihire.authservice.oauth.domain.OAuthUserInfo;
+import org.intellihire.authservice.oauth.domain.OAuthUserInfo;
 
 public interface OAuthClient {
 

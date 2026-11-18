@@ -1,12 +1,12 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.ResumeReview.ClaimCheck;
-import org.aibles.intellihireresume.entity.ResumeReview.Sections;
+import org.intellihireresume.entity.ResumeReview.ClaimCheck;
+import org.intellihireresume.entity.ResumeReview.Sections;
 
 @Data
 @Builder

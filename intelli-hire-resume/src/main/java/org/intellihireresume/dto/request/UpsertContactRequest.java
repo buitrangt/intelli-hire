@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.dto.request;
+package org.intellihireresume.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;

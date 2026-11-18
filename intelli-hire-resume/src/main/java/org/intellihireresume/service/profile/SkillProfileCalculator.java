@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.profile;
+package org.intellihireresume.service.profile;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -9,14 +9,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import org.aibles.intellihireresume.entity.ResumeExperience;
-import org.aibles.intellihireresume.entity.ResumeSkill;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
-import org.aibles.intellihireresume.entity.Skill;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
-import org.aibles.intellihireresume.entity.enums.SkillType;
+import org.intellihireresume.entity.ResumeExperience;
+import org.intellihireresume.entity.ResumeSkill;
+import org.intellihireresume.entity.ResumeSkillProfile.Signals;
+import org.intellihireresume.entity.ResumeSkillProfile.TopSkill;
+import org.intellihireresume.entity.Skill;
+import org.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.SeniorityLevel;
+import org.intellihireresume.entity.enums.SkillType;
 
 /** Pure calculations for the skill profile (no DB, no AI), so they are easy to test. */
 public final class SkillProfileCalculator {

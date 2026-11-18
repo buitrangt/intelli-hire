@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.GenerateQuestionsRequest;
-import org.aibles.intellihirequestion.dto.response.GeneratedQuestionResponse;
+import org.intellihirequestion.dto.request.GenerateQuestionsRequest;
+import org.intellihirequestion.dto.response.GeneratedQuestionResponse;
 
 public interface QuestionGenerationService {
 

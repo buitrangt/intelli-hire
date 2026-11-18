@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,13 +8,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
-import org.aibles.intellihirequestion.dto.request.DifficultyRequest;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.CatalogMapper;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.repository.StudyArticleRepository;
-import org.aibles.intellihirequestion.repository.DifficultyLevelRepository;
+import org.intellihirequestion.dto.request.DifficultyRequest;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.CatalogMapper;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.StudyArticleRepository;
+import org.intellihirequestion.repository.DifficultyLevelRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +62,7 @@ class DifficultyServiceImplTest {
     @Test
     void delete_usedByStudyArticle_throwsQue010() {
         when(difficultyRepository.findById("d")).thenReturn(Optional.of(
-                org.aibles.intellihirequestion.entity.DifficultyLevel.builder().name("EASY").weight(1).build()));
+                org.intellihirequestion.entity.DifficultyLevel.builder().name("EASY").weight(1).build()));
         when(articleRepository.existsByDifficultyId("d")).thenReturn(true);
 
         assertThatThrownBy(() -> difficultyService.delete("d"))

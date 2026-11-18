@@ -1,17 +1,17 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.dto.request.CreateResumeRequest;
-import org.aibles.intellihireresume.dto.request.UpdateResumeRequest;
-import org.aibles.intellihireresume.dto.response.ResumeResponse;
-import org.aibles.intellihireresume.entity.Resume;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.ResumeMapper;
-import org.aibles.intellihireresume.repository.ResumeRepository;
-import org.aibles.intellihireresume.service.ResumeService;
+import org.intellihireresume.dto.request.CreateResumeRequest;
+import org.intellihireresume.dto.request.UpdateResumeRequest;
+import org.intellihireresume.dto.response.ResumeResponse;
+import org.intellihireresume.entity.Resume;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.ResumeMapper;
+import org.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.service.ResumeService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

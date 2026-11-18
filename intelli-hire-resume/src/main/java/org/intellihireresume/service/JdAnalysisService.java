@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.response.JdAnalysisResponse;
-import org.aibles.intellihireresume.dto.response.PracticeProfileResponse;
+import org.intellihireresume.dto.response.JdAnalysisResponse;
+import org.intellihireresume.dto.response.PracticeProfileResponse;
 
 /**
  * CV-vs-JD analyses of the caller. Someone else's JD is JD_001, someone else's CV RES_001, someone else's

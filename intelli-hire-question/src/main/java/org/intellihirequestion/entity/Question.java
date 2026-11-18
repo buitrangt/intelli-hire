@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.entity;
+package org.intellihirequestion.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -11,9 +11,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-import org.aibles.intellihirequestion.entity.converter.QuestionTypeConverter;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.converter.QuestionTypeConverter;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 @Getter
 @Setter

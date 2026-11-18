@@ -1,8 +1,8 @@
-package org.aibles.intellihireinterview.exception;
+package org.intellihireinterview.exception;
 
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireinterview.dto.BaseResponse;
-import org.aibles.intellihireinterview.dto.FieldError;
+import org.intellihireinterview.dto.BaseResponse;
+import org.intellihireinterview.dto.FieldError;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;

@@ -1,15 +1,15 @@
-package org.aibles.intellihireresume.controller;
+package org.intellihireresume.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.request.CreateJdAnalysisRequest;
-import org.aibles.intellihireresume.dto.response.BaseResponse;
-import org.aibles.intellihireresume.dto.response.JdAnalysisResponse;
-import org.aibles.intellihireresume.dto.response.PracticeProfileResponse;
-import org.aibles.intellihireresume.service.JdAnalysisService;
+import org.intellihireresume.dto.request.CreateJdAnalysisRequest;
+import org.intellihireresume.dto.response.BaseResponse;
+import org.intellihireresume.dto.response.JdAnalysisResponse;
+import org.intellihireresume.dto.response.PracticeProfileResponse;
+import org.intellihireresume.service.JdAnalysisService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

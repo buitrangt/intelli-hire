@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.admin.adapter.web;
+package org.intellihire.authservice.admin.adapter.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -6,11 +6,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.admin.adapter.web.dto.*;
-import org.aibles.intellihire.authservice.admin.usecase.*;
-import org.aibles.intellihire.authservice.admin.usecase.command.*;
-import org.aibles.intellihire.authservice.rbac.domain.RoleEntity;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.admin.adapter.web.dto.*;
+import org.intellihire.authservice.admin.usecase.*;
+import org.intellihire.authservice.admin.usecase.command.*;
+import org.intellihire.authservice.rbac.domain.RoleEntity;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.filter;
+package org.intellihireinterview.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -7,8 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireinterview.dto.BaseResponse;
-import org.aibles.intellihireinterview.dto.FieldError;
+import org.intellihireinterview.dto.BaseResponse;
+import org.intellihireinterview.dto.FieldError;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

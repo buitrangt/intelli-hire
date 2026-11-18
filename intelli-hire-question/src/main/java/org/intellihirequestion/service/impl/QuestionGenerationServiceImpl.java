@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import java.util.List;
 import java.util.Locale;
@@ -10,22 +10,22 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirequestion.client.ResumeProfileClient;
-import org.aibles.intellihirequestion.dto.ai.GeneratedQuestionsAi;
-import org.aibles.intellihirequestion.dto.request.GenerateQuestionsRequest;
-import org.aibles.intellihirequestion.dto.response.DifficultyResponse;
-import org.aibles.intellihirequestion.dto.response.GeneratedQuestionResponse;
-import org.aibles.intellihirequestion.dto.response.TopicResponse;
-import org.aibles.intellihirequestion.dto.resume.CandidateProfile;
-import org.aibles.intellihirequestion.dto.resume.PracticeProfile;
-import org.aibles.intellihirequestion.dto.resume.PracticeProfile.PracticeItem;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.service.DifficultyService;
-import org.aibles.intellihirequestion.service.QuestionGenerationService;
-import org.aibles.intellihirequestion.service.TopicService;
-import org.aibles.intellihirequestion.service.ai.QuestionGenerationAiClient;
+import org.intellihirequestion.client.ResumeProfileClient;
+import org.intellihirequestion.dto.ai.GeneratedQuestionsAi;
+import org.intellihirequestion.dto.request.GenerateQuestionsRequest;
+import org.intellihirequestion.dto.response.DifficultyResponse;
+import org.intellihirequestion.dto.response.GeneratedQuestionResponse;
+import org.intellihirequestion.dto.response.TopicResponse;
+import org.intellihirequestion.dto.resume.CandidateProfile;
+import org.intellihirequestion.dto.resume.PracticeProfile;
+import org.intellihirequestion.dto.resume.PracticeProfile.PracticeItem;
+import org.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.service.DifficultyService;
+import org.intellihirequestion.service.QuestionGenerationService;
+import org.intellihirequestion.service.TopicService;
+import org.intellihirequestion.service.ai.QuestionGenerationAiClient;
 import org.springframework.stereotype.Service;
 
 /**

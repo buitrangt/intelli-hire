@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,17 +9,17 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.util.Optional;
-import org.aibles.intellihireresume.entity.Resume;
-import org.aibles.intellihireresume.entity.ResumeFile;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.entity.enums.JobType;
-import org.aibles.intellihireresume.service.ParseJobService;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.ResumeFileMapper;
-import org.aibles.intellihireresume.repository.ResumeFileRepository;
-import org.aibles.intellihireresume.repository.ResumeRepository;
-import org.aibles.intellihireresume.service.storage.ObjectStorageService;
+import org.intellihireresume.entity.Resume;
+import org.intellihireresume.entity.ResumeFile;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.entity.enums.JobType;
+import org.intellihireresume.service.ParseJobService;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.ResumeFileMapper;
+import org.intellihireresume.repository.ResumeFileRepository;
+import org.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.service.storage.ObjectStorageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

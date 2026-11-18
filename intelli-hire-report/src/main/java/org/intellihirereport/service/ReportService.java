@@ -1,6 +1,6 @@
-package org.aibles.intellihirereport.service;
+package org.intellihirereport.service;
 
-import org.aibles.intellihirereport.dto.*;
+import org.intellihirereport.dto.*;
 import org.springframework.data.domain.Pageable;
 
 public interface ReportService {

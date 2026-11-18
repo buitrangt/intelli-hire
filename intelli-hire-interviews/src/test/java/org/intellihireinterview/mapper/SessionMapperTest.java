@@ -1,7 +1,7 @@
-package org.aibles.intellihireinterview.mapper;
+package org.intellihireinterview.mapper;
 
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.enums.SessionStatus;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import static org.assertj.core.api.Assertions.assertThat;

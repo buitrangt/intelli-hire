@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.dto.response;
+package org.intellihirequestion.dto.response;
 
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * One generated question (not persisted). topicId / difficultyId are null when the model named a topic or

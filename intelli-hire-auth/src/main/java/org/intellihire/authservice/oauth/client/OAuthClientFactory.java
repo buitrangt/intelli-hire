@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.oauth.client;
+package org.intellihire.authservice.oauth.client;
 
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthProviderNotFoundException;
+import org.intellihire.authservice.oauth.domain.OAuthProviderNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

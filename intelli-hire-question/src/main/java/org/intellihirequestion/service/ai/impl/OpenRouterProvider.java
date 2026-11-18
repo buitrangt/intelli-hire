@@ -1,13 +1,13 @@
-package org.aibles.intellihirequestion.service.ai.impl;
+package org.intellihirequestion.service.ai.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirequestion.config.AiProperties;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.service.ai.AiProvider;
+import org.intellihirequestion.config.AiProperties;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.service.ai.AiProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.ResourceAccessException;

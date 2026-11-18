@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -6,19 +6,19 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihireresume.dto.ai.ParsedResume;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
-import org.aibles.intellihireresume.entity.ResumeFile;
-import org.aibles.intellihireresume.entity.ResumeParseJob;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.repository.ResumeFileRepository;
-import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
-import org.aibles.intellihireresume.service.ai.AiResumeParser;
-import org.aibles.intellihireresume.service.extract.TextExtractor;
-import org.aibles.intellihireresume.service.github.GithubRepoReader;
-import org.aibles.intellihireresume.service.storage.ObjectStorageService;
+import org.intellihireresume.dto.ai.ParsedResume;
+import org.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.entity.ResumeFile;
+import org.intellihireresume.entity.ResumeParseJob;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.repository.ResumeFileRepository;
+import org.intellihireresume.repository.ResumeParseJobRepository;
+import org.intellihireresume.service.ai.AiResumeParser;
+import org.intellihireresume.service.extract.TextExtractor;
+import org.intellihireresume.service.github.GithubRepoReader;
+import org.intellihireresume.service.storage.ObjectStorageService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;

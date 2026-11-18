@@ -1,13 +1,13 @@
-package org.aibles.intellihiregrading.controller;
+package org.intellihiregrading.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.*;
-import org.aibles.intellihiregrading.exception.ErrorCode;
-import org.aibles.intellihiregrading.exception.ForbiddenException;
-import org.aibles.intellihiregrading.service.GradingService;
-import org.aibles.intellihiregrading.utils.PaginationUtils;
+import org.intellihiregrading.dto.*;
+import org.intellihiregrading.exception.ErrorCode;
+import org.intellihiregrading.exception.ForbiddenException;
+import org.intellihiregrading.service.GradingService;
+import org.intellihiregrading.utils.PaginationUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

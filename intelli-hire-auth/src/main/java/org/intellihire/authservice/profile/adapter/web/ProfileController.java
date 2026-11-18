@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.profile.adapter.web;
+package org.intellihire.authservice.profile.adapter.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -6,13 +6,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.profile.adapter.web.dto.ProfileResponseDTO;
-import org.aibles.intellihire.authservice.profile.adapter.web.dto.UpdateProfileRequestDTO;
-import org.aibles.intellihire.authservice.profile.domain.UserProfileEntity;
-import org.aibles.intellihire.authservice.profile.usecase.GetProfileUseCase;
-import org.aibles.intellihire.authservice.profile.usecase.UpdateProfileUseCase;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.profile.adapter.web.dto.ProfileResponseDTO;
+import org.intellihire.authservice.profile.adapter.web.dto.UpdateProfileRequestDTO;
+import org.intellihire.authservice.profile.domain.UserProfileEntity;
+import org.intellihire.authservice.profile.usecase.GetProfileUseCase;
+import org.intellihire.authservice.profile.usecase.UpdateProfileUseCase;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

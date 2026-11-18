@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.admin.adapter.web.dto;
+package org.intellihire.authservice.admin.adapter.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

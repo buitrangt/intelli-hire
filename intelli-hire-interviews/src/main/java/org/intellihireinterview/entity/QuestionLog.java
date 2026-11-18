@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.entity;
+package org.intellihireinterview.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

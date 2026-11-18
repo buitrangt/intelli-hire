@@ -1,11 +1,11 @@
-package org.aibles.intellihire.authservice.oauth.client;
+package org.intellihire.authservice.oauth.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthCallbackException;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthUserInfo;
-import org.aibles.intellihire.authservice.shared.config.properties.OAuth2Properties;
+import org.intellihire.authservice.oauth.domain.OAuthCallbackException;
+import org.intellihire.authservice.oauth.domain.OAuthUserInfo;
+import org.intellihire.authservice.shared.config.properties.OAuth2Properties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

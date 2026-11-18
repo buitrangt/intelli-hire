@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.github;
+package org.intellihireresume.service.github;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.GithubProperties;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot.RepoFile;
-import org.aibles.intellihireresume.service.github.GithubLinkExtractor.RepoRef;
+import org.intellihireresume.config.GithubProperties;
+import org.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.dto.github.RepoSnapshot.RepoFile;
+import org.intellihireresume.service.github.GithubLinkExtractor.RepoRef;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;

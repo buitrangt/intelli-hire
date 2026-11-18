@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.config;
+package org.intellihiregrading.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

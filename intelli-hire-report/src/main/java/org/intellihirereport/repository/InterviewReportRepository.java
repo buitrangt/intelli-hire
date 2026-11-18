@@ -1,7 +1,7 @@
-package org.aibles.intellihirereport.repository;
+package org.intellihirereport.repository;
 
-import org.aibles.intellihirereport.entity.InterviewReport;
-import org.aibles.intellihirereport.entity.enums.ReportStatus;
+import org.intellihirereport.entity.InterviewReport;
+import org.intellihirereport.entity.enums.ReportStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

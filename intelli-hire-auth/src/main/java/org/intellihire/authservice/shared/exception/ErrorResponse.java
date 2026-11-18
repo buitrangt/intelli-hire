@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.exception;
+package org.intellihire.authservice.shared.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;

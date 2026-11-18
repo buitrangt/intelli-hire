@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -7,10 +7,10 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.repository.JobDescriptionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

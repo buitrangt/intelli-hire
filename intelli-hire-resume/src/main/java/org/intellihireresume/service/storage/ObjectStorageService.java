@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.storage;
+package org.intellihireresume.service.storage;
 
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
@@ -9,9 +9,9 @@ import io.minio.RemoveObjectArgs;
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.MinioProperties;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.config.MinioProperties;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
 import org.springframework.stereotype.Service;
 
 @Slf4j

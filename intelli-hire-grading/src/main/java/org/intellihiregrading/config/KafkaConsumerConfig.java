@@ -1,10 +1,10 @@
-package org.aibles.intellihiregrading.config;
+package org.intellihiregrading.config;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.kafka.SessionCompletedEvent;
+import org.intellihiregrading.dto.kafka.SessionCompletedEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;

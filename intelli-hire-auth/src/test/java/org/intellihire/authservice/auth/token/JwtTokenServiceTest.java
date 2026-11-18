@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.auth.token;
+package org.intellihire.authservice.auth.token;
 
-import org.aibles.intellihire.authservice.auth.domain.InvalidTokenException;
-import org.aibles.intellihire.authservice.shared.config.properties.JwtProperties;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
+import org.intellihire.authservice.shared.config.properties.JwtProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

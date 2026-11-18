@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.extract;
+package org.intellihireresume.service.extract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

@@ -1,14 +1,14 @@
-package org.aibles.intellihire.authservice.oauth.adapter.web;
+package org.intellihire.authservice.oauth.adapter.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihire.authservice.auth.usecase.LoginUseCase;
-import org.aibles.intellihire.authservice.oauth.adapter.web.dto.OAuthCallbackRequestDTO;
-import org.aibles.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthProviderEntity;
-import org.aibles.intellihire.authservice.oauth.usecase.*;
-import org.aibles.intellihire.authservice.oauth.usecase.command.LinkOAuthProviderCommand;
-import org.aibles.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.auth.usecase.LoginUseCase;
+import org.intellihire.authservice.oauth.adapter.web.dto.OAuthCallbackRequestDTO;
+import org.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
+import org.intellihire.authservice.oauth.domain.OAuthProviderEntity;
+import org.intellihire.authservice.oauth.usecase.*;
+import org.intellihire.authservice.oauth.usecase.command.LinkOAuthProviderCommand;
+import org.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

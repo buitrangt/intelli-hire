@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.oauth.adapter.repository;
+package org.intellihire.authservice.oauth.adapter.repository;
 
-import org.aibles.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
+import org.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

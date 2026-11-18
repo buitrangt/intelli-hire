@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,9 +7,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.exception;
+package org.intellihireresume.exception;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

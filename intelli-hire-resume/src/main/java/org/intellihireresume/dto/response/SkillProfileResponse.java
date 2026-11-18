@@ -1,14 +1,14 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
-import org.aibles.intellihireresume.entity.enums.CodeLevel;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
+import org.intellihireresume.entity.ResumeSkillProfile.Signals;
+import org.intellihireresume.entity.ResumeSkillProfile.TopSkill;
+import org.intellihireresume.entity.enums.CodeLevel;
+import org.intellihireresume.entity.enums.SeniorityLevel;
 
 @Data
 @Builder

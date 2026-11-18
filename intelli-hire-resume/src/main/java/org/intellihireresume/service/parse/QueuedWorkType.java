@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 /**
  * What a Redis queue entry asks for. One queue and one dispatcher serve all background AI work; the entry is

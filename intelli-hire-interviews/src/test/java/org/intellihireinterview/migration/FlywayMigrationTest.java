@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.migration;
+package org.intellihireinterview.migration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

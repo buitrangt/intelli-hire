@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.filter;
+package org.intellihireinterview.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;

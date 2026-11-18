@@ -1,7 +1,7 @@
-package org.aibles.intellihirequestion.repository;
+package org.intellihirequestion.repository;
 
 import java.util.Optional;
-import org.aibles.intellihirequestion.entity.Rubric;
+import org.intellihirequestion.entity.Rubric;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface RubricRepository extends JpaRepository<Rubric, String> {

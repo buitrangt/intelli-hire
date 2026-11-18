@@ -1,4 +1,4 @@
-package org.aibles.intellihiregateway.config;
+package org.intellihiregateway.config;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

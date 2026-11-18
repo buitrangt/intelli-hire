@@ -1,10 +1,10 @@
-package org.aibles.intellihireresume.service.catalog;
+package org.intellihireresume.service.catalog;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.entity.Skill;
-import org.aibles.intellihireresume.entity.enums.SkillType;
-import org.aibles.intellihireresume.repository.SkillRepository;
+import org.intellihireresume.entity.Skill;
+import org.intellihireresume.entity.enums.SkillType;
+import org.intellihireresume.repository.SkillRepository;
 import org.springframework.stereotype.Service;
 
 /**

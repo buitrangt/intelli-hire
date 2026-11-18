@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.github;
+package org.intellihireresume.service.github;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -7,10 +7,10 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 import java.util.List;
-import org.aibles.intellihireresume.config.GithubProperties;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
-import org.aibles.intellihireresume.service.github.GithubRepoReader.Kind;
-import org.aibles.intellihireresume.service.github.GithubRepoReader.TreeFile;
+import org.intellihireresume.config.GithubProperties;
+import org.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.service.github.GithubRepoReader.Kind;
+import org.intellihireresume.service.github.GithubRepoReader.TreeFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

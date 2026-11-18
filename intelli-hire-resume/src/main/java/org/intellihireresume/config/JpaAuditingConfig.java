@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import java.util.Optional;
 import org.slf4j.MDC;

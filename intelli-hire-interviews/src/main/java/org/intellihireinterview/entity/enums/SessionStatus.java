@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.entity.enums;
+package org.intellihireinterview.entity.enums;
 
 public enum SessionStatus {
     CREATED, ACTIVE, COMPLETED, EXPIRED;

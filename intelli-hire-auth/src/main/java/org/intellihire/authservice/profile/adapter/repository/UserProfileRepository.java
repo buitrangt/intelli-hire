@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.profile.adapter.repository;
+package org.intellihire.authservice.profile.adapter.repository;
 
-import org.aibles.intellihire.authservice.profile.domain.UserProfileEntity;
+import org.intellihire.authservice.profile.domain.UserProfileEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

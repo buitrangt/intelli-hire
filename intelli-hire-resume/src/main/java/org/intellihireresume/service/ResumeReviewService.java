@@ -1,6 +1,6 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.response.ResumeReviewResponse;
+import org.intellihireresume.dto.response.ResumeReviewResponse;
 
 public interface ResumeReviewService {
 

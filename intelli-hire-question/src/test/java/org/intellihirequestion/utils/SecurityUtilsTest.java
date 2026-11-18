@@ -1,11 +1,11 @@
-package org.aibles.intellihirequestion.utils;
+package org.intellihirequestion.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
 import org.junit.jupiter.api.Test;
 
 class SecurityUtilsTest {

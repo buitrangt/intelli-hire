@@ -9,7 +9,7 @@ Report service lập báo cáo từ kết quả chấm, tính điểm theo kỹ 
 | Port / context | `${SERVER_PORT:8085}` / `${CONTEXT_PATH:/api}` |
 | DB | PostgreSQL, schema mặc định, `V1__init.sql` |
 | JSON | Jackson camelCase (thống nhất với mọi service) |
-| Package gốc | `org.aibles.intellihirereport` |
+| Package gốc | `org.intellihirereport` |
 
 ## 1. Trách nhiệm
 

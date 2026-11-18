@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.config;
+package org.intellihiregrading.config;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,18 +7,18 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihireresume.dto.request.CreateJobDescriptionRequest;
-import org.aibles.intellihireresume.dto.request.UpdateJobDescriptionRequest;
-import org.aibles.intellihireresume.dto.response.JobDescriptionResponse;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.enums.JdSourceType;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.JobDescriptionMapper;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
-import org.aibles.intellihireresume.service.parse.ParseJobQueuedEvent;
-import org.aibles.intellihireresume.service.parse.QueuedWorkType;
+import org.intellihireresume.dto.request.CreateJobDescriptionRequest;
+import org.intellihireresume.dto.request.UpdateJobDescriptionRequest;
+import org.intellihireresume.dto.response.JobDescriptionResponse;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.enums.JdSourceType;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.JobDescriptionMapper;
+import org.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.service.parse.ParseJobQueuedEvent;
+import org.intellihireresume.service.parse.QueuedWorkType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

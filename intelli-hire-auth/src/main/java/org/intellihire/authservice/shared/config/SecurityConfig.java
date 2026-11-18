@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.shared.config;
+package org.intellihire.authservice.shared.config;
 
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihire.authservice.shared.ratelimit.RateLimitFilter;
+import org.intellihire.authservice.shared.ratelimit.RateLimitFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.client;
+package org.intellihireinterview.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.mockwebserver.MockResponse;

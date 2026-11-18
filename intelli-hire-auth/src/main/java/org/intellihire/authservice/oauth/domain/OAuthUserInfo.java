@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.oauth.domain;
+package org.intellihire.authservice.oauth.domain;
 
 public record OAuthUserInfo(
         String providerUserId,

@@ -6,4 +6,4 @@ springdoc:
 logging:
   level:
     root: WARN
-    org.aibles.intellihireresume: INFO
+    org.intellihireresume: INFO

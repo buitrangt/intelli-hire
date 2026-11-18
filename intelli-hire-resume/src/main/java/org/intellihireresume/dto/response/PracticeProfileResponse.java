@@ -1,11 +1,11 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.util.List;
-import org.aibles.intellihireresume.entity.JdAnalysis.MissingSkill;
-import org.aibles.intellihireresume.entity.JdAnalysis.PracticeItem;
-import org.aibles.intellihireresume.entity.JdAnalysis.WeakSkill;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.entity.JdAnalysis.MissingSkill;
+import org.intellihireresume.entity.JdAnalysis.PracticeItem;
+import org.intellihireresume.entity.JdAnalysis.WeakSkill;
+import org.intellihireresume.entity.JobDescription.Requirements;
 
 /**
  * GET /jd-analyses/{id}/practice-profile: what question service needs to write practice questions for one

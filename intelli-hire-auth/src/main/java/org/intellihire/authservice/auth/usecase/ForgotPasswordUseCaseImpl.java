@@ -1,14 +1,14 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
-import org.aibles.intellihire.authservice.auth.domain.PasswordResetTokenEntity;
-import org.aibles.intellihire.authservice.auth.usecase.command.ForgotPasswordCommand;
-import org.aibles.intellihire.authservice.shared.email.EmailService;
-import org.aibles.intellihire.authservice.shared.util.SecureTokenGenerator;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
+import org.intellihire.authservice.auth.domain.PasswordResetTokenEntity;
+import org.intellihire.authservice.auth.usecase.command.ForgotPasswordCommand;
+import org.intellihire.authservice.shared.email.EmailService;
+import org.intellihire.authservice.shared.util.SecureTokenGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

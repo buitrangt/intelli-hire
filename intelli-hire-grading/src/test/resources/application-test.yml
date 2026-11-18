@@ -25,7 +25,7 @@ server:
 logging:
   level:
     root: WARN
-    org.aibles: DEBUG
+    org.intellihiregrading: DEBUG
 
 openrouter:
   api-key: test-key

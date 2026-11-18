@@ -1,12 +1,12 @@
-package org.aibles.intellihirereport.kafka;
+package org.intellihirereport.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirereport.dto.CreateReportRequest;
-import org.aibles.intellihirereport.dto.QuestionScoreRequest;
-import org.aibles.intellihirereport.dto.ReportResponse;
-import org.aibles.intellihirereport.dto.kafka.GradingCompletedEvent;
-import org.aibles.intellihirereport.service.ReportService;
+import org.intellihirereport.dto.CreateReportRequest;
+import org.intellihirereport.dto.QuestionScoreRequest;
+import org.intellihirereport.dto.ReportResponse;
+import org.intellihirereport.dto.kafka.GradingCompletedEvent;
+import org.intellihirereport.service.ReportService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 

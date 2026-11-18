@@ -1,6 +1,6 @@
-package org.aibles.intellihiregrading.service;
+package org.intellihiregrading.service;
 
-import org.aibles.intellihiregrading.dto.interview.InterviewSessionDetail;
+import org.intellihiregrading.dto.interview.InterviewSessionDetail;
 
 import java.util.Optional;
 

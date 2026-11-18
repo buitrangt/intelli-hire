@@ -1,10 +1,10 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.QuestionRequest;
-import org.aibles.intellihirequestion.dto.response.PageResponse;
-import org.aibles.intellihirequestion.dto.response.QuestionResponse;
-import org.aibles.intellihirequestion.specification.QuestionFilter;
+import org.intellihirequestion.dto.request.QuestionRequest;
+import org.intellihirequestion.dto.response.PageResponse;
+import org.intellihirequestion.dto.response.QuestionResponse;
+import org.intellihirequestion.specification.QuestionFilter;
 import org.springframework.data.domain.Pageable;
 
 public interface QuestionService {

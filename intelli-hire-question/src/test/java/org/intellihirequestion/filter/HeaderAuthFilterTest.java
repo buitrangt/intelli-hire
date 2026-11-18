@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.filter;
+package org.intellihirequestion.filter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

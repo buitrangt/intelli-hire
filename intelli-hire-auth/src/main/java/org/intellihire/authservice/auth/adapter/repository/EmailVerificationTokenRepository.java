@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.auth.adapter.repository;
+package org.intellihire.authservice.auth.adapter.repository;
 
-import org.aibles.intellihire.authservice.auth.domain.EmailVerificationTokenEntity;
+import org.intellihire.authservice.auth.domain.EmailVerificationTokenEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

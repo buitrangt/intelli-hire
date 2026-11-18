@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.token;
+package org.intellihire.authservice.auth.token;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -7,8 +7,8 @@ import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.auth.domain.InvalidTokenException;
-import org.aibles.intellihire.authservice.shared.config.properties.JwtProperties;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
+import org.intellihire.authservice.shared.config.properties.JwtProperties;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;

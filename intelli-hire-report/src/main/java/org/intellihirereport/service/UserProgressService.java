@@ -1,6 +1,6 @@
-package org.aibles.intellihirereport.service;
+package org.intellihirereport.service;
 
-import org.aibles.intellihirereport.dto.UserProgressResponse;
+import org.intellihirereport.dto.UserProgressResponse;
 
 import java.util.List;
 

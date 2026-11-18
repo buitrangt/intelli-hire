@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.DifficultyRequest;
-import org.aibles.intellihirequestion.dto.response.DifficultyResponse;
+import org.intellihirequestion.dto.request.DifficultyRequest;
+import org.intellihirequestion.dto.response.DifficultyResponse;
 
 public interface DifficultyService {
 

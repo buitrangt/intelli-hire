@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.dto.interview;
+package org.intellihiregrading.dto.interview;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;

@@ -1,6 +1,6 @@
-package org.aibles.intellihiregrading.service;
+package org.intellihiregrading.service;
 
-import org.aibles.intellihiregrading.dto.openrouter.LlmGradingResult;
+import org.intellihiregrading.dto.openrouter.LlmGradingResult;
 
 public interface LlmService {
     LlmGradingResult grade(String prompt);

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.specification;
+package org.intellihirequestion.specification;
 
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -6,8 +6,8 @@ import jakarta.persistence.criteria.Subquery;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import org.aibles.intellihirequestion.entity.Question;
-import org.aibles.intellihirequestion.entity.QuestionTag;
+import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.QuestionTag;
 import org.springframework.data.jpa.domain.Specification;
 
 /** Builds the JPA Specification for search, admin listing, count and the /random id pool. */

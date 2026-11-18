@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.config;
+package org.intellihiregrading.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -19,7 +19,7 @@ public class OpenApiConfig {
                         .title("Intelli Hire Grading API")
                         .version("1.0.0")
                         .description("AI-powered interview answer grading service")
-                        .contact(new Contact().name("Aibles").email("contact@aibles.com")))
+                        .contact(new Contact().name("IntelliHire").email("contact@intellihire.com")))
                 .servers(List.of(new Server().url("http://localhost:8084/api")));
     }
 }

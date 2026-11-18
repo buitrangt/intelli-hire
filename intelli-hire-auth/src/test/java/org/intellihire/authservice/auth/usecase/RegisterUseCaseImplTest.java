@@ -1,15 +1,15 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.EmailAlreadyExistsException;
-import org.aibles.intellihire.authservice.account.domain.UsernameAlreadyExistsException;
-import org.aibles.intellihire.authservice.auth.adapter.repository.EmailVerificationTokenRepository;
-import org.aibles.intellihire.authservice.auth.usecase.command.RegisterCommand;
-import org.aibles.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.AccountAuthorizationRepository;
-import org.aibles.intellihire.authservice.shared.email.EmailService;
-import org.aibles.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.EmailAlreadyExistsException;
+import org.intellihire.authservice.account.domain.UsernameAlreadyExistsException;
+import org.intellihire.authservice.auth.adapter.repository.EmailVerificationTokenRepository;
+import org.intellihire.authservice.auth.usecase.command.RegisterCommand;
+import org.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
+import org.intellihire.authservice.rbac.adapter.repository.AccountAuthorizationRepository;
+import org.intellihire.authservice.shared.email.EmailService;
+import org.intellihire.authservice.shared.exception.BaseException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

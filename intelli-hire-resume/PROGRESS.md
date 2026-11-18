@@ -81,7 +81,7 @@ Xem bảng trong database: dùng DBeaver (hoặc `docker compose exec postgres p
 
 ## Các file đã có
 
-Gốc: `src/main/java/org/aibles/intellihireresume/`. Migration nằm ở `src/main/resources/db/migration/`. Migration đã chạy rồi thì không sửa, thêm file `V13__...`.
+Gốc: `src/main/java/org/intellihireresume/`. Migration nằm ở `src/main/resources/db/migration/`. Migration đã chạy rồi thì không sửa, thêm file `V13__...`.
 
 ### Giai đoạn 0: nền móng
 

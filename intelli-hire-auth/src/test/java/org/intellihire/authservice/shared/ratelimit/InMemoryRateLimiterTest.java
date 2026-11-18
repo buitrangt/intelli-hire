@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.shared.ratelimit;
+package org.intellihire.authservice.shared.ratelimit;
 
-import org.aibles.intellihire.authservice.shared.config.RateLimitProperties;
+import org.intellihire.authservice.shared.config.RateLimitProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.exception;
+package org.intellihireinterview.exception;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.aibles.intellihireresume.service.github.GithubRepoReader;
+import org.intellihireresume.service.github.GithubRepoReader;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

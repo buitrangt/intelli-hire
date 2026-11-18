@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 /** TEXT = pasted into the form; FILE = extracted from an uploaded PDF/DOCX. */
 public enum JdSourceType {

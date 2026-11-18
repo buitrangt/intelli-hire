@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.util.List;
 import lombok.Builder;

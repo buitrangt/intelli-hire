@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 /** What the GitHub code shows for one CV claim. */
 public enum ClaimVerdict {

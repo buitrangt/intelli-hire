@@ -1,12 +1,12 @@
-package org.aibles.intellihirereport.mapper;
+package org.intellihirereport.mapper;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirereport.dto.*;
-import org.aibles.intellihirereport.entity.*;
-import org.aibles.intellihirereport.exception.BadRequestException;
-import org.aibles.intellihirereport.exception.ErrorCode;
+import org.intellihirereport.dto.*;
+import org.intellihirereport.entity.*;
+import org.intellihirereport.exception.BadRequestException;
+import org.intellihirereport.exception.ErrorCode;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

@@ -1,12 +1,12 @@
-package org.aibles.intellihirequestion.mapper;
+package org.intellihirequestion.mapper;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.response.DifficultyResponse;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
-import org.aibles.intellihirequestion.dto.response.TopicResponse;
-import org.aibles.intellihirequestion.entity.DifficultyLevel;
-import org.aibles.intellihirequestion.entity.Tag;
-import org.aibles.intellihirequestion.entity.Topic;
+import org.intellihirequestion.dto.response.DifficultyResponse;
+import org.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.dto.response.TopicResponse;
+import org.intellihirequestion.entity.DifficultyLevel;
+import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.entity.Topic;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.shared.ratelimit;
+package org.intellihire.authservice.shared.ratelimit;
 
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihire.authservice.shared.config.RateLimitProperties;
+import org.intellihire.authservice.shared.config.RateLimitProperties;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 

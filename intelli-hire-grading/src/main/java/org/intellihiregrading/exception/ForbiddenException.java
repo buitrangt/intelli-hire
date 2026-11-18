@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.exception;
+package org.intellihiregrading.exception;
 
 import org.springframework.http.HttpStatus;
 

@@ -1,20 +1,20 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.dto.request.ResumeSkillRequest;
-import org.aibles.intellihireresume.dto.response.ResumeSkillResponse;
-import org.aibles.intellihireresume.entity.ResumeSkill;
-import org.aibles.intellihireresume.entity.Skill;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.ResumeSkillMapper;
-import org.aibles.intellihireresume.repository.ResumeRepository;
-import org.aibles.intellihireresume.repository.ResumeSkillRepository;
-import org.aibles.intellihireresume.repository.SkillRepository;
-import org.aibles.intellihireresume.service.ResumeSkillService;
-import org.aibles.intellihireresume.service.catalog.SkillCatalogService;
+import org.intellihireresume.dto.request.ResumeSkillRequest;
+import org.intellihireresume.dto.response.ResumeSkillResponse;
+import org.intellihireresume.entity.ResumeSkill;
+import org.intellihireresume.entity.Skill;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.ResumeSkillMapper;
+import org.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.repository.ResumeSkillRepository;
+import org.intellihireresume.repository.SkillRepository;
+import org.intellihireresume.service.ResumeSkillService;
+import org.intellihireresume.service.catalog.SkillCatalogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

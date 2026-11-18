@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.mapper;
+package org.intellihireresume.mapper;
 
-import org.aibles.intellihireresume.dto.request.UpsertContactRequest;
-import org.aibles.intellihireresume.dto.response.ContactResponse;
-import org.aibles.intellihireresume.entity.ResumeContact;
+import org.intellihireresume.dto.request.UpsertContactRequest;
+import org.intellihireresume.dto.response.ContactResponse;
+import org.intellihireresume.entity.ResumeContact;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

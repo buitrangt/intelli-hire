@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.account.adapter.repository;
+package org.intellihire.authservice.account.adapter.repository;
 
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.AccountStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

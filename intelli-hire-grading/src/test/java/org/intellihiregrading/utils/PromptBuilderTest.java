@@ -1,6 +1,6 @@
-package org.aibles.intellihiregrading.utils;
+package org.intellihiregrading.utils;
 
-import org.aibles.intellihiregrading.dto.AnswerRequest;
+import org.intellihiregrading.dto.AnswerRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

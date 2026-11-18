@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.request.CreateJobDescriptionRequest;
-import org.aibles.intellihireresume.dto.request.UpdateJobDescriptionRequest;
-import org.aibles.intellihireresume.dto.response.JobDescriptionResponse;
-import org.aibles.intellihireresume.dto.response.PageResponse;
+import org.intellihireresume.dto.request.CreateJobDescriptionRequest;
+import org.intellihireresume.dto.request.UpdateJobDescriptionRequest;
+import org.intellihireresume.dto.response.JobDescriptionResponse;
+import org.intellihireresume.dto.response.PageResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 /** Job descriptions of the caller; another user's JD (or a deleted one) is JD_001, like a missing one. */

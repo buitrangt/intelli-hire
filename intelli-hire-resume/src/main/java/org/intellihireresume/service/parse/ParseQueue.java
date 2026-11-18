@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;

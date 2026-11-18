@@ -1,14 +1,14 @@
-package org.aibles.intellihiregrading.kafka;
+package org.intellihiregrading.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.AnswerRequest;
-import org.aibles.intellihiregrading.dto.GradeRequest;
-import org.aibles.intellihiregrading.dto.GradingResponse;
-import org.aibles.intellihiregrading.dto.interview.InterviewSessionDetail;
-import org.aibles.intellihiregrading.dto.kafka.SessionCompletedEvent;
-import org.aibles.intellihiregrading.service.GradingService;
-import org.aibles.intellihiregrading.service.InterviewClientService;
+import org.intellihiregrading.dto.AnswerRequest;
+import org.intellihiregrading.dto.GradeRequest;
+import org.intellihiregrading.dto.GradingResponse;
+import org.intellihiregrading.dto.interview.InterviewSessionDetail;
+import org.intellihiregrading.dto.kafka.SessionCompletedEvent;
+import org.intellihiregrading.service.GradingService;
+import org.intellihiregrading.service.InterviewClientService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 

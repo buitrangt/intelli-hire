@@ -1,14 +1,14 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.dto.request.RubricRequest;
-import org.aibles.intellihirequestion.dto.response.RubricResponse;
-import org.aibles.intellihirequestion.entity.Rubric;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.QuestionMapper;
-import org.aibles.intellihirequestion.repository.RubricRepository;
-import org.aibles.intellihirequestion.service.RubricService;
+import org.intellihirequestion.dto.request.RubricRequest;
+import org.intellihirequestion.dto.response.RubricResponse;
+import org.intellihirequestion.entity.Rubric;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.QuestionMapper;
+import org.intellihirequestion.repository.RubricRepository;
+import org.intellihirequestion.service.RubricService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,8 +1,8 @@
-package org.aibles.intellihiregrading.mapper;
+package org.intellihiregrading.mapper;
 
-import org.aibles.intellihiregrading.dto.*;
-import org.aibles.intellihiregrading.entity.GradingResult;
-import org.aibles.intellihiregrading.entity.GradingSession;
+import org.intellihiregrading.dto.*;
+import org.intellihiregrading.entity.GradingResult;
+import org.intellihiregrading.entity.GradingSession;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

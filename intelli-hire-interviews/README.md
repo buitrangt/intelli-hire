@@ -8,7 +8,7 @@ IntelliHire - Phiên phỏng vấn, WebSocket. Thiết kế chi tiết: [docs/se
 | Port | `8083` |
 | Context path | (không có, mapping tự chứa `/api`) |
 | Schema DB | `interviews` |
-| Package gốc | `org.aibles.intellihireinterview` |
+| Package gốc | `org.intellihireinterview` |
 | Class main | `IntellihireinterviewApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8083/swagger-ui.html`
 
 Kiến trúc **layered**: `controller` → `service` → `repository`.
 
-Gốc: `src/main/java/org/aibles/intellihireinterview/`
+Gốc: `src/main/java/org/intellihireinterview/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -59,7 +59,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihireinterview/`
+Gốc: `src/test/java/org/intellihireinterview/`
 
 | Package | Loại test |
 |---|---|

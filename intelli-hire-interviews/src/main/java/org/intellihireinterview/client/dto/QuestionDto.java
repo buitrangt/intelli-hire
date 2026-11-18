@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.client.dto;
+package org.intellihireinterview.client.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

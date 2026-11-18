@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.PermissionRepository;
-import org.aibles.intellihire.authservice.rbac.domain.PermissionEntity;
+import org.intellihire.authservice.rbac.adapter.repository.PermissionRepository;
+import org.intellihire.authservice.rbac.domain.PermissionEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

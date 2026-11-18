@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.extract;
+package org.intellihireresume.service.extract;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;

@@ -55,4 +55,4 @@ server:
 logging:
   level:
     root: WARN
-    org.aibles: DEBUG
+    org.intellihirereport: DEBUG

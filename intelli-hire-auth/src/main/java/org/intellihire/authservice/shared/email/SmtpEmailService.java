@@ -1,8 +1,8 @@
-package org.aibles.intellihire.authservice.shared.email;
+package org.intellihire.authservice.shared.email;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.shared.config.EmailProperties;
+import org.intellihire.authservice.shared.config.EmailProperties;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

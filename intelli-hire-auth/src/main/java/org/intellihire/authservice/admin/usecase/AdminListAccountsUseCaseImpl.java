@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.admin.usecase.command.ListAccountsCommand;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.admin.usecase.command.ListAccountsCommand;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

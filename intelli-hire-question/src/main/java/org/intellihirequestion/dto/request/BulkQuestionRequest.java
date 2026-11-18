@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.request;
+package org.intellihirequestion.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

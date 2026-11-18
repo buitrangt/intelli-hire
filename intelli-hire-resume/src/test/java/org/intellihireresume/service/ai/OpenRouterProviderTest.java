@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,10 +13,10 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import java.util.ArrayList;
 import java.util.List;
-import org.aibles.intellihireresume.config.AiProperties;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.service.ai.impl.OpenRouterProvider;
+import org.intellihireresume.config.AiProperties;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.service.ai.impl.OpenRouterProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;

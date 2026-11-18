@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.util;
+package org.intellihire.authservice.shared.util;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.config;
+package org.intellihire.authservice.shared.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -7,11 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.auth.domain.InvalidTokenException;
-import org.aibles.intellihire.authservice.auth.token.AccessTokenClaims;
-import org.aibles.intellihire.authservice.auth.token.JwtTokenService;
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
-import org.aibles.intellihire.authservice.shared.service.SessionActivityService;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
+import org.intellihire.authservice.auth.token.AccessTokenClaims;
+import org.intellihire.authservice.auth.token.JwtTokenService;
+import org.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

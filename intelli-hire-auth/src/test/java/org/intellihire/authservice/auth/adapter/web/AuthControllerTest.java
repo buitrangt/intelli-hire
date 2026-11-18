@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.auth.adapter.web;
+package org.intellihire.authservice.auth.adapter.web;
 
-import org.aibles.intellihire.authservice.auth.adapter.web.dto.*;
-import org.aibles.intellihire.authservice.auth.usecase.*;
-import org.aibles.intellihire.authservice.auth.usecase.command.*;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.auth.adapter.web.dto.*;
+import org.intellihire.authservice.auth.usecase.*;
+import org.intellihire.authservice.auth.usecase.command.*;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

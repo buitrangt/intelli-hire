@@ -1,12 +1,12 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.time.Instant;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.entity.enums.JdSourceType;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.entity.enums.JdSourceType;
+import org.intellihireresume.entity.enums.JdStatus;
 
 /** rawText is only filled on the detail endpoint; the list leaves it out (null fields are not serialised). */
 @Data

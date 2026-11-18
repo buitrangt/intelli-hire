@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.utils;
+package org.intellihirequestion.utils;
 
 import java.util.Locale;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
 
 /** Role checks on the X-User-Role header the gateway writes (e.g. "ADMIN", "ROLE_ADMIN,USER"). */
 public final class SecurityUtils {

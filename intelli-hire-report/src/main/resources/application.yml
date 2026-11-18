@@ -60,7 +60,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.use.type.headers: false
-        spring.json.trusted.packages: "org.aibles.intellihirereport.*"
+        spring.json.trusted.packages: "org.intellihirereport.*"
 
 eureka:
   client:

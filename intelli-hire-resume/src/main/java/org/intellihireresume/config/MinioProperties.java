@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

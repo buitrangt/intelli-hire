@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.controller;
+package org.intellihireresume.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.request.CreateParseJobRequest;
-import org.aibles.intellihireresume.dto.response.BaseResponse;
-import org.aibles.intellihireresume.dto.response.ParseJobResponse;
-import org.aibles.intellihireresume.service.ParseJobService;
+import org.intellihireresume.dto.request.CreateParseJobRequest;
+import org.intellihireresume.dto.response.BaseResponse;
+import org.intellihireresume.dto.response.ParseJobResponse;
+import org.intellihireresume.service.ParseJobService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

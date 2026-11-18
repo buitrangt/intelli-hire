@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -6,15 +6,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.Optional;
-import org.aibles.intellihireresume.dto.request.EducationRequest;
-import org.aibles.intellihireresume.dto.response.EducationResponse;
-import org.aibles.intellihireresume.entity.Resume;
-import org.aibles.intellihireresume.entity.ResumeEducation;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.EducationMapper;
-import org.aibles.intellihireresume.repository.ResumeEducationRepository;
-import org.aibles.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.dto.request.EducationRequest;
+import org.intellihireresume.dto.response.EducationResponse;
+import org.intellihireresume.entity.Resume;
+import org.intellihireresume.entity.ResumeEducation;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.EducationMapper;
+import org.intellihireresume.repository.ResumeEducationRepository;
+import org.intellihireresume.repository.ResumeRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

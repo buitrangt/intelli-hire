@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

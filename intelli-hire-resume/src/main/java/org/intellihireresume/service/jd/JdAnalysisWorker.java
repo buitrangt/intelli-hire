@@ -1,21 +1,21 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.AiProperties;
-import org.aibles.intellihireresume.config.AsyncConfig;
-import org.aibles.intellihireresume.entity.JdAnalysis;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.Resume;
-import org.aibles.intellihireresume.entity.ResumeSkill;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
-import org.aibles.intellihireresume.repository.ResumeRepository;
-import org.aibles.intellihireresume.repository.ResumeSkillRepository;
-import org.aibles.intellihireresume.service.ai.AiJdMatcher;
+import org.intellihireresume.config.AiProperties;
+import org.intellihireresume.config.AsyncConfig;
+import org.intellihireresume.entity.JdAnalysis;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.Resume;
+import org.intellihireresume.entity.ResumeSkill;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.repository.ResumeSkillRepository;
+import org.intellihireresume.service.ai.AiJdMatcher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 

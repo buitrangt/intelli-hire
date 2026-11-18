@@ -1,11 +1,11 @@
-package org.aibles.intellihireresume.dto.request;
+package org.intellihireresume.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.ExperienceType;
 
 @Data
 public class ExperienceRequest {

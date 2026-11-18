@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.rbac.domain.RoleEntity;
+import org.intellihire.authservice.rbac.domain.RoleEntity;
 import org.springframework.data.domain.Page;
 
 public interface AdminListRolesUseCase {

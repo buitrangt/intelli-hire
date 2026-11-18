@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.oauth.usecase.command;
+package org.intellihire.authservice.oauth.usecase.command;
 
 public record OAuthCallbackCommand(
         String providerCode,

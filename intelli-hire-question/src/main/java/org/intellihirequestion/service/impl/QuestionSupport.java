@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -7,20 +7,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.dto.response.QuestionResponse;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
-import org.aibles.intellihirequestion.entity.Question;
-import org.aibles.intellihirequestion.entity.QuestionTag;
-import org.aibles.intellihirequestion.entity.Tag;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.CatalogMapper;
-import org.aibles.intellihirequestion.mapper.QuestionMapper;
-import org.aibles.intellihirequestion.repository.DifficultyLevelRepository;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.repository.QuestionTagRepository;
-import org.aibles.intellihirequestion.repository.TagRepository;
-import org.aibles.intellihirequestion.repository.TopicRepository;
+import org.intellihirequestion.dto.response.QuestionResponse;
+import org.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.QuestionTag;
+import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.CatalogMapper;
+import org.intellihirequestion.mapper.QuestionMapper;
+import org.intellihirequestion.repository.DifficultyLevelRepository;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.QuestionTagRepository;
+import org.intellihirequestion.repository.TagRepository;
+import org.intellihirequestion.repository.TopicRepository;
 import org.springframework.stereotype.Component;
 
 /** Lookups, reference checks and response assembly shared by the question services. */

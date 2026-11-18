@@ -1,12 +1,12 @@
-package org.aibles.intellihire.authservice.account.adapter.web;
+package org.intellihire.authservice.account.adapter.web;
 
-import org.aibles.intellihire.authservice.account.adapter.web.dto.ChangePasswordRequestDTO;
-import org.aibles.intellihire.authservice.account.adapter.web.dto.DeleteAccountRequestDTO;
-import org.aibles.intellihire.authservice.account.usecase.ChangePasswordUseCase;
-import org.aibles.intellihire.authservice.account.usecase.DeleteAccountUseCase;
-import org.aibles.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
-import org.aibles.intellihire.authservice.account.usecase.command.DeleteAccountCommand;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.account.adapter.web.dto.ChangePasswordRequestDTO;
+import org.intellihire.authservice.account.adapter.web.dto.DeleteAccountRequestDTO;
+import org.intellihire.authservice.account.usecase.ChangePasswordUseCase;
+import org.intellihire.authservice.account.usecase.DeleteAccountUseCase;
+import org.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
+import org.intellihire.authservice.account.usecase.command.DeleteAccountCommand;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

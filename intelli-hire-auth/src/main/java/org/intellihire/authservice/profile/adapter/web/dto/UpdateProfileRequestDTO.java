@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.profile.adapter.web.dto;
+package org.intellihire.authservice.profile.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Size;
@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.aibles.intellihire.authservice.profile.usecase.command.UpdateProfileCommand;
+import org.intellihire.authservice.profile.usecase.command.UpdateProfileCommand;
 
 import java.time.LocalDate;
 

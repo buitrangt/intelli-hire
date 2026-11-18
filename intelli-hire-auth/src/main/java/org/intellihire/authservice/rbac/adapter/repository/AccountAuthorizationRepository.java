@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.rbac.adapter.repository;
+package org.intellihire.authservice.rbac.adapter.repository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -35,8 +35,8 @@ public class AccountAuthorizationRepository {
             """;
 
     private static final String ASSIGN_DEFAULT_ROLE = """
-            INSERT INTO account_roles (account_id, role_id, assigned_at, created_at)
-            SELECT :accountId, r.id, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+            INSERT INTO account_roles (account_id, role_id, assigned_at)
+            SELECT :accountId, r.id, CURRENT_TIMESTAMP
             FROM roles r
             WHERE r.name = 'USER' AND r.is_active = true
             ON CONFLICT (account_id, role_id) DO NOTHING

@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.mapper;
+package org.intellihireresume.mapper;
 
-import org.aibles.intellihireresume.dto.response.ParseJobResponse;
-import org.aibles.intellihireresume.entity.ResumeParseJob;
+import org.intellihireresume.dto.response.ParseJobResponse;
+import org.intellihireresume.entity.ResumeParseJob;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

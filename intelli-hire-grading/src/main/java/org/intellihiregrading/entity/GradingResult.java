@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.entity;
+package org.intellihiregrading.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

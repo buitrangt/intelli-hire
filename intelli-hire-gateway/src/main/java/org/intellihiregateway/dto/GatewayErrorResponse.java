@@ -1,4 +1,4 @@
-package org.aibles.intellihiregateway.dto;
+package org.intellihiregateway.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

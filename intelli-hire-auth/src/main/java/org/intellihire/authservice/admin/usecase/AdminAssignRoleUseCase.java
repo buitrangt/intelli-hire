@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.admin.usecase.command.AssignRoleCommand;
+import org.intellihire.authservice.admin.usecase.command.AssignRoleCommand;
 
 public interface AdminAssignRoleUseCase {
     void execute(AssignRoleCommand command);

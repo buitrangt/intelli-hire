@@ -1,13 +1,13 @@
-package org.aibles.intellihireinterview.controller;
+package org.intellihireinterview.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireinterview.dto.AnswerMessage;
-import org.aibles.intellihireinterview.dto.QuestionMessage;
-import org.aibles.intellihireinterview.dto.SubmitAnswerRequest;
-import org.aibles.intellihireinterview.repository.QuestionLogRepository;
-import org.aibles.intellihireinterview.service.AnswerService;
-import org.aibles.intellihireinterview.service.InterviewSessionService;
+import org.intellihireinterview.dto.AnswerMessage;
+import org.intellihireinterview.dto.QuestionMessage;
+import org.intellihireinterview.dto.SubmitAnswerRequest;
+import org.intellihireinterview.repository.QuestionLogRepository;
+import org.intellihireinterview.service.AnswerService;
+import org.intellihireinterview.service.InterviewSessionService;
 import org.springframework.messaging.handler.annotation.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;

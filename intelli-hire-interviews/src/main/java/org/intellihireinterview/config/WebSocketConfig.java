@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.config;
+package org.intellihireinterview.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

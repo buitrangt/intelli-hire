@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.dto;
+package org.intellihire.authservice.shared.dto;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

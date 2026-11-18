@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.request;
+package org.intellihirequestion.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;
@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * POST /v1/questions/generate. Exactly one of resumeId (questions for a CV) or jdAnalysisId (practice questions

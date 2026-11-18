@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.config;
+package org.intellihireinterview.config;
 
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;

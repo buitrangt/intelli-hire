@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.request.CreateResumeRequest;
-import org.aibles.intellihireresume.dto.request.UpdateResumeRequest;
-import org.aibles.intellihireresume.dto.response.ResumeResponse;
+import org.intellihireresume.dto.request.CreateResumeRequest;
+import org.intellihireresume.dto.request.UpdateResumeRequest;
+import org.intellihireresume.dto.response.ResumeResponse;
 
 public interface ResumeService {
 

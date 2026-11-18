@@ -1,9 +1,9 @@
-package org.aibles.intellihiregateway.exception;
+package org.intellihiregateway.exception;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregateway.dto.GatewayErrorResponse;
+import org.intellihiregateway.dto.GatewayErrorResponse;
 import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBuffer;

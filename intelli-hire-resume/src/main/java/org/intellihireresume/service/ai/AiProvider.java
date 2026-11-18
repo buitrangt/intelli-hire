@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 /**
  * One chat call to a large language model that must answer with a single JSON object.

@@ -8,5 +8,5 @@ spring:
 
 logging:
   level:
-    org.aibles.intellihireresume: DEBUG
+    org.intellihireresume: DEBUG
     org.hibernate.SQL: DEBUG

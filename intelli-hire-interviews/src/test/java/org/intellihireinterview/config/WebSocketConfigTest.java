@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.config;
+package org.intellihireinterview.config;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

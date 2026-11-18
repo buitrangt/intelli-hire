@@ -1,16 +1,16 @@
-package org.aibles.intellihirequestion.controller;
+package org.intellihirequestion.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.dto.request.TagRequest;
-import org.aibles.intellihirequestion.dto.response.BaseResponse;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
-import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
-import org.aibles.intellihirequestion.service.TagService;
-import org.aibles.intellihirequestion.utils.SecurityUtils;
+import org.intellihirequestion.dto.request.TagRequest;
+import org.intellihirequestion.dto.response.BaseResponse;
+import org.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.filter.MdcLoggingFilter;
+import org.intellihirequestion.service.TagService;
+import org.intellihirequestion.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.filter;
+package org.intellihirequestion.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -9,8 +9,8 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.dto.response.ErrorResponse;
-import org.aibles.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.dto.response.ErrorResponse;
+import org.intellihirequestion.exception.ErrorCode;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;

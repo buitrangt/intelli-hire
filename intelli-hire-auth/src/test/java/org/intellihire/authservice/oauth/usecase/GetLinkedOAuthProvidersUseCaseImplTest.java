@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
-import org.aibles.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
-import org.aibles.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
+import org.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
+import org.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,16 +1,16 @@
-package org.aibles.intellihireinterview.controller;
+package org.intellihireinterview.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireinterview.dto.BaseResponse;
-import org.aibles.intellihireinterview.dto.CreateSessionRequest;
-import org.aibles.intellihireinterview.dto.SessionDetailResponse;
-import org.aibles.intellihireinterview.dto.SessionResponse;
-import org.aibles.intellihireinterview.dto.SubmitAnswerRequest;
-import org.aibles.intellihireinterview.mapper.SessionMapper;
-import org.aibles.intellihireinterview.service.AnswerService;
-import org.aibles.intellihireinterview.service.InterviewSessionService;
+import org.intellihireinterview.dto.BaseResponse;
+import org.intellihireinterview.dto.CreateSessionRequest;
+import org.intellihireinterview.dto.SessionDetailResponse;
+import org.intellihireinterview.dto.SessionResponse;
+import org.intellihireinterview.dto.SubmitAnswerRequest;
+import org.intellihireinterview.mapper.SessionMapper;
+import org.intellihireinterview.service.AnswerService;
+import org.intellihireinterview.service.InterviewSessionService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;

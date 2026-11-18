@@ -8,7 +8,7 @@ Grading service nhận sự kiện phiên kết thúc, chấm song song từng c
 | Stack | Spring Boot 3.2.1, Java 17, Web, Data JPA, Cache (Redis), Spring Kafka, WebClient, Actuator, springdoc |
 | Port / context | `${SERVER_PORT:8084}` / `/api` |
 | JSON | Jackson camelCase (thống nhất với mọi service) |
-| Package gốc | `org.aibles.intellihiregrading` |
+| Package gốc | `org.intellihiregrading` |
 
 ## 1. Trách nhiệm
 

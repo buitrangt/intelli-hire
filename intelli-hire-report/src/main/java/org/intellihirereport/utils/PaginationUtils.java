@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport.utils;
+package org.intellihirereport.utils;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

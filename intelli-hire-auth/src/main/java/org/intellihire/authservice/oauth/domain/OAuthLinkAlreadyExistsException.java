@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.oauth.domain;
+package org.intellihire.authservice.oauth.domain;
 
-import org.aibles.intellihire.authservice.shared.exception.BaseException;
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 
 public class OAuthLinkAlreadyExistsException extends BaseException {
 

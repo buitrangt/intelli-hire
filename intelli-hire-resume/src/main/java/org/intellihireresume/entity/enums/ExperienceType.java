@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 /** What an experience entry is. Only paid work (a job or an internship) counts as years of experience. */
 public enum ExperienceType {

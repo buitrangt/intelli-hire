@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.dto.event;
+package org.intellihireinterview.dto.event;
 
 import lombok.Builder;
 import lombok.Data;

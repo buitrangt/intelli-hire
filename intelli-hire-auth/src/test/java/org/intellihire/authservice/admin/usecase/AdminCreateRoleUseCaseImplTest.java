@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.admin.usecase.command.CreateRoleCommand;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.RoleRepository;
-import org.aibles.intellihire.authservice.rbac.domain.RoleEntity;
-import org.aibles.intellihire.authservice.shared.exception.BaseException;
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.admin.usecase.command.CreateRoleCommand;
+import org.intellihire.authservice.rbac.adapter.repository.RoleRepository;
+import org.intellihire.authservice.rbac.domain.RoleEntity;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

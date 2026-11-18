@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import io.minio.MinioClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

@@ -1,8 +1,8 @@
-package org.aibles.intellihiregrading.entity;
+package org.intellihiregrading.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.aibles.intellihiregrading.entity.enums.GradingStatus;
+import org.intellihiregrading.entity.enums.GradingStatus;
 
 @Getter
 @Setter

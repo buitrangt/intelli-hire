@@ -1,12 +1,12 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.entity.JdAnalysis;
-import org.aibles.intellihireresume.entity.enums.JdAnalysisStatus;
-import org.aibles.intellihireresume.repository.JdAnalysisRepository;
-import org.aibles.intellihireresume.service.ai.AiJdMatcher;
+import org.intellihireresume.entity.JdAnalysis;
+import org.intellihireresume.entity.enums.JdAnalysisStatus;
+import org.intellihireresume.repository.JdAnalysisRepository;
+import org.intellihireresume.service.ai.AiJdMatcher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

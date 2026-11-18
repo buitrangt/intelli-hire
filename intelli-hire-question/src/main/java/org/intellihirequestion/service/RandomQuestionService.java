@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
-import org.aibles.intellihirequestion.specification.RandomQuestionFilter;
+import org.intellihirequestion.dto.response.RandomQuestionResponse;
+import org.intellihirequestion.specification.RandomQuestionFilter;
 
 public interface RandomQuestionService {
 

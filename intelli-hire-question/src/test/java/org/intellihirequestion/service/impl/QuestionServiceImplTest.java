@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,19 +12,19 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihirequestion.dto.request.QuestionRequest;
-import org.aibles.intellihirequestion.dto.request.RubricRequest;
-import org.aibles.intellihirequestion.dto.response.QuestionResponse;
-import org.aibles.intellihirequestion.entity.Question;
-import org.aibles.intellihirequestion.entity.Rubric;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.QuestionMapper;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.repository.RubricRepository;
-import org.aibles.intellihirequestion.specification.QuestionFilter;
+import org.intellihirequestion.dto.request.QuestionRequest;
+import org.intellihirequestion.dto.request.RubricRequest;
+import org.intellihirequestion.dto.response.QuestionResponse;
+import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Rubric;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.QuestionMapper;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.RubricRepository;
+import org.intellihirequestion.specification.QuestionFilter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

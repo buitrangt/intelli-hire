@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.adapter.web.dto;
+package org.intellihire.authservice.auth.adapter.web.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

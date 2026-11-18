@@ -1,8 +1,8 @@
-package org.aibles.intellihirereport.entity;
+package org.intellihirereport.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.aibles.intellihirereport.entity.enums.ReportStatus;
+import org.intellihirereport.entity.enums.ReportStatus;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 

@@ -1,6 +1,6 @@
-package org.aibles.intellihireinterview.kafka;
+package org.intellihireinterview.kafka;
 
-import org.aibles.intellihireinterview.dto.event.SessionCompletedEvent;
+import org.intellihireinterview.dto.event.SessionCompletedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

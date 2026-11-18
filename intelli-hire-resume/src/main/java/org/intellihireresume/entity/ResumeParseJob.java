@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity;
+package org.intellihireresume.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,8 +10,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-import org.aibles.intellihireresume.entity.enums.JobStatus;
-import org.aibles.intellihireresume.entity.enums.JobType;
+import org.intellihireresume.entity.enums.JobStatus;
+import org.intellihireresume.entity.enums.JobType;
 
 /** One row per resume: the state of reading its CV file. Reset, not duplicated, on each new parse. */
 @Getter

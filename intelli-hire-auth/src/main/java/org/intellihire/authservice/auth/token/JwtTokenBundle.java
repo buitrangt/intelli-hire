@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.token;
+package org.intellihire.authservice.auth.token;
 
 public record JwtTokenBundle(
         String accessToken,

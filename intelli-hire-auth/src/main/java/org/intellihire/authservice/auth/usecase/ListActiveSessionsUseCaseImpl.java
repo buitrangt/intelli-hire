@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.aibles.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
+import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

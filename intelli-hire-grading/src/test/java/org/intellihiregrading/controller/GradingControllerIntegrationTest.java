@@ -1,12 +1,12 @@
-package org.aibles.intellihiregrading.controller;
+package org.intellihiregrading.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihiregrading.dto.AnswerRequest;
-import org.aibles.intellihiregrading.dto.GradeRequest;
-import org.aibles.intellihiregrading.dto.openrouter.LlmGradingResult;
-import org.aibles.intellihiregrading.kafka.GradingCompletedProducer;
-import org.aibles.intellihiregrading.service.InterviewClientService;
-import org.aibles.intellihiregrading.service.LlmService;
+import org.intellihiregrading.dto.AnswerRequest;
+import org.intellihiregrading.dto.GradeRequest;
+import org.intellihiregrading.dto.openrouter.LlmGradingResult;
+import org.intellihiregrading.kafka.GradingCompletedProducer;
+import org.intellihiregrading.service.InterviewClientService;
+import org.intellihiregrading.service.LlmService;
 import org.springframework.cache.CacheManager;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.junit.jupiter.api.*;

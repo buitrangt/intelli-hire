@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.filter;
+package org.intellihireresume.filter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -9,8 +9,8 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.response.ErrorResponse;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.dto.response.ErrorResponse;
+import org.intellihireresume.exception.ErrorCode;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;

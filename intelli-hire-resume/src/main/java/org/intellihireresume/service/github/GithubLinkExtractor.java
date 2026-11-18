@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.github;
+package org.intellihireresume.service.github;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

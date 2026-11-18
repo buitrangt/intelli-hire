@@ -1,20 +1,20 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
-import org.aibles.intellihireresume.dto.response.ResumeReviewResponse;
-import org.aibles.intellihireresume.entity.Resume;
-import org.aibles.intellihireresume.entity.ResumeReview;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.ResumeReviewMapper;
-import org.aibles.intellihireresume.repository.ResumeRepository;
-import org.aibles.intellihireresume.repository.ResumeReviewRepository;
-import org.aibles.intellihireresume.service.ResumeReviewService;
-import org.aibles.intellihireresume.service.ai.AiResumeReviewer;
-import org.aibles.intellihireresume.service.github.GithubRepoReader;
+import org.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.dto.response.ResumeReviewResponse;
+import org.intellihireresume.entity.Resume;
+import org.intellihireresume.entity.ResumeReview;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.ResumeReviewMapper;
+import org.intellihireresume.repository.ResumeRepository;
+import org.intellihireresume.repository.ResumeReviewRepository;
+import org.intellihireresume.service.ResumeReviewService;
+import org.intellihireresume.service.ai.AiResumeReviewer;
+import org.intellihireresume.service.github.GithubRepoReader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.config;
+package org.intellihireinterview.config;
 
 import io.netty.channel.ChannelOption;
 import org.springframework.beans.factory.annotation.Value;

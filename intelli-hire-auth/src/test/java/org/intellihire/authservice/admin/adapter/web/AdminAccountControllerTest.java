@@ -1,14 +1,14 @@
-package org.aibles.intellihire.authservice.admin.adapter.web;
+package org.intellihire.authservice.admin.adapter.web;
 
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
-import org.aibles.intellihire.authservice.admin.adapter.web.dto.*;
-import org.aibles.intellihire.authservice.admin.usecase.*;
-import org.aibles.intellihire.authservice.admin.usecase.command.*;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
-import org.aibles.intellihire.authservice.rbac.domain.AccountRoleEntity;
-import org.aibles.intellihire.authservice.rbac.domain.RoleEntity;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.admin.adapter.web.dto.*;
+import org.intellihire.authservice.admin.usecase.*;
+import org.intellihire.authservice.admin.usecase.command.*;
+import org.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
+import org.intellihire.authservice.rbac.domain.AccountRoleEntity;
+import org.intellihire.authservice.rbac.domain.RoleEntity;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

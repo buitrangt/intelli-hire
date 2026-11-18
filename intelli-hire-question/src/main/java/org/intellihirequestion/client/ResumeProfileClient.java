@@ -1,12 +1,12 @@
-package org.aibles.intellihirequestion.client;
+package org.intellihirequestion.client;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirequestion.dto.resume.CandidateProfile;
-import org.aibles.intellihirequestion.dto.resume.PracticeProfile;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
+import org.intellihirequestion.dto.resume.CandidateProfile;
+import org.intellihirequestion.dto.resume.PracticeProfile;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.filter.MdcLoggingFilter;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;

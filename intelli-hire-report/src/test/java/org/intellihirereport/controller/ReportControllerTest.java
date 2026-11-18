@@ -1,12 +1,12 @@
-package org.aibles.intellihirereport.controller;
+package org.intellihirereport.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihirereport.dto.*;
-import org.aibles.intellihirereport.exception.ErrorCode;
-import org.aibles.intellihirereport.exception.ForbiddenException;
-import org.aibles.intellihirereport.exception.NotFoundException;
-import org.aibles.intellihirereport.service.ReportService;
-import org.aibles.intellihirereport.service.UserProgressService;
+import org.intellihirereport.dto.*;
+import org.intellihirereport.exception.ErrorCode;
+import org.intellihirereport.exception.ForbiddenException;
+import org.intellihirereport.exception.NotFoundException;
+import org.intellihirereport.service.ReportService;
+import org.intellihirereport.service.UserProgressService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

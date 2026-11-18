@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.entity;
+package org.intellihirequestion.entity;
 
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -6,7 +6,7 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.aibles.intellihirequestion.entity.key.QuestionTagId;
+import org.intellihirequestion.entity.key.QuestionTagId;
 
 /** Join row only; no audit columns and no JPA relationships. */
 @Getter

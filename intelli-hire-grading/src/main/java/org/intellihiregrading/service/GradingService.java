@@ -1,6 +1,6 @@
-package org.aibles.intellihiregrading.service;
+package org.intellihiregrading.service;
 
-import org.aibles.intellihiregrading.dto.*;
+import org.intellihiregrading.dto.*;
 import org.springframework.data.domain.Pageable;
 
 public interface GradingService {

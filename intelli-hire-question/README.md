@@ -8,7 +8,7 @@ IntelliHire - Ngân hàng câu hỏi, rubric, kiểm duyệt. Thiết kế chi t
 | Port | `8081` |
 | Context path | /api |
 | Schema DB | `question` |
-| Package gốc | `org.aibles.intellihirequestion` |
+| Package gốc | `org.intellihirequestion` |
 | Class main | `IntelliHireQuestionApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8081/api/swagger-ui.html`
 
 Kiến trúc **layered**: `controller` → `service` → `repository`.
 
-Gốc: `src/main/java/org/aibles/intellihirequestion/`
+Gốc: `src/main/java/org/intellihirequestion/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -60,7 +60,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihirequestion/`
+Gốc: `src/test/java/org/intellihirequestion/`
 
 | Package | Loại test |
 |---|---|

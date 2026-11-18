@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.admin.usecase.command.UpdateRoleCommand;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.RoleRepository;
-import org.aibles.intellihire.authservice.rbac.domain.RoleEntity;
-import org.aibles.intellihire.authservice.rbac.domain.RoleNotFoundException;
+import org.intellihire.authservice.admin.usecase.command.UpdateRoleCommand;
+import org.intellihire.authservice.rbac.adapter.repository.RoleRepository;
+import org.intellihire.authservice.rbac.domain.RoleEntity;
+import org.intellihire.authservice.rbac.domain.RoleNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport.config;
+package org.intellihirereport.config;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -25,8 +25,8 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .description("API documentation for Intelli Hire Report Service")
                         .contact(new Contact()
-                                .name("Aibles")
-                                .email("contact@aibles.com"))
+                                .name("IntelliHire")
+                                .email("contact@intellihire.com"))
                         .license(new License()
                                 .name("Private License")))
                 .servers(List.of(

@@ -1,13 +1,13 @@
-package org.aibles.intellihiregrading.service.impl;
+package org.intellihiregrading.service.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.config.OpenRouterConfig;
-import org.aibles.intellihiregrading.dto.openrouter.ChatRequest;
-import org.aibles.intellihiregrading.dto.openrouter.ChatResponse;
-import org.aibles.intellihiregrading.dto.openrouter.LlmGradingResult;
-import org.aibles.intellihiregrading.service.LlmService;
+import org.intellihiregrading.config.OpenRouterConfig;
+import org.intellihiregrading.dto.openrouter.ChatRequest;
+import org.intellihiregrading.dto.openrouter.ChatResponse;
+import org.intellihiregrading.dto.openrouter.LlmGradingResult;
+import org.intellihiregrading.service.LlmService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

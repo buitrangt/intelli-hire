@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.admin.adapter.web.dto;
+package org.intellihire.authservice.admin.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;

@@ -1,7 +1,7 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
-import org.aibles.intellihirequestion.dto.request.RubricRequest;
-import org.aibles.intellihirequestion.dto.response.RubricResponse;
+import org.intellihirequestion.dto.request.RubricRequest;
+import org.intellihirequestion.dto.response.RubricResponse;
 
 public interface RubricService {
 

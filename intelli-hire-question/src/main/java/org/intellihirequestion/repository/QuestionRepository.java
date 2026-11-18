@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.repository;
+package org.intellihirequestion.repository;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Question;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

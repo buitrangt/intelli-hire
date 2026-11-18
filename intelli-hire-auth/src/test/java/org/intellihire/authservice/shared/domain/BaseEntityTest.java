@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.domain;
+package org.intellihire.authservice.shared.domain;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

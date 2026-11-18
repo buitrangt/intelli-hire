@@ -1,11 +1,11 @@
-package org.aibles.intellihireresume.exception;
+package org.intellihireresume.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.dto.response.ErrorResponse;
-import org.aibles.intellihireresume.dto.response.ErrorResponse.FieldViolation;
+import org.intellihireresume.dto.response.ErrorResponse;
+import org.intellihireresume.dto.response.ErrorResponse.FieldViolation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;

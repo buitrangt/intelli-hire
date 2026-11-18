@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.admin.adapter.web.dto;
+package org.intellihire.authservice.admin.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.account.domain.AccountStatus;
 
 import java.time.LocalDateTime;
 

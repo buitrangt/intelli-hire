@@ -1,14 +1,14 @@
-package org.aibles.intellihireinterview.integration;
+package org.intellihireinterview.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
-import org.aibles.intellihireinterview.dto.CreateSessionRequest;
-import org.aibles.intellihireinterview.dto.SubmitAnswerRequest;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
-import org.aibles.intellihireinterview.repository.InterviewSessionRepository;
+import org.intellihireinterview.dto.CreateSessionRequest;
+import org.intellihireinterview.dto.SubmitAnswerRequest;
+import org.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.repository.InterviewSessionRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

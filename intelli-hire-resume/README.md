@@ -8,7 +8,7 @@ IntelliHire - CV, file, parse AI, review. Thiết kế chi tiết: [docs/service
 | Port | `8082` |
 | Context path | (không có, mapping tự chứa `/api`) |
 | Schema DB | `resume` |
-| Package gốc | `org.aibles.intellihireresume` |
+| Package gốc | `org.intellihireresume` |
 | Class main | `IntellihireresumeApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8082/swagger-ui.html`
 
 Kiến trúc **layered**: `controller` → `service` → `repository`.
 
-Gốc: `src/main/java/org/aibles/intellihireresume/`
+Gốc: `src/main/java/org/intellihireresume/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -57,7 +57,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihireresume/`
+Gốc: `src/test/java/org/intellihireresume/`
 
 | Package | Loại test |
 |---|---|

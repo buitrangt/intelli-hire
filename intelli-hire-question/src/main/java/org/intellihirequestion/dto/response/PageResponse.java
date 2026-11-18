@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.response;
+package org.intellihirequestion.dto.response;
 
 import java.util.List;
 import java.util.function.Function;

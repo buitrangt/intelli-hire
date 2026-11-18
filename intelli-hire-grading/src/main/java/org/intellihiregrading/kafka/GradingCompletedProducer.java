@@ -1,10 +1,10 @@
-package org.aibles.intellihiregrading.kafka;
+package org.intellihiregrading.kafka;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.kafka.GradingCompletedEvent;
-import org.aibles.intellihiregrading.entity.GradingResult;
-import org.aibles.intellihiregrading.entity.GradingSession;
+import org.intellihiregrading.dto.kafka.GradingCompletedEvent;
+import org.intellihiregrading.entity.GradingResult;
+import org.intellihiregrading.entity.GradingSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;

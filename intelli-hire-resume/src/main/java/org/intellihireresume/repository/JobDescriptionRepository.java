@@ -1,10 +1,10 @@
-package org.aibles.intellihireresume.repository;
+package org.intellihireresume.repository;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.enums.JdStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

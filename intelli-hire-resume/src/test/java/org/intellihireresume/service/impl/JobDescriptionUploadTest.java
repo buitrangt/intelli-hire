@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,17 +10,17 @@ import static org.mockito.Mockito.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import org.aibles.intellihireresume.dto.response.JobDescriptionResponse;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.entity.enums.JdSourceType;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.JobDescriptionMapper;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
-import org.aibles.intellihireresume.service.extract.TextExtractor;
-import org.aibles.intellihireresume.service.storage.ObjectStorageService;
+import org.intellihireresume.dto.response.JobDescriptionResponse;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.entity.enums.JdSourceType;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.JobDescriptionMapper;
+import org.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.service.extract.TextExtractor;
+import org.intellihireresume.service.storage.ObjectStorageService;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;

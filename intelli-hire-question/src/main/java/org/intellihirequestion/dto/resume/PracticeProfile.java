@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.resume;
+package org.intellihirequestion.dto.resume;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;

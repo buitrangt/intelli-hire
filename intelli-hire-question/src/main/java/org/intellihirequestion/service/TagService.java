@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.TagRequest;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.dto.request.TagRequest;
+import org.intellihirequestion.dto.response.TagResponse;
 
 public interface TagService {
 

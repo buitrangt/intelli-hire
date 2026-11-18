@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.ai.impl;
+package org.intellihireresume.service.ai.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.AiProperties;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.service.ai.AiProvider;
+import org.intellihireresume.config.AiProperties;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.service.ai.AiProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.ResourceAccessException;

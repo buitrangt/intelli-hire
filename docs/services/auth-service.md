@@ -8,7 +8,7 @@ Auth service quản lý danh tính, phát JWT, phiên đăng nhập, OAuth và p
 | Stack | Spring Boot 3.4.2, Java 21, Spring Security, Data JPA, Redis, jjwt, Flyway |
 | Port / context | `${SERVER_PORT}` (dev 8090) / `/` |
 | DB | PostgreSQL, schema `${DB_SCHEMA}`, `ddl-auto: validate`, Flyway `V001..V012` (bảng `flyway_schema_history_auth`) |
-| Package gốc | `org.aibles.intellihire.authservice` |
+| Package gốc | `org.intellihire.authservice` |
 
 ## 1. Trách nhiệm
 

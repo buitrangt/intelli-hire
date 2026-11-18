@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.entity.enums;
+package org.intellihirequestion.entity.enums;
 
 /** Moderation state; only APPROVED (and active) questions reach interviews. */
 public enum QuestionStatus {

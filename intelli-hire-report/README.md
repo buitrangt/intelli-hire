@@ -8,7 +8,7 @@ IntelliHire - Báo cáo, thống kê, tiến bộ. Thiết kế chi tiết: [doc
 | Port | `8085` |
 | Context path | /api |
 | Schema DB | `report` |
-| Package gốc | `org.aibles.intellihirereport` |
+| Package gốc | `org.intellihirereport` |
 | Class main | `IntelliHireReportApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8085/api/swagger-ui.html`
 
 Kiến trúc **layered**: `controller` → `service` → `repository`.
 
-Gốc: `src/main/java/org/aibles/intellihirereport/`
+Gốc: `src/main/java/org/intellihirereport/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -55,7 +55,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihirereport/`
+Gốc: `src/test/java/org/intellihirereport/`
 
 | Package | Loại test |
 |---|---|

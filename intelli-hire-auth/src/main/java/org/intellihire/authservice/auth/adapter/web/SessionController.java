@@ -1,16 +1,16 @@
-package org.aibles.intellihire.authservice.auth.adapter.web;
+package org.intellihire.authservice.auth.adapter.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.auth.adapter.web.dto.SessionResponseDTO;
-import org.aibles.intellihire.authservice.auth.domain.RefreshTokenEntity;
-import org.aibles.intellihire.authservice.auth.usecase.ListActiveSessionsUseCase;
-import org.aibles.intellihire.authservice.auth.usecase.RevokeSessionUseCase;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.auth.adapter.web.dto.SessionResponseDTO;
+import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.usecase.ListActiveSessionsUseCase;
+import org.intellihire.authservice.auth.usecase.RevokeSessionUseCase;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

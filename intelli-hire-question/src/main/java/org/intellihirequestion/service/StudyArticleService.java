@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
-import org.aibles.intellihirequestion.dto.request.StudyArticleRequest;
-import org.aibles.intellihirequestion.dto.response.PageResponse;
-import org.aibles.intellihirequestion.dto.response.StudyArticleResponse;
+import org.intellihirequestion.dto.request.StudyArticleRequest;
+import org.intellihirequestion.dto.response.PageResponse;
+import org.intellihirequestion.dto.response.StudyArticleResponse;
 import org.springframework.data.domain.Pageable;
 
 public interface StudyArticleService {

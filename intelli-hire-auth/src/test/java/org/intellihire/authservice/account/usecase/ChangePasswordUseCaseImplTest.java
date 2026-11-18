@@ -1,12 +1,12 @@
-package org.aibles.intellihire.authservice.account.usecase;
+package org.intellihire.authservice.account.usecase;
 
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.AccountNotFoundException;
-import org.aibles.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
-import org.aibles.intellihire.authservice.auth.domain.InvalidCredentialsException;
-import org.aibles.intellihire.authservice.shared.exception.BaseException;
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.AccountNotFoundException;
+import org.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
+import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

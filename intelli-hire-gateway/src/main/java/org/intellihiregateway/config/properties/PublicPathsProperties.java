@@ -1,4 +1,4 @@
-package org.aibles.intellihiregateway.config.properties;
+package org.intellihiregateway.config.properties;
 
 import lombok.Getter;
 import lombok.Setter;

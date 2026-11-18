@@ -1,13 +1,13 @@
-package org.aibles.intellihire.authservice.account.usecase;
+package org.intellihire.authservice.account.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.AccountNotFoundException;
-import org.aibles.intellihire.authservice.account.usecase.command.DeleteAccountCommand;
-import org.aibles.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.aibles.intellihire.authservice.auth.domain.InvalidCredentialsException;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.AccountNotFoundException;
+import org.intellihire.authservice.account.usecase.command.DeleteAccountCommand;
+import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
+import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

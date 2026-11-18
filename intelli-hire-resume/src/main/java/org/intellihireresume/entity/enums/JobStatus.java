@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 /**
  * QUEUED -> RUNNING -> SUCCEEDED | FAILED; QUEUED -> CANCELED.

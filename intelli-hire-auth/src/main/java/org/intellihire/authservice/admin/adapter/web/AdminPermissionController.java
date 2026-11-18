@@ -1,14 +1,14 @@
-package org.aibles.intellihire.authservice.admin.adapter.web;
+package org.intellihire.authservice.admin.adapter.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.admin.adapter.web.dto.PermissionResponseDTO;
-import org.aibles.intellihire.authservice.admin.usecase.AdminListPermissionsUseCase;
-import org.aibles.intellihire.authservice.rbac.domain.PermissionEntity;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.admin.adapter.web.dto.PermissionResponseDTO;
+import org.intellihire.authservice.admin.usecase.AdminListPermissionsUseCase;
+import org.intellihire.authservice.rbac.domain.PermissionEntity;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

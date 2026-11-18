@@ -1,8 +1,8 @@
-package org.aibles.intellihire.authservice.profile.usecase;
+package org.intellihire.authservice.profile.usecase;
 
-import org.aibles.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
-import org.aibles.intellihire.authservice.profile.domain.ProfileNotFoundException;
-import org.aibles.intellihire.authservice.profile.domain.UserProfileEntity;
+import org.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
+import org.intellihire.authservice.profile.domain.ProfileNotFoundException;
+import org.intellihire.authservice.profile.domain.UserProfileEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

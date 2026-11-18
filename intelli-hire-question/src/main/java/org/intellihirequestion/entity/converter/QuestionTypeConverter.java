@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.entity.converter;
+package org.intellihirequestion.entity.converter;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /** questions.question_type holds the lower-case value the CHECK constraint allows. */
 @Converter

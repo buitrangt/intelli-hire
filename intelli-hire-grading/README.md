@@ -8,7 +8,7 @@ IntelliHire - Chấm điểm bằng LLM. Thiết kế chi tiết: [docs/services
 | Port | `8084` |
 | Context path | /api |
 | Schema DB | `grading` |
-| Package gốc | `org.aibles.intellihiregrading` |
+| Package gốc | `org.intellihiregrading` |
 | Class main | `IntelliHireGradingApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8084/api/swagger-ui.html`
 
 Kiến trúc **layered**: `controller` → `service` → `repository`.
 
-Gốc: `src/main/java/org/aibles/intellihiregrading/`
+Gốc: `src/main/java/org/intellihiregrading/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -59,7 +59,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihiregrading/`
+Gốc: `src/test/java/org/intellihiregrading/`
 
 | Package | Loại test |
 |---|---|

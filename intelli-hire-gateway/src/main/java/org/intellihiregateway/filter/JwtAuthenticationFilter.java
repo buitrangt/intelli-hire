@@ -1,13 +1,13 @@
-package org.aibles.intellihiregateway.filter;
+package org.intellihiregateway.filter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import io.jsonwebtoken.Claims;
-import org.aibles.intellihiregateway.config.properties.PublicPathsProperties;
-import org.aibles.intellihiregateway.dto.GatewayErrorResponse;
-import org.aibles.intellihiregateway.utils.JwtTokenValidator;
+import org.intellihiregateway.config.properties.PublicPathsProperties;
+import org.intellihiregateway.dto.GatewayErrorResponse;
+import org.intellihiregateway.utils.JwtTokenValidator;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.dto.request;
+package org.intellihireresume.dto.request;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.enums.ProficiencyLevel;
-import org.aibles.intellihireresume.entity.enums.SkillType;
+import org.intellihireresume.entity.enums.ProficiencyLevel;
+import org.intellihireresume.entity.enums.SkillType;
 
 /**
  * Send {@code skillId} to pick a skill from the catalogue, or {@code skillName} to type one.

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.ai;
+package org.intellihirequestion.service.ai;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirequestion.dto.ai.GeneratedQuestionsAi;
-import org.aibles.intellihirequestion.dto.request.GenerateQuestionsRequest;
-import org.aibles.intellihirequestion.dto.response.DifficultyResponse;
-import org.aibles.intellihirequestion.dto.response.TopicResponse;
-import org.aibles.intellihirequestion.dto.resume.CandidateProfile;
-import org.aibles.intellihirequestion.dto.resume.PracticeProfile;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.dto.ai.GeneratedQuestionsAi;
+import org.intellihirequestion.dto.request.GenerateQuestionsRequest;
+import org.intellihirequestion.dto.response.DifficultyResponse;
+import org.intellihirequestion.dto.response.TopicResponse;
+import org.intellihirequestion.dto.resume.CandidateProfile;
+import org.intellihirequestion.dto.resume.PracticeProfile;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
 import org.springframework.stereotype.Service;
 
 /**

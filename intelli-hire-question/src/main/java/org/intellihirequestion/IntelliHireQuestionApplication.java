@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion;
+package org.intellihirequestion;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,6 +1,6 @@
-package org.aibles.intellihirereport.repository;
+package org.intellihirereport.repository;
 
-import org.aibles.intellihirereport.entity.SkillScore;
+import org.intellihirereport.entity.SkillScore;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

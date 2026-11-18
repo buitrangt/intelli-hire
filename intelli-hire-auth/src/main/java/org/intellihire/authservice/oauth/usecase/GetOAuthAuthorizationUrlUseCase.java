@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
 public interface GetOAuthAuthorizationUrlUseCase {
 

@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.dto.kafka;
+package org.intellihiregrading.dto.kafka;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;

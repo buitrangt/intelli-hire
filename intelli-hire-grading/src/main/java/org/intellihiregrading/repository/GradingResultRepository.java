@@ -1,6 +1,6 @@
-package org.aibles.intellihiregrading.repository;
+package org.intellihiregrading.repository;
 
-import org.aibles.intellihiregrading.entity.GradingResult;
+import org.intellihiregrading.entity.GradingResult;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;

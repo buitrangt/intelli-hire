@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.exception;
+package org.intellihireinterview.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

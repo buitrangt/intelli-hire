@@ -36,7 +36,44 @@ cd intelli-hire-question
 mvn spring-boot:run
 ```
 
-Chạy toàn bộ bằng Docker: `docker compose up -d --build`.
+### Chạy toàn bộ bằng Docker trên máy cá nhân
+
+Chỉ cần Docker và Docker Compose; Java, Maven và Node được cài trong các image build.
+Nếu chưa có `.env`, copy từ `.env.example` và điền `JWT_SECRET` bằng kết quả
+`openssl rand -hex 32`. Không ghi đè `.env` đang có thông tin riêng.
+
+Đặt `SPRING_PROFILES_ACTIVE=dev` trong `.env` để Auth ghi link xác thực và
+đặt lại mật khẩu ra log, không cần tài khoản SMTP. Compose đọc giá trị này
+và truyền vào các service nghiệp vụ; nếu không đặt thì vẫn dùng `prod`.
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps -a
+docker compose logs -f --tail=100 auth
+```
+
+Mở website tại http://localhost:4200. Khi đăng ký, tìm `Verify URL` trong log
+Auth và mở link đó. Eureka tại http://localhost:8761, MinIO Console tại
+http://localhost:9001 (tài khoản theo `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`).
+
+Các hostname nội bộ như `postgres`, `redis`, `kafka`, `eureka`, `minio` được
+Compose truyền vào container. Nếu chạy Java trực tiếp trên máy, dùng địa chỉ
+`localhost` tương ứng; không copy nguyên cấu hình hostname Docker vào IDE.
+
+Để dùng chức năng AI, điền `OPENROUTER_API_KEY` thật và `OPENROUTER_MODEL`
+khả dụng với tài khoản, sau đó chạy lại `docker compose up -d`. Có thể để trống
+API key để khởi động ứng dụng, nhưng các chức năng gọi AI sẽ chưa dùng được.
+
+Google/GitHub OAuth là tùy chọn: để trống client ID/secret nếu chưa dùng.
+Khi cấu hình nhà cung cấp, dùng callback tương ứng:
+`http://localhost:4200/auth/callback/google` và
+`http://localhost:4200/auth/callback/github`.
+
+Để dừng, chạy `docker compose down`; dữ liệu PostgreSQL và MinIO vẫn nằm trong
+volume. Không thêm `-v` nếu muốn giữ dữ liệu. Script tạo schema chỉ tự chạy khi
+PostgreSQL khởi tạo thư mục dữ liệu lần đầu; Flyway tạo/cập nhật bảng khi các
+service khởi động.
 
 ## Quy ước chung
 

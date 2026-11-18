@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -8,10 +8,10 @@ import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.service.ai.AiJdParser;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.service.ai.AiJdParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

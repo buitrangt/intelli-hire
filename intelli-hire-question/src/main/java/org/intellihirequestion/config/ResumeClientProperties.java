@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

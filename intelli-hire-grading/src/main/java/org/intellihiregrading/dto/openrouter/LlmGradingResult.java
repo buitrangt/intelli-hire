@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.dto.openrouter;
+package org.intellihiregrading.dto.openrouter;
 
 import lombok.*;
 

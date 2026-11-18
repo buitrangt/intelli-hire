@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 /** Redis cache names; with the ":" prefix in RedisCacheConfig the keys read e.g. "topics:tree". */
 public final class CacheNames {

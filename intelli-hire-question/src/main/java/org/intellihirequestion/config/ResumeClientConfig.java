@@ -1,8 +1,8 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.aibles.intellihirequestion.client.ResumeProfileClient;
+import org.intellihirequestion.client.ResumeProfileClient;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

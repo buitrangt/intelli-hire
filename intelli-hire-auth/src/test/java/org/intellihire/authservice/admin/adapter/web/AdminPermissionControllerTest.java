@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.admin.adapter.web;
+package org.intellihire.authservice.admin.adapter.web;
 
-import org.aibles.intellihire.authservice.admin.adapter.web.dto.PermissionResponseDTO;
-import org.aibles.intellihire.authservice.admin.usecase.AdminListPermissionsUseCase;
-import org.aibles.intellihire.authservice.rbac.domain.PermissionEntity;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.admin.adapter.web.dto.PermissionResponseDTO;
+import org.intellihire.authservice.admin.usecase.AdminListPermissionsUseCase;
+import org.intellihire.authservice.rbac.domain.PermissionEntity;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

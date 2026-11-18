@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.profile;
+package org.intellihireresume.service.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,14 +6,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import org.aibles.intellihireresume.entity.ResumeExperience;
-import org.aibles.intellihireresume.entity.ResumeSkill;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
-import org.aibles.intellihireresume.entity.Skill;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
-import org.aibles.intellihireresume.entity.enums.SkillType;
+import org.intellihireresume.entity.ResumeExperience;
+import org.intellihireresume.entity.ResumeSkill;
+import org.intellihireresume.entity.ResumeSkillProfile.Signals;
+import org.intellihireresume.entity.ResumeSkillProfile.TopSkill;
+import org.intellihireresume.entity.Skill;
+import org.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.SeniorityLevel;
+import org.intellihireresume.entity.enums.SkillType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

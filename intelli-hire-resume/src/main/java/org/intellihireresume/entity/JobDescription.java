@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity;
+package org.intellihireresume.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,9 +12,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-import org.aibles.intellihireresume.entity.enums.FileType;
-import org.aibles.intellihireresume.entity.enums.JdSourceType;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.entity.enums.JdSourceType;
+import org.intellihireresume.entity.enums.JdStatus;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 

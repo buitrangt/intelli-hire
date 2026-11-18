@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.mapper;
+package org.intellihireresume.mapper;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.request.ExperienceRequest;
-import org.aibles.intellihireresume.dto.response.ExperienceResponse;
-import org.aibles.intellihireresume.entity.ResumeExperience;
+import org.intellihireresume.dto.request.ExperienceRequest;
+import org.intellihireresume.dto.response.ExperienceResponse;
+import org.intellihireresume.entity.ResumeExperience;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;

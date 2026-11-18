@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 /** Published when work is queued (CV parse job, JD parse, JD analysis); pushed to Redis only after the DB commit. */
 public record ParseJobQueuedEvent(String jobId, QueuedWorkType type) {

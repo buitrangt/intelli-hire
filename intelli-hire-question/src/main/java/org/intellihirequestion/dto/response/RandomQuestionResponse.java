@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.dto.response;
+package org.intellihirequestion.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * Item of GET /v1/questions/random. Field names are snake_case on purpose: interview-service's

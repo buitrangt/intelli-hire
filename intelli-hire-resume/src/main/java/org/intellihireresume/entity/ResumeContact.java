@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity;
+package org.intellihireresume.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

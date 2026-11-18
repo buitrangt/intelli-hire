@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.exception;
+package org.intellihiregrading.exception;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

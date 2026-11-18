@@ -1,9 +1,9 @@
-package org.aibles.intellihirereport.config;
+package org.intellihirereport.config;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.aibles.intellihirereport.dto.kafka.GradingCompletedEvent;
+import org.intellihirereport.dto.kafka.GradingCompletedEvent;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;

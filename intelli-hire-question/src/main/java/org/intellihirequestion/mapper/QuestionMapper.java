@@ -1,12 +1,12 @@
-package org.aibles.intellihirequestion.mapper;
+package org.intellihirequestion.mapper;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.RubricRequest;
-import org.aibles.intellihirequestion.dto.response.QuestionResponse;
-import org.aibles.intellihirequestion.dto.response.RubricResponse;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
-import org.aibles.intellihirequestion.entity.Question;
-import org.aibles.intellihirequestion.entity.Rubric;
+import org.intellihirequestion.dto.request.RubricRequest;
+import org.intellihirequestion.dto.response.QuestionResponse;
+import org.intellihirequestion.dto.response.RubricResponse;
+import org.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Rubric;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

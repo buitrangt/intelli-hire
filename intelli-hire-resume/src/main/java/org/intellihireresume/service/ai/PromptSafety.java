@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

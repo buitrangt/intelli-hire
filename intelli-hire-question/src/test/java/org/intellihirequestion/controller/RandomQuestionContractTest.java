@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.controller;
+package org.intellihirequestion.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -11,17 +11,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.exception.GlobalExceptionHandler;
-import org.aibles.intellihirequestion.service.QuestionGenerationService;
-import org.aibles.intellihirequestion.service.QuestionModerationService;
-import org.aibles.intellihirequestion.service.QuestionService;
-import org.aibles.intellihirequestion.service.RandomQuestionService;
-import org.aibles.intellihirequestion.service.RubricService;
-import org.aibles.intellihirequestion.specification.RandomQuestionFilter;
+import org.intellihirequestion.dto.response.RandomQuestionResponse;
+import org.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.exception.GlobalExceptionHandler;
+import org.intellihirequestion.service.QuestionGenerationService;
+import org.intellihirequestion.service.QuestionModerationService;
+import org.intellihirequestion.service.QuestionService;
+import org.intellihirequestion.service.RandomQuestionService;
+import org.intellihirequestion.service.RubricService;
+import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.format.support.FormattingConversionService;

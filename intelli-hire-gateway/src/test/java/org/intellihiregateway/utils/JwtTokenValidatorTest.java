@@ -1,9 +1,9 @@
-package org.aibles.intellihiregateway.utils;
+package org.intellihiregateway.utils;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.aibles.intellihiregateway.config.properties.JwtProperties;
+import org.intellihiregateway.config.properties.JwtProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

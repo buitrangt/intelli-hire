@@ -1,7 +1,7 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 import java.util.Optional;
-import org.aibles.intellihirequestion.filter.MdcLoggingFilter;
+import org.intellihirequestion.filter.MdcLoggingFilter;
 import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,16 +1,16 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.entity.JdAnalysis;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.enums.JdAnalysisStatus;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.repository.JdAnalysisRepository;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
-import org.aibles.intellihireresume.service.jd.JdAnalysisStateService;
-import org.aibles.intellihireresume.service.jd.JdParseStateService;
+import org.intellihireresume.entity.JdAnalysis;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.enums.JdAnalysisStatus;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.repository.JdAnalysisRepository;
+import org.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.service.jd.JdAnalysisStateService;
+import org.intellihireresume.service.jd.JdParseStateService;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 

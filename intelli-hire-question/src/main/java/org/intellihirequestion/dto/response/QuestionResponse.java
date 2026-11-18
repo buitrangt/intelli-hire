@@ -1,11 +1,11 @@
-package org.aibles.intellihirequestion.dto.response;
+package org.intellihirequestion.dto.response;
 
 import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 @Data
 @Builder(toBuilder = true)

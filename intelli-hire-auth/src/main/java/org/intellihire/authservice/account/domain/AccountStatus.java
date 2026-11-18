@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.account.domain;
+package org.intellihire.authservice.account.domain;
 
 public enum AccountStatus {
     ACTIVE,

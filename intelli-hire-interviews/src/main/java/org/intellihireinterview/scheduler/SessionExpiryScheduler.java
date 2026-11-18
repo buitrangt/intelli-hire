@@ -1,11 +1,11 @@
-package org.aibles.intellihireinterview.scheduler;
+package org.intellihireinterview.scheduler;
 
-import org.aibles.intellihireinterview.dto.event.SessionCompletedEvent;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
-import org.aibles.intellihireinterview.kafka.SessionEventProducer;
-import org.aibles.intellihireinterview.repository.InterviewSessionRepository;
-import org.aibles.intellihireinterview.repository.QuestionLogRepository;
-import org.aibles.intellihireinterview.repository.UserAnswerRawRepository;
+import org.intellihireinterview.dto.event.SessionCompletedEvent;
+import org.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.kafka.SessionEventProducer;
+import org.intellihireinterview.repository.InterviewSessionRepository;
+import org.intellihireinterview.repository.QuestionLogRepository;
+import org.intellihireinterview.repository.UserAnswerRawRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

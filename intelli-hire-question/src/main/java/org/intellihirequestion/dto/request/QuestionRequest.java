@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.request;
+package org.intellihirequestion.dto.request;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /** Body of POST / PUT /v1/questions and each item of POST /bulk. */
 @Data

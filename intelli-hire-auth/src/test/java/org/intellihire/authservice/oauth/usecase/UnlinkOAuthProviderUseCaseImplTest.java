@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
-import org.aibles.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
-import org.aibles.intellihire.authservice.oauth.adapter.repository.OAuthProviderRepository;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthLinkNotFoundException;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthProviderEntity;
+import org.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
+import org.intellihire.authservice.oauth.adapter.repository.OAuthProviderRepository;
+import org.intellihire.authservice.oauth.domain.OAuthLinkNotFoundException;
+import org.intellihire.authservice.oauth.domain.OAuthProviderEntity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

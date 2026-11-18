@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.config;
+package org.intellihire.authservice.shared.config;
 
 import lombok.Getter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;

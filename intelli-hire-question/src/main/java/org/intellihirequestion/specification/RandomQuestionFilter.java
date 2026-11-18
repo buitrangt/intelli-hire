@@ -1,10 +1,10 @@
-package org.aibles.intellihirequestion.specification;
+package org.intellihirequestion.specification;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * Filters of GET /v1/questions/random that select the candidate pool (excludeIds and count are applied after

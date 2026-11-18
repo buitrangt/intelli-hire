@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.dto.ai;
+package org.intellihirequestion.dto.ai;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;

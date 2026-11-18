@@ -8,7 +8,7 @@ Resume service quản lý CV có cấu trúc, lưu file lên MinIO, parse CV b�
 | Stack | Spring Boot 3.2.1, Java 17, Data JPA, Redis, MinIO SDK, PDFBox 3, Apache POI, Flyway, spring-dotenv, Testcontainers |
 | Port / context | `${SERVER_PORT:8082}` / không có (mapping bao gồm `/api`) |
 | DB | PostgreSQL, Flyway (bảng `flyway_schema_history_resume`) |
-| Package gốc | `org.aibles.intellihireresume` |
+| Package gốc | `org.intellihireresume` |
 
 ## 1. Trách nhiệm
 

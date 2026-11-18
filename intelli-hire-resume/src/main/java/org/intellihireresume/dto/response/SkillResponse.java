@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.enums.SkillType;
+import org.intellihireresume.entity.enums.SkillType;
 
 @Data
 @Builder

@@ -8,7 +8,7 @@ IntelliHire - Xác thực, JWT, OAuth, RBAC. Thiết kế chi tiết: [docs/serv
 | Port | `8090` |
 | Context path | / |
 | Schema DB | `auth` |
-| Package gốc | `org.aibles.intellihire.authservice` |
+| Package gốc | `org.intellihire.authservice` |
 | Class main | `AuthServiceApplication` |
 
 ## Chạy local
@@ -25,7 +25,7 @@ Swagger: `http://localhost:8090/swagger-ui.html`
 
 Kiến trúc **hexagonal theo feature**: mỗi feature (`account`, `admin`, `auth`, `oauth`, `profile`, `rbac`) có `adapter/web` → `usecase` → `adapter/repository`; phần dùng chung nằm trong `shared/`.
 
-Gốc: `src/main/java/org/aibles/intellihire/authservice/`
+Gốc: `src/main/java/org/intellihire/authservice/`
 
 | Package | Chứa gì | Ví dụ tên class |
 |---|---|---|
@@ -51,7 +51,7 @@ Resources:
 
 ## Cấu trúc test
 
-Gốc: `src/test/java/org/aibles/intellihire/authservice/`
+Gốc: `src/test/java/org/intellihire/authservice/`
 
 | Package | Loại test |
 |---|---|

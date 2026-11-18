@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.filter;
+package org.intellihire.authservice.shared.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

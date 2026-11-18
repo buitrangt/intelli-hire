@@ -1,19 +1,19 @@
-package org.aibles.intellihireinterview.service;
+package org.intellihireinterview.service;
 
-import org.aibles.intellihireinterview.client.QuestionServiceClient;
-import org.aibles.intellihireinterview.client.dto.QuestionDto;
-import org.aibles.intellihireinterview.dto.event.SessionCompletedEvent;
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
-import org.aibles.intellihireinterview.dto.CreateSessionRequest;
-import org.aibles.intellihireinterview.exception.SessionNotActiveException;
-import org.aibles.intellihireinterview.exception.SessionNotFoundException;
-import org.aibles.intellihireinterview.kafka.SessionEventProducer;
-import org.aibles.intellihireinterview.mapper.SessionMapper;
-import org.aibles.intellihireinterview.repository.InterviewSessionRepository;
-import org.aibles.intellihireinterview.repository.QuestionLogRepository;
-import org.aibles.intellihireinterview.repository.UserAnswerRawRepository;
-import org.aibles.intellihireinterview.service.impl.InterviewSessionServiceImpl;
+import org.intellihireinterview.client.QuestionServiceClient;
+import org.intellihireinterview.client.dto.QuestionDto;
+import org.intellihireinterview.dto.event.SessionCompletedEvent;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.dto.CreateSessionRequest;
+import org.intellihireinterview.exception.SessionNotActiveException;
+import org.intellihireinterview.exception.SessionNotFoundException;
+import org.intellihireinterview.kafka.SessionEventProducer;
+import org.intellihireinterview.mapper.SessionMapper;
+import org.intellihireinterview.repository.InterviewSessionRepository;
+import org.intellihireinterview.repository.QuestionLogRepository;
+import org.intellihireinterview.repository.UserAnswerRawRepository;
+import org.intellihireinterview.service.impl.InterviewSessionServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -79,7 +79,7 @@ class InterviewSessionServiceTest {
         });
 
         assertThatThrownBy(() -> service.createSession("1", request))
-            .isInstanceOf(org.aibles.intellihireinterview.exception.NoQuestionsAvailableException.class);
+            .isInstanceOf(org.intellihireinterview.exception.NoQuestionsAvailableException.class);
     }
 
     @Test

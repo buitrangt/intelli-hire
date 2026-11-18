@@ -1,12 +1,12 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.config.CacheNames;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.specification.QuestionSpecifications;
-import org.aibles.intellihirequestion.specification.RandomQuestionFilter;
+import org.intellihirequestion.config.CacheNames;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.specification.QuestionSpecifications;
+import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;

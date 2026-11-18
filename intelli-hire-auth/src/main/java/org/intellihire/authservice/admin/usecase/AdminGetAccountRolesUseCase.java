@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.rbac.domain.AccountRoleEntity;
+import org.intellihire.authservice.rbac.domain.AccountRoleEntity;
 
 import java.util.List;
 

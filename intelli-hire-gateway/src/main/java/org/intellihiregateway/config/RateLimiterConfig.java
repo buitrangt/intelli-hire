@@ -1,4 +1,4 @@
-package org.aibles.intellihiregateway.config;
+package org.intellihiregateway.config;
 
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.context.annotation.Bean;

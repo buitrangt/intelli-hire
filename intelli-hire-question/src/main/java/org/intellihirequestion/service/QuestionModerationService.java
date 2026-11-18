@@ -1,10 +1,10 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
-import org.aibles.intellihirequestion.dto.request.ModerationStatusRequest;
-import org.aibles.intellihirequestion.dto.request.ResubmitQuestionRequest;
-import org.aibles.intellihirequestion.dto.response.PageResponse;
-import org.aibles.intellihirequestion.dto.response.QuestionResponse;
-import org.aibles.intellihirequestion.specification.QuestionFilter;
+import org.intellihirequestion.dto.request.ModerationStatusRequest;
+import org.intellihirequestion.dto.request.ResubmitQuestionRequest;
+import org.intellihirequestion.dto.response.PageResponse;
+import org.intellihirequestion.dto.response.QuestionResponse;
+import org.intellihirequestion.specification.QuestionFilter;
 import org.springframework.data.domain.Pageable;
 
 /** Spec section 4: PENDING -> APPROVED | REJECTED, REJECTED -> PENDING (owner), APPROVED <-> ARCHIVED. */

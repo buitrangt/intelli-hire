@@ -1,9 +1,9 @@
-package org.aibles.intellihirereport.exception;
+package org.intellihirereport.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirereport.dto.BaseResponse;
-import org.aibles.intellihirereport.dto.FieldError;
+import org.intellihirereport.dto.BaseResponse;
+import org.intellihirereport.dto.FieldError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

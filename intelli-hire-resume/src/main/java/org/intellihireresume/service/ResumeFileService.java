@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.response.ResumeFileResponse;
-import org.aibles.intellihireresume.entity.enums.FileType;
+import org.intellihireresume.dto.response.ResumeFileResponse;
+import org.intellihireresume.entity.enums.FileType;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface ResumeFileService {

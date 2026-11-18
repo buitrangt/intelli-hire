@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.config;
+package org.intellihire.authservice.shared.config;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.service;
+package org.intellihire.authservice.shared.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;

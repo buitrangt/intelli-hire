@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.email;
+package org.intellihire.authservice.shared.email;
 
 public interface EmailService {
     void sendPasswordResetEmail(String to, String token);

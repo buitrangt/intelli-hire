@@ -1,9 +1,9 @@
-package org.aibles.intellihiregrading.exception;
+package org.intellihiregrading.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.BaseResponse;
-import org.aibles.intellihiregrading.dto.FieldError;
+import org.intellihiregrading.dto.BaseResponse;
+import org.intellihiregrading.dto.FieldError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.impl;
+package org.intellihireresume.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.response.SkillResponse;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
-import org.aibles.intellihireresume.mapper.SkillMapper;
-import org.aibles.intellihireresume.repository.SkillRepository;
-import org.aibles.intellihireresume.service.SkillService;
+import org.intellihireresume.dto.response.SkillResponse;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.mapper.SkillMapper;
+import org.intellihireresume.repository.SkillRepository;
+import org.intellihireresume.service.SkillService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

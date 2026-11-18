@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.profile.usecase;
+package org.intellihire.authservice.profile.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
-import org.aibles.intellihire.authservice.profile.domain.ProfileNotFoundException;
-import org.aibles.intellihire.authservice.profile.domain.UserProfileEntity;
+import org.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
+import org.intellihire.authservice.profile.domain.ProfileNotFoundException;
+import org.intellihire.authservice.profile.domain.UserProfileEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

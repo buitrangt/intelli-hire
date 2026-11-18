@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.request.UpdateSkillProfileRequest;
-import org.aibles.intellihireresume.dto.response.SkillProfileResponse;
-import org.aibles.intellihireresume.entity.enums.CodeLevel;
+import org.intellihireresume.dto.request.UpdateSkillProfileRequest;
+import org.intellihireresume.dto.response.SkillProfileResponse;
+import org.intellihireresume.entity.enums.CodeLevel;
 
 public interface SkillProfileService {
 

@@ -1,12 +1,12 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.AsyncConfig;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.service.ai.AiJdParser;
+import org.intellihireresume.config.AsyncConfig;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.service.ai.AiJdParser;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 

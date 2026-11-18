@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.dto.request;
+package org.intellihirequestion.dto.request;
 
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Data;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * Optional body of the owner's PATCH /v1/questions/{id}/moderation-status: lets the owner fix a REJECTED

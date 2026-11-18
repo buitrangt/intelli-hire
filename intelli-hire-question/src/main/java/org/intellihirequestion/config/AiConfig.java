@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.aibles.intellihirequestion.service.ai.AiProvider;
-import org.aibles.intellihirequestion.service.ai.impl.OpenRouterProvider;
+import org.intellihirequestion.service.ai.AiProvider;
+import org.intellihirequestion.service.ai.impl.OpenRouterProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

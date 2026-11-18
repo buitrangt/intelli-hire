@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport;
+package org.intellihirereport;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

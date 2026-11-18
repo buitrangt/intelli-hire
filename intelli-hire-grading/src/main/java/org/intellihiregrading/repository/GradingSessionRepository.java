@@ -1,7 +1,7 @@
-package org.aibles.intellihiregrading.repository;
+package org.intellihiregrading.repository;
 
-import org.aibles.intellihiregrading.entity.GradingSession;
-import org.aibles.intellihiregrading.entity.enums.GradingStatus;
+import org.intellihiregrading.entity.GradingSession;
+import org.intellihiregrading.entity.enums.GradingStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

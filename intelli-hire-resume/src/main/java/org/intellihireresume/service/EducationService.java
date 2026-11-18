@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.request.EducationRequest;
-import org.aibles.intellihireresume.dto.response.EducationResponse;
+import org.intellihireresume.dto.request.EducationRequest;
+import org.intellihireresume.dto.response.EducationResponse;
 
 public interface EducationService {
 

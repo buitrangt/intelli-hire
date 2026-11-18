@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.dto.ai;
+package org.intellihireresume.dto.ai;
 
 import java.math.BigDecimal;
 import java.util.List;

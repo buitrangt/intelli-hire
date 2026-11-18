@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport.entity.enums;
+package org.intellihirereport.entity.enums;
 
 public enum ReportStatus {
     PENDING,

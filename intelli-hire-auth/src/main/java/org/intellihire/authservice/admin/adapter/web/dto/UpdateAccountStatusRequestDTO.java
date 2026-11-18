@@ -1,8 +1,8 @@
-package org.aibles.intellihire.authservice.admin.adapter.web.dto;
+package org.intellihire.authservice.admin.adapter.web.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.account.domain.AccountStatus;
 
 @Data
 public class UpdateAccountStatusRequestDTO {

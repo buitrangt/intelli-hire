@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.dto;
+package org.intellihireinterview.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.Data;

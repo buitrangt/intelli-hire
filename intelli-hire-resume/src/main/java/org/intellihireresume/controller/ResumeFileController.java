@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.controller;
+package org.intellihireresume.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.response.BaseResponse;
-import org.aibles.intellihireresume.dto.response.ResumeFileResponse;
-import org.aibles.intellihireresume.service.ResumeFileService;
-import org.aibles.intellihireresume.service.ResumeFileService.DownloadedFile;
+import org.intellihireresume.dto.response.BaseResponse;
+import org.intellihireresume.dto.response.ResumeFileResponse;
+import org.intellihireresume.service.ResumeFileService;
+import org.intellihireresume.service.ResumeFileService.DownloadedFile;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;

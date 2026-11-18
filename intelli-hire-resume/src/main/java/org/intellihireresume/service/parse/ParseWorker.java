@@ -1,19 +1,19 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.config.AsyncConfig;
+import org.intellihireresume.config.AsyncConfig;
 import java.util.List;
-import org.aibles.intellihireresume.dto.ai.ParsedResume;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
-import org.aibles.intellihireresume.entity.ResumeFile;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.repository.ResumeFileRepository;
-import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
-import org.aibles.intellihireresume.service.ai.AiResumeParser;
-import org.aibles.intellihireresume.service.extract.TextExtractor;
-import org.aibles.intellihireresume.service.github.GithubRepoReader;
-import org.aibles.intellihireresume.service.storage.ObjectStorageService;
+import org.intellihireresume.dto.ai.ParsedResume;
+import org.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.entity.ResumeFile;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.repository.ResumeFileRepository;
+import org.intellihireresume.repository.ResumeParseJobRepository;
+import org.intellihireresume.service.ai.AiResumeParser;
+import org.intellihireresume.service.extract.TextExtractor;
+import org.intellihireresume.service.github.GithubRepoReader;
+import org.intellihireresume.service.storage.ObjectStorageService;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 

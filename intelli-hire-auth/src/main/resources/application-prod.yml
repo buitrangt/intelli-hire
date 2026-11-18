@@ -6,4 +6,4 @@ springdoc:
 logging:
   level:
     root: WARN
-    org.aibles.intellihire.authservice: INFO
+    org.intellihire.authservice: INFO

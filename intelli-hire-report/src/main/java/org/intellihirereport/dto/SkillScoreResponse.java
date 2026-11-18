@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport.dto;
+package org.intellihirereport.dto;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;

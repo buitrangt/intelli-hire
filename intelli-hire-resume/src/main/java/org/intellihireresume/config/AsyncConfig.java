@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import java.util.concurrent.ThreadPoolExecutor;
 import org.springframework.beans.factory.annotation.Value;

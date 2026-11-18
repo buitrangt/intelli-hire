@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.jd;
+package org.intellihireresume.service.jd;
 
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.repository.JobDescriptionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

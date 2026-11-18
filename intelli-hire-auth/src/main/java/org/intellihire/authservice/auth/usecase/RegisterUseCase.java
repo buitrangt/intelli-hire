@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.auth.usecase.command.RegisterCommand;
+import org.intellihire.authservice.auth.usecase.command.RegisterCommand;
 
 public interface RegisterUseCase {
     RegisterResponse execute(RegisterCommand command);

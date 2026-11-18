@@ -1,7 +1,7 @@
-package org.aibles.intellihireinterview.repository;
+package org.intellihireinterview.repository;
 
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.enums.SessionStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;

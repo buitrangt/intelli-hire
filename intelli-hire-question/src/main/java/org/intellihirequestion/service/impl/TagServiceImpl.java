@@ -1,16 +1,16 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.config.CacheNames;
-import org.aibles.intellihirequestion.dto.request.TagRequest;
-import org.aibles.intellihirequestion.dto.response.TagResponse;
-import org.aibles.intellihirequestion.entity.Tag;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.CatalogMapper;
-import org.aibles.intellihirequestion.repository.TagRepository;
-import org.aibles.intellihirequestion.service.TagService;
+import org.intellihirequestion.config.CacheNames;
+import org.intellihirequestion.dto.request.TagRequest;
+import org.intellihirequestion.dto.response.TagResponse;
+import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.CatalogMapper;
+import org.intellihirequestion.repository.TagRepository;
+import org.intellihirequestion.service.TagService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

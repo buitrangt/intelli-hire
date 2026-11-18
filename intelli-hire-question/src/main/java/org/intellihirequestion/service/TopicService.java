@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.service;
+package org.intellihirequestion.service;
 
 import java.util.List;
-import org.aibles.intellihirequestion.dto.request.TopicRequest;
-import org.aibles.intellihirequestion.dto.response.TopicResponse;
-import org.aibles.intellihirequestion.dto.response.TopicTreeNode;
+import org.intellihirequestion.dto.request.TopicRequest;
+import org.intellihirequestion.dto.response.TopicResponse;
+import org.intellihirequestion.dto.response.TopicTreeNode;
 
 public interface TopicService {
 

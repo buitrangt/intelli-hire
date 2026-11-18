@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
-import org.aibles.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
+import org.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
 
 import java.util.List;
 

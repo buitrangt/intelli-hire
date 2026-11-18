@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

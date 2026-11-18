@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.dto;
+package org.intellihire.authservice.shared.dto;
 
 import lombok.Builder;
 import lombok.Getter;

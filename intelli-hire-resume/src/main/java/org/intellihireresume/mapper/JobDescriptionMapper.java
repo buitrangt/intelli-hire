@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.mapper;
+package org.intellihireresume.mapper;
 
-import org.aibles.intellihireresume.dto.response.JobDescriptionResponse;
-import org.aibles.intellihireresume.entity.JobDescription;
+import org.intellihireresume.dto.response.JobDescriptionResponse;
+import org.intellihireresume.entity.JobDescription;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

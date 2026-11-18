@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.service.github;
+package org.intellihireresume.service.github;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.github.RepoSnapshot;
+import org.intellihireresume.dto.github.RepoSnapshot;
 
 /** Renders GitHub repos as the "GitHub code" block appended after the CV in AI prompts (parse and review). */
 public final class GithubPromptBlock {

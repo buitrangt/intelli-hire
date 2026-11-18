@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.specification;
+package org.intellihirequestion.specification;
 
 import java.util.List;
 import lombok.Builder;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.entity.enums.QuestionType;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.entity.enums.QuestionType;
 
 /**
  * Every field is optional; null means "no filter".

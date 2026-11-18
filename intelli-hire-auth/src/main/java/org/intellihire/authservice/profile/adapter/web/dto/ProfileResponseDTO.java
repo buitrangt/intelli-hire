@@ -1,11 +1,11 @@
-package org.aibles.intellihire.authservice.profile.adapter.web.dto;
+package org.intellihire.authservice.profile.adapter.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.aibles.intellihire.authservice.profile.domain.UserProfileEntity;
+import org.intellihire.authservice.profile.domain.UserProfileEntity;
 
 import java.time.LocalDate;
 

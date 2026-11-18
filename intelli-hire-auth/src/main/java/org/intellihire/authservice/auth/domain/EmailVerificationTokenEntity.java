@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.domain;
+package org.intellihire.authservice.auth.domain;
 
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.auth.adapter.repository;
+package org.intellihire.authservice.auth.adapter.repository;
 
 import jakarta.persistence.LockModeType;
-import org.aibles.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;

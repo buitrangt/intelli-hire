@@ -1,9 +1,9 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
-import org.aibles.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
+import org.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
+import org.intellihire.authservice.oauth.domain.AccountOAuthLinkEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

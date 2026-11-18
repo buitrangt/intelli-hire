@@ -1,11 +1,11 @@
-package org.aibles.intellihire.authservice.auth.adapter.web;
+package org.intellihire.authservice.auth.adapter.web;
 
-import org.aibles.intellihire.authservice.auth.adapter.web.dto.SessionResponseDTO;
-import org.aibles.intellihire.authservice.auth.domain.RefreshTokenEntity;
-import org.aibles.intellihire.authservice.auth.usecase.ListActiveSessionsUseCase;
-import org.aibles.intellihire.authservice.auth.usecase.RevokeSessionUseCase;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.auth.adapter.web.dto.SessionResponseDTO;
+import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.usecase.ListActiveSessionsUseCase;
+import org.intellihire.authservice.auth.usecase.RevokeSessionUseCase;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

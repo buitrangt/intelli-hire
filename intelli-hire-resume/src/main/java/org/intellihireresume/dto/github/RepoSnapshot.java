@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.dto.github;
+package org.intellihireresume.dto.github;
 
 import java.util.List;
 

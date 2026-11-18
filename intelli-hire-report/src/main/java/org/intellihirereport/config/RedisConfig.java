@@ -1,4 +1,4 @@
-package org.aibles.intellihirereport.config;
+package org.intellihirereport.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

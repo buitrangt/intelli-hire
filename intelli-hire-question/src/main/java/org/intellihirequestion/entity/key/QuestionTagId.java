@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.entity.key;
+package org.intellihirequestion.entity.key;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.usecase.command;
+package org.intellihire.authservice.auth.usecase.command;
 
 import jakarta.validation.constraints.NotBlank;
 

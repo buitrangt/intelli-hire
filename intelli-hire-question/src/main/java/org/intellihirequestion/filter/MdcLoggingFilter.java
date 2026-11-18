@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.filter;
+package org.intellihirequestion.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

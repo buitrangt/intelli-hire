@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.service.github;
+package org.intellihireresume.service.github;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-import org.aibles.intellihireresume.service.github.GithubLinkExtractor.RepoRef;
+import org.intellihireresume.service.github.GithubLinkExtractor.RepoRef;
 import org.junit.jupiter.api.Test;
 
 class GithubLinkExtractorTest {

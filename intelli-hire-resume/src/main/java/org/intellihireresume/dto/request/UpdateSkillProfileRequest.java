@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.dto.request;
+package org.intellihireresume.dto.request;
 
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
+import org.intellihireresume.entity.enums.SeniorityLevel;
 
 /** Lets the user correct what was computed. A null field is left unchanged. */
 @Data

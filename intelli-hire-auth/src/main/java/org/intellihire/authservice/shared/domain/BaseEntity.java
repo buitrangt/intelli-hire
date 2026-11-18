@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.domain;
+package org.intellihire.authservice.shared.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

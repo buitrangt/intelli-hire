@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,14 +9,14 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.aibles.intellihirequestion.dto.response.RandomQuestionResponse;
-import org.aibles.intellihirequestion.entity.Question;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.service.RandomQuestionService;
-import org.aibles.intellihirequestion.specification.RandomQuestionFilter;
+import org.intellihirequestion.dto.response.RandomQuestionResponse;
+import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.service.RandomQuestionService;
+import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

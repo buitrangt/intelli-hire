@@ -1,15 +1,15 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.JdAnalysis.MatchedSkill;
-import org.aibles.intellihireresume.entity.JdAnalysis.MissingSkill;
-import org.aibles.intellihireresume.entity.JdAnalysis.PracticeItem;
-import org.aibles.intellihireresume.entity.JdAnalysis.WeakSkill;
-import org.aibles.intellihireresume.entity.enums.JdAnalysisStatus;
+import org.intellihireresume.entity.JdAnalysis.MatchedSkill;
+import org.intellihireresume.entity.JdAnalysis.MissingSkill;
+import org.intellihireresume.entity.JdAnalysis.PracticeItem;
+import org.intellihireresume.entity.JdAnalysis.WeakSkill;
+import org.intellihireresume.entity.enums.JdAnalysisStatus;
 
 /** The FE polls this until status is COMPLETED or FAILED. */
 @Data

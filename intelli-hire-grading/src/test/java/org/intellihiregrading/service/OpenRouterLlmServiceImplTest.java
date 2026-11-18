@@ -1,11 +1,11 @@
-package org.aibles.intellihiregrading.service;
+package org.intellihiregrading.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
-import org.aibles.intellihiregrading.config.OpenRouterConfig;
-import org.aibles.intellihiregrading.dto.openrouter.LlmGradingResult;
-import org.aibles.intellihiregrading.service.impl.OpenRouterLlmServiceImpl;
+import org.intellihiregrading.config.OpenRouterConfig;
+import org.intellihiregrading.dto.openrouter.LlmGradingResult;
+import org.intellihiregrading.service.impl.OpenRouterLlmServiceImpl;
 import org.junit.jupiter.api.*;
 import org.springframework.web.reactive.function.client.WebClient;
 

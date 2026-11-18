@@ -1,11 +1,11 @@
-package org.aibles.intellihire.authservice.oauth.client;
+package org.intellihire.authservice.oauth.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthCallbackException;
-import org.aibles.intellihire.authservice.oauth.domain.OAuthUserInfo;
-import org.aibles.intellihire.authservice.shared.config.properties.OAuth2Properties;
+import org.intellihire.authservice.oauth.domain.OAuthCallbackException;
+import org.intellihire.authservice.oauth.domain.OAuthUserInfo;
+import org.intellihire.authservice.shared.config.properties.OAuth2Properties;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;

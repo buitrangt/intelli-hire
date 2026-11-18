@@ -1,10 +1,10 @@
-package org.aibles.intellihireinterview.mapper;
+package org.intellihireinterview.mapper;
 
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.QuestionLog;
-import org.aibles.intellihireinterview.entity.UserAnswerRaw;
-import org.aibles.intellihireinterview.dto.SessionDetailResponse;
-import org.aibles.intellihireinterview.dto.SessionResponse;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.QuestionLog;
+import org.intellihireinterview.entity.UserAnswerRaw;
+import org.intellihireinterview.dto.SessionDetailResponse;
+import org.intellihireinterview.dto.SessionResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import java.util.List;

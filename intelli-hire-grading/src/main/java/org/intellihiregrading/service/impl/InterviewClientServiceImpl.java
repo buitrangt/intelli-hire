@@ -1,9 +1,9 @@
-package org.aibles.intellihiregrading.service.impl;
+package org.intellihiregrading.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihiregrading.dto.interview.InterviewBaseResponse;
-import org.aibles.intellihiregrading.dto.interview.InterviewSessionDetail;
-import org.aibles.intellihiregrading.service.InterviewClientService;
+import org.intellihiregrading.dto.interview.InterviewBaseResponse;
+import org.intellihiregrading.dto.interview.InterviewSessionDetail;
+import org.intellihiregrading.service.InterviewClientService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;

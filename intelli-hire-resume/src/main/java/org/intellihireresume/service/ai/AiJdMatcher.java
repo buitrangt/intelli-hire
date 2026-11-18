@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.service.ai;
+package org.intellihireresume.service.ai;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,13 +13,13 @@ import java.util.Set;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihireresume.entity.JdAnalysis.MatchedSkill;
-import org.aibles.intellihireresume.entity.JdAnalysis.MissingSkill;
-import org.aibles.intellihireresume.entity.JdAnalysis.PracticeItem;
-import org.aibles.intellihireresume.entity.JdAnalysis.WeakSkill;
-import org.aibles.intellihireresume.entity.JobDescription.Requirements;
-import org.aibles.intellihireresume.exception.BaseException;
-import org.aibles.intellihireresume.exception.ErrorCode;
+import org.intellihireresume.entity.JdAnalysis.MatchedSkill;
+import org.intellihireresume.entity.JdAnalysis.MissingSkill;
+import org.intellihireresume.entity.JdAnalysis.PracticeItem;
+import org.intellihireresume.entity.JdAnalysis.WeakSkill;
+import org.intellihireresume.entity.JobDescription.Requirements;
+import org.intellihireresume.exception.BaseException;
+import org.intellihireresume.exception.ErrorCode;
 import org.springframework.stereotype.Service;
 
 /**

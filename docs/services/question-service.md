@@ -8,7 +8,7 @@ Question service quản lý ngân hàng câu hỏi (topic dạng cây, tag, đ�
 | Stack | Spring Boot 3.4.2, Java 21, Data JPA, Redis cache, Flyway, MapStruct |
 | Port / context | `${SERVER_PORT:8081}` / `${CONTEXT_PATH:/api}` |
 | DB | PostgreSQL schema `question`, Flyway `V1..V4` (bảng `flyway_schema_history_question`) |
-| Package gốc | `org.aibles.intellihirequestion` |
+| Package gốc | `org.intellihirequestion` |
 
 ## 1. Trách nhiệm
 

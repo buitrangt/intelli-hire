@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.account.domain;
+package org.intellihire.authservice.account.domain;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.request.UpsertContactRequest;
-import org.aibles.intellihireresume.dto.response.ContactResponse;
+import org.intellihireresume.dto.request.UpsertContactRequest;
+import org.intellihireresume.dto.response.ContactResponse;
 
 public interface ContactService {
 

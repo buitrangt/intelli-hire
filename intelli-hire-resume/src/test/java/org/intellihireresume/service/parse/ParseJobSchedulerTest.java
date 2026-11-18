@@ -1,13 +1,13 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import org.aibles.intellihireresume.entity.ResumeParseJob;
-import org.aibles.intellihireresume.entity.enums.JobStatus;
-import org.aibles.intellihireresume.repository.ResumeParseJobRepository;
+import org.intellihireresume.entity.ResumeParseJob;
+import org.intellihireresume.entity.enums.JobStatus;
+import org.intellihireresume.repository.ResumeParseJobRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,8 +21,8 @@ class ParseJobSchedulerTest {
 
     @Mock ParseQueue queue;
     @Mock ParseWorker worker;
-    @Mock org.aibles.intellihireresume.service.jd.JdParseWorker jdParseWorker;
-    @Mock org.aibles.intellihireresume.service.jd.JdAnalysisWorker jdAnalysisWorker;
+    @Mock org.intellihireresume.service.jd.JdParseWorker jdParseWorker;
+    @Mock org.intellihireresume.service.jd.JdAnalysisWorker jdAnalysisWorker;
     @Mock ParseJobStateService state;
     @Mock ResumeParseJobRepository jobRepository;
     @InjectMocks ParseJobScheduler scheduler;

@@ -1,8 +1,8 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.aibles.intellihire.authservice.auth.domain.InvalidTokenException;
-import org.aibles.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
+import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

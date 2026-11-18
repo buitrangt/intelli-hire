@@ -1,9 +1,9 @@
-package org.aibles.intellihiregateway.filter;
+package org.intellihiregateway.filter;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
-import org.aibles.intellihiregateway.config.properties.PublicPathsProperties;
-import org.aibles.intellihiregateway.utils.JwtTokenValidator;
+import org.intellihiregateway.config.properties.PublicPathsProperties;
+import org.intellihiregateway.utils.JwtTokenValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

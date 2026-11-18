@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.account.adapter.web.dto;
+package org.intellihire.authservice.account.adapter.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

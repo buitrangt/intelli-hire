@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.response.SkillResponse;
+import org.intellihireresume.dto.response.SkillResponse;
 
 public interface SkillService {
 

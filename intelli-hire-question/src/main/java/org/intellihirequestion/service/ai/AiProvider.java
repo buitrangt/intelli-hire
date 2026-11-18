@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.ai;
+package org.intellihirequestion.service.ai;
 
 /**
  * One chat call to a large language model that must answer with a single JSON object.

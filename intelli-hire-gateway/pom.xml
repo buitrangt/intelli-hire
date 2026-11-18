@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>org.aibles</groupId>
+    <groupId>org.intellihire</groupId>
     <artifactId>intelli-hire-gateway</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>intelli-hire-gateway</name>

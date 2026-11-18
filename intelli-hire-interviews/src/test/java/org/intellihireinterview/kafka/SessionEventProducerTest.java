@@ -1,6 +1,6 @@
-package org.aibles.intellihireinterview.kafka;
+package org.intellihireinterview.kafka;
 
-import org.aibles.intellihireinterview.dto.event.SessionCompletedEvent;
+import org.intellihireinterview.dto.event.SessionCompletedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
-package org.aibles.intellihireinterview.entity;
+package org.intellihireinterview.entity;
 
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.entity.enums.SessionStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;

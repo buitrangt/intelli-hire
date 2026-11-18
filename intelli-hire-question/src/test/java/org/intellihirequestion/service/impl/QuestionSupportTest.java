@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,17 +9,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import org.aibles.intellihirequestion.entity.QuestionTag;
-import org.aibles.intellihirequestion.entity.Tag;
-import org.aibles.intellihirequestion.entity.enums.QuestionStatus;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.CatalogMapper;
-import org.aibles.intellihirequestion.mapper.QuestionMapper;
-import org.aibles.intellihirequestion.repository.DifficultyLevelRepository;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.repository.QuestionTagRepository;
-import org.aibles.intellihirequestion.repository.TagRepository;
-import org.aibles.intellihirequestion.repository.TopicRepository;
+import org.intellihirequestion.entity.QuestionTag;
+import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.CatalogMapper;
+import org.intellihirequestion.mapper.QuestionMapper;
+import org.intellihirequestion.repository.DifficultyLevelRepository;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.QuestionTagRepository;
+import org.intellihirequestion.repository.TagRepository;
+import org.intellihirequestion.repository.TopicRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity.enums;
+package org.intellihireresume.entity.enums;
 
 /**
  * UPLOADED (waiting for the AI parse) -> PARSING -> PARSED | FAILED. Editing the text or a reparse

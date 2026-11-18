@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.utils;
+package org.intellihiregrading.utils;
 
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;

@@ -1,14 +1,14 @@
-package org.aibles.intellihireresume.service.parse;
+package org.intellihireresume.service.parse;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import org.aibles.intellihireresume.entity.JobDescription;
-import org.aibles.intellihireresume.entity.enums.JdStatus;
-import org.aibles.intellihireresume.repository.JobDescriptionRepository;
-import org.aibles.intellihireresume.service.jd.JdParseStateService;
+import org.intellihireresume.entity.JobDescription;
+import org.intellihireresume.entity.enums.JdStatus;
+import org.intellihireresume.repository.JobDescriptionRepository;
+import org.intellihireresume.service.jd.JdParseStateService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,8 +21,8 @@ class JdQueueRecoveryTest {
     @Mock ParseQueue queue;
     @Mock JobDescriptionRepository jdRepository;
     @Mock JdParseStateService jdState;
-    @Mock org.aibles.intellihireresume.repository.JdAnalysisRepository analysisRepository;
-    @Mock org.aibles.intellihireresume.service.jd.JdAnalysisStateService analysisState;
+    @Mock org.intellihireresume.repository.JdAnalysisRepository analysisRepository;
+    @Mock org.intellihireresume.service.jd.JdAnalysisStateService analysisState;
     @InjectMocks JdQueueRecovery recovery;
 
     private static JobDescription jd(String id) {
@@ -44,13 +44,13 @@ class JdQueueRecoveryTest {
 
     @Test
     void recover_requeuesStuckQueuedAnalysesAndFailsStuckRunning() {
-        org.aibles.intellihireresume.entity.JdAnalysis q = org.aibles.intellihireresume.entity.JdAnalysis.builder().build();
+        org.intellihireresume.entity.JdAnalysis q = org.intellihireresume.entity.JdAnalysis.builder().build();
         q.setId("q1");
-        org.aibles.intellihireresume.entity.JdAnalysis r = org.aibles.intellihireresume.entity.JdAnalysis.builder().build();
+        org.intellihireresume.entity.JdAnalysis r = org.intellihireresume.entity.JdAnalysis.builder().build();
         r.setId("r1");
-        when(analysisRepository.findByStatusAndUpdatedAtBefore(eq(org.aibles.intellihireresume.entity.enums.JdAnalysisStatus.QUEUED), any()))
+        when(analysisRepository.findByStatusAndUpdatedAtBefore(eq(org.intellihireresume.entity.enums.JdAnalysisStatus.QUEUED), any()))
                 .thenReturn(List.of(q));
-        when(analysisRepository.findByStatusAndStartedAtBefore(eq(org.aibles.intellihireresume.entity.enums.JdAnalysisStatus.RUNNING), any()))
+        when(analysisRepository.findByStatusAndStartedAtBefore(eq(org.intellihireresume.entity.enums.JdAnalysisStatus.RUNNING), any()))
                 .thenReturn(List.of(r));
 
         recovery.recover();

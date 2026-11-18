@@ -1,14 +1,14 @@
-package org.aibles.intellihirereport.controller;
+package org.intellihirereport.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirereport.dto.*;
-import org.aibles.intellihirereport.exception.ErrorCode;
-import org.aibles.intellihirereport.exception.ForbiddenException;
-import org.aibles.intellihirereport.service.ReportService;
-import org.aibles.intellihirereport.service.UserProgressService;
-import org.aibles.intellihirereport.utils.PaginationUtils;
+import org.intellihirereport.dto.*;
+import org.intellihirereport.exception.ErrorCode;
+import org.intellihirereport.exception.ForbiddenException;
+import org.intellihirereport.service.ReportService;
+import org.intellihirereport.service.UserProgressService;
+import org.intellihirereport.utils.PaginationUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

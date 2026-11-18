@@ -5,7 +5,7 @@ API Gateway (Spring Cloud Gateway, reactive). Thiết kế: [docs/services/gatew
 | Thuộc tính | Giá trị |
 |---|---|
 | Port | `8080` |
-| Package gốc | `org.aibles.intellihiregateway` |
+| Package gốc | `org.intellihiregateway` |
 | Class main | `IntelliHireGatewayApplication` |
 
 Bảng route đã khai báo trong `application.yml`.

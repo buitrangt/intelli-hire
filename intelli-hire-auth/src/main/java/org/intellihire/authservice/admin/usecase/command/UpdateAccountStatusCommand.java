@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.admin.usecase.command;
+package org.intellihire.authservice.admin.usecase.command;
 
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.account.domain.AccountStatus;
 
 public record UpdateAccountStatusCommand(
         Long accountId,

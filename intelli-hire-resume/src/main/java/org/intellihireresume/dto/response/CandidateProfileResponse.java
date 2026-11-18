@@ -1,14 +1,14 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import org.aibles.intellihireresume.entity.ResumeReview.ClaimCheck;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.Signals;
-import org.aibles.intellihireresume.entity.ResumeSkillProfile.TopSkill;
-import org.aibles.intellihireresume.entity.enums.CodeLevel;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
-import org.aibles.intellihireresume.entity.enums.SeniorityLevel;
+import org.intellihireresume.entity.ResumeReview.ClaimCheck;
+import org.intellihireresume.entity.ResumeSkillProfile.Signals;
+import org.intellihireresume.entity.ResumeSkillProfile.TopSkill;
+import org.intellihireresume.entity.enums.CodeLevel;
+import org.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.SeniorityLevel;
 
 /**
  * Everything question service needs to write interview questions for one CV, in one call.

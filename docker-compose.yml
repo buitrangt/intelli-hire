@@ -99,8 +99,9 @@ services:
       REDIS_HOST: redis
       KAFKA_SERVERS: kafka:29092
       EUREKA_URL: http://eureka:8761/eureka
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka
-      SPRING_PROFILES_ACTIVE: prod
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      JAVA_TOOL_OPTIONS: -Deureka.client.service-url.defaultZone=http://eureka:8761/eureka
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       DB_SCHEMA: auth
     depends_on: &svc-deps
       postgres: { condition: service_healthy }

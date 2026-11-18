@@ -1,9 +1,9 @@
-package org.aibles.intellihireresume.config;
+package org.intellihireresume.config;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.aibles.intellihireresume.service.ai.AiProvider;
-import org.aibles.intellihireresume.service.ai.impl.OpenRouterProvider;
+import org.intellihireresume.service.ai.AiProvider;
+import org.intellihireresume.service.ai.impl.OpenRouterProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

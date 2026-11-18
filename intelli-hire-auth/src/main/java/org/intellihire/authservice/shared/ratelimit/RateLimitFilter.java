@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.ratelimit;
+package org.intellihire.authservice.shared.ratelimit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -6,9 +6,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihire.authservice.shared.config.RateLimitProperties;
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
-import org.aibles.intellihire.authservice.shared.exception.ErrorResponse;
+import org.intellihire.authservice.shared.config.RateLimitProperties;
+import org.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.shared.exception.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.repository;
+package org.intellihirequestion.repository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -7,7 +7,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import java.util.List;
-import org.aibles.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Question;
 import org.springframework.data.jpa.domain.Specification;
 
 class QuestionIdRepositoryImpl implements QuestionIdRepository {

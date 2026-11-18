@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.account.domain.AccountNotFoundException;
-import org.aibles.intellihire.authservice.account.domain.AccountStatus;
-import org.aibles.intellihire.authservice.admin.usecase.command.UpdateAccountStatusCommand;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.account.domain.AccountNotFoundException;
+import org.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.admin.usecase.command.UpdateAccountStatusCommand;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

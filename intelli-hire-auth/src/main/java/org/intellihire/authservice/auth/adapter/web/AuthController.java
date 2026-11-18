@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.auth.adapter.web;
+package org.intellihire.authservice.auth.adapter.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -7,11 +7,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.auth.adapter.web.dto.*;
-import org.aibles.intellihire.authservice.auth.usecase.*;
-import org.aibles.intellihire.authservice.auth.usecase.command.*;
-import org.aibles.intellihire.authservice.shared.config.JwtAuthenticationToken;
-import org.aibles.intellihire.authservice.shared.dto.ApiResponse;
+import org.intellihire.authservice.auth.adapter.web.dto.*;
+import org.intellihire.authservice.auth.usecase.*;
+import org.intellihire.authservice.auth.usecase.command.*;
+import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
+import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

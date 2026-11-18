@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.rbac.adapter.repository;
+package org.intellihire.authservice.rbac.adapter.repository;
 
-import org.aibles.intellihire.authservice.rbac.domain.AccountRoleEntity;
+import org.intellihire.authservice.rbac.domain.AccountRoleEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

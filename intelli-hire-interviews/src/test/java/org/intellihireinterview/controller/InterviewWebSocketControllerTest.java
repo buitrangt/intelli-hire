@@ -1,12 +1,12 @@
-package org.aibles.intellihireinterview.controller;
+package org.intellihireinterview.controller;
 
-import org.aibles.intellihireinterview.dto.AnswerMessage;
-import org.aibles.intellihireinterview.dto.QuestionMessage;
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.QuestionLog;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
-import org.aibles.intellihireinterview.repository.QuestionLogRepository;
-import org.aibles.intellihireinterview.service.AnswerService;
+import org.intellihireinterview.dto.AnswerMessage;
+import org.intellihireinterview.dto.QuestionMessage;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.QuestionLog;
+import org.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.repository.QuestionLogRepository;
+import org.intellihireinterview.service.AnswerService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;

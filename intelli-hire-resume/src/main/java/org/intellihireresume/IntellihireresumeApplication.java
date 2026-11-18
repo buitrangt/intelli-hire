@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume;
+package org.intellihireresume;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

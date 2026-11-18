@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.auth.usecase.command.VerifyEmailCommand;
+import org.intellihire.authservice.auth.usecase.command.VerifyEmailCommand;
 
 public interface VerifyEmailUseCase {
     VerifyEmailResponse execute(VerifyEmailCommand command);

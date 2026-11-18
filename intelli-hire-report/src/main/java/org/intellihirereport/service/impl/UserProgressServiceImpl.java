@@ -1,14 +1,14 @@
-package org.aibles.intellihirereport.service.impl;
+package org.intellihirereport.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirereport.dto.UserProgressResponse;
-import org.aibles.intellihirereport.entity.UserProgress;
-import org.aibles.intellihirereport.exception.ErrorCode;
-import org.aibles.intellihirereport.exception.NotFoundException;
-import org.aibles.intellihirereport.mapper.ReportMapper;
-import org.aibles.intellihirereport.repository.UserProgressRepository;
-import org.aibles.intellihirereport.service.UserProgressService;
+import org.intellihirereport.dto.UserProgressResponse;
+import org.intellihirereport.entity.UserProgress;
+import org.intellihirereport.exception.ErrorCode;
+import org.intellihirereport.exception.NotFoundException;
+import org.intellihirereport.mapper.ReportMapper;
+import org.intellihirereport.repository.UserProgressRepository;
+import org.intellihirereport.service.UserProgressService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.Caching;

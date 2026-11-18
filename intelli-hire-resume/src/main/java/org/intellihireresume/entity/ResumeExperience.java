@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.entity;
+package org.intellihireresume.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.ExperienceType;
 
 @Getter
 @Setter

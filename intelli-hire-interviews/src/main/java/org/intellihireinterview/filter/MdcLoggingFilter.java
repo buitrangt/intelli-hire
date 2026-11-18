@@ -1,4 +1,4 @@
-package org.aibles.intellihireinterview.filter;
+package org.intellihireinterview.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

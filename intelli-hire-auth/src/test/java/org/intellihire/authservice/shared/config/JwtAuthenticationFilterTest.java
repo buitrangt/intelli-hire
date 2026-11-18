@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.shared.config;
+package org.intellihire.authservice.shared.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihire.authservice.auth.domain.InvalidTokenException;
-import org.aibles.intellihire.authservice.auth.token.AccessTokenClaims;
-import org.aibles.intellihire.authservice.auth.token.JwtTokenService;
-import org.aibles.intellihire.authservice.shared.service.SessionActivityService;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
+import org.intellihire.authservice.auth.token.AccessTokenClaims;
+import org.intellihire.authservice.auth.token.JwtTokenService;
+import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

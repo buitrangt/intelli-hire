@@ -1,7 +1,7 @@
-package org.aibles.intellihirequestion.repository;
+package org.intellihirequestion.repository;
 
 import java.util.Optional;
-import org.aibles.intellihirequestion.entity.StudyArticle;
+import org.intellihirequestion.entity.StudyArticle;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

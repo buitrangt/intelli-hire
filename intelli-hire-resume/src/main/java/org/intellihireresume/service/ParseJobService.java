@@ -1,7 +1,7 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
-import org.aibles.intellihireresume.dto.response.ParseJobResponse;
-import org.aibles.intellihireresume.entity.enums.JobType;
+import org.intellihireresume.dto.response.ParseJobResponse;
+import org.intellihireresume.entity.enums.JobType;
 
 public interface ParseJobService {
 

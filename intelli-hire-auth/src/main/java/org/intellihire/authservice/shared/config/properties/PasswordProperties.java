@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.shared.config.properties;
+package org.intellihire.authservice.shared.config.properties;
 
 import jakarta.validation.constraints.Min;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,12 +9,12 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
-import org.aibles.intellihirequestion.dto.request.StudyArticleRequest;
-import org.aibles.intellihirequestion.entity.StudyArticle;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.StudyArticleMapper;
-import org.aibles.intellihirequestion.repository.StudyArticleRepository;
+import org.intellihirequestion.dto.request.StudyArticleRequest;
+import org.intellihirequestion.entity.StudyArticle;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.StudyArticleMapper;
+import org.intellihirequestion.repository.StudyArticleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

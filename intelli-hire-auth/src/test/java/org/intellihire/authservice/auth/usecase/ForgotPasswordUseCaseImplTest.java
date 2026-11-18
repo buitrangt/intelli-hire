@@ -1,10 +1,10 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
-import org.aibles.intellihire.authservice.auth.usecase.command.ForgotPasswordCommand;
-import org.aibles.intellihire.authservice.shared.email.EmailService;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
+import org.intellihire.authservice.auth.usecase.command.ForgotPasswordCommand;
+import org.intellihire.authservice.shared.email.EmailService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

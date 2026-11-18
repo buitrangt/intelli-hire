@@ -1,13 +1,13 @@
-package org.aibles.intellihire.authservice.auth.usecase;
+package org.intellihire.authservice.auth.usecase;
 
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountEntity;
-import org.aibles.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
-import org.aibles.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.aibles.intellihire.authservice.auth.domain.PasswordResetTokenEntity;
-import org.aibles.intellihire.authservice.auth.usecase.command.ResetPasswordCommand;
-import org.aibles.intellihire.authservice.shared.exception.BaseException;
-import org.aibles.intellihire.authservice.shared.util.SecureTokenGenerator;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
+import org.intellihire.authservice.auth.adapter.repository.PasswordResetTokenRepository;
+import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
+import org.intellihire.authservice.auth.domain.PasswordResetTokenEntity;
+import org.intellihire.authservice.auth.usecase.command.ResetPasswordCommand;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.util.SecureTokenGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

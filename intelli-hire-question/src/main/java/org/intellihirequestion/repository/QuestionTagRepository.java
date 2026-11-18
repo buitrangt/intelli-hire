@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.repository;
+package org.intellihirequestion.repository;
 
 import java.util.Collection;
 import java.util.List;
-import org.aibles.intellihirequestion.entity.QuestionTag;
-import org.aibles.intellihirequestion.entity.key.QuestionTagId;
+import org.intellihirequestion.entity.QuestionTag;
+import org.intellihirequestion.entity.key.QuestionTagId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

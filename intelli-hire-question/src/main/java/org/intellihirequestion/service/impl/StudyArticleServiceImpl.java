@@ -1,15 +1,15 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihirequestion.dto.request.StudyArticleRequest;
-import org.aibles.intellihirequestion.dto.response.PageResponse;
-import org.aibles.intellihirequestion.dto.response.StudyArticleResponse;
-import org.aibles.intellihirequestion.entity.StudyArticle;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.StudyArticleMapper;
-import org.aibles.intellihirequestion.repository.StudyArticleRepository;
-import org.aibles.intellihirequestion.service.StudyArticleService;
+import org.intellihirequestion.dto.request.StudyArticleRequest;
+import org.intellihirequestion.dto.response.PageResponse;
+import org.intellihirequestion.dto.response.StudyArticleResponse;
+import org.intellihirequestion.entity.StudyArticle;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.StudyArticleMapper;
+import org.intellihirequestion.repository.StudyArticleRepository;
+import org.intellihirequestion.service.StudyArticleService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;

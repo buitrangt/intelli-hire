@@ -1,4 +1,4 @@
-package org.aibles.intellihire.authservice.profile.usecase.command;
+package org.intellihire.authservice.profile.usecase.command;
 
 import java.time.LocalDate;
 

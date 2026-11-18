@@ -1,7 +1,7 @@
-package org.aibles.intellihire.authservice.oauth.usecase;
+package org.intellihire.authservice.oauth.usecase;
 
-import org.aibles.intellihire.authservice.auth.usecase.LoginUseCase;
-import org.aibles.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
+import org.intellihire.authservice.auth.usecase.LoginUseCase;
+import org.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
 
 public interface OAuthCallbackUseCase {
 

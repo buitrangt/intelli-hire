@@ -1,15 +1,15 @@
-package org.aibles.intellihire.authservice.admin.usecase;
+package org.intellihire.authservice.admin.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihire.authservice.account.adapter.repository.AccountRepository;
-import org.aibles.intellihire.authservice.account.domain.AccountNotFoundException;
-import org.aibles.intellihire.authservice.admin.usecase.command.AssignRoleCommand;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
-import org.aibles.intellihire.authservice.rbac.adapter.repository.RoleRepository;
-import org.aibles.intellihire.authservice.rbac.domain.AccountRoleEntity;
-import org.aibles.intellihire.authservice.rbac.domain.RoleAlreadyAssignedException;
-import org.aibles.intellihire.authservice.rbac.domain.RoleNotFoundException;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountNotFoundException;
+import org.intellihire.authservice.admin.usecase.command.AssignRoleCommand;
+import org.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
+import org.intellihire.authservice.rbac.adapter.repository.RoleRepository;
+import org.intellihire.authservice.rbac.domain.AccountRoleEntity;
+import org.intellihire.authservice.rbac.domain.RoleAlreadyAssignedException;
+import org.intellihire.authservice.rbac.domain.RoleNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

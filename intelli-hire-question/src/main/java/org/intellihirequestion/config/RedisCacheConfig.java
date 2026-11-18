@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.config;
+package org.intellihirequestion.config;
 
 import java.time.Duration;
 import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer;

@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.oauth.domain;
+package org.intellihire.authservice.oauth.domain;
 
-import org.aibles.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -1,8 +1,8 @@
-package org.aibles.intellihireinterview.service;
+package org.intellihireinterview.service;
 
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.dto.CreateSessionRequest;
-import org.aibles.intellihireinterview.dto.SessionDetailResponse;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.dto.CreateSessionRequest;
+import org.intellihireinterview.dto.SessionDetailResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -1,11 +1,11 @@
-package org.aibles.intellihirequestion.exception;
+package org.intellihirequestion.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.aibles.intellihirequestion.dto.response.ErrorResponse;
-import org.aibles.intellihirequestion.dto.response.ErrorResponse.FieldViolation;
+import org.intellihirequestion.dto.response.ErrorResponse;
+import org.intellihirequestion.dto.response.ErrorResponse.FieldViolation;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.service.impl;
+package org.intellihirequestion.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,15 +9,15 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
-import org.aibles.intellihirequestion.dto.request.TopicRequest;
-import org.aibles.intellihirequestion.dto.response.TopicTreeNode;
-import org.aibles.intellihirequestion.entity.Topic;
-import org.aibles.intellihirequestion.exception.BaseException;
-import org.aibles.intellihirequestion.exception.ErrorCode;
-import org.aibles.intellihirequestion.mapper.CatalogMapper;
-import org.aibles.intellihirequestion.repository.QuestionRepository;
-import org.aibles.intellihirequestion.repository.StudyArticleRepository;
-import org.aibles.intellihirequestion.repository.TopicRepository;
+import org.intellihirequestion.dto.request.TopicRequest;
+import org.intellihirequestion.dto.response.TopicTreeNode;
+import org.intellihirequestion.entity.Topic;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
+import org.intellihirequestion.mapper.CatalogMapper;
+import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.StudyArticleRepository;
+import org.intellihirequestion.repository.TopicRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

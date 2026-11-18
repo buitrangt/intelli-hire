@@ -1,12 +1,12 @@
-package org.aibles.intellihireresume.controller;
+package org.intellihireresume.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.aibles.intellihireresume.dto.response.BaseResponse;
-import org.aibles.intellihireresume.dto.response.SkillResponse;
-import org.aibles.intellihireresume.service.SkillService;
+import org.intellihireresume.dto.response.BaseResponse;
+import org.intellihireresume.dto.response.SkillResponse;
+import org.intellihireresume.service.SkillService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;

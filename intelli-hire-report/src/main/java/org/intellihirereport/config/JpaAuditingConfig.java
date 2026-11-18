@@ -1,6 +1,6 @@
-package org.aibles.intellihirereport.config;
+package org.intellihirereport.config;
 
-import org.aibles.intellihirereport.utils.SecurityUtils;
+import org.intellihirereport.utils.SecurityUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;

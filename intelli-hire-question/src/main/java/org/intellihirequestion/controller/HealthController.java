@@ -1,9 +1,9 @@
-package org.aibles.intellihirequestion.controller;
+package org.intellihirequestion.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Map;
-import org.aibles.intellihirequestion.dto.response.BaseResponse;
+import org.intellihirequestion.dto.response.BaseResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

@@ -5,7 +5,7 @@ Service discovery (Eureka Server). Thiết kế: [docs/services/gateway-eureka.m
 | Thuộc tính | Giá trị |
 |---|---|
 | Port | `8761` |
-| Package gốc | `org.aibles.intellihireeureka` |
+| Package gốc | `org.intellihireeureka` |
 | Class main | `IntelliHireEurekaApplication` |
 | Dashboard | `http://localhost:8761` |
 

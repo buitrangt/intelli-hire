@@ -1,6 +1,6 @@
-package org.aibles.intellihire.authservice.oauth.client;
+package org.intellihire.authservice.oauth.client;
 
-import org.aibles.intellihire.authservice.oauth.domain.OAuthProviderNotFoundException;
+import org.intellihire.authservice.oauth.domain.OAuthProviderNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

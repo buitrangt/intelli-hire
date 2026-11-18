@@ -1,4 +1,4 @@
-package org.aibles.intellihireresume.filter;
+package org.intellihireresume.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

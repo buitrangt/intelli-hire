@@ -1,11 +1,11 @@
-package org.aibles.intellihireinterview.scheduler;
+package org.intellihireinterview.scheduler;
 
-import org.aibles.intellihireinterview.entity.InterviewSession;
-import org.aibles.intellihireinterview.entity.enums.SessionStatus;
-import org.aibles.intellihireinterview.kafka.SessionEventProducer;
-import org.aibles.intellihireinterview.repository.InterviewSessionRepository;
-import org.aibles.intellihireinterview.repository.QuestionLogRepository;
-import org.aibles.intellihireinterview.repository.UserAnswerRawRepository;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.enums.SessionStatus;
+import org.intellihireinterview.kafka.SessionEventProducer;
+import org.intellihireinterview.repository.InterviewSessionRepository;
+import org.intellihireinterview.repository.QuestionLogRepository;
+import org.intellihireinterview.repository.UserAnswerRawRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

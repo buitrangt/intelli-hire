@@ -1,9 +1,9 @@
-package org.aibles.intellihirereport.kafka;
+package org.intellihirereport.kafka;
 
-import org.aibles.intellihirereport.dto.CreateReportRequest;
-import org.aibles.intellihirereport.dto.ReportResponse;
-import org.aibles.intellihirereport.dto.kafka.GradingCompletedEvent;
-import org.aibles.intellihirereport.service.ReportService;
+import org.intellihirereport.dto.CreateReportRequest;
+import org.intellihirereport.dto.ReportResponse;
+import org.intellihirereport.dto.kafka.GradingCompletedEvent;
+import org.intellihirereport.service.ReportService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

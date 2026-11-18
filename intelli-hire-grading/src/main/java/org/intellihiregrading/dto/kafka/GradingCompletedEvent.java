@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.dto.kafka;
+package org.intellihiregrading.dto.kafka;
 
 import lombok.*;
 

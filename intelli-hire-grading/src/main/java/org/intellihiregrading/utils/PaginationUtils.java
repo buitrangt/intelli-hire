@@ -1,4 +1,4 @@
-package org.aibles.intellihiregrading.utils;
+package org.intellihiregrading.utils;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

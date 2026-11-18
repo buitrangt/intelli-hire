@@ -1,14 +1,14 @@
-package org.aibles.intellihirereport.mapper;
+package org.intellihirereport.mapper;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.aibles.intellihirereport.dto.*;
-import org.aibles.intellihirereport.entity.InterviewReport;
-import org.aibles.intellihirereport.entity.QuestionScore;
-import org.aibles.intellihirereport.entity.SkillScore;
-import org.aibles.intellihirereport.entity.UserProgress;
-import org.aibles.intellihirereport.entity.enums.ReportStatus;
-import org.aibles.intellihirereport.exception.BadRequestException;
+import org.intellihirereport.dto.*;
+import org.intellihirereport.entity.InterviewReport;
+import org.intellihirereport.entity.QuestionScore;
+import org.intellihirereport.entity.SkillScore;
+import org.intellihirereport.entity.UserProgress;
+import org.intellihirereport.entity.enums.ReportStatus;
+import org.intellihirereport.exception.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

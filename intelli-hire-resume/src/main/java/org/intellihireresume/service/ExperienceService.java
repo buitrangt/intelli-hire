@@ -1,8 +1,8 @@
-package org.aibles.intellihireresume.service;
+package org.intellihireresume.service;
 
 import java.util.List;
-import org.aibles.intellihireresume.dto.request.ExperienceRequest;
-import org.aibles.intellihireresume.dto.response.ExperienceResponse;
+import org.intellihireresume.dto.request.ExperienceRequest;
+import org.intellihireresume.dto.response.ExperienceResponse;
 
 public interface ExperienceService {
 

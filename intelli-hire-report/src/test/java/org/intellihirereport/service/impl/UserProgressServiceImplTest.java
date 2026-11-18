@@ -1,10 +1,10 @@
-package org.aibles.intellihirereport.service.impl;
+package org.intellihirereport.service.impl;
 
-import org.aibles.intellihirereport.dto.UserProgressResponse;
-import org.aibles.intellihirereport.entity.UserProgress;
-import org.aibles.intellihirereport.exception.NotFoundException;
-import org.aibles.intellihirereport.mapper.ReportMapper;
-import org.aibles.intellihirereport.repository.UserProgressRepository;
+import org.intellihirereport.dto.UserProgressResponse;
+import org.intellihirereport.entity.UserProgress;
+import org.intellihirereport.exception.NotFoundException;
+import org.intellihirereport.mapper.ReportMapper;
+import org.intellihirereport.repository.UserProgressRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

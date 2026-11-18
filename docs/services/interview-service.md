@@ -9,7 +9,7 @@ Interview service điều phối phiên phỏng vấn: tạo phiên từ câu h�
 | Tên ứng dụng / port | `interview-service` / 8083 |
 | DB | PostgreSQL `interview_db`, schema `interviews`, bảng Flyway `flyway_schema_history_interviews` |
 | JSON | Jackson camelCase (thống nhất với mọi service) |
-| Package gốc | `org.aibles.intellihireinterview` |
+| Package gốc | `org.intellihireinterview` |
 
 ## 1. Trách nhiệm
 

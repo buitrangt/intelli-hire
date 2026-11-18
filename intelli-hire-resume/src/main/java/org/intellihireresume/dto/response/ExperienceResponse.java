@@ -1,10 +1,10 @@
-package org.aibles.intellihireresume.dto.response;
+package org.intellihireresume.dto.response;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import lombok.Builder;
 import lombok.Data;
-import org.aibles.intellihireresume.entity.enums.ExperienceType;
+import org.intellihireresume.entity.enums.ExperienceType;
 
 @Data
 @Builder

@@ -1,4 +1,4 @@
-package org.aibles.intellihirequestion.exception;
+package org.intellihirequestion.exception;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
