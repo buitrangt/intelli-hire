@@ -14,7 +14,7 @@
   align-items: center;
   gap: 10px;
   padding-inline: var(--workspace-gutter);
-  background: var(--nav-bg);
+  background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -174,10 +174,11 @@
 .navigation-link {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 44px;
   padding: 8px 11px;
   border: 1px solid transparent;
+  border-inline-start-width: 3px;
   border-radius: var(--radius-md);
   color: var(--nav-text);
   font-size: 13px;
@@ -189,7 +190,7 @@
   &.active {
     color: var(--nav-text-active);
     background: var(--cyan-glow);
-    border-color: var(--cyan-glow-strong);
+    border-inline-start-color: var(--accent-mark);
     font-weight: 700;
   }
 }
@@ -206,7 +207,6 @@
 .main-content {
   grid-area: content;
   overflow: auto;
-  scrollbar-gutter: stable;
   min-width: 0;
 
   &:focus-visible { outline-offset: -2px; }
@@ -234,7 +234,6 @@
   .workspace-location, .rail-brand { display: none; }
   .navigation-trigger { display: inline-flex; }
   .mobile-brand { display: inline-block; }
-  .main-content { scrollbar-gutter: auto; }
 
   .workspace-rail {
     display: none;

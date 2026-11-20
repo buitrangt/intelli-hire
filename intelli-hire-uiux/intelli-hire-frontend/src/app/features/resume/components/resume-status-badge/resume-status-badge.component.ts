@@ -29,9 +29,9 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
       background: currentColor;
     }
     .uploaded  { background: var(--chip-blue-bg); color: var(--chip-blue-ink); }
-    .parsing   { background: var(--chip-amber-bg); color: var(--chip-amber-ink); }
+    .parsing   { background: var(--chip-blue-bg); color: var(--chip-blue-ink); }
     .completed { background: var(--chip-green-bg); color: var(--chip-green-ink); }
-    .failed    { background: var(--chip-rose-bg); color: var(--chip-rose-ink); }
+    .failed    { background: var(--chip-rose-bg); color: var(--chip-rose-ink); border: 1px dashed var(--border-bright); }
     .deleted   { background: var(--bg-muted); color: var(--text-secondary); }
   `]
 })

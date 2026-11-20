@@ -16,7 +16,7 @@
 
   @if (loadFailed) {
     <div class="error-banner" role="alert">Không tải được CV. Hãy kiểm tra kết nối rồi thử lại.</div>
-    <button type="button" class="btn-ghost" (click)="loadResumes()">Tải lại danh sách</button>
+    <button type="button" class="btn-ghost" (click)="loadResumes()">Thử lại</button>
   }
 
   @if (resumes.length) {
@@ -28,7 +28,8 @@
             <app-resume-status-badge [status]="resume.status" />
           </div>
           <h2><a [routerLink]="['/resumes', resume.id]">{{ resume.title }}</a></h2>
-          <p class="resume-date">Ngày tạo <time [attr.datetime]="resume.createdAt">{{ formatDate(resume.createdAt) }}</time></p>
+          @let updated = resume.updatedAt || resume.createdAt;
+          <p class="resume-date">Cập nhật <time [attr.datetime]="updated">{{ formatDate(updated) }}</time></p>
           <div class="resume-actions">
             <a class="btn-ghost" [routerLink]="['/resumes', resume.id, 'edit']" [attr.aria-label]="'Sửa CV ' + resume.title">
               <span class="material-icons" aria-hidden="true">edit</span> Sửa CV
@@ -45,6 +46,7 @@
       <span class="resume-icon material-icons" aria-hidden="true">description</span>
       <h2 id="empty-library-title">Chưa có CV</h2>
       <p>Tạo CV đầu tiên để lưu thông tin hồ sơ và nhận đánh giá.</p>
+      <a class="btn-ghost" routerLink="/resumes/create">Tạo CV đầu tiên</a>
     </section>
   }
 

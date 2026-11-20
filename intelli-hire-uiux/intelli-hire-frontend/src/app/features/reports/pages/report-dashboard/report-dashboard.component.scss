@@ -172,7 +172,7 @@
 
 .skill-bar-track {
   height: 4px;
-  background: var(--border);
+  background: var(--cyan-glow-strong);
   border-radius: 0;
   overflow: hidden;
 }
@@ -180,14 +180,8 @@
 .skill-bar-fill {
   height: 100%;
   border-radius: 0;
+  background: var(--accent-mark);
   transition: width 0.6s ease-out;
-
-  &.top {
-    background: linear-gradient(90deg, var(--cyan), var(--success));
-  }
-  &.weak {
-    background: linear-gradient(90deg, var(--danger), var(--warning));
-  }
 }
 
 .skill-attempts {
@@ -276,7 +270,7 @@
   flex: 1;
   min-width: 4px;
   max-width: 12px;
-  background: var(--cyan);
+  background: var(--accent-mark);
   border-radius: 0;
   transition: height 0.4s ease-out;
   cursor: default;

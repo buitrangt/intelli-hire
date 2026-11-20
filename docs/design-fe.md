@@ -1,12 +1,12 @@
 # Thiết kế lại frontend IntelliHire
 
-> Bản tham khảo lưu từ lần thiết kế lại. Quy tắc giao diện đang chạy nằm trong [design system của frontend](../intelli-hire-uiux/intelli-hire-frontend/src/design-system.md).
+> Đây là tài liệu thiết kế chính thức cho frontend IntelliHire. Dùng tài liệu này khi triển khai hoặc rà soát giao diện.
 
 IntelliHire là ứng dụng luyện phỏng vấn. Giao diện desktop tổ chức công việc theo ba bước: chuẩn bị CV và mô tả công việc, luyện câu hỏi hoặc phỏng vấn thử, xem kết quả để chọn nội dung cần cải thiện. Tài liệu này là đặc tả giao diện đích cho ứng dụng Angular hiện có.
 
 ## 1. Hướng thiết kế
 
-Dùng một bảng màu xanh ngọc cố định với chữ trắng. Màu xanh ngọc sáng làm điểm nhấn, còn sắc xanh ngọc đậm hơn phủ các bề mặt có chữ để giữ độ tương phản. Bố cục lấy cảm hứng từ bộ ảnh tham khảo ở cách tổ chức sidebar, card và form. Ngôn ngữ hình ảnh của IntelliHire dựa trên wordmark hiện có, chữ tiếng Việt và các thông tin người dùng cần để ra quyết định trên từng trang.
+Dùng nền xám trắng nhẹ, bề mặt trắng và chữ xám đậm. Xanh ngọc làm điểm nhấn cho nút chính, liên kết, mục điều hướng đang chọn và biểu đồ. Bố cục lấy cảm hứng từ bộ ảnh tham khảo ở cách tổ chức sidebar, card và form. Ngôn ngữ hình ảnh của IntelliHire dựa trên wordmark hiện có, chữ tiếng Việt và các thông tin người dùng cần để ra quyết định trên từng trang.
 
 - **Trang làm việc** dùng header gọn, một hành động chính ở cấp trang nếu luồng có bước tiếp theo, và nội dung căn theo cùng lưới.
 - **Phòng phỏng vấn** dành phần lớn không gian cho câu hỏi và ô trả lời. Tiến độ và trạng thái kết nối nằm sát vùng làm bài.
@@ -32,8 +32,8 @@ Dùng một bảng màu xanh ngọc cố định với chữ trắng. Màu xanh 
 └───────────────────────┴───────────────────────────────────────────────────┘
 ~~~
 
-- **Sidebar** rộng `248px`, đặt wordmark ở đầu. Mỗi mục cao `44px`, icon `20px`, cách nhãn `12px`. Mục hiện tại dùng nền xanh ngọc đậm hơn, chữ trắng và một vạch xanh ngọc sáng. Mục cha vẫn được tô khi mở trang con. Khi mở **Câu hỏi đã gửi**, chỉ tô mục đó.
-- **Thanh trên** cao `64px`, nền xanh ngọc, viền dưới mảnh. Bên trái hiện vị trí hiện tại. Bên phải là menu tài khoản gồm **Hồ sơ**, **Bảo mật** và **Đăng xuất**.
+- **Sidebar** rộng `248px`, nền trắng, đặt wordmark ở đầu. Mỗi mục cao `44px`, icon `20px`, cách nhãn `12px`. Mục hiện tại dùng nền xanh ngọc nhạt, chữ xanh đậm và một vạch xanh ngọc. Mục cha vẫn được tô khi mở trang con. Khi mở **Câu hỏi đã gửi**, chỉ tô mục đó.
+- **Thanh trên** cao `64px`, nền trắng, viền dưới mảnh. Bên trái hiện vị trí hiện tại. Bên phải là menu tài khoản gồm **Hồ sơ**, **Bảo mật** và **Đăng xuất**.
 - **Vùng nội dung** có lề ngang `32px`, cách đầu `24px`, rộng tối đa `1440px` kể cả lề trong. Dùng lưới 12 cột, khoảng cách `24px`. Thư viện CV hiển thị ba card mỗi hàng khi đủ chỗ và hai card ở cửa sổ desktop hẹp. Form tập trung rộng tối đa `720px`, nội dung đọc dài hoặc làm bài rộng tối đa `880px`.
 - **Header trang** đặt tiêu đề và mô tả bên trái, hành động chính bên phải. Trang chi tiết có liên kết quay về danh sách hoặc trang cha theo luồng. Bảng rộng cuộn ngang trong vùng bảng.
 - **Điều hướng quản trị** dùng sidebar với nhóm **Quản trị**, gồm **Tài khoản** và **Câu hỏi**. Mục Câu hỏi có badge khi có câu chờ duyệt. Sau đăng nhập, người dùng vào `/resumes` và quản trị viên vào `/admin/accounts`.
@@ -46,25 +46,24 @@ Bố cục hai cột. Cột minh hoạ bên trái khoảng 42% chiều rộng, d
 
 | Vai trò | Giá trị | Áp dụng |
 |---|---|---|
-| Nền workspace | `#1D7B65` | Vùng ngoài card |
-| Bề mặt chính | `#146B58` | Card, bảng, ô nhập, thanh trên và dialog |
-| Bề mặt phụ | `#116754` | Tiêu đề bảng, tab và khối phụ |
-| Sidebar | `#18725E` | Nền điều hướng |
-| Điều hướng đang chọn | `#12634F` | Nền mục đang chọn, kèm vạch xanh ngọc sáng |
-| Chữ | `#FFFFFF` | Tiêu đề, nội dung, nhãn, liên kết và nút |
-| Màu chủ đạo | `#5BB399` | Vạch điều hướng, nét nhấn, tiến độ và biểu đồ |
-| Nút chính và hover | `#147F69` / `#1A6F5C` | Nền nút chính mặc định và khi rê chuột |
-| Viền focus | `#C4F7E8` | Vòng báo focus khi dùng bàn phím |
-| Viền bề mặt | `#51A68E` | Viền card và đường phân cách |
-| Viền trường nhập | `#9EE3CF` | Viền nút và ô nhập |
+| Nền workspace | `#F5F6F8` | Vùng ngoài card |
+| Bề mặt chính | `#FFFFFF` | Card, bảng, ô nhập, thanh trên, sidebar và dialog |
+| Bề mặt phụ | `#F0F2F4` | Tiêu đề bảng và khối phụ |
+| Điều hướng đang chọn | `#E8F4EF` | Nền xanh ngọc nhạt, kèm vạch xanh ngọc |
+| Chữ | `#202830` | Tiêu đề và nội dung chính |
+| Điểm nhấn | `#147F69` | Vạch điều hướng, tiến độ và biểu đồ |
+| Nút chính và hover | `#147F69` / `#1A6F5C` | Nền nút với chữ trắng |
+| Viền focus | `#147F69` | Vòng báo focus khi dùng bàn phím |
+| Viền bề mặt | `#DBE0E5` | Viền card và đường phân cách |
+| Viền trường nhập | `#808B94` | Viền nút phụ và ô nhập |
 
 | Trạng thái | Nền | Chữ | Ví dụ |
 |---|---|---|---|
-| Thành công | `#1C765E` | `#FFFFFF` | Hoàn thành, Đã duyệt |
-| Đang xử lý | `#206E64` | `#FFFFFF` | Đang phân tích, Đang chấm |
-| Cần chú ý | `#2D6E5F` | `#FFFFFF` | Chờ duyệt, Chờ kết nối lại |
-| Lỗi | `#1D665A` | `#FFFFFF` | Thất bại, Bị từ chối, kèm viền nét đứt |
-| Trung tính | `#116754` | `#FFFFFF` | Bản nháp, Đã lưu trữ |
+| Thành công | `#E6F3ED` | `#235C46` | Hoàn thành, Đã duyệt |
+| Đang xử lý | `#E9F2FA` | `#285577` | Đang phân tích, Đang chấm |
+| Cần chú ý | `#F9F0DC` | `#6D4C15` | Chờ duyệt, Chờ kết nối lại |
+| Lỗi | `#FAEAEA` | `#992F3E` | Thất bại, Bị từ chối, kèm viền nét đứt |
+| Trung tính | `#F0F2F4` | `#505D68` | Bản nháp, Đã lưu trữ |
 
 - **Chữ.** Dùng Be Vietnam Pro cho giao diện, JetBrains Mono cho đoạn mã và chỉ số khi cần chữ số đồng đều. Tiêu đề trang `28/38px` weight 700, tiêu đề khối `20/28px` weight 600, tiêu đề card `16/24px` weight 600, nội dung `14/22px`, metadata `12/18px`. Nhãn viết theo kiểu câu và có đủ chiều cao cho dấu tiếng Việt.
 - **Khoảng cách.** Dùng thang `4 / 8 / 12 / 16 / 24 / 32 / 48px`. Card padding `24px`, bán kính `16px`. Nút và ô nhập bo `10px`, dialog bo `16px`, badge dạng pill. Card dùng viền mảnh và bóng nhẹ. Dialog nổi rõ hơn nền trang.
@@ -101,7 +100,7 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 | Dialog | Xác nhận rộng tối đa `480px`. Tiêu đề nêu hành động, nội dung nêu đối tượng và hệ quả trực tiếp. Nút xác nhận có động từ cụ thể như **Xoá CV** hoặc **Kết thúc phiên**. Focus đi vào dialog khi mở và trở về nút mở khi đóng. |
 | Tải, rỗng và lỗi | Khi tải lần đầu, dùng skeleton hoặc spinner theo bố cục. Trạng thái rỗng phân biệt chưa có dữ liệu với bộ lọc không có kết quả. Lỗi tải dùng thông báo ngay trong vùng nội dung và hiện **Thử lại** nếu thao tác có thể chạy lại. |
 | Tác vụ bất đồng bộ | Dùng tiến trình có phần trăm khi API cung cấp, hoặc trạng thái đang xử lý khi chỉ có trạng thái. Nếu phân tích hoặc chấm điểm kéo dài, hiển thị tình trạng hiện tại và đường quay lại nơi người dùng có thể xem kết quả sau. |
-| Khả năng truy cập | Điều hướng bàn phím theo thứ tự đọc. Focus có viền rõ trên cả sidebar và nền sáng. Nhãn và thông báo lỗi liên kết với điều khiển. Thông báo động quan trọng được công bố cho trình đọc màn hình. Mục tiêu tương phản chữ thường tối thiểu `4.5:1`. |
+| Khả năng truy cập | Điều hướng bàn phím theo thứ tự đọc. Mọi điều khiển có viền focus rõ, kể cả bên trong dialog. Nhãn và thông báo lỗi liên kết với điều khiển. Thông báo động quan trọng được công bố cho trình đọc màn hình. Mục tiêu tương phản chữ thường tối thiểu `4.5:1`. |
 
 ### Trạng thái của phòng phỏng vấn
 
@@ -112,6 +111,43 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 | Gián đoạn | Hiện thông báo kết nối trong vùng làm bài. Phản hồi kết nối lại hoặc các thao tác được hỗ trợ theo trạng thái phiên. |
 | Đang chấm | Hiện thông báo đã kết thúc phần trả lời và đang chấm. Dùng trạng thái chờ theo dữ liệu phiên. |
 | Hoàn thành | Nút **Xem kết quả** mở chi tiết phiên. Từ chi tiết, mở báo cáo khi có dữ liệu. |
+
+### Thuật ngữ giao diện tiếng Việt
+
+Dùng tiếng Việt cho nhãn, thông báo, tooltip và tên truy cập. Dùng `viLabel` để hiển thị nhãn tiếng Việt cho mã trạng thái, độ khó và loại câu hỏi. Giữ nguyên mã API, dữ liệu người dùng, tên thương hiệu, khoá và đường dẫn. Dùng locale `vi` cho ngày và số.
+
+| English | Tiếng Việt |
+|---|---|
+| Resume / CV | CV |
+| Resume Library | Thư viện CV |
+| Question / Question Bank | Câu hỏi / Ngân hàng câu hỏi |
+| Submitted questions | Câu hỏi đã gửi |
+| Interview / Interview Session | Phỏng vấn / Phiên phỏng vấn |
+| Mock interview | Phỏng vấn thử |
+| Report / Dashboard / History | Báo cáo / Tổng quan / Lịch sử |
+| Profile / Security / Account | Hồ sơ / Bảo mật / Tài khoản |
+| Sign in / Sign up / Log out | Đăng nhập / Đăng ký / Đăng xuất |
+| Password / Username | Mật khẩu / Tên đăng nhập |
+| Save / Cancel / Delete / Edit / Update | Lưu / Huỷ / Xoá / Sửa / Cập nhật |
+| Create / New X / Add | Tạo / Tạo X (or "X mới") / Thêm |
+| Back / Back to X | Quay lại / Quay lại X |
+| Search / Filter(s) / Apply / Reset | Tìm kiếm / Bộ lọc / Áp dụng / Đặt lại |
+| Submit / Confirm / Approve / Reject | Gửi / Xác nhận / Duyệt / Từ chối |
+| Loading... / Saving... | Đang tải... / Đang lưu... |
+| No X yet / No results | Chưa có X / Không có kết quả |
+| Topic / Difficulty / Tag / Type | Chủ đề / Độ khó / Thẻ / Loại |
+| Easy / Medium / Hard | Dễ / Trung bình / Khó |
+| Beginner / Intermediate / Advanced | Cơ bản / Trung cấp / Nâng cao |
+| Status / Created / Updated / Actions | Trạng thái / Ngày tạo / Cập nhật lần cuối / Thao tác |
+| Active / Inactive / Pending / Approved / Rejected | Đang hoạt động / Ngừng hoạt động / Chờ duyệt / Đã duyệt / Bị từ chối |
+| Completed / In progress / Failed / Expired | Hoàn thành / Đang diễn ra / Thất bại / Hết hạn |
+| Skills / Education / Experience / Contact | Kỹ năng / Học vấn / Kinh nghiệm / Liên hệ |
+| Upload file | Tải tệp lên |
+| Score / Average / Highest / Lowest | Điểm / Trung bình / Cao nhất / Thấp nhất |
+| Answer / Feedback / Suggestion | Câu trả lời / Nhận xét / Gợi ý |
+| Accounts / Roles / Moderation queue | Tài khoản / Vai trò / Hàng chờ duyệt |
+| Study article | Bài học |
+| Bulk import | Nhập hàng loạt |
 
 ## 6. Triển khai và nghiệm thu
 

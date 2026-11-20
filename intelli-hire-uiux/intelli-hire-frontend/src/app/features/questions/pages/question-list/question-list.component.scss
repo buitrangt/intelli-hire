@@ -51,7 +51,7 @@
   gap: 10px;
 }
 
-.table-card .error-banner {
+.question-results .error-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -60,30 +60,23 @@
   margin: 16px;
 }
 
-.table-wrapper {
-  overflow: auto;
-  &:focus-visible { outline-offset: -2px; }
+.question-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--workspace-gap);
+  list-style: none;
+  margin: 0 0 var(--workspace-gap);
+  padding: 0;
 }
 
-.ih-table {
-  min-width: 680px;
-  background: var(--bg-card);
-
-  th, td {
-    padding: 12px 14px;
-    border-color: var(--border-subtle);
-  }
-
-  th:first-child { width: 42%; }
-  td { color: var(--text-secondary); font: 400 13px / 1.55 var(--font-body); }
-}
-
-.table-row { cursor: pointer; }
-
-.table-primary {
-  color: var(--text-primary);
-  font-weight: 600;
+.question-card {
+  min-width: 0;
   overflow-wrap: anywhere;
+
+  h2 { margin: 0 0 8px; font: 600 16px / 24px var(--font-display); }
+  a { color: var(--text-primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .question-meta { margin: 0; font-size: 12px; }
 }
 
 .chip-list {
@@ -109,7 +102,7 @@
 }
 
 .status-badge.warning { color: var(--warning); background: var(--warning-bg); }
-.status-badge.danger { color: var(--danger); background: var(--danger-bg); }
+.status-badge.danger { color: var(--danger); background: var(--danger-bg); border: 1px dashed var(--border-bright); }
 .status-badge.muted {
   color: var(--text-secondary);
   background: var(--bg-muted);

@@ -58,6 +58,7 @@ export class ResumeListComponent implements OnInit {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Xoá CV',
+        confirmLabel: 'Xoá CV',
         message: `Xoá "${resume.title}"? Thao tác này không thể hoàn tác.`
       }
     });

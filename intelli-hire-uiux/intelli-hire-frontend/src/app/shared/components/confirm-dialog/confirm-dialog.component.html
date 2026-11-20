@@ -8,7 +8,7 @@
         <line x1="12" y1="17" x2="12.01" y2="17"/>
       </svg>
     </div>
-    <h2 class="dialog-title">{{ data.title }}</h2>
+    <h2 mat-dialog-title class="dialog-title">{{ data.title }}</h2>
   </div>
 
   <!-- Body -->
@@ -19,6 +19,6 @@
   <!-- Actions -->
   <div class="dialog-actions">
     <button class="btn-cancel" (click)="onCancel()">Huỷ</button>
-    <button class="btn-confirm" (click)="onConfirm()">Xác nhận</button>
+    <button class="btn-confirm" (click)="onConfirm()">{{ data.confirmLabel ?? 'Xác nhận' }}</button>
   </div>
 </div>

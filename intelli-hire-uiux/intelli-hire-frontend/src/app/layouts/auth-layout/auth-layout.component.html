@@ -9,10 +9,6 @@
   <main class="auth-main">
     <header class="auth-header">
       <a class="auth-brand" routerLink="/auth/login">Intelli<span>Hire</span></a>
-      <button type="button" class="theme-toggle" (click)="theme.toggle()"
-              [attr.aria-label]="theme.current === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'">
-        <span class="material-icons" aria-hidden="true">{{ theme.current === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
-      </button>
     </header>
     <div class="auth-card">
       <router-outlet />

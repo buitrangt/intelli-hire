@@ -4,7 +4,7 @@
 
 /* ---- Angular Material system tokens → our palette ----
    The prebuilt indigo-pink theme sets these on `html`; `:root` outranks it, so
-   paginators, expansion panels and snackbars follow light/dark automatically. */
+   paginators, expansion panels and snackbars use the workspace palette. */
 :root {
   --mat-paginator-container-background-color: transparent;
   --mat-paginator-container-text-color: var(--text-secondary);
@@ -33,9 +33,9 @@
   --mat-datepicker-calendar-date-text-color: var(--text-primary);
   --mat-autocomplete-background-color: var(--bg-elevated);
 
-  --mdc-outlined-text-field-container-shape: var(--radius-sm);
-  --mdc-filled-text-field-container-shape: var(--radius-sm);
-  --mdc-dialog-container-shape: var(--radius-xl);
+  --mdc-outlined-text-field-container-shape: var(--radius-md);
+  --mdc-filled-text-field-container-shape: var(--radius-md);
+  --mdc-dialog-container-shape: var(--radius-lg);
   --mat-select-container-shape: var(--radius-sm);
   --mdc-chip-container-shape-radius: var(--radius-pill);
   --mdc-snackbar-container-shape: var(--radius-md);
@@ -47,7 +47,7 @@
   --mdc-checkbox-selected-focus-icon-color: var(--accent-solid);
   --mdc-checkbox-selected-hover-icon-color: var(--accent-solid-hover);
   --mdc-checkbox-selected-pressed-icon-color: var(--accent-solid-hover);
-  --mdc-linear-progress-active-indicator-color: var(--cyan);
+  --mdc-linear-progress-active-indicator-color: var(--accent-mark);
   --mdc-linear-progress-track-color: var(--cyan-glow);
 }
 
@@ -102,7 +102,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   font-weight: 600;
   padding: 0 20px;
   min-height: 44px;
-  border: 1px solid var(--accent-solid);
+  border: 1px solid var(--border-bright);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
@@ -111,7 +111,6 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
 
   &:hover:not(:disabled) {
     background: var(--accent-solid-hover);
-    border-color: var(--accent-solid-hover);
   }
 
   &:focus-visible {
@@ -161,7 +160,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   font-weight: 500;
   padding: 0 18px;
   min-height: 44px;
-  border: 1px solid var(--danger);
+  border: 1px dashed var(--border-bright);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -340,11 +339,11 @@ mat-form-field {
 .mat-mdc-dialog-container {
   --mdc-dialog-container-color: var(--bg-elevated);
   border: 1px solid var(--border) !important;
-  border-radius: var(--radius-xl) !important;
+  border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-elevated) !important;
   animation: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-  .mdc-dialog__surface { border-radius: var(--radius-xl) !important; }
+  .mdc-dialog__surface { border-radius: var(--radius-lg) !important; }
 
   h2[mat-dialog-title] {
     font-family: var(--font-display);
@@ -547,9 +546,10 @@ mat-form-field {
 
 .field-input {
   width: 100%;
+  min-height: 44px;
   background: var(--bg-elevated);
   border: 1px solid var(--muted-control-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -568,20 +568,16 @@ mat-form-field {
 
 .field-select {
   width: 100%;
+  min-height: 44px;
   background: var(--bg-elevated);
   border: 1px solid var(--muted-control-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   outline: none;
   cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 36px;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 

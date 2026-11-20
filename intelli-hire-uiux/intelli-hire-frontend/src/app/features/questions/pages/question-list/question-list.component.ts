@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import {
@@ -34,7 +33,7 @@ const STATUS_CLASS: Record<QuestionModerationStatus, string> = {
   selector: 'app-question-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatPaginatorModule, MatSelectModule, MatTableModule, LoadingSpinnerComponent, ViLabelPipe],
+  imports: [ReactiveFormsModule, RouterLink, MatPaginatorModule, MatSelectModule, LoadingSpinnerComponent, ViLabelPipe],
   templateUrl: './question-list.component.html',
   styleUrl: './question-list.component.scss'
 })
@@ -46,7 +45,6 @@ export class QuestionListComponent implements OnInit {
   private readonly questionBankService = inject(QuestionBankService);
   private readonly taxonomyService = inject(QuestionTaxonomyService);
 
-  readonly displayedColumns = ['questionText', 'topic', 'difficulty', 'type', 'status', 'actions'];
   readonly questionTypes = QUESTION_TYPE_OPTIONS;
   readonly pageSizeOptions = [10, 20, 50];
 
@@ -105,10 +103,6 @@ export class QuestionListComponent implements OnInit {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadQuestions();
-  }
-
-  openQuestion(id: string): void {
-    this.router.navigate(['/questions', id]);
   }
 
   loadQuestions(): void {

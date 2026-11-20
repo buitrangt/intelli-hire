@@ -26,6 +26,7 @@
     <button class="btn-ghost" type="submit">Tìm kiếm</button>
   </form>
 
+  <p class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</p>
   <div class="card table-card" role="region" tabindex="0" aria-label="Danh sách tài khoản">
     <table class="ih-table">
       <thead>
@@ -34,14 +35,15 @@
           <th>Trạng thái</th>
           <th>Đăng nhập gần nhất</th>
           <th>Ngày tạo</th>
-          <th></th>
+          <th>Thao tác</th>
         </tr>
       </thead>
       <tbody>
         <tr class="table-row" *ngFor="let a of accounts" (click)="router.navigate(['/admin/accounts', a.id])">
           <td>
             <div class="account-cell">
-              <span class="account-username">{{ a.username }}</span>
+              <a class="account-username" [routerLink]="['/admin/accounts', a.id]"
+                 (click)="$event.stopPropagation()">{{ a.username }}</a>
               <span class="account-email">{{ a.email }}</span>
             </div>
           </td>
@@ -50,8 +52,16 @@
           <td class="date-cell">{{ formatDate(a.created_at) }}</td>
           <td class="actions-cell" (click)="$event.stopPropagation()">
             <ng-container *ngIf="!a.is_super_admin; else protectedCell">
-              <button class="action-btn" (click)="updateStatus(a, 'ACTIVE')" *ngIf="a.status !== 'ACTIVE'" title="Kích hoạt">✓</button>
-              <button class="action-btn lock-btn" (click)="updateStatus(a, 'LOCKED')" *ngIf="a.status !== 'LOCKED'" title="Khoá">⚿</button>
+              <button type="button" class="action-btn" (click)="updateStatus(a, 'ACTIVE')"
+                      *ngIf="a.status !== 'ACTIVE'" [disabled]="updatingAccounts.has(a.id)"
+                      [attr.aria-label]="(a.status === 'LOCKED' ? 'Mở khoá ' : 'Kích hoạt ') + a.username">
+                <span class="material-icons" aria-hidden="true">lock_open</span>
+              </button>
+              <button type="button" class="action-btn lock-btn" (click)="updateStatus(a, 'LOCKED')"
+                      *ngIf="a.status !== 'LOCKED'" [disabled]="updatingAccounts.has(a.id)"
+                      [attr.aria-label]="'Khoá ' + a.username">
+                <span class="material-icons" aria-hidden="true">lock_outline</span>
+              </button>
             </ng-container>
             <ng-template #protectedCell>
               <span class="super-admin-lock" title="Super Admin: được bảo vệ">⚑</span>

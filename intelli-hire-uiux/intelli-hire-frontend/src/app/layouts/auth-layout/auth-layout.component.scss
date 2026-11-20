@@ -1,6 +1,6 @@
 .auth-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(435px, 0.95fr);
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
   min-height: 100dvh;
   background: var(--bg-primary);
 }
@@ -63,25 +63,9 @@
   span { color: var(--brand-bright); }
 }
 
-.theme-toggle {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  background: var(--bg-card);
-  cursor: pointer;
-
-  &:hover { background: var(--bg-muted); }
-  .material-icons { font-size: 20px; }
-}
-
 .auth-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 420px;
   margin: auto;
   padding: clamp(28px, 6vh, 64px) 0;
 }

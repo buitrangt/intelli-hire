@@ -11,7 +11,7 @@ import { InterviewWebSocketService } from '../../services/interview-websocket.se
 import { InterviewService } from '../../services/interview.service';
 import { GradingService } from '../../services/grading.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { QuestionMessage } from '../../../../core/models/interview.model';
+import { InterviewSessionDetail, QuestionMessage } from '../../../../core/models/interview.model';
 import { GradingResponse } from '../../../../core/models/grading.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 
@@ -38,7 +38,10 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
 
   state: RoomState = 'connecting';
   currentQuestion: QuestionMessage | null = null;
+  session: InterviewSessionDetail | null = null;
   errorMessage = '';
+  answerError = '';
+  endingSession = false;
 
   gradingStatus: GradingResponse['status'] | null = null;
   gradingTotalQuestions = 0;
@@ -66,6 +69,10 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.sessionId = Number(this.route.snapshot.paramMap.get('id'));
     this.userId = String(this.auth.currentUser?.accountId ?? '');
+    this.subs.add(this.interviewService.getDetail(this.sessionId).subscribe({
+      next: session => { this.session = session; },
+      error: () => {} // The room can still load questions over the socket.
+    }));
     this.connectWebSocket();
   }
 
@@ -88,18 +95,25 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
         if (msg.type === 'SESSION_END') {
           this.startGradingPoll();
         } else if (msg.type === 'QUESTION') {
+          this.answerError = '';
           this.currentQuestion = msg;
           this.state = 'question';
           this.answerForm.reset();
         } else if (msg.type === 'ERROR') {
-          this.state = 'error';
-          this.errorMessage = msg.question_text ?? 'Lỗi không xác định';
+          if (this.state === 'submitting' && this.wsService.isConnected) {
+            this.state = 'question';
+            this.answerError = msg.question_text || 'Không gửi được câu trả lời. Hãy thử lại.';
+          } else {
+            this.state = 'error';
+            this.errorMessage = msg.question_text || 'Không thể tải câu hỏi.';
+          }
         }
       })
     );
 
     this.subs.add(
       this.wsService.error$.subscribe(err => {
+        if (this.state === 'grading' || this.state === 'finished') return;
         this.state = 'error';
         this.errorMessage = err;
       })
@@ -109,6 +123,8 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
   }
 
   private startGradingPoll(): void {
+    this.stopGradingPoll();
+    this.errorMessage = '';
     this.state = 'grading';
     this.pollAttempts = 0;
 
@@ -154,7 +170,9 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
   }
 
   submitAnswer(): void {
-    if (this.answerForm.invalid || !this.currentQuestion?.question_id) return;
+    if (this.state !== 'question' || this.endingSession || this.answerForm.invalid
+      || !this.currentQuestion?.question_id || !this.wsService.isConnected) return;
+    this.answerError = '';
     this.state = 'submitting';
     this.wsService.submitAnswer(
       this.sessionId,
@@ -167,16 +185,29 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
   }
 
   endSession(): void {
+    if (this.endingSession) return;
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Kết thúc phiên', message: 'Bạn có chắc muốn kết thúc phiên phỏng vấn này?' }
-    });
-    ref.afterClosed().subscribe(confirmed => {
-      if (confirmed) {
-        this.interviewService.endSession(this.sessionId).subscribe(() => {
-          this.startGradingPoll();
-        });
+      data: {
+        title: 'Kết thúc phiên',
+        confirmLabel: 'Kết thúc phiên',
+        message: 'Phiên sẽ kết thúc và bạn không thể gửi thêm câu trả lời.'
       }
     });
+    this.subs.add(ref.afterClosed().subscribe(confirmed => {
+      if (!confirmed || this.state === 'grading' || this.state === 'finished') return;
+      this.endingSession = true;
+      this.errorMessage = '';
+      this.subs.add(this.interviewService.endSession(this.sessionId).subscribe({
+        next: () => {
+          this.endingSession = false;
+          this.startGradingPoll();
+        },
+        error: () => {
+          this.endingSession = false;
+          this.errorMessage = 'Không thể kết thúc phiên. Hãy thử lại.';
+        }
+      }));
+    }));
   }
 
   backToList(): void {

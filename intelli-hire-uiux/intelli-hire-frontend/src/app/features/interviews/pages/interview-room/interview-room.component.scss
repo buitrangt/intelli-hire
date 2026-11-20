@@ -122,6 +122,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
   padding: 16px 20px;
 
   .question-meta {
@@ -129,6 +130,7 @@
     align-items: center;
     gap: 16px;
     flex: 1;
+    min-width: min(100%, 170px);
   }
 
   .question-num {
@@ -161,6 +163,10 @@
   padding: 24px;
 }
 
+.draft { width: 100%; text-align: start; }
+.draft .field-textarea { padding: 12px; border: 1px solid var(--border-bright); }
+.error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
 // ── Field primitives (mirrors question-create pattern) ─────────
 .field-group {
   display: flex;
@@ -189,8 +195,8 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus-within {
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 14%, transparent), var(--glow-subtle);
+    border-color: var(--focus-ring);
+    box-shadow: var(--glow-cyan);
   }
 
   &.disabled {

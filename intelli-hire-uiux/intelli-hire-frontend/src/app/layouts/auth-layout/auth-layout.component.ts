@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-auth-layout',
@@ -9,6 +8,4 @@ import { ThemeService } from '../../core/services/theme.service';
   templateUrl: './auth-layout.component.html',
   styleUrl: './auth-layout.component.scss'
 })
-export class AuthLayoutComponent {
-  constructor(public theme: ThemeService) {}
-}
+export class AuthLayoutComponent {}

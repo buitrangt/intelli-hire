@@ -1,23 +1,31 @@
 .resume-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 265px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--workspace-gap);
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+@media (max-width: 1199px) {
+  .resume-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .resume-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .resume-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 20px;
+  padding: 24px;
 
   h2 {
     margin: 16px 0 4px;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.4;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
   }
 
   h2 a {
@@ -39,7 +47,7 @@
 .resume-date {
   margin: 0 0 18px;
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .resume-actions {
@@ -68,7 +76,7 @@
   height: 44px;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px dashed var(--border-bright);
   border-radius: var(--radius-md);
   color: var(--danger);
   background: transparent;

@@ -3,7 +3,6 @@ import { Router, RouterOutlet, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
-import { ThemeService } from '../../core/services/theme.service';
 
 interface WorkspaceLink {
   label: string;
@@ -60,7 +59,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   constructor(
     public auth: AuthService,
-    public theme: ThemeService,
     private adminQuestionService: AdminQuestionService,
     private router: Router
   ) {}
@@ -79,6 +77,13 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     return this.navigation.flatMap(group => group.links).reverse().find(
       link => url === link.path || url.startsWith(link.path + '/')
     );
+  }
+
+  get workspaceLocation(): string {
+    const path = this.router.url.split(/[?#]/, 1)[0];
+    if (path === '/account/profile') return 'Hồ sơ';
+    if (path === '/account/security') return 'Bảo mật';
+    return this.activeLink?.label ?? 'Tài khoản cá nhân';
   }
 
   ngOnInit(): void {

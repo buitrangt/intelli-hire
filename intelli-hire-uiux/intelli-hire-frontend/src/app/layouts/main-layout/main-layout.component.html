@@ -13,15 +13,10 @@
     <div class="workspace-location">
       <span>{{ auth.isAdmin ? 'Quản trị' : 'Không gian làm việc' }}</span>
       <span class="material-icons location-chevron" aria-hidden="true">chevron_right</span>
-      <strong>{{ selectedLink?.label ?? 'Tài khoản cá nhân' }}</strong>
+      <strong>{{ workspaceLocation }}</strong>
     </div>
 
     <div class="workspace-actions">
-      <button type="button" class="icon-btn" (click)="theme.toggle()"
-              [attr.aria-label]="theme.current === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'">
-        <span class="material-icons" aria-hidden="true">{{ theme.current === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
-      </button>
-
       <div class="account">
         <button #accountTrigger type="button" class="account-trigger" (click)="toggleMenu($event)"
                 [attr.aria-expanded]="menuOpen" aria-controls="account-panel"
