@@ -12,14 +12,15 @@ export interface EducationFormData {
   education?: ResumeEducation;
 }
 
-const currentYear = new Date().getFullYear();
+const minYear = 1950;
+const maxYear = 2100;
 
 function yearRangeValidator(control: AbstractControl): ValidationErrors | null {
   const val = control.value;
   if (val === null || val === '' || val === undefined) return null;
   const n = Number(val);
-  if (isNaN(n)) return { yearInvalid: true };
-  if (n < 1900 || n > currentYear) return { yearRange: true };
+  if (!Number.isInteger(n)) return { yearInvalid: true };
+  if (n < minYear || n > maxYear) return { yearRange: true };
   return null;
 }
 
@@ -47,7 +48,8 @@ function yearOrderValidator(group: AbstractControl): ValidationErrors | null {
 export class EducationFormComponent {
   form: FormGroup;
   isEdit: boolean;
-  currentYear = currentYear;
+  readonly minYear = minYear;
+  readonly maxYear = maxYear;
 
   constructor(
     public dialogRef: MatDialogRef<EducationFormComponent, ResumeEducationRequest | null>,
@@ -58,12 +60,11 @@ export class EducationFormComponent {
     const edu = data.education;
 
     this.form = this.fb.group({
-      school: [edu?.school ?? '', [Validators.required, Validators.maxLength(300)]],
-      degree: [edu?.degree ?? '', Validators.maxLength(200)],
-      field: [edu?.field ?? '', Validators.maxLength(200)],
-      startYear: [edu?.start_year ?? null, yearRangeValidator],
-      endYear: [edu?.end_year ?? null, yearRangeValidator],
-      description: [edu?.description ?? '', Validators.maxLength(2000)]
+      school: [edu?.school ?? '', [Validators.required, Validators.maxLength(255)]],
+      degree: [edu?.degree ?? '', Validators.maxLength(255)],
+      field: [edu?.field ?? '', Validators.maxLength(255)],
+      startYear: [edu?.startYear ?? null, yearRangeValidator],
+      endYear: [edu?.endYear ?? null, yearRangeValidator]
     }, { validators: yearOrderValidator });
   }
 
@@ -77,9 +78,8 @@ export class EducationFormComponent {
       school: val.school,
       degree: val.degree || undefined,
       field: val.field || undefined,
-      start_year: val.startYear ? Number(val.startYear) : null,
-      end_year: val.endYear ? Number(val.endYear) : null,
-      description: val.description || undefined
+      startYear: val.startYear ?? null,
+      endYear: val.endYear ?? null
     };
     this.dialogRef.close(result);
   }

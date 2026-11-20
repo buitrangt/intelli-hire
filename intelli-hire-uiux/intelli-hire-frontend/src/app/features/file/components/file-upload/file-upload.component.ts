@@ -8,10 +8,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ResumeFileService } from '../../services/resume-file.service';
 import { ResumeFile } from '../../../../core/models/resume-file.model';
-import { ParseJobService } from '../../../parse-job/services/parse-job.service';
-import { ParseJobStatusComponent } from '../../../parse-job/components/parse-job-status/parse-job-status.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { JobType } from '../../../../core/models/parse-job.model';
+import { formatResumeDate } from '../../../resume/resume-date';
 
 const ALLOWED_MIME = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -25,8 +23,7 @@ const MAX_SIZE_BYTES = 5 * 1024 * 1024;
     MatProgressBarModule,
     MatIconModule,
     MatSnackBarModule,
-    MatDialogModule,
-    ParseJobStatusComponent
+    MatDialogModule
   ],
   templateUrl: './file-upload.component.html',
   styleUrl: './file-upload.component.scss'
@@ -40,11 +37,9 @@ export class FileUploadComponent implements OnInit {
   uploadProgress: number | null = null;
   uploading = false;
   loading = false;
-  activeJobId: string | null = null;
 
   constructor(
     private fileService: ResumeFileService,
-    private parseJobService: ParseJobService,
     private snackBar: MatSnackBar,
     private dialog: MatDialog
   ) {}
@@ -103,7 +98,6 @@ export class FileUploadComponent implements OnInit {
       this.fileService.delete(this.resumeId).subscribe({
         next: () => {
           this.existingFile = null;
-          this.activeJobId = null;
           this.uploadFile(file);
         },
         error: () => {
@@ -119,7 +113,6 @@ export class FileUploadComponent implements OnInit {
   private uploadFile(file: File): void {
     this.uploading = true;
     this.uploadProgress = 0;
-    this.activeJobId = null;
 
     this.fileService.upload(this.resumeId, file).subscribe({
       next: event => {
@@ -128,9 +121,10 @@ export class FileUploadComponent implements OnInit {
         } else if (event.type === HttpEventType.Response) {
           this.uploading = false;
           this.uploadProgress = null;
-          this.existingFile = (event.body as any)?.data ?? event.body as any;
-          this.startParseJob();
-          this.uploaded.emit();
+          this.existingFile = event.body?.data ?? null;
+          if (this.existingFile) {
+            this.uploaded.emit();
+          }
         }
       },
       error: () => {
@@ -140,24 +134,18 @@ export class FileUploadComponent implements OnInit {
     });
   }
 
-  private startParseJob(): void {
-    this.parseJobService.create({ resume_id: this.resumeId, job_type: JobType.PARSE }).subscribe({
-      next: job => { this.activeJobId = job.id; },
-      error: () => {}
-    });
-  }
-
   download(): void {
-    if (!this.existingFile) return;
+    const file = this.existingFile;
+    if (!file) return;
     this.fileService.download(this.resumeId).subscribe(buffer => {
-      const mimeType = this.existingFile!.file_type === 'DOCX'
+      const mimeType = file.fileType === 'DOCX'
         ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         : 'application/pdf';
       const blob = new Blob([buffer], { type: mimeType });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = this.existingFile!.original_name;
+      a.download = file.originalName;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -165,13 +153,12 @@ export class FileUploadComponent implements OnInit {
 
   deleteFile(): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Xoá tệp', message: `Xoá "${this.existingFile?.original_name}"? Thao tác này không thể hoàn tác.` }
+      data: { title: 'Xoá tệp', message: `Xoá "${this.existingFile?.originalName}"? Thao tác này không thể hoàn tác.` }
     });
     ref.afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.fileService.delete(this.resumeId).subscribe(() => {
           this.existingFile = null;
-          this.activeJobId = null;
         });
       }
     });
@@ -183,7 +170,5 @@ export class FileUploadComponent implements OnInit {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short', day: 'numeric' });
-  }
+  readonly formatDate = formatResumeDate;
 }

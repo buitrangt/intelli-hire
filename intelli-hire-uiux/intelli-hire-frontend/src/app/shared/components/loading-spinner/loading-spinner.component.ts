@@ -6,13 +6,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="loader-overlay" *ngIf="isLoading">
-      <div class="loader-core">
-        <div class="ring ring-outer"></div>
-        <div class="ring ring-middle"></div>
-        <div class="ring ring-inner"></div>
-        <div class="loader-dot"></div>
-      </div>
+    <div class="loader-overlay" role="status" *ngIf="isLoading">
+      <div class="loader-ring" aria-hidden="true"></div>
       <span class="loader-label">Đang tải...</span>
     </div>
   `,
@@ -35,26 +30,14 @@ import { CommonModule } from '@angular/common';
       to   { opacity: 1; }
     }
 
-    .loader-core {
-      position: relative;
+    .loader-ring {
       width: 40px;
       height: 40px;
-    }
-
-    .ring {
-      position: absolute;
       border-radius: 50%;
-    }
-
-    .ring-outer {
-      inset: 0;
       border: 3px solid var(--cyan-glow-strong);
       border-top-color: var(--cyan);
       animation: rotate 0.8s linear infinite;
     }
-
-    /* Extra rings and dot are leftovers from the neon theme; markup kept, hidden */
-    .ring-middle, .ring-inner, .loader-dot { display: none; }
 
     .loader-label {
       font-family: var(--font-body);

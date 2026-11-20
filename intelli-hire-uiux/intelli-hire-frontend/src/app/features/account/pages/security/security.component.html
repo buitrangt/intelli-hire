@@ -1,4 +1,4 @@
-<div class="page-container">
+<div class="page-container page-container--narrow">
   <div class="page-header">
     <div class="page-title">
       <span class="ai-dot"></span>
@@ -10,19 +10,20 @@
 
   <!-- Change Password -->
   <div class="card settings-card">
-    <div class="section-label">Đổi mật khẩu</div>
+    <h2 class="section-label">Đổi mật khẩu</h2>
 
-    <div class="error-banner" *ngIf="pwError">{{ pwError }}</div>
-    <div class="success-banner" *ngIf="pwSuccess">{{ pwSuccess }}</div>
+    <div class="error-banner" role="alert" *ngIf="pwError">{{ pwError }}</div>
+    <div class="success-banner" role="status" *ngIf="pwSuccess">{{ pwSuccess }}</div>
 
     <form [formGroup]="pwForm" (ngSubmit)="changePassword()" class="pw-form">
       <div class="field-group">
-        <label class="field-label">Mật khẩu hiện tại</label>
+        <label class="field-label" for="security-current">Mật khẩu hiện tại</label>
         <div class="input-wrapper">
-          <input class="field-input" formControlName="currentPassword"
+          <input id="security-current" class="field-input" formControlName="currentPassword" autocomplete="current-password" required
                  [type]="showCurrent ? 'text' : 'password'"
                  placeholder="Nhập mật khẩu hiện tại" />
-          <button type="button" class="eye-btn" (click)="showCurrent = !showCurrent" tabindex="-1">
+          <button type="button" class="eye-btn" (click)="showCurrent = !showCurrent" aria-controls="security-current"
+                  [attr.aria-label]="showCurrent ? 'Ẩn mật khẩu hiện tại' : 'Hiện mật khẩu hiện tại'">
             <svg *ngIf="!showCurrent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
             </svg>
@@ -36,12 +37,13 @@
 
       <div class="field-row">
         <div class="field-group">
-          <label class="field-label">Mật khẩu mới</label>
+          <label class="field-label" for="security-new">Mật khẩu mới</label>
           <div class="input-wrapper">
-            <input class="field-input" formControlName="newPassword"
+            <input id="security-new" class="field-input" formControlName="newPassword" autocomplete="new-password" required
                    [type]="showNew ? 'text' : 'password'"
                    placeholder="Tối thiểu 8 ký tự" />
-            <button type="button" class="eye-btn" (click)="showNew = !showNew" tabindex="-1">
+            <button type="button" class="eye-btn" (click)="showNew = !showNew" aria-controls="security-new"
+                    [attr.aria-label]="showNew ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'">
               <svg *ngIf="!showNew" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
@@ -54,12 +56,13 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label">Xác nhận mật khẩu mới</label>
+          <label class="field-label" for="security-confirm">Xác nhận mật khẩu mới</label>
           <div class="input-wrapper">
-            <input class="field-input" formControlName="confirmPassword"
+            <input id="security-confirm" class="field-input" formControlName="confirmPassword" autocomplete="new-password" required
                    [type]="showConfirm ? 'text' : 'password'"
                    placeholder="Nhập lại mật khẩu mới" />
-            <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm" tabindex="-1">
+            <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm" aria-controls="security-confirm"
+                    [attr.aria-label]="showConfirm ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'">
               <svg *ngIf="!showConfirm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
               </svg>
@@ -82,10 +85,10 @@
 
   <!-- Linked OAuth Providers -->
   <div class="card settings-card" *ngIf="!loading">
-    <div class="error-banner" *ngIf="error">{{ error }}</div>
-    <div class="success-banner" *ngIf="success">{{ success }}</div>
+    <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+    <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
 
-    <div class="section-label">Nhà cung cấp OAuth đã liên kết</div>
+    <h2 class="section-label">Nhà cung cấp OAuth đã liên kết</h2>
 
     <div class="empty-state" *ngIf="linkedProviders.length === 0">
       <p>Tài khoản của bạn chưa liên kết nhà cung cấp OAuth nào.</p>

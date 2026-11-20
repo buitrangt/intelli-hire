@@ -1,19 +1,22 @@
-<div class="page-container">
+<div class="page-container page-container--reading">
+  <header class="page-header">
+    <h1>Phòng phỏng vấn</h1>
+  </header>
 
   <!-- Connecting state -->
-  <div class="state-panel" *ngIf="state === 'connecting'">
+  <div class="state-panel card" role="status" *ngIf="state === 'connecting'">
     <p class="state-label">Đang kết nối tới máy chủ phỏng vấn...</p>
   </div>
 
   <!-- Ready state -->
-  <div class="state-panel ready-panel" *ngIf="state === 'ready'">
+  <div class="state-panel ready-panel card" *ngIf="state === 'ready'">
     <div class="ready-icon">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
     </div>
     <h2>Sẵn sàng bắt đầu?</h2>
-    <p class="state-label">Nhấn Bắt đầu khi bạn đã sẵn sàng. Câu hỏi sẽ hiển thị theo thời gian thực.</p>
+    <p class="state-label" *ngIf="session">{{ session.topic }} · {{ session.questions.length }} câu hỏi</p>
     <button class="btn-primary btn-large" (click)="startInterview()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <polygon points="5 3 19 12 5 21 5 3"/>
@@ -24,12 +27,13 @@
 
   <!-- Question state -->
   <div class="question-panel" *ngIf="state === 'question' || state === 'submitting'">
+    <div class="error-banner" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
     <div class="question-header card">
       <div class="question-meta">
-        <span class="question-num">Q{{ currentQuestion?.question_order }}/{{ currentQuestion?.total_questions }}</span>
-        <mat-progress-bar mode="determinate" [value]="progress" class="progress-bar" />
+        <span class="question-num">Câu {{ currentQuestion?.question_order }}/{{ currentQuestion?.total_questions }}</span>
+        <mat-progress-bar mode="determinate" [value]="progress" class="progress-bar" aria-label="Tiến độ phiên phỏng vấn" />
       </div>
-      <button class="btn-ghost btn-sm" (click)="endSession()">
+      <button type="button" class="btn-danger btn-sm" (click)="endSession()" [disabled]="endingSession">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="18" height="18"/>
         </svg>
@@ -38,11 +42,11 @@
     </div>
 
     <div class="question-card card">
-      <p class="question-text">{{ currentQuestion?.question_text }}</p>
+      <h2 class="question-text" aria-live="polite">{{ currentQuestion?.question_text }}</h2>
     </div>
 
     <div class="answer-card card">
-      <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()">
+      <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()" [attr.aria-busy]="state === 'submitting'">
 
         <div class="field-group">
           <label class="field-label" for="ir-answer">Câu trả lời của bạn</label>
@@ -57,10 +61,15 @@
               class="field-input field-textarea"
               formControlName="answerText"
               rows="8"
+              required
+              maxlength="10000"
+              [readOnly]="state === 'submitting'"
+              [attr.aria-invalid]="answerForm.get('answerText')?.touched && answerForm.get('answerText')?.invalid"
+              [attr.aria-describedby]="answerForm.get('answerText')?.touched && answerForm.get('answerText')?.invalid ? 'ir-answer-error' : null"
               placeholder="Nhập câu trả lời của bạn tại đây...">
             </textarea>
           </div>
-          <span class="field-error"
+          <span id="ir-answer-error" class="field-error"
                 *ngIf="answerForm.get('answerText')?.touched && answerForm.get('answerText')?.hasError('required')">
             Vui lòng nhập câu trả lời
           </span>
@@ -68,21 +77,22 @@
 
         <div class="form-actions">
           <button type="submit" class="btn-primary"
-                  [disabled]="answerForm.invalid || state === 'submitting'">
+                  [disabled]="answerForm.invalid || state === 'submitting' || endingSession">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <line x1="22" y1="2" x2="11" y2="13"/>
               <polygon points="22 2 15 22 11 13 2 9 22 2"/>
             </svg>
-            {{ state === 'submitting' ? 'Đang gửi...' : 'Gửi và tiếp tục' }}
+            {{ state === 'submitting' ? 'Đang gửi…' : 'Gửi câu trả lời' }}
           </button>
         </div>
+        <p class="field-error" role="alert" *ngIf="answerError">{{ answerError }}</p>
 
       </form>
     </div>
   </div>
 
   <!-- Grading state -->
-  <div class="state-panel grading-panel" *ngIf="state === 'grading'">
+  <div class="state-panel grading-panel card" role="status" *ngIf="state === 'grading'">
     <div class="grading-icon">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="12" cy="12" r="3"/>
@@ -94,13 +104,14 @@
       AI đang phân tích câu trả lời của bạn{{ gradingTotalQuestions > 0 ? ' (' + gradingTotalQuestions + ' câu hỏi)' : '' }}. Việc này có thể mất một lúc...
     </p>
     <div class="grading-progress-wrap">
-      <mat-progress-bar mode="indeterminate" class="grading-bar" />
+      <mat-progress-bar mode="indeterminate" class="grading-bar" aria-label="Đang chấm điểm" />
     </div>
     <p class="grading-hint">Bạn sẽ được chuyển trang tự động khi chấm điểm xong.</p>
+    <button type="button" class="btn-ghost" (click)="backToList()">Về danh sách phiên</button>
   </div>
 
   <!-- Finished state (fallback if grading times out) -->
-  <div class="state-panel finished-panel" *ngIf="state === 'finished'">
+  <div class="state-panel finished-panel card" *ngIf="state === 'finished'">
     <div class="finished-icon">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <polyline points="20 6 9 17 4 12"/>
@@ -118,7 +129,7 @@
   </div>
 
   <!-- Error state -->
-  <div class="state-panel error-panel" *ngIf="state === 'error'">
+  <div class="state-panel error-panel card" *ngIf="state === 'error'">
     <div class="error-icon">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="12" cy="12" r="10"/>
@@ -126,14 +137,17 @@
         <line x1="12" y1="16" x2="12.01" y2="16"/>
       </svg>
     </div>
-    <h2>Lỗi kết nối</h2>
-    <p class="state-label">{{ errorMessage }}</p>
+    <h2>Phiên bị gián đoạn</h2>
+    <p class="state-label" role="alert">{{ errorMessage }}</p>
+    <div class="draft" *ngIf="answerForm.value.answerText">
+      <label class="field-label" for="ir-draft">Câu trả lời chưa xác nhận</label>
+      <textarea id="ir-draft" class="field-input field-textarea" rows="4" readonly
+                [value]="answerForm.value.answerText"></textarea>
+    </div>
     <div class="error-actions">
       <button class="btn-ghost" (click)="backToList()">Quay lại danh sách</button>
-      <button class="btn-danger" (click)="endSession()">Kết thúc phiên</button>
+      <button class="btn-danger" (click)="endSession()" [disabled]="endingSession">Kết thúc phiên</button>
     </div>
   </div>
 
 </div>
-
-<app-loading-spinner [isLoading]="state === 'connecting'" />

@@ -37,7 +37,7 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.14), var(--glow-subtle);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 14%, transparent), var(--glow-subtle);
   }
 }
 
@@ -152,7 +152,7 @@
 
   .question-select-panel {
     background: var(--bg-elevated) !important;
-    border: 1px solid rgba(24, 24, 27, 0.08);
+    border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
     border-radius: 0 !important;
     box-shadow: 0 18px 40px rgba(2, 6, 23, 0.48) !important;
     overflow: hidden !important;
@@ -165,11 +165,11 @@
 
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),
     .mat-mdc-option.mdc-list-item--focus {
-      background: rgba(24, 24, 27, 0.06) !important;
+      background: color-mix(in srgb, var(--text-primary) 6%, transparent) !important;
     }
 
     .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-      background: rgba(59, 130, 246, 0.1) !important;
+      background: color-mix(in srgb, var(--cyan) 10%, transparent) !important;
       color: var(--text-primary) !important;
     }
   }
@@ -187,7 +187,7 @@
 
 .success-toast {
   align-items: center;
-  background: rgba(22, 163, 74, 0.08);
+  background: color-mix(in srgb, var(--success) 8%, transparent);
   border: 1px solid var(--success);
   border-radius: var(--radius-sm);
   color: var(--success);
@@ -277,7 +277,7 @@
 
 .step-node--active .step-circle {
   border-color: var(--cyan);
-  background: rgba(59, 130, 246, 0.12);
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
   color: var(--cyan);
 }
 

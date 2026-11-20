@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 
-/** Vietnamese labels for every mat-paginator (the UI language is Vietnamese, see design-system.md §9). */
+/** Vietnamese labels for every mat-paginator. */
 @Injectable()
 export class ViPaginatorIntl extends MatPaginatorIntl {
   override itemsPerPageLabel = 'Số mục mỗi trang';

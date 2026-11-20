@@ -1,24 +1,23 @@
 import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 
 export interface ConfirmDialogData {
   title: string;
   message: string;
+  confirmLabel?: string;
 }
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [MatDialogTitle],
   templateUrl: './confirm-dialog.component.html',
   styles: [`
     .dialog-wrapper {
       background: var(--bg-elevated);
-      border-radius: var(--radius-xl);
-      padding: 28px;
-      min-width: 380px;
-      max-width: 480px;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: min(480px, 80vw);
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -44,6 +43,7 @@ export interface ConfirmDialogData {
     }
 
     .dialog-title {
+      padding: 0;
       font-family: var(--font-display);
       font-size: 17px;
       font-weight: 700;
@@ -67,11 +67,13 @@ export interface ConfirmDialogData {
     .dialog-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 10px;
       padding-top: 4px;
     }
 
     .btn-cancel {
+      min-height: 44px;
       padding: 9px 20px;
       border-radius: var(--radius-md);
       background: var(--bg-muted);
@@ -90,10 +92,11 @@ export interface ConfirmDialogData {
     }
 
     .btn-confirm {
+      min-height: 44px;
       padding: 9px 20px;
       border-radius: var(--radius-md);
       background: var(--danger-bg);
-      border: 1px solid var(--danger);
+      border: 1px dashed var(--border-bright);
       color: var(--danger);
       font-family: var(--font-body);
       font-size: 14px;

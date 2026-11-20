@@ -1,15 +1,16 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, computed, Input, OnInit, signal } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 import { ResumeSkillService } from '../../services/resume-skill.service';
 import { SkillService } from '../../../skills/services/skill.service';
-import { ResumeSkill, Skill } from '../../../../core/models/skill.model';
+import { ResumeSkill, Skill, SKILL_TYPE_LABELS } from '../../../../core/models/skill.model';
 import { AddSkillDialogComponent, AddSkillDialogData } from '../add-skill-dialog/add-skill-dialog.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 
 @Component({
   selector: 'app-resume-skill-list',
@@ -20,7 +21,8 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
     MatDialogModule,
     MatButtonModule,
     MatIconModule,
-    MatChipsModule
+    MatChipsModule,
+    ViLabelPipe
   ],
   templateUrl: './resume-skill-list.component.html',
   styleUrl: './resume-skill-list.component.scss'
@@ -28,9 +30,11 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 export class ResumeSkillListComponent implements OnInit {
   @Input({ required: true }) resumeId!: string;
 
-  skills: ResumeSkill[] = [];
+  readonly skills = signal<ResumeSkill[]>([]);
+  readonly primarySkills = computed(() => this.skills().filter(skill => skill.primary));
+  readonly otherSkills = computed(() => this.skills().filter(skill => !skill.primary));
   skillMap: Record<string, Skill> = {};
-  loading = false;
+  readonly loading = signal(false);
 
   constructor(
     private skillService: ResumeSkillService,
@@ -43,26 +47,22 @@ export class ResumeSkillListComponent implements OnInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.loading.set(true);
     forkJoin({
       resumeSkills: this.skillService.list(this.resumeId),
-      catalog: this.catalogService.list()
+      catalog: this.catalogService.list().pipe(catchError(() => of([])))
     }).subscribe({
       next: ({ resumeSkills, catalog }) => {
-        this.skills = resumeSkills;
+        this.skills.set(resumeSkills);
         this.skillMap = catalog.reduce((map, s) => ({ ...map, [s.id]: s }), {});
-        this.loading = false;
+        this.loading.set(false);
       },
-      error: () => { this.loading = false; }
+      error: () => { this.loading.set(false); }
     });
   }
 
-  skillName(skill: ResumeSkill): string {
-    return skill.skill_name ?? this.skillMap[skill.skill_id]?.name ?? skill.skill_id;
-  }
-
   skillCategory(skill: ResumeSkill): string {
-    return this.skillMap[skill.skill_id]?.category ?? '';
+    return this.skillMap[skill.skillId]?.category ?? SKILL_TYPE_LABELS[skill.skillType];
   }
 
   openAdd(): void {
@@ -76,8 +76,7 @@ export class ResumeSkillListComponent implements OnInit {
   }
 
   openEdit(skill: ResumeSkill): void {
-    const catalogSkill = this.skillMap[skill.skill_id];
-    const data: AddSkillDialogData = { resumeId: this.resumeId, existing: skill, existingSkillInfo: catalogSkill };
+    const data: AddSkillDialogData = { resumeId: this.resumeId, existing: skill };
     this.dialog.open(AddSkillDialogComponent, { data, width: '560px' })
       .afterClosed().subscribe(result => {
         if (result) {
@@ -87,45 +86,12 @@ export class ResumeSkillListComponent implements OnInit {
   }
 
   delete(skill: ResumeSkill): void {
-    const name = this.skillName(skill);
     this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Gỡ kỹ năng', message: `Gỡ "${name}" khỏi CV này?` }
+      data: { title: 'Gỡ kỹ năng', message: `Gỡ "${skill.skillName}" khỏi CV này?` }
     }).afterClosed().subscribe(confirmed => {
       if (confirmed) {
         this.skillService.delete(this.resumeId, skill.id).subscribe(() => this.load());
       }
     });
-  }
-
-
-  private expandedSkills = new Set<string>();
-  readonly EVIDENCE_THRESHOLD = 120;
-
-  isLongEvidence(text: string | undefined): boolean {
-    return !!text && text.length > this.EVIDENCE_THRESHOLD;
-  }
-
-  isExpanded(skillId: string): boolean {
-    return this.expandedSkills.has(skillId);
-  }
-
-  toggleExpand(skillId: string): void {
-    if (this.expandedSkills.has(skillId)) {
-      this.expandedSkills.delete(skillId);
-    } else {
-      this.expandedSkills.add(skillId);
-    }
-  }
-
-  evidencePreview(text: string): string {
-    return text.substring(0, this.EVIDENCE_THRESHOLD) + '…';
-  }
-
-  get primarySkills(): ResumeSkill[] {
-    return this.skills.filter(s => s.is_primary);
-  }
-
-  get otherSkills(): ResumeSkill[] {
-    return this.skills.filter(s => !s.is_primary);
   }
 }

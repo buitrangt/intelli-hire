@@ -38,9 +38,6 @@
       </mat-expansion-panel-header>
 
       <div class="panel-body">
-        <p class="description" *ngIf="edu.description">{{ edu.description }}</p>
-        <p class="no-desc" *ngIf="!edu.description">Chưa có mô tả.</p>
-
         <div class="panel-actions">
           <button class="icon-btn" (click)="openEdit(edu); $event.stopPropagation()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

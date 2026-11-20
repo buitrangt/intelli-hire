@@ -14,19 +14,13 @@ export enum JobType {
 
 export interface ParseJob {
   id: string;
-  resume_id: string;
+  resumeId: string;
   status: JobStatus;
-  job_type: JobType;
+  jobType: JobType;
   progress: number;
-  retry_count: number;
-  error_message?: string;
-  started_at?: string;
-  finished_at?: string;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface CreateParseJobRequest {
-  resume_id: string;
-  job_type: JobType;
+  retryCount: number;
+  errorMessage?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  updatedAt?: string;
 }

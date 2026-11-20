@@ -1,21 +1,25 @@
 <div class="page-container">
   <div class="page-header">
-    <div class="page-title">
-      <span class="ai-dot"></span>
-      <h1>Quản lý câu hỏi</h1>
-      <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Quản lý câu hỏi</h1>
+        <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+      </div>
+      <p class="page-subtitle">Xem câu hỏi do người dùng gửi và cập nhật trạng thái duyệt.</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" (click)="navigateToCreate()">Tạo câu hỏi</button>
+      <button type="button" class="btn-primary" (click)="navigateToCreate()">Tạo câu hỏi</button>
     </div>
   </div>
 
   <!-- Status Tabs -->
-  <div class="status-tabs">
+  <div class="status-tabs" role="group" aria-label="Trạng thái duyệt">
     <button
       *ngFor="let tab of statusTabs"
+      type="button"
       class="status-tab"
       [class.active]="statusFilter === tab.value"
+      [attr.aria-pressed]="statusFilter === tab.value"
       [attr.data-status]="tab.value || 'all'"
       (click)="setStatus(tab.value)">
       {{ tab.label }}
@@ -23,27 +27,28 @@
   </div>
 
   <!-- Filters -->
-  <div class="filter-bar">
-    <input
-      class="filter-input"
-      type="text"
-      placeholder="Tìm theo nội dung câu hỏi..."
-      [(ngModel)]="keywordFilter"
-      (keyup.enter)="onSearch()" />
-    <select class="filter-select" [(ngModel)]="typeFilter" (change)="onSearch()">
-      <option *ngFor="let opt of questionTypeOptions" [value]="opt.value">{{ opt.label }}</option>
-    </select>
-    <button class="btn-search" (click)="onSearch()">Tìm kiếm</button>
-  </div>
+  <form class="card filter-bar" (ngSubmit)="onSearch()">
+    <div class="field-group">
+      <label class="field-label" for="moderation-keyword">Nội dung câu hỏi</label>
+      <input id="moderation-keyword" class="field-input" type="search" name="keyword" [(ngModel)]="keywordFilter" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="moderation-type">Loại câu hỏi</label>
+      <select id="moderation-type" class="field-select" name="type" [(ngModel)]="typeFilter" (change)="onSearch()">
+        <option *ngFor="let opt of questionTypeOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+    </div>
+    <button class="btn-ghost" type="submit">Tìm kiếm</button>
+  </form>
 
   <!-- Action Error -->
-  <div class="action-error" *ngIf="actionError">{{ actionError }}</div>
+  <div class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</div>
 
   <!-- Loading -->
-  <app-loading-spinner *ngIf="loading" />
+  <app-loading-spinner [isLoading]="loading" />
 
   <!-- Table -->
-  <div class="table-wrapper" *ngIf="!loading">
+  <div class="card table-card" *ngIf="!loading" role="region" tabindex="0" aria-label="Danh sách câu hỏi cần quản lý">
     <table class="questions-table" *ngIf="questions.length > 0; else emptyState">
       <thead>
         <tr>
@@ -80,9 +85,7 @@
 
     <ng-template #emptyState>
       <div class="empty-state">
-        <span class="empty-icon">▣</span>
-        <p>Không tìm thấy câu hỏi nào</p>
-        <span class="terminal-cursor">_</span>
+        <p>Không tìm thấy câu hỏi nào.</p>
       </div>
     </ng-template>
   </div>

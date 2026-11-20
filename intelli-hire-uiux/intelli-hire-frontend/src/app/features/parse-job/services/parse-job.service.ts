@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { ParseJob, CreateParseJobRequest } from '../../../core/models/parse-job.model';
+import { JobType, ParseJob } from '../../../core/models/parse-job.model';
 
 @Injectable({ providedIn: 'root' })
 export class ParseJobService {
@@ -9,8 +9,12 @@ export class ParseJobService {
 
   constructor(private api: ApiService) {}
 
-  create(request: CreateParseJobRequest): Observable<ParseJob> {
-    return this.api.post<ParseJob>(this.path, request);
+  getByResume(resumeId: string): Observable<ParseJob> {
+    return this.api.get<ParseJob>(`/v1/resumes/${resumeId}/parse-job`);
+  }
+
+  reparse(resumeId: string): Observable<ParseJob> {
+    return this.api.post<ParseJob>(this.path, { resumeId, jobType: JobType.REPARSE });
   }
 
   getById(id: string): Observable<ParseJob> {

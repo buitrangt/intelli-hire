@@ -1,23 +1,33 @@
 <div class="page-container">
   <div class="page-header">
-    <div class="page-title">
-      <span class="ai-dot"></span>
-      <h1>Tài khoản</h1>
-      <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Tài khoản</h1>
+        <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+      </div>
+      <p class="page-subtitle">Tìm tài khoản theo email hoặc tên đăng nhập và xem trạng thái truy cập.</p>
     </div>
   </div>
 
-  <div class="filter-bar">
-    <input class="search-input" [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" placeholder="Tìm theo email hoặc tên đăng nhập..." />
-    <select class="filter-select" [(ngModel)]="statusFilter" (change)="onSearch()">
-      <option value="">Tất cả trạng thái</option>
-      <option value="ACTIVE">Đang hoạt động</option>
-      <option value="INACTIVE">Ngừng hoạt động</option>
-      <option value="LOCKED">Đã khoá</option>
-    </select>
-  </div>
+  <form class="card filter-bar" (ngSubmit)="onSearch()">
+    <div class="field-group">
+      <label class="field-label" for="account-search">Email hoặc tên đăng nhập</label>
+      <input id="account-search" class="field-input" type="search" name="search" [(ngModel)]="searchQuery" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="account-status">Trạng thái</label>
+      <select id="account-status" class="field-select" name="status" [(ngModel)]="statusFilter" (change)="onSearch()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="ACTIVE">Đang hoạt động</option>
+        <option value="INACTIVE">Ngừng hoạt động</option>
+        <option value="LOCKED">Đã khoá</option>
+      </select>
+    </div>
+    <button class="btn-ghost" type="submit">Tìm kiếm</button>
+  </form>
 
-  <div class="card table-card">
+  <p class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</p>
+  <div class="card table-card" role="region" tabindex="0" aria-label="Danh sách tài khoản">
     <table class="ih-table">
       <thead>
         <tr>
@@ -25,14 +35,15 @@
           <th>Trạng thái</th>
           <th>Đăng nhập gần nhất</th>
           <th>Ngày tạo</th>
-          <th></th>
+          <th>Thao tác</th>
         </tr>
       </thead>
       <tbody>
         <tr class="table-row" *ngFor="let a of accounts" (click)="router.navigate(['/admin/accounts', a.id])">
           <td>
             <div class="account-cell">
-              <span class="account-username">{{ a.username }}</span>
+              <a class="account-username" [routerLink]="['/admin/accounts', a.id]"
+                 (click)="$event.stopPropagation()">{{ a.username }}</a>
               <span class="account-email">{{ a.email }}</span>
             </div>
           </td>
@@ -41,8 +52,16 @@
           <td class="date-cell">{{ formatDate(a.created_at) }}</td>
           <td class="actions-cell" (click)="$event.stopPropagation()">
             <ng-container *ngIf="!a.is_super_admin; else protectedCell">
-              <button class="action-btn" (click)="updateStatus(a, 'ACTIVE')" *ngIf="a.status !== 'ACTIVE'" title="Kích hoạt">✓</button>
-              <button class="action-btn lock-btn" (click)="updateStatus(a, 'LOCKED')" *ngIf="a.status !== 'LOCKED'" title="Khoá">⚿</button>
+              <button type="button" class="action-btn" (click)="updateStatus(a, 'ACTIVE')"
+                      *ngIf="a.status !== 'ACTIVE'" [disabled]="updatingAccounts.has(a.id)"
+                      [attr.aria-label]="(a.status === 'LOCKED' ? 'Mở khoá ' : 'Kích hoạt ') + a.username">
+                <span class="material-icons" aria-hidden="true">lock_open</span>
+              </button>
+              <button type="button" class="action-btn lock-btn" (click)="updateStatus(a, 'LOCKED')"
+                      *ngIf="a.status !== 'LOCKED'" [disabled]="updatingAccounts.has(a.id)"
+                      [attr.aria-label]="'Khoá ' + a.username">
+                <span class="material-icons" aria-hidden="true">lock_outline</span>
+              </button>
             </ng-container>
             <ng-template #protectedCell>
               <span class="super-admin-lock" title="Super Admin: được bảo vệ">⚑</span>

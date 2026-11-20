@@ -76,9 +76,9 @@ export class EducationListComponent implements OnInit {
   }
 
   formatYearRange(edu: ResumeEducation): string {
-    if (!edu.start_year && !edu.end_year) return '';
-    if (edu.start_year && edu.end_year) return `${edu.start_year} – ${edu.end_year}`;
-    if (edu.start_year) return `${edu.start_year} –`;
-    return `– ${edu.end_year}`;
+    if (!edu.startYear && !edu.endYear) return '';
+    if (edu.startYear && edu.endYear) return `${edu.startYear} – ${edu.endYear}`;
+    if (edu.startYear) return `${edu.startYear} –`;
+    return `– ${edu.endYear}`;
   }
 }

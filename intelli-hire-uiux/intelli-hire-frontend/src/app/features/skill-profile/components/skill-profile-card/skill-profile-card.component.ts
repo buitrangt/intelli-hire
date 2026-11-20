@@ -1,40 +1,36 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { Subscription } from 'rxjs';
-import { ResumeSkillProfileService } from '../../services/resume-skill-profile.service';
+import { MatSelectModule } from '@angular/material/select';
+import { SeniorityLevel } from '../../../../core/models/candidate-profile.model';
 import { ResumeSkillProfile } from '../../../../core/models/skill.model';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
+import { formatResumeDate } from '../../../resume/resume-date';
+import { ResumeSkillProfileService } from '../../services/resume-skill-profile.service';
 
 @Component({
   selector: 'app-skill-profile-card',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatButtonModule,
-    MatIconModule,
-    MatInputModule,
-    MatFormFieldModule
-  ],
+  imports: [CommonModule, FormsModule, MatInputModule, MatFormFieldModule, MatSelectModule, ViLabelPipe],
   templateUrl: './skill-profile-card.component.html',
   styleUrl: './skill-profile-card.component.scss'
 })
-export class SkillProfileCardComponent implements OnInit, OnDestroy {
+export class SkillProfileCardComponent implements OnInit {
   @Input({ required: true }) resumeId!: string;
+  @Output() profileUpdated = new EventEmitter<ResumeSkillProfile>();
 
   profile: ResumeSkillProfile | null = null;
   loading = false;
   generating = false;
+  saving = false;
   editingSummary = false;
   summaryDraft = '';
-  newSignal = '';
-  notFound = false;
-
-  private pollSub?: Subscription;
+  seniorityDraft: SeniorityLevel = 'INTERN';
+  errorMessage = '';
+  readonly seniorityLevels: SeniorityLevel[] = ['INTERN', 'JUNIOR', 'MID', 'SENIOR', 'LEAD', 'PRINCIPAL'];
+  readonly formatDate = formatResumeDate;
 
   constructor(private profileService: ResumeSkillProfileService) {}
 
@@ -42,87 +38,63 @@ export class SkillProfileCardComponent implements OnInit, OnDestroy {
     this.load();
   }
 
-  ngOnDestroy(): void {
-    this.pollSub?.unsubscribe();
-  }
-
   load(): void {
     this.loading = true;
+    this.errorMessage = '';
     this.profileService.get(this.resumeId).subscribe({
-      next: p => { this.profile = p; this.loading = false; this.notFound = false; },
-      error: () => { this.profile = null; this.loading = false; this.notFound = true; }
+      next: profile => { this.profile = profile; this.loading = false; },
+      error: err => {
+        this.loading = false;
+        if (err.status !== 404) this.errorMessage = 'Không thể tải hồ sơ kỹ năng.';
+      }
     });
   }
 
   generate(): void {
     this.generating = true;
+    this.errorMessage = '';
     this.profileService.generate(this.resumeId).subscribe({
-      next: p => { this.profile = p; this.generating = false; this.notFound = false; },
-      error: () => { this.generating = false; }
+      next: profile => {
+        this.profile = profile;
+        this.generating = false;
+        this.profileUpdated.emit(profile);
+      },
+      error: () => {
+        this.generating = false;
+        this.errorMessage = 'Không thể tạo hồ sơ kỹ năng.';
+      }
     });
   }
 
   startEditSummary(): void {
-    this.summaryDraft = this.profile?.summary ?? '';
+    if (!this.profile) return;
+    this.summaryDraft = this.profile.summary ?? '';
+    this.seniorityDraft = this.profile.seniority;
     this.editingSummary = true;
   }
 
   saveSummary(): void {
-    if (!this.profile) return;
+    if (!this.profile || this.saving || this.summaryDraft.length > 2000) return;
+    this.saving = true;
+    this.errorMessage = '';
     this.profileService.update(this.resumeId, {
-      summary: this.summaryDraft,
-      signals: this.profile.signals
-    }).subscribe(p => { this.profile = p; this.editingSummary = false; });
+      summary: this.summaryDraft.trim(),
+      seniority: this.seniorityDraft
+    }).subscribe({
+      next: profile => {
+        this.profile = profile;
+        this.editingSummary = false;
+        this.saving = false;
+        this.profileUpdated.emit(profile);
+      },
+      error: () => {
+        this.saving = false;
+        this.errorMessage = 'Không thể lưu hồ sơ kỹ năng.';
+      }
+    });
   }
 
-  cancelEditSummary(): void {
-    this.editingSummary = false;
-  }
-
-  addSignal(): void {
-    if (!this.newSignal.trim() || !this.profile) return;
-    const key = `signal_${Date.now()}`;
-    const signals = { ...(this.profile.signals ?? {}), [key]: this.newSignal.trim() };
-    this.profileService.update(this.resumeId, { summary: this.profile.summary, signals })
-      .subscribe(p => { this.profile = p; this.newSignal = ''; });
-  }
-
-  removeSignal(key: string): void {
-    if (!this.profile) return;
-    const signals = { ...this.profile.signals };
-    delete signals[key];
-    this.profileService.update(this.resumeId, { summary: this.profile.summary, signals })
-      .subscribe(p => { this.profile = p; });
-  }
-
-  topSkillEntries(): [string, any][] {
-    if (!this.profile?.top_skills) return [];
-    return Object.entries(this.profile.top_skills)
-      .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]));
-  }
-
-  signalEntries(): [string, any][] {
-    if (!this.profile?.signals) return [];
-    return Object.entries(this.profile.signals);
-  }
-
-  seniorityColor(seniority: string): string {
-    const map: Record<string, string> = {
-      JUNIOR: '#64B5F6', MID: '#81C784', SENIOR: '#FFB74D', PRINCIPAL: '#CE93D8'
-    };
-    return map[seniority] ?? 'var(--accent)';
-  }
-
-  toConfidencePct(value: any): number {
-    const num = parseFloat(value);
-    if (isNaN(num)) return 0;
-    // backend stores 0.00–1.00 (precision=3, scale=2), convert to 0–100
-    const pct = num <= 1 ? num * 100 : num;
-    return Math.round(Math.min(Math.max(pct, 0), 100));
-  }
-
-  formatDate(date?: string): string {
-    if (!date) return '—';
-    return new Date(date).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short', day: 'numeric' });
+  get maxSkillScore(): number {
+    return Math.max(...(this.profile?.topSkills ?? []).map(skill => skill.score), 1);
   }
 }

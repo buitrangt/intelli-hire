@@ -4,8 +4,6 @@ import { ApiService } from '../../../core/services/api.service';
 import {
   BulkImportRequest,
   BulkImportResponse,
-  GenerateQuestionsFromResumeRequest,
-  GenerateQuestionsFromResumeResponse,
   PageResponse,
   QuestionDetail,
   QuestionRequest,
@@ -76,17 +74,6 @@ export class QuestionBankService {
       tags: request.tag_ids,
       count: request.count,
       excludeIds: request.exclude_ids
-    });
-  }
-
-  generateFromResume(request: GenerateQuestionsFromResumeRequest): Observable<GenerateQuestionsFromResumeResponse> {
-    return this.api.post<GenerateQuestionsFromResumeResponse>(`${this.path}/generate`, {
-      resume_id: request.resume_id,
-      count: request.count,
-      question_type: request.question_type || undefined,
-      difficulty_name: request.difficulty_name || undefined,
-      language: request.language || undefined,
-      focus_areas: request.focus_areas?.length ? request.focus_areas : undefined
     });
   }
 

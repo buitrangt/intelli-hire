@@ -181,33 +181,6 @@ export interface RandomQuestionRequest {
   exclude_ids?: string[];
 }
 
-export interface GenerateQuestionsFromResumeRequest {
-  resume_id: string;
-  count: number;
-  question_type?: QuestionType | '';
-  difficulty_name?: string;
-  language?: string;
-  focus_areas?: string[];
-}
-
-export interface GeneratedQuestionItemResponse {
-  question_text: string;
-  question_type: QuestionType | string;
-  topic_id?: string | null;
-  topic_name?: string | null;
-  difficulty_id?: string | null;
-  difficulty_name?: string | null;
-  rationale?: string | null;
-}
-
-export interface GenerateQuestionsFromResumeResponse {
-  resume_id: string;
-  candidate_summary?: string | null;
-  total_questions: number;
-  generated_at?: string | null;
-  questions: GeneratedQuestionItemResponse[];
-}
-
 export interface BulkImportRequest {
   questions: QuestionRequest[];
 }

@@ -1,13 +1,13 @@
 <div class="auth-page">
   <h1>Xác minh email</h1>
 
-  <div class="status-block" *ngIf="status === 'loading'">
+  <div class="status-block" role="status" *ngIf="status === 'loading'">
     <div class="spinner"></div>
     <p>Đang xác minh email...</p>
   </div>
 
-  <div class="success-banner" *ngIf="status === 'success'">{{ message }}</div>
-  <div class="error-banner" *ngIf="status === 'error'">{{ message }}</div>
+  <div class="success-banner" role="status" *ngIf="status === 'success'">{{ message }}</div>
+  <div class="error-banner" role="alert" *ngIf="status === 'error'">{{ message }}</div>
 
   <p class="auth-link" *ngIf="status !== 'loading'">
     <a routerLink="/auth/login">Quay lại đăng nhập</a>

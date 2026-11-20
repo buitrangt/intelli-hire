@@ -37,7 +37,7 @@
   padding: 0 10px;
   border-radius: 0;
   border: 1px solid var(--border-accent);
-  background: rgba(59, 130, 246, 0.08);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
   color: var(--cyan);
   font-family: var(--font-body);
   font-size: 12px;
@@ -76,7 +76,7 @@
 .table-row {
   cursor: pointer;
   transition: background 0.2s;
-  &:hover { background: rgba(59, 130, 246, 0.03); }
+  &:hover { background: color-mix(in srgb, var(--cyan) 3%, transparent); }
 }
 
 .date-cell {
@@ -109,38 +109,6 @@
   padding: 48px 24px;
   text-align: center;
   p { font-family: var(--font-body); font-size: 13px; color: var(--text-tertiary); margin: 0; }
-}
-
-.filter-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.search-input {
-  flex: 1;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  color: var(--text-primary);
-  font-size: 14px;
-  outline: none;
-  &:focus { border-color: var(--cyan); }
-  &::placeholder { color: var(--text-tertiary); }
-}
-
-.filter-select {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  font-size: 12px;
-  outline: none;
-  cursor: pointer;
-  &:focus { border-color: var(--cyan); }
 }
 
 .account-cell { display: flex; flex-direction: column; gap: 2px; }

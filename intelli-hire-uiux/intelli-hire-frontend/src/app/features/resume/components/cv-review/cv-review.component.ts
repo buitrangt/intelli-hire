@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ResumeFileService } from '../../../file/services/resume-file.service';
 import { ResumeReviewService } from '../../services/resume-review.service';
+import { formatResumeDate } from '../../resume-date';
 import { ClaimVerdict, ResumeReview, SectionScore } from '../../../../core/models/resume-review.model';
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 
@@ -23,7 +24,7 @@ export class CvReviewComponent implements OnInit {
   review: ResumeReview | null = null;
   errorMessage = '';
 
-  readonly sectionLabels: Record<string, string> = {
+  readonly sectionLabels: Partial<Record<string, string>> = {
     contact: 'Liên hệ',
     experience: 'Kinh nghiệm',
     education: 'Học vấn',
@@ -96,9 +97,5 @@ export class CvReviewComponent implements OnInit {
     return 'verdict-' + verdict.toLowerCase().replace(/_/g, '-');
   }
 
-  formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('vi-VN', {
-      year: 'numeric', month: 'short', day: 'numeric'
-    });
-  }
+  readonly formatDate = formatResumeDate;
 }

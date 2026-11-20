@@ -5,7 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ResumeExperienceService } from '../../services/resume-experience.service';
-import { ResumeExperience } from '../../../../core/models/experience.model';
+import { EXPERIENCE_TYPE_LABELS, ResumeExperience } from '../../../../core/models/experience.model';
+import { formatResumeDate } from '../../../resume/resume-date';
 import { ExperienceFormComponent, ExperienceFormData } from '../experience-form/experience-form.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 
@@ -27,6 +28,7 @@ export class ExperienceListComponent implements OnInit {
 
   experiences: ResumeExperience[] = [];
   loading = false;
+  readonly experienceTypes = EXPERIENCE_TYPE_LABELS;
 
   constructor(
     private expService: ResumeExperienceService,
@@ -43,9 +45,8 @@ export class ExperienceListComponent implements OnInit {
       next: items => {
         this.experiences = items.slice().sort((a, b) => {
           // Current jobs always first
-          if (a.is_current !== b.is_current) return a.is_current ? -1 : 1;
-          // Then by start_date descending
-          return new Date(b.start_date).getTime() - new Date(a.start_date).getTime();
+          if (a.current !== b.current) return a.current ? -1 : 1;
+          return (b.startDate ?? '').localeCompare(a.startDate ?? '');
         });
         this.loading = false;
       },
@@ -84,12 +85,10 @@ export class ExperienceListComponent implements OnInit {
   }
 
   formatDateRange(exp: ResumeExperience): string {
-    const start = this.formatMonth(exp.start_date);
-    const end = exp.is_current ? 'Hiện tại' : (exp.end_date ? this.formatMonth(exp.end_date) : '—');
+    const opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', timeZone: 'UTC' };
+    const start = formatResumeDate(exp.startDate, opts);
+    const end = exp.current ? 'Hiện tại' : formatResumeDate(exp.endDate, opts);
+    if (start === '—' && end === '—') return '—';
     return `${start} – ${end}`;
-  }
-
-  private formatMonth(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short' });
   }
 }

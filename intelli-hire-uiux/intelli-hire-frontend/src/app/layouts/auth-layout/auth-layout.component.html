@@ -1,22 +1,15 @@
 <div class="auth-shell">
-  <aside class="auth-panel">
-    <div class="auth-brand">
-      <span class="brand-name">Intelli<span class="brand-name-accent">Hire</span></span>
-    </div>
-
+  <aside class="auth-panel" aria-label="Về IntelliHire">
     <div class="panel-copy">
-      <p class="panel-lead">CV, ngân hàng câu hỏi, phỏng vấn thử và báo cáo chấm điểm ở cùng một nơi.</p>
-      <dl class="panel-facts">
-        <div><dt>CV</dt><dd>Tạo và đánh giá CV</dd></div>
-        <div><dt>Phỏng vấn</dt><dd>Luyện tập với câu hỏi thật</dd></div>
-        <div><dt>Báo cáo</dt><dd>Điểm số và lịch sử</dd></div>
-      </dl>
+      <p>Chuẩn bị cho buổi phỏng vấn tiếp theo</p>
+      <span>Luyện theo CV và mô tả công việc, rồi xem lại điểm số sau mỗi phiên.</span>
     </div>
-
-    <div class="auth-footer">© 2026 IntelliHire</div>
   </aside>
 
   <main class="auth-main">
+    <header class="auth-header">
+      <a class="auth-brand" routerLink="/auth/login">Intelli<span>Hire</span></a>
+    </header>
     <div class="auth-card">
       <router-outlet />
     </div>

@@ -624,7 +624,7 @@
 
 ### Skill Catalog (`features/skills/`)
 - [x] `services/skill.service.ts`: gọi `GET /api/v1/skills`, `GET /api/v1/skills/{id}`, `GET /api/v1/skills/search?q=`
-- [x] `components/skill-search/`: input với `debounceTime(300)` → gọi search API → autocomplete dropdown (Angular Material Autocomplete)
+- [x] Tìm kỹ năng với `debounceTime(300)` và Angular Material Autocomplete trong `features/resume-skills/components/add-skill-dialog/`
 
 ### Resume Skills (`features/resume-skills/`)
 - [x] `services/resume-skill.service.ts`: gọi list, create, update, delete

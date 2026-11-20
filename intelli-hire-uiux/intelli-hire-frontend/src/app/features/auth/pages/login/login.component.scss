@@ -2,10 +2,10 @@
   display: block;
   text-align: right;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--cyan);
   text-decoration: none;
   font-family: var(--font-body);
-  letter-spacing: 0.04em;
-  &:hover { text-shadow: var(--glow-subtle); }
+  font-weight: 600;
+  &:hover { text-decoration: underline; }
 }

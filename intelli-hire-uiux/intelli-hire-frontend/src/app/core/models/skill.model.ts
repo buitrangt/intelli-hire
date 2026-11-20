@@ -1,32 +1,41 @@
+import { CodeLevel, ProfileSignals, SeniorityLevel, TopSkill } from './candidate-profile.model';
+
+export type SkillType = 'TECHNICAL' | 'TOOL' | 'SOFT';
+
+export const SKILL_TYPE_LABELS: Record<SkillType, string> = {
+  TECHNICAL: 'Kỹ thuật',
+  TOOL: 'Công cụ',
+  SOFT: 'Kỹ năng mềm'
+};
+
 export interface Skill {
   id: string;
   name: string;
-  category: string;
-  type: string;
-  description?: string;
+  category?: string;
+  type: SkillType;
+  aliases?: string[];
 }
 
 export interface ResumeSkill {
   id: string;
-  resume_id: string;
-  skill_id: string;
-  skill_name?: string;
-  proficiency_level: string;
-  years_experience: number;
-  confidence_score?: number;
-  evidence_text?: string;
-  is_primary: boolean;
-  created_at: string;
-  updated_at: string;
+  resumeId: string;
+  skillId: string;
+  skillName: string;
+  skillType: SkillType;
+  proficiencyLevel?: ProficiencyLevel | null;
+  yearsExperience?: number | null;
+  confidenceScore?: number | null;
+  primary: boolean;
+  updatedAt: string;
 }
 
 export interface ResumeSkillRequest {
-  skill_id: string;
-  proficiency_level: string;
-  years_experience: number;
-  confidence_score?: number;
-  evidence_text?: string;
-  is_primary: boolean;
+  skillId?: string;
+  skillName?: string;
+  skillType?: SkillType;
+  proficiencyLevel?: ProficiencyLevel | null;
+  yearsExperience?: number | null;
+  primary: boolean;
 }
 
 export enum ProficiencyLevel {
@@ -37,19 +46,20 @@ export enum ProficiencyLevel {
 }
 
 export interface ResumeSkillProfile {
-  id?: string;
-  resume_id: string;
-  top_skills: Record<string, any>;
-  years_estimated: number;
-  seniority: string;
+  id: string;
+  resumeId: string;
+  topSkills: TopSkill[];
+  yearsEstimated: number;
+  seniority: SeniorityLevel;
   summary?: string;
-  signals: Record<string, any>;
-  generated_at?: string;
-  created_at?: string;
-  updated_at?: string;
+  practiceMonths: number;
+  codeLevel?: CodeLevel;
+  codeLevelReason?: string;
+  signals: ProfileSignals;
+  updatedAt: string;
 }
 
 export interface UpdateSkillProfileRequest {
   summary?: string;
-  signals?: Record<string, any>;
+  seniority?: SeniorityLevel;
 }

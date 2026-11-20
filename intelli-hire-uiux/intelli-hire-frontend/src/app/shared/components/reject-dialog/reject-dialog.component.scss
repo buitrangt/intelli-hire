@@ -2,12 +2,12 @@
   background: var(--bg-card);
   border: 1px solid var(--border-magenta);
   border-radius: var(--radius-lg);
-  padding: 2rem;
-  min-width: 480px;
-  max-width: 560px;
+  padding: 24px;
+  width: min(480px, 100%);
 }
 
 .dialog-title {
+  padding: 0;
   font-family: var(--font-display);
   font-size: 1.25rem;
   color: var(--magenta);
@@ -69,11 +69,13 @@
 
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   justify-content: flex-end;
 }
 
 .btn-cancel {
+  min-height: 44px;
   background: transparent;
   border: 1px solid var(--border-bright);
   border-radius: var(--radius-sm);
@@ -91,8 +93,9 @@
 }
 
 .btn-reject {
+  min-height: 44px;
   background: transparent;
-  border: 2px solid var(--magenta);
+  border: 1px dashed var(--border-bright);
   border-radius: var(--radius-sm);
   color: var(--magenta);
   cursor: pointer;

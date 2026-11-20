@@ -4,7 +4,7 @@
 
 /* ---- Angular Material system tokens → our palette ----
    The prebuilt indigo-pink theme sets these on `html`; `:root` outranks it, so
-   paginators, expansion panels and snackbars follow light/dark automatically. */
+   paginators, expansion panels and snackbars use the workspace palette. */
 :root {
   --mat-paginator-container-background-color: transparent;
   --mat-paginator-container-text-color: var(--text-secondary);
@@ -33,17 +33,22 @@
   --mat-datepicker-calendar-date-text-color: var(--text-primary);
   --mat-autocomplete-background-color: var(--bg-elevated);
 
-  /* Square corners on Material surfaces too */
-  --mdc-outlined-text-field-container-shape: 0;
-  --mdc-filled-text-field-container-shape: 0;
-  --mdc-dialog-container-shape: 0;
-  --mat-select-container-shape: 0;
-  --mdc-chip-container-shape-radius: 0;
-  --mdc-snackbar-container-shape: 0;
-  --mat-expansion-container-shape: 0;
-  --mat-datepicker-calendar-container-shape: 0;
-  --mat-datepicker-calendar-date-selected-state-shape: 0;
-  --mdc-checkbox-container-shape: 0;
+  --mdc-outlined-text-field-container-shape: var(--radius-md);
+  --mdc-filled-text-field-container-shape: var(--radius-md);
+  --mdc-dialog-container-shape: var(--radius-lg);
+  --mat-select-container-shape: var(--radius-sm);
+  --mdc-chip-container-shape-radius: var(--radius-pill);
+  --mdc-snackbar-container-shape: var(--radius-md);
+  --mat-expansion-container-shape: var(--radius-md);
+  --mat-datepicker-calendar-container-shape: var(--radius-md);
+  --mat-datepicker-calendar-date-selected-state-shape: var(--radius-pill);
+  --mdc-checkbox-container-shape: var(--radius-xs);
+  --mdc-checkbox-selected-icon-color: var(--accent-solid);
+  --mdc-checkbox-selected-focus-icon-color: var(--accent-solid);
+  --mdc-checkbox-selected-hover-icon-color: var(--accent-solid-hover);
+  --mdc-checkbox-selected-pressed-icon-color: var(--accent-solid-hover);
+  --mdc-linear-progress-active-indicator-color: var(--accent-mark);
+  --mdc-linear-progress-track-color: var(--cyan-glow);
 }
 
 /* ---- Skeleton Loading ---- */
@@ -68,11 +73,6 @@
   padding: 24px;
   position: relative;
   overflow: visible;
-  transition: border-color 0.3s ease;
-
-  &:hover {
-    border-color: var(--border-bright);
-  }
 }
 
 /* Buttons rendered as <a> links must not inherit link underline */
@@ -101,18 +101,16 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   font-size: 13.5px;
   font-weight: 600;
   padding: 0 20px;
-  height: 40px;
-  border: 1px solid var(--accent-solid);
+  min-height: 44px;
+  border: 1px solid var(--border-bright);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   box-shadow: none;
-  white-space: nowrap;
   position: relative;
 
   &:hover:not(:disabled) {
     background: var(--accent-solid-hover);
-    border-color: var(--accent-solid-hover);
   }
 
   &:focus-visible {
@@ -131,17 +129,17 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--bg-muted);
+  background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 600;
   padding: 0 18px;
-  height: 40px;
+  min-height: 44px;
   border: 1px solid var(--border-bright);
   border-radius: var(--radius-md);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  box-shadow: var(--shadow-card);
   transition: background 0.15s, border-color 0.15s;
 
   &:hover {
@@ -161,8 +159,8 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   font-size: 13.5px;
   font-weight: 500;
   padding: 0 18px;
-  height: 40px;
-  border: 1px solid var(--danger);
+  min-height: 44px;
+  border: 1px dashed var(--border-bright);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -216,7 +214,7 @@ mat-form-field {
   .mdc-notched-outline__leading,
   .mdc-notched-outline__notch,
   .mdc-notched-outline__trailing {
-    border-color: var(--border-bright) !important;
+    border-color: var(--muted-control-border) !important;
     transition: border-color 0.2s ease !important;
   }
 
@@ -239,7 +237,7 @@ mat-form-field {
     }
 
     .mat-mdc-text-field-wrapper {
-      box-shadow: var(--shadow-card) !important;
+      box-shadow: var(--glow-cyan) !important;
     }
   }
 
@@ -248,7 +246,7 @@ mat-form-field {
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
-      border-color: rgba(220, 38, 38, 0.55) !important;
+      border-color: var(--danger) !important;
     }
   }
 
@@ -304,7 +302,7 @@ mat-form-field {
   mat-error,
   .mat-mdc-form-field-error {
     color: var(--danger) !important;
-    font-size: 11.5px !important;
+    font-size: 12px !important;
     font-family: var(--font-body) !important;
   }
 
@@ -329,23 +327,23 @@ mat-form-field {
 .error-snackbar {
   --mdc-snackbar-container-color: var(--danger-bg);
   --mdc-snackbar-supporting-text-color: var(--danger);
-  border: 1px solid rgba(220, 38, 38, 0.3);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-elevated) !important;
 }
 
 .cdk-overlay-dark-backdrop {
-  background: rgba(24, 24, 27, 0.40) !important;
+  background: color-mix(in srgb, var(--text-primary) 40%, transparent) !important;
 }
 
 .mat-mdc-dialog-container {
   --mdc-dialog-container-color: var(--bg-elevated);
   border: 1px solid var(--border) !important;
-  border-radius: var(--radius-xl) !important;
+  border-radius: var(--radius-lg) !important;
   box-shadow: var(--shadow-elevated) !important;
   animation: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-  .mdc-dialog__surface { border-radius: var(--radius-xl) !important; }
+  .mdc-dialog__surface { border-radius: var(--radius-lg) !important; }
 
   h2[mat-dialog-title] {
     font-family: var(--font-display);
@@ -380,7 +378,7 @@ mat-form-field {
     min-height: 40px;
 
     &:hover, &.mat-mdc-option-active {
-      background: rgba(24, 24, 27, 0.06) !important;
+      background: color-mix(in srgb, var(--text-primary) 6%, transparent) !important;
       color: var(--text-primary) !important;
     }
 
@@ -408,7 +406,7 @@ mat-form-field {
     margin: 2px 0;
 
     &:hover, &.mat-mdc-option-active {
-      background: rgba(59, 130, 246, 0.07) !important;
+      background: color-mix(in srgb, var(--cyan) 7%, transparent) !important;
       color: var(--text-primary) !important;
     }
 
@@ -509,18 +507,22 @@ mat-form-field {
 .auth-page {
   h1 {
     font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 600;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.15;
     color: var(--text-primary);
-    margin: 0 0 6px;
-    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    letter-spacing: -0.055em;
   }
 
   .subtitle {
     color: var(--text-secondary);
-    font-size: 14px;
-    margin: 0 0 28px;
+    font-size: 15px;
+    margin: 0 0 32px;
   }
+
+  .field-input { min-height: 48px; font-size: 16px; }
+  .full-width { min-height: 48px; }
 }
 
 .auth-form {
@@ -538,15 +540,16 @@ mat-form-field {
 .field-label {
   font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
 .field-input {
   width: 100%;
+  min-height: 44px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--muted-control-border);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -565,20 +568,16 @@ mat-form-field {
 
 .field-select {
   width: 100%;
+  min-height: 44px;
   background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--muted-control-border);
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;
   outline: none;
   cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 36px;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 
@@ -595,7 +594,7 @@ mat-form-field {
 
 .field-input--error {
   border-color: var(--danger) !important;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent) !important;
 }
 
 .field-error {
@@ -607,7 +606,6 @@ mat-form-field {
 
 .btn-primary.full-width {
   width: 100%;
-  height: 40px;
   margin-top: 4px;
 }
 
@@ -634,12 +632,13 @@ mat-form-field {
 
 .oauth-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .btn-oauth {
   flex: 1;
-  height: 42px;
+  min-height: 44px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -659,7 +658,7 @@ mat-form-field {
   }
 }
 
-.auth-link {
+.auth-page .auth-link {
   text-align: center;
   margin: 16px 0 0;
   font-size: 13px;
@@ -674,8 +673,8 @@ mat-form-field {
 }
 
 .error-banner {
-  background: rgba(220, 38, 38, 0.08);
-  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: var(--danger-bg);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--danger);
@@ -684,8 +683,8 @@ mat-form-field {
 }
 
 .success-banner {
-  background: rgba(22, 163, 74, 0.06);
-  border: 1px solid rgba(22, 163, 74, 0.25);
+  background: var(--chip-green-bg);
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--success);
@@ -696,14 +695,14 @@ mat-form-field {
 // --- Shared utility: danger outline button ---
 .btn-danger-outline {
   padding: 6px 14px;
-  border: 1px solid rgba(220, 38, 38, 0.4);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--danger);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
-  &:hover { background: rgba(220, 38, 38, 0.08); border-color: var(--danger); }
+  &:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: var(--danger); }
   &.small { padding: 4px 10px; font-size: 11px; }
 }
 
@@ -713,12 +712,12 @@ mat-form-field {
   font-size: 12px;
   font-weight: 500;
   padding: 2px 8px;
-  border-radius: 0;
+  border-radius: var(--radius-pill);
   display: inline-block;
 
-  &.status-active   { color: var(--success); background: rgba(22, 163, 74, 0.08); border: 1px solid rgba(22, 163, 74, 0.2); }
-  &.status-inactive { color: var(--text-tertiary); background: rgba(24, 24, 27, 0.04); border: 1px solid var(--border); }
-  &.status-locked   { color: var(--danger); background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.2); }
+  &.status-active   { color: var(--success); background: var(--chip-green-bg); }
+  &.status-inactive { color: var(--text-tertiary); background: var(--bg-muted); }
+  &.status-locked   { color: var(--danger); background: var(--danger-bg); }
 }
 
 // --- Tables: tinted header row ---

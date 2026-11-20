@@ -1,102 +1,144 @@
-/* =========================================
-   IntelliHire — Page chrome inside the app shell
-   Selectors start at .app-shell so they outrank component-scoped styles.
-   Midnight rules: the page header is a large display heading sitting directly
-   on the night backdrop (no band); content sits on translucent zinc cards.
-   ========================================= */
-
+/* Shared workspace layout for lists, forms and detail views. */
 .app-shell .main-content {
   .page-container {
-    animation: none;
-    padding-top: 40px;
     max-width: var(--content-max);
+    margin-inline: auto;
+    padding: 24px var(--workspace-gutter) 48px;
+    animation: none;
   }
 
-  /* ---- Page header: heading on the backdrop ---- */
+  .page-container--narrow { max-width: calc(720px + 2 * var(--workspace-gutter)); }
+  .page-container--reading { max-width: calc(880px + 2 * var(--workspace-gutter)); }
+
+  .card.filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.42fr) auto;
+    align-items: end;
+    gap: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+
+    .field-input, .field-select { min-height: 44px; }
+  }
+
   .page-header {
-    margin-bottom: 28px;
-    padding: 0 0 24px;
-    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+    padding: 0 0 20px;
+    border: 0;
     border-bottom: 1px solid var(--border);
-    background: none;
-
-    @media (max-width: 760px) {
-      flex-wrap: wrap;
-      gap: 16px;
-    }
+    background: transparent;
   }
 
-  /* Extra .page-header in the chain beats component rules like .page-title h1 */
-  .page-header .page-title h1,
-  .page-header .page-title-group h1,
-  .page-header > h1 {
-    font-family: var(--font-display);
-    font-size: 32px;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    color: var(--text-primary);
+  .page-header h1,
+  .form-header h1 {
     margin: 0;
+    color: var(--text-primary);
+    font: 700 28px / 38px var(--font-display);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
 
-    @media (max-width: 760px) { font-size: 26px; }
+  .page-header .page-title,
+  .page-header .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
   }
 
   .page-header .page-subtitle {
+    max-width: 68ch;
+    margin: 9px 0 0;
     color: var(--text-tertiary);
-    font-size: 15px;
-    margin-top: 8px;
-  }
-
-  /* ---- Cards: translucent zinc, thin border, deep shadow on hover ---- */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-
-    &:hover {
-      border-color: var(--border-bright);
-      box-shadow: var(--shadow-hover);
-    }
+    font-size: 14px;
+    line-height: 1.65;
   }
 
   .count-badge {
-    background: var(--chip-blue-bg);
-    color: var(--chip-blue-ink);
-    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 2px 8px;
+    background: var(--cyan-glow);
+    color: var(--brand-bright);
+    border: 1px solid var(--cyan-glow-strong);
     border-radius: var(--radius-pill);
-    font-family: var(--font-mono);
-    font-weight: 600;
-    text-transform: none;
+    font: 600 11px var(--font-mono);
     letter-spacing: 0;
   }
 
-  /* Empty states: quiet, the action carries the weight */
-  .empty-state > svg:first-child {
-    color: var(--text-muted);
-    stroke: var(--text-muted);
-    opacity: 1;
+  .table-card {
+    padding: 0;
+    overflow-x: auto;
   }
 
-  /* ---- Tables: mono uppercase header, hairline rows ---- */
+  .table-card:focus-visible { outline-offset: -2px; }
+
+  .ih-table :is(th, td):first-child { padding-inline-start: 20px; }
+  .ih-table :is(th, td):last-child { padding-inline-end: 20px; }
+
   table thead tr,
-  .mat-mdc-header-row {
-    background: var(--bg-card-hover);
-  }
+  .mat-mdc-header-row { background: var(--bg-muted); }
 
   th.mat-mdc-header-cell,
   table th {
-    font-family: var(--font-mono) !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.06em !important;
-    color: var(--text-tertiary) !important;
+    font: 600 12px var(--font-body);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text-tertiary);
   }
 
-  tr.mat-mdc-row:hover,
-  table tbody tr:hover {
-    background: var(--bg-card-hover);
+  table tbody tr:hover { background: var(--bg-card-hover); }
+
+  .empty-state > svg:first-child {
+    color: var(--cyan);
+    stroke: currentColor;
+    opacity: 1;
+  }
+
+  .section-shortcut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 20px;
+    padding: clamp(16px, 2.5vw, 24px);
+    background: var(--cyan-glow);
+    border: 1px solid var(--cyan-glow-strong);
+    border-radius: var(--radius-lg);
+
+    > .material-icons {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: var(--radius-md);
+      color: var(--brand-bright);
+      background: var(--bg-card);
+    }
+
+    > div { flex: 1 1 230px; }
+    h2 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+    p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+    .btn-ghost { margin-inline-start: auto; background: var(--bg-card); }
+    .btn-ghost:hover { background: var(--bg-card-hover); }
+    .btn-ghost .material-icons { font-size: 17px; }
+  }
+
+  @media (max-width: 600px) {
+    --workspace-gutter: 16px;
+
+    .page-header { align-items: flex-start; }
+    .section-shortcut .btn-ghost { margin-inline-start: 0; }
+    .card.filter-bar {
+      grid-template-columns: minmax(0, 1fr);
+      .btn-ghost { justify-self: start; }
+    }
   }
 }

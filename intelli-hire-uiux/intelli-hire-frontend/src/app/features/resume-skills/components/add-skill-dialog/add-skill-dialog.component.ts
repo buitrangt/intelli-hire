@@ -11,12 +11,12 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { Subject, of } from 'rxjs';
 import { debounceTime, switchMap, distinctUntilChanged, takeUntil, catchError } from 'rxjs/operators';
 import { SkillService } from '../../../skills/services/skill.service';
-import { Skill, ResumeSkill, ProficiencyLevel } from '../../../../core/models/skill.model';
+import { Skill, ResumeSkill, ResumeSkillRequest, ProficiencyLevel, SKILL_TYPE_LABELS } from '../../../../core/models/skill.model';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 
 export interface AddSkillDialogData {
   resumeId: string;
   existing?: ResumeSkill;
-  existingSkillInfo?: Skill;
 }
 
 @Component({
@@ -31,7 +31,8 @@ export interface AddSkillDialogData {
     MatButtonModule,
     MatSelectModule,
     MatAutocompleteModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    ViLabelPipe
   ],
   templateUrl: './add-skill-dialog.component.html',
   styleUrl: './add-skill-dialog.component.scss'
@@ -42,30 +43,30 @@ export class AddSkillDialogComponent implements OnInit, OnDestroy {
   selectedSkill: Skill | null = null;
   searching = false;
   readonly proficiencyLevels = Object.values(ProficiencyLevel);
+  readonly skillTypes = SKILL_TYPE_LABELS;
 
   private searchInput$ = new Subject<string>();
   private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
-    private dialogRef: MatDialogRef<AddSkillDialogComponent>,
+    private dialogRef: MatDialogRef<AddSkillDialogComponent, ResumeSkillRequest>,
     @Inject(MAT_DIALOG_DATA) public data: AddSkillDialogData,
     private skillService: SkillService
   ) {
     const ex = data.existing;
     this.form = this.fb.group({
-      skillSearch: [data.existingSkillInfo?.name ?? '', Validators.required],
-      proficiency_level: [ex ? ex.proficiency_level : ProficiencyLevel.INTERMEDIATE, Validators.required],
-      years_experience: [ex ? ex.years_experience : 1, [Validators.required, Validators.min(0), Validators.max(50)]],
-      is_primary: [ex ? ex.is_primary : false]
+      skillSearch: [ex?.skillName ?? '', Validators.required],
+      skillType: [ex?.skillType ?? 'TECHNICAL'],
+      proficiencyLevel: [ex ? ex.proficiencyLevel ?? null : ProficiencyLevel.INTERMEDIATE],
+      yearsExperience: [ex ? ex.yearsExperience ?? null : 1, [
+        Validators.min(0), Validators.max(50), Validators.pattern(/^\d+(?:\.\d)?$/)
+      ]],
+      primary: [ex?.primary ?? false]
     });
   }
 
   ngOnInit(): void {
-    if (this.data.existing && this.data.existingSkillInfo) {
-      this.selectedSkill = this.data.existingSkillInfo;
-    }
-
     this.searchInput$.pipe(
       debounceTime(300),
       distinctUntilChanged(),
@@ -90,7 +91,7 @@ export class AddSkillDialogComponent implements OnInit, OnDestroy {
     if (this.selectedSkill && this.selectedSkill.name !== value) {
       this.selectedSkill = null;
     }
-    this.searchInput$.next(value);
+    this.searchInput$.next(value.trim());
   }
 
   selectSkill(skill: Skill): void {
@@ -105,16 +106,18 @@ export class AddSkillDialogComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
-    if (this.form.invalid || !this.selectedSkill) {
+    const { skillSearch, skillType, proficiencyLevel, yearsExperience, primary } = this.form.value;
+    const skillId = this.data.existing?.skillId ?? this.selectedSkill?.id;
+    const skillName = typeof skillSearch === 'string' ? skillSearch.trim() : '';
+    if (this.form.invalid || (!skillId && !skillName)) {
       this.form.markAllAsTouched();
       return;
     }
-    const { proficiency_level, years_experience, is_primary } = this.form.value;
     this.dialogRef.close({
-      skill_id: this.selectedSkill.id,
-      proficiency_level,
-      years_experience: Number(years_experience),
-      is_primary
+      ...(skillId ? { skillId } : { skillName, skillType }),
+      proficiencyLevel: proficiencyLevel ?? null,
+      yearsExperience: yearsExperience ?? null,
+      primary
     });
   }
 
@@ -124,5 +127,10 @@ export class AddSkillDialogComponent implements OnInit, OnDestroy {
 
   get isEdit(): boolean {
     return !!this.data.existing;
+  }
+
+  get hasTypedSkill(): boolean {
+    const value = this.form.get('skillSearch')?.value;
+    return !this.isEdit && !this.selectedSkill && typeof value === 'string' && !!value.trim();
   }
 }

@@ -20,12 +20,12 @@
   </mat-progress-bar>
 
   <div class="job-meta">
-    <span *ngIf="job.retry_count > 0" class="retry-info">
-      Thử lại: {{ job.retry_count }} lần
+    <span *ngIf="job.retryCount > 0" class="retry-info">
+      Thử lại: {{ job.retryCount }} lần
     </span>
-    <span *ngIf="job.error_message" class="error-msg">{{ job.error_message }}</span>
-    <span *ngIf="job.finished_at" class="finish-time">
-      Kết thúc: {{ job.finished_at | date:'short' }}
+    <span *ngIf="job.errorMessage" class="error-msg">{{ job.errorMessage }}</span>
+    <span *ngIf="job.finishedAt" class="finish-time">
+      Kết thúc: {{ job.finishedAt | date:'short' }}
     </span>
   </div>
 </div>

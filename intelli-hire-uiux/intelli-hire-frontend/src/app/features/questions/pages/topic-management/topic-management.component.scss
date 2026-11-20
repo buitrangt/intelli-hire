@@ -8,7 +8,7 @@
 
   &.selected {
     border-color: var(--border-accent);
-    background: rgba(59, 130, 246, 0.06);
+    background: color-mix(in srgb, var(--cyan) 6%, transparent);
   }
 }
 

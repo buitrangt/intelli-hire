@@ -1,9 +1,10 @@
 <div class="page-container">
 
   <!-- Page Header -->
-  <div class="page-header">
-    <div class="page-title">
-      <h1>Tổng quan</h1>
+  <header class="page-header">
+    <div class="page-title-group">
+      <h1>Tổng quan báo cáo</h1>
+      <p class="page-subtitle">Theo dõi điểm số và kỹ năng qua các phiên phỏng vấn.</p>
     </div>
     <button class="btn-primary" (click)="goToHistory()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -12,10 +13,10 @@
       </svg>
       Xem lịch sử
     </button>
-  </div>
+  </header>
 
   <!-- Load error: keep the layout, explain and offer a retry -->
-  <div class="load-error" *ngIf="!loading && loadFailed">
+  <div class="load-error" role="alert" *ngIf="!loading && loadFailed">
     <div>
       <strong>Không tải được dữ liệu báo cáo của bạn.</strong>
       <span>Dịch vụ báo cáo không phản hồi. Số liệu bên dưới chỉ là giá trị tạm.</span>
@@ -23,47 +24,39 @@
     <button class="btn-ghost" (click)="load()">Thử lại</button>
   </div>
 
-  <!-- Empty State -->
-  <div class="empty-state card" *ngIf="!loading && stats && stats.total_sessions === 0">
-    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-      <polyline points="14 2 14 8 20 8"/>
-      <line x1="16" y1="13" x2="8" y2="13"/>
-      <line x1="16" y1="17" x2="8" y2="17"/>
-    </svg>
-    <p>Chưa có báo cáo phỏng vấn nào.</p>
-    <button class="btn-primary small" (click)="goToInterviews()">Bắt đầu phỏng vấn</button>
-  </div>
-
-  <!-- Stats Cards: always rendered so the page keeps its shape without data -->
-  <div class="stats-grid" *ngIf="!loading">
+  <dl class="stats-grid" *ngIf="!loading">
     <div class="stat-card card">
-      <div class="stat-label">Tổng số phiên</div>
-      <div class="stat-value">{{ stats ? stats.total_sessions : '—' }}</div>
-      <div class="stat-hint">Số buổi phỏng vấn thử đã hoàn thành</div>
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">forum</span> Phiên đã hoàn thành</dt>
+      <dd class="stat-value">{{ stats ? stats.total_sessions : '—' }}</dd>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Điểm trung bình</div>
-      <div class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.average_score) : null">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">show_chart</span> Điểm trung bình</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.average_score) : null">
         {{ stats?.total_sessions ? formatScore(stats!.average_score) + '%' : '—' }}
-      </div>
-      <div class="stat-hint">Trên tất cả các phiên</div>
+      </dd>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Điểm cao nhất</div>
-      <div class="stat-value" [style.color]="stats?.total_sessions ? 'var(--success)' : null">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">north_east</span> Điểm cao nhất</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? 'var(--success)' : null">
         {{ stats?.total_sessions ? formatScore(stats!.highest_score) + '%' : '—' }}
-      </div>
-      <div class="stat-hint">Phiên tốt nhất</div>
+      </dd>
     </div>
     <div class="stat-card card">
-      <div class="stat-label">Điểm thấp nhất</div>
-      <div class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.lowest_score) : null">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">south_east</span> Điểm thấp nhất</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.lowest_score) : null">
         {{ stats?.total_sessions ? formatScore(stats!.lowest_score) + '%' : '—' }}
-      </div>
-      <div class="stat-hint">Còn có thể cải thiện</div>
+      </dd>
     </div>
-  </div>
+  </dl>
+
+  <section class="section-shortcut" *ngIf="!loading && stats && stats.total_sessions === 0" aria-labelledby="report-empty-title">
+    <span class="material-icons" aria-hidden="true">bar_chart</span>
+    <div>
+      <h2 id="report-empty-title">Chưa có báo cáo phỏng vấn</h2>
+      <p>Hoàn thành một phiên để xem điểm và nhận xét theo kỹ năng.</p>
+    </div>
+    <button type="button" class="btn-ghost" (click)="goToInterviews()">Mở phỏng vấn</button>
+  </section>
 
   <!-- Skills Overview -->
   <div class="skills-row" *ngIf="!loading && (!stats || stats.total_sessions > 0)">
@@ -75,7 +68,7 @@
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
           <polyline points="17 6 23 6 23 12"/>
         </svg>
-        <span class="section-title">Kỹ năng nổi bật</span>
+        <h2 class="section-title">Kỹ năng nổi bật</h2>
       </div>
       <div class="skill-list" *ngIf="stats?.top_skills?.length; else noTopSkills">
         <div class="skill-item" *ngFor="let skill of stats?.top_skills; let i = index">
@@ -106,7 +99,7 @@
           <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
           <polyline points="17 18 23 18 23 12"/>
         </svg>
-        <span class="section-title">Kỹ năng cần cải thiện</span>
+        <h2 class="section-title">Kỹ năng cần cải thiện</h2>
       </div>
       <div class="skill-list" *ngIf="stats?.weak_skills?.length; else noWeakSkills">
         <div class="skill-item" *ngFor="let skill of stats?.weak_skills; let i = index">
@@ -137,7 +130,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
       </svg>
-      <span class="section-title">Tiến độ kỹ năng</span>
+      <h2 class="section-title">Tiến độ kỹ năng</h2>
     </div>
 
     <div class="progress-list">

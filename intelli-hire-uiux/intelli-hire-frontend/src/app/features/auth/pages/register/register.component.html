@@ -2,57 +2,75 @@
   <h1>Tạo tài khoản</h1>
   <p class="subtitle">Tham gia IntelliHire để luyện phỏng vấn cùng AI</p>
 
-  <div class="error-banner" *ngIf="error">{{ error }}</div>
-  <div class="success-banner" *ngIf="success">{{ success }}</div>
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+  <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
 
   <form *ngIf="!success" [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
     <div class="field-row">
       <div class="field-group">
-        <label class="field-label">Tên</label>
-        <input class="field-input" formControlName="firstName" placeholder="An" />
+        <label class="field-label" for="register-first">Tên</label>
+        <input id="register-first" class="field-input" formControlName="firstName" placeholder="An" autocomplete="given-name" />
       </div>
       <div class="field-group">
-        <label class="field-label">Họ</label>
-        <input class="field-input" formControlName="lastName" placeholder="Nguyễn" />
+        <label class="field-label" for="register-last">Họ</label>
+        <input id="register-last" class="field-input" formControlName="lastName" placeholder="Nguyễn" autocomplete="family-name" />
       </div>
     </div>
 
     <div class="field-group">
-      <label class="field-label">Email <span class="required">*</span></label>
-      <input class="field-input" formControlName="email" type="email" placeholder="you@example.com" />
-      <span class="field-error" *ngIf="hasError('email','required')">Vui lòng nhập email</span>
-      <span class="field-error" *ngIf="hasError('email','email')">Email không hợp lệ</span>
+      <label class="field-label" for="register-email">Email</label>
+      <input id="register-email" class="field-input" formControlName="email" type="email" placeholder="you@example.com" autocomplete="email" required
+             [attr.aria-invalid]="hasError('email','required') || hasError('email','email')" aria-describedby="register-email-error" />
+      <div id="register-email-error" aria-live="polite">
+        <span class="field-error" *ngIf="hasError('email','required')">Vui lòng nhập email</span>
+        <span class="field-error" *ngIf="hasError('email','email')">Email không hợp lệ</span>
+      </div>
     </div>
 
     <div class="field-group">
-      <label class="field-label">Tên đăng nhập <span class="required">*</span></label>
-      <input class="field-input" formControlName="username" placeholder="an_nguyen" />
-      <span class="field-error" *ngIf="hasError('username','required')">Vui lòng nhập tên đăng nhập</span>
-      <span class="field-error" *ngIf="hasError('username','minlength')">Tối thiểu 3 ký tự</span>
+      <label class="field-label" for="register-username">Tên đăng nhập</label>
+      <input id="register-username" class="field-input" formControlName="username" placeholder="an_nguyen" autocomplete="username" required maxlength="50"
+             [attr.aria-invalid]="hasError('username','required') || hasError('username','minlength') || hasError('username','maxlength')"
+             aria-describedby="register-username-error" />
+      <div id="register-username-error" aria-live="polite">
+        <span class="field-error" *ngIf="hasError('username','required')">Vui lòng nhập tên đăng nhập</span>
+        <span class="field-error" *ngIf="hasError('username','minlength')">Tối thiểu 3 ký tự</span>
+        <span class="field-error" *ngIf="hasError('username','maxlength')">Tối đa 50 ký tự</span>
+      </div>
     </div>
 
     <div class="field-group">
-      <label class="field-label">Mật khẩu <span class="required">*</span></label>
+      <label class="field-label" for="register-password">Mật khẩu</label>
       <div class="input-wrapper">
-        <input class="field-input" formControlName="password" [type]="showPassword ? 'text' : 'password'" placeholder="Tối thiểu 8 ký tự" autocomplete="new-password" />
-        <button type="button" class="eye-btn" (click)="showPassword = !showPassword" tabindex="-1">
+        <input id="register-password" class="field-input" formControlName="password" [type]="showPassword ? 'text' : 'password'"
+               placeholder="Tối thiểu 8 ký tự" autocomplete="new-password" required
+               [attr.aria-invalid]="hasError('password','required') || hasError('password','minlength')" aria-describedby="register-password-error" />
+        <button type="button" class="eye-btn" (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" aria-controls="register-password">
           {{ showPassword ? 'Ẩn' : 'Hiện' }}
         </button>
       </div>
-      <span class="field-error" *ngIf="hasError('password','required')">Vui lòng nhập mật khẩu</span>
-      <span class="field-error" *ngIf="hasError('password','minlength')">Mật khẩu phải có ít nhất 8 ký tự</span>
+      <div id="register-password-error" aria-live="polite">
+        <span class="field-error" *ngIf="hasError('password','required')">Vui lòng nhập mật khẩu</span>
+        <span class="field-error" *ngIf="hasError('password','minlength')">Mật khẩu phải có ít nhất 8 ký tự</span>
+      </div>
     </div>
 
     <div class="field-group">
-      <label class="field-label">Xác nhận mật khẩu <span class="required">*</span></label>
+      <label class="field-label" for="register-confirm">Xác nhận mật khẩu</label>
       <div class="input-wrapper">
-        <input class="field-input" formControlName="confirmPassword" [type]="showConfirm ? 'text' : 'password'" placeholder="Nhập lại mật khẩu" autocomplete="new-password" />
-        <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm" tabindex="-1">
+        <input id="register-confirm" class="field-input" formControlName="confirmPassword" [type]="showConfirm ? 'text' : 'password'"
+               placeholder="Nhập lại mật khẩu" autocomplete="new-password" required
+               [attr.aria-invalid]="hasError('confirmPassword','required') || passwordMismatch" aria-describedby="register-confirm-error" />
+        <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm"
+                [attr.aria-label]="showConfirm ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'" aria-controls="register-confirm">
           {{ showConfirm ? 'Ẩn' : 'Hiện' }}
         </button>
       </div>
-      <span class="field-error" *ngIf="hasError('confirmPassword','required')">Vui lòng xác nhận mật khẩu</span>
-      <span class="field-error" *ngIf="passwordMismatch">Mật khẩu không khớp</span>
+      <div id="register-confirm-error" aria-live="polite">
+        <span class="field-error" *ngIf="hasError('confirmPassword','required')">Vui lòng xác nhận mật khẩu</span>
+        <span class="field-error" *ngIf="passwordMismatch">Mật khẩu không khớp</span>
+      </div>
     </div>
 
     <button class="btn-primary full-width" type="submit" [disabled]="loading">

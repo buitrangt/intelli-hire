@@ -2,8 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angu
 import { CommonModule } from '@angular/common';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonModule } from '@angular/material/button';
-import { interval, Subscription } from 'rxjs';
-import { switchMap, takeWhile } from 'rxjs/operators';
+import { exhaustMap, Subscription, takeWhile, timer } from 'rxjs';
 import { ParseJob, JobStatus } from '../../../../core/models/parse-job.model';
 import { ParseJobService } from '../../services/parse-job.service';
 
@@ -16,49 +15,38 @@ import { ParseJobService } from '../../services/parse-job.service';
 })
 export class ParseJobStatusComponent implements OnInit, OnDestroy {
   @Input({ required: true }) jobId!: string;
-  @Output() jobSucceeded = new EventEmitter<void>();
+  @Output() jobSettled = new EventEmitter<ParseJob>();
+  @Output() monitoringFailed = new EventEmitter<void>();
 
   job: ParseJob | null = null;
   private pollSub?: Subscription;
-  private succeeded = false;
+  canceling = false;
 
   readonly JobStatus = JobStatus;
 
   constructor(private parseJobService: ParseJobService) {}
 
   ngOnInit(): void {
-    this.loadAndPoll();
+    this.startPolling();
   }
 
   ngOnDestroy(): void {
     this.pollSub?.unsubscribe();
   }
 
-  private loadAndPoll(): void {
-    // Load immediately, then poll every 3s until terminal state
-    this.parseJobService.getById(this.jobId).subscribe(job => {
-      this.job = job;
-      this.notifyIfSucceeded(job);
-      if (this.isTerminal(job.status)) return;
-      this.startPolling();
-    });
-  }
-
   private startPolling(): void {
-    this.pollSub = interval(3000).pipe(
-      switchMap(() => this.parseJobService.getById(this.jobId)),
+    this.pollSub = timer(0, 3000).pipe(
+      exhaustMap(() => this.parseJobService.getById(this.jobId)),
       takeWhile(job => !this.isTerminal(job.status), true)
-    ).subscribe(job => {
-      this.job = job;
-      this.notifyIfSucceeded(job);
+    ).subscribe({
+      next: job => this.updateJob(job),
+      error: () => this.monitoringFailed.emit()
     });
   }
 
-  private notifyIfSucceeded(job: ParseJob): void {
-    if (!this.succeeded && job.status === JobStatus.SUCCEEDED) {
-      this.succeeded = true;
-      this.jobSucceeded.emit();
-    }
+  private updateJob(job: ParseJob): void {
+    this.job = job;
+    if (this.isTerminal(job.status)) this.jobSettled.emit(job);
   }
 
   private isTerminal(status: JobStatus): boolean {
@@ -66,10 +54,12 @@ export class ParseJobStatusComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    if (!this.job) return;
+    if (!this.job || !this.canCancel) return;
+    this.canceling = true;
     this.pollSub?.unsubscribe();
-    this.parseJobService.cancel(this.job.id).subscribe(job => {
-      this.job = job;
+    this.pollSub = this.parseJobService.cancel(this.job.id).subscribe({
+      next: job => { this.canceling = false; this.updateJob(job); },
+      error: () => { this.canceling = false; this.startPolling(); }
     });
   }
 
@@ -115,6 +105,6 @@ export class ParseJobStatusComponent implements OnInit, OnDestroy {
   }
 
   get canCancel(): boolean {
-    return this.job?.status === JobStatus.QUEUED || this.job?.status === JobStatus.RUNNING;
+    return this.job?.status === JobStatus.QUEUED && !this.canceling;
   }
 }
