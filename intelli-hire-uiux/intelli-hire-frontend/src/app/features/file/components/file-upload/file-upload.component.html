@@ -9,8 +9,8 @@
       </svg>
     </div>
     <div class="file-info">
-      <span class="file-name">{{ existingFile.original_name }}</span>
-      <span class="file-meta">{{ formatBytes(existingFile.file_size_bytes) }} · Tải lên {{ formatDate(existingFile.created_at) }}</span>
+      <span class="file-name">{{ existingFile.originalName }}</span>
+      <span class="file-meta">{{ formatBytes(existingFile.fileSizeBytes) }} · Tải lên {{ formatDate(existingFile.createdAt) }}</span>
     </div>
     <div class="file-actions">
       <button class="action-btn" (click)="download()" title="Tải xuống">
@@ -30,9 +30,6 @@
       </button>
     </div>
   </div>
-
-  <!-- Parse job status -->
-  <app-parse-job-status *ngIf="activeJobId" [jobId]="activeJobId" />
 
   <!-- Upload progress bar -->
   <div class="upload-progress" *ngIf="uploading">

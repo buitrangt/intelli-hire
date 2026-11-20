@@ -22,7 +22,10 @@ export class ForgotPasswordComponent {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.loading = true; this.error = '';
     this.auth.forgotPassword(this.form.value.email).subscribe({
       next: () => { this.success = 'Đã gửi liên kết! Hãy kiểm tra hộp thư email.'; this.loading = false; },

@@ -115,12 +115,12 @@
 
   &:focus-within {
     border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.15), var(--glow-subtle);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 15%, transparent), var(--glow-subtle);
   }
 
   &.has-error {
     border-color: var(--danger);
-    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.15);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 15%, transparent);
   }
 
   &.textarea-wrap {
@@ -240,7 +240,7 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: rgba(59, 130, 246, 0.10);
+    background: color-mix(in srgb, var(--cyan) 10%, transparent);
     box-shadow: var(--shadow-card);
     transform: translateY(-1px);
   }

@@ -74,8 +74,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: rgba(217, 119, 6, 0.06);
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  background: color-mix(in srgb, var(--warning) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
   border-radius: var(--radius-sm);
   color: var(--warning);
   font-family: var(--font-body);
@@ -116,7 +116,7 @@
 
 .chip-btn {
   padding: 6px 12px;
-  background: rgba(59, 130, 246, 0.05);
+  background: color-mix(in srgb, var(--cyan) 5%, transparent);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-xs);
   color: var(--cyan);
@@ -124,5 +124,5 @@
   font-size: 11px;
   cursor: pointer;
   transition: all 0.2s;
-  &:hover { background: rgba(59, 130, 246, 0.12); box-shadow: var(--glow-subtle); }
+  &:hover { background: color-mix(in srgb, var(--cyan) 12%, transparent); box-shadow: var(--glow-subtle); }
 }

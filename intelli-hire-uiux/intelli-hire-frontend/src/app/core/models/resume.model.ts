@@ -8,14 +8,11 @@ export enum ResumeStatus {
 
 export interface Resume {
   id: string;
-  user_id: string;
   title: string;
   status: ResumeStatus;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-  created_by?: string;
-  updated_by?: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateResumeRequest {

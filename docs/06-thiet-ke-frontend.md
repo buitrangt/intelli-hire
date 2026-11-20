@@ -7,7 +7,7 @@ Frontend được thiết kế là SPA Angular 19 (standalone component, lazy lo
 | Thư mục | `intelli-hire-uiux/intelli-hire-frontend` |
 | Stack | Angular 19.2, Angular Material/CDK, RxJS 7.8, @stomp/stompjs 7 + sockjs-client |
 | State | Service + Observable (không NgRx) |
-| Theme | Neon Cyberpunk, token trong `src/styles/_variables.scss`, quy tắc tại `src/design-system.md` |
+| Theme | Bảng màu xanh evergreen, token trong `src/styles/_variables.scss` và quy tắc tại [design system](../intelli-hire-uiux/intelli-hire-frontend/src/design-system.md) |
 | Test | Karma + Jasmine |
 
 ## 6.1 Sitemap

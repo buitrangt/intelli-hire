@@ -8,8 +8,9 @@
     Quay lại thư viện CV
   </button>
 
-  <!-- Parse Job Status (shown when jobId is in queryParams) -->
-  <app-parse-job-status *ngIf="showJobStatus" [jobId]="jobId!" (jobSucceeded)="onJobSucceeded()" />
+  <div class="error-banner" role="alert" *ngIf="jobError">{{ jobError }}</div>
+  <app-parse-job-status *ngIf="jobId" [jobId]="jobId"
+    (jobSettled)="onJobSettled($event)" (monitoringFailed)="onMonitoringFailed()" />
 
   <!-- Resume Header Card -->
   <div class="header-card card">
@@ -36,14 +37,14 @@
               <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
               <line x1="3" y1="10" x2="21" y2="10"/>
             </svg>
-            Ngày tạo: {{ formatDate(resume.created_at) }}
+            Ngày tạo: {{ formatDate(resume.createdAt) }}
           </span>
-          <span class="meta-item" *ngIf="resume.updated_at !== resume.created_at">
+          <span class="meta-item" *ngIf="resume.updatedAt && resume.updatedAt !== resume.createdAt">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
             </svg>
-            Cập nhật lần cuối: {{ formatDate(resume.updated_at) }}
+            Cập nhật lần cuối: {{ formatDate(resume.updatedAt) }}
           </span>
         </div>
       </div>
@@ -79,7 +80,7 @@
   </div>
 
   <!-- Tabs -->
-  <mat-tab-group *ngIf="detailsReady" class="detail-tabs" animationDuration="200ms">
+  <mat-tab-group *ngIf="detailsReady" [(selectedIndex)]="selectedTabIndex" class="detail-tabs" animationDuration="200ms">
 
     <mat-tab label="Tổng quan">
       <ng-template matTabContent>
@@ -91,16 +92,16 @@
             </div>
             <div class="info-card">
               <span class="info-label">Ngày tạo</span>
-              <span class="info-value">{{ formatDate(resume.created_at) }}</span>
+              <span class="info-value">{{ formatDate(resume.createdAt) }}</span>
             </div>
             <div class="info-card">
               <span class="info-label">Cập nhật lần cuối</span>
-              <span class="info-value">{{ formatDate(resume.updated_at) }}</span>
+              <span class="info-value">{{ formatDate(resume.updatedAt) }}</span>
             </div>
-            <div class="info-card" *ngIf="profile?.years_estimated != null">
+            <div class="info-card" *ngIf="profile?.yearsEstimated != null">
               <span class="info-label">Số năm kinh nghiệm</span>
               <div class="years-display">
-                <span class="years-num">{{ profile!.years_estimated }}</span>
+                <span class="years-num">{{ profile!.yearsEstimated }}</span>
                 <span class="years-unit">năm</span>
                 <span class="seniority-pill" *ngIf="profile?.seniority">{{ profile!.seniority }}</span>
               </div>
@@ -158,7 +159,7 @@
     <mat-tab label="Hồ sơ kỹ năng">
       <ng-template matTabContent>
         <div class="tab-content">
-          <app-skill-profile-card [resumeId]="resume.id" />
+          <app-skill-profile-card [resumeId]="resume.id" (profileUpdated)="profile = $event" />
         </div>
       </ng-template>
     </mat-tab>

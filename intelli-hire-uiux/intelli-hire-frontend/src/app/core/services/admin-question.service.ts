@@ -5,7 +5,6 @@ import { ApiService } from './api.service';
 import {
   PageResponse,
   QuestionModerationStatus,
-  QuestionRequest,
   QuestionResponse
 } from '../models/question.model';
 
@@ -37,14 +36,6 @@ export class AdminQuestionService {
       keyword: params.keyword,
       submittedBy: params.submittedBy
     });
-  }
-
-  getById(id: string): Observable<QuestionResponse> {
-    return this.api.get<QuestionResponse>(`${this.path}/${id}`);
-  }
-
-  update(id: string, request: QuestionRequest): Observable<QuestionResponse> {
-    return this.api.put<QuestionResponse>(`${this.path}/${id}`, request);
   }
 
   patchModerationStatus(

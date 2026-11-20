@@ -28,7 +28,10 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid || !this.token) return;
+    if (this.form.invalid || !this.token) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.loading = true; this.error = '';
     this.auth.resetPassword(this.token, this.form.value.newPassword).subscribe({
       next: () => { this.success = 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập.'; this.loading = false; },

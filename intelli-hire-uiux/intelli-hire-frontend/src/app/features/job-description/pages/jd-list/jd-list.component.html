@@ -3,13 +3,13 @@
   <div class="page-header">
     <div class="page-title-group">
       <div class="page-title">
-        <h1>JD của tôi</h1>
+        <h1>Mô tả công việc</h1>
         <span class="count-badge" *ngIf="total > 0">{{ total }}</span>
       </div>
-      <p class="page-subtitle">Thêm JD của công ty bạn muốn ứng tuyển, so với CV và luyện phỏng vấn theo JD đó.</p>
+      <p class="page-subtitle">Lưu vị trí bạn muốn ứng tuyển để đối chiếu CV và luyện phỏng vấn.</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" *ngIf="!showForm" (click)="openForm()">
+      <button type="button" class="btn-primary" *ngIf="!showForm" (click)="openForm()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
@@ -20,11 +20,11 @@
 
   <!-- Create form -->
   <div class="card form-card" *ngIf="showForm">
-    <div class="mode-switch" role="tablist">
-      <button type="button" role="tab" class="mode-btn" [class.active]="mode === 'text'"
-              [attr.aria-selected]="mode === 'text'" (click)="setMode('text')">Dán văn bản</button>
-      <button type="button" role="tab" class="mode-btn" [class.active]="mode === 'file'"
-              [attr.aria-selected]="mode === 'file'" (click)="setMode('file')">Tải tệp lên</button>
+    <div class="mode-switch" role="group" aria-label="Cách thêm mô tả công việc">
+      <button type="button" class="mode-btn" [class.active]="mode === 'text'"
+              [attr.aria-pressed]="mode === 'text'" (click)="setMode('text')">Dán văn bản</button>
+      <button type="button" class="mode-btn" [class.active]="mode === 'file'"
+              [attr.aria-pressed]="mode === 'file'" (click)="setMode('file')">Tải tệp lên</button>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="jd-form">
@@ -71,7 +71,7 @@
   </div>
 
   <!-- List -->
-  <div class="card table-card">
+  <div class="card table-card" role="region" tabindex="0" aria-label="Danh sách mô tả công việc">
     <table mat-table [dataSource]="items" class="ih-table">
 
       <ng-container matColumnDef="title">
@@ -123,12 +123,11 @@
 
       <tr class="mat-row empty-row" *matNoDataRow>
         <td [attr.colspan]="displayedColumns.length">
-          <div class="empty-state">
+          <div class="empty-state" *ngIf="!loading">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
               <rect x="3" y="4" width="18" height="16"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>
             </svg>
-            <p>Chưa có JD nào. Hãy thêm JD đầu tiên của bạn.</p>
-            <button class="btn-primary small" (click)="openForm()">Thêm JD</button>
+            <p>Chưa lưu mô tả công việc nào.</p>
           </div>
         </td>
       </tr>

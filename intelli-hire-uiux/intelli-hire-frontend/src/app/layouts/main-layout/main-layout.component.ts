@@ -1,21 +1,60 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router, RouterOutlet, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
 import { ThemeService } from '../../core/services/theme.service';
 
+interface WorkspaceLink {
+  label: string;
+  path: string;
+  icon: string;
+}
+
+const USER_NAVIGATION: { title: string; links: WorkspaceLink[] }[] = [
+  {
+    title: 'Chuẩn bị',
+    links: [
+      { label: 'Thư viện CV', path: '/resumes', icon: 'description' },
+      { label: 'Mô tả công việc', path: '/job-descriptions', icon: 'work_outline' }
+    ]
+  },
+  {
+    title: 'Luyện tập',
+    links: [
+      { label: 'Ngân hàng câu hỏi', path: '/questions', icon: 'quiz' },
+      { label: 'Câu hỏi đã gửi', path: '/questions/submitted', icon: 'outbox' },
+      { label: 'Phỏng vấn', path: '/interviews', icon: 'forum' },
+      { label: 'Báo cáo', path: '/reports', icon: 'bar_chart' }
+    ]
+  }
+];
+
+const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
+  {
+    title: 'Quản trị',
+    links: [
+      { label: 'Tài khoản', path: '/admin/accounts', icon: 'group' },
+      { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' }
+    ]
+  }
+];
+
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterOutlet, RouterLink],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })
 export class MainLayoutComponent implements OnInit, OnDestroy {
   menuOpen = false;
+  navigationOpen = false;
   pendingCount = 0;
+  @ViewChild('navigationTrigger') private navigationTrigger!: ElementRef<HTMLButtonElement>;
+  @ViewChild('workspaceNavigation') private workspaceNavigation!: ElementRef<HTMLElement>;
+  @ViewChild('accountTrigger') private accountTrigger!: ElementRef<HTMLButtonElement>;
+  @ViewChild('workspaceContent') private workspaceContent!: ElementRef<HTMLElement>;
   private pollInterval: ReturnType<typeof setInterval> | null = null;
   private countSub: Subscription | null = null;
 
@@ -26,9 +65,20 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     private router: Router
   ) {}
 
-  /** First URL segment of the current route, e.g. "resumes". */
-  get section(): string {
-    return this.router.url.split(/[/?#]/).filter(Boolean)[0] ?? '';
+  get homePath(): string {
+    return this.auth.isAdmin ? '/admin/accounts' : '/resumes';
+  }
+
+  get navigation() {
+    return this.auth.isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION;
+  }
+
+  get activeLink(): WorkspaceLink | undefined {
+    const path = this.router.url.split(/[?#]/, 1)[0];
+    const url = this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions' : path;
+    return this.navigation.flatMap(group => group.links).reverse().find(
+      link => url === link.path || url.startsWith(link.path + '/')
+    );
   }
 
   ngOnInit(): void {
@@ -48,20 +98,57 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   toggleMenu(event: MouseEvent): void {
     event.stopPropagation();
+    this.navigationOpen = false;
     this.menuOpen = !this.menuOpen;
   }
 
-  closeMenu(): void {
+  toggleNavigation(event: MouseEvent): void {
+    event.stopPropagation();
     this.menuOpen = false;
+    this.navigationOpen = !this.navigationOpen;
+    if (this.navigationOpen) {
+      requestAnimationFrame(() => {
+        if (this.navigationOpen) {
+          const navigation = this.workspaceNavigation.nativeElement;
+          (navigation.querySelector<HTMLAnchorElement>('a.active') ?? navigation.querySelector('a'))?.focus();
+        }
+      });
+    }
+  }
+
+  openPage(event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    this.navigationOpen = false;
+    this.menuOpen = false;
+    this.workspaceContent.nativeElement.scrollTop = 0;
+    this.focusContent();
+  }
+
+  focusContent(): void {
+    this.workspaceContent.nativeElement.focus({ preventScroll: true });
   }
 
   @HostListener('document:click')
   onDocumentClick(): void {
     this.menuOpen = false;
+    this.navigationOpen = false;
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: KeyboardEvent): void {
+    if (this.menuOpen) {
+      this.menuOpen = false;
+      this.accountTrigger.nativeElement.focus();
+      event.preventDefault();
+    } else if (this.navigationOpen) {
+      this.navigationOpen = false;
+      this.navigationTrigger.nativeElement.focus();
+      event.preventDefault();
+    }
   }
 
   logout(): void {
-    this.closeMenu();
+    this.menuOpen = false;
     this.auth.logout();
   }
 }

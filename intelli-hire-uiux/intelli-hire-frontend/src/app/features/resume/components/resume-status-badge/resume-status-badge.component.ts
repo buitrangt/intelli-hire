@@ -8,7 +8,7 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
   imports: [CommonModule],
   template: `
     <span class="badge" [ngClass]="cssClass">
-      <span class="dot"></span>{{ label }}
+      <span class="dot" aria-hidden="true"></span>{{ label }}
     </span>
   `,
   styles: [`
@@ -16,32 +16,23 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 12px;
-      border-radius: var(--radius-xs);
-      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.05em;
-      border: 1px solid transparent;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
+      font-family: var(--font-body);
     }
     .dot {
       width: 6px;
       height: 6px;
-      border-radius: 0;
+      border-radius: 50%;
       background: currentColor;
     }
-    .uploaded  { background: var(--cyan-glow);           color: #00F0FF; border-color: var(--border-accent); }
-    .parsing   { background: rgba(255,170,0,0.1);         color: #FFAA00; border-color: rgba(255,170,0,0.2); }
-    .parsing .dot { animation: hud-ping 1.5s infinite; }
-    .completed { background: rgba(0,230,138,0.1);         color: #00E68A; border-color: rgba(0,230,138,0.2); }
-    .failed    { background: rgba(255,23,68,0.1);         color: #FF3D71; border-color: rgba(255,23,68,0.2); }
-    .deleted   { background: rgba(90,94,114,0.1);         color: #5A5E72; border-color: rgba(90,94,114,0.2); }
-
-    @keyframes hud-ping {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.4); }
-    }
+    .uploaded  { background: var(--chip-blue-bg); color: var(--chip-blue-ink); }
+    .parsing   { background: var(--chip-amber-bg); color: var(--chip-amber-ink); }
+    .completed { background: var(--chip-green-bg); color: var(--chip-green-ink); }
+    .failed    { background: var(--chip-rose-bg); color: var(--chip-rose-ink); }
+    .deleted   { background: var(--bg-muted); color: var(--text-secondary); }
   `]
 })
 export class ResumeStatusBadgeComponent {

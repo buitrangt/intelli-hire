@@ -1,5 +1,7 @@
 # Thiết kế lại frontend IntelliHire
 
+> Bản tham khảo lưu từ lần thiết kế lại. Quy tắc giao diện đang chạy nằm trong [design system của frontend](../intelli-hire-uiux/intelli-hire-frontend/src/design-system.md).
+
 IntelliHire là ứng dụng luyện phỏng vấn. Giao diện desktop tổ chức công việc theo ba bước: chuẩn bị CV và mô tả công việc, luyện câu hỏi hoặc phỏng vấn thử, xem kết quả để chọn nội dung cần cải thiện. Tài liệu này là đặc tả giao diện đích cho ứng dụng Angular hiện có.
 
 ## 1. Hướng thiết kế

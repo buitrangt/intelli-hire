@@ -65,15 +65,15 @@
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(24, 24, 27, 0.06);
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
     color: var(--text-primary);
-    border-color: rgba(24, 24, 27, 0.12);
+    border-color: color-mix(in srgb, var(--text-primary) 12%, transparent);
   }
 
   &.danger:hover {
-    background: rgba(220, 38, 38, 0.1);
+    background: color-mix(in srgb, var(--danger) 10%, transparent);
     color: var(--danger);
-    border-color: rgba(220, 38, 38, 0.2);
+    border-color: color-mix(in srgb, var(--danger) 20%, transparent);
   }
 }
 
@@ -185,7 +185,7 @@
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(24, 24, 27, 0.06);
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
     color: var(--text-primary);
   }
 }

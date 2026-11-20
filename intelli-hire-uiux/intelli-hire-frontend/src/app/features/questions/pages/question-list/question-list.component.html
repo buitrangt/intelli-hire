@@ -2,7 +2,6 @@
   <div class="page-header">
     <div class="page-title-group">
       <div class="page-title">
-        <span class="ai-dot"></span>
         <h1>Ngân hàng câu hỏi</h1>
         @if (totalElements() > 0) {
           <span class="count-badge">{{ totalElements() }}</span>
@@ -24,21 +23,15 @@
       </div>
     </div>
 
-    <form class="filter-grid" (ngSubmit)="applyFilters()">
+    <form class="filter-grid" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
       <div class="field-group">
         <label class="field-label" for="question-filter-keyword">Từ khoá</label>
-        <div class="input-wrap">
-          <span class="field-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-3.5-3.5"></path>
-            </svg>
-          </span>
+        <div>
           <input
             id="question-filter-keyword"
             class="field-input"
             type="search"
-            [formControl]="filterForm.controls.keyword"
+            formControlName="keyword"
             placeholder="Tìm theo nội dung câu hỏi" />
         </div>
       </div>
@@ -47,9 +40,9 @@
         <label class="field-label" id="question-filter-topic-label">Chủ đề</label>
         <div class="input-wrap">
           <mat-select
-            class="field-input field-select"
+            class="question-select"
             aria-labelledby="question-filter-topic-label"
-            [formControl]="filterForm.controls.topicId"
+            formControlName="topicId"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả chủ đề</mat-option>
             @for (topic of topicOptions(); track topic.id) {
@@ -63,9 +56,9 @@
         <label class="field-label" id="question-filter-difficulty-label">Độ khó</label>
         <div class="input-wrap">
           <mat-select
-            class="field-input field-select"
+            class="question-select"
             aria-labelledby="question-filter-difficulty-label"
-            [formControl]="filterForm.controls.difficultyId"
+            formControlName="difficultyId"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả độ khó</mat-option>
             @for (difficulty of difficulties(); track difficulty.id) {
@@ -79,9 +72,9 @@
         <label class="field-label" id="question-filter-type-label">Loại</label>
         <div class="input-wrap">
           <mat-select
-            class="field-input field-select"
+            class="question-select"
             aria-labelledby="question-filter-type-label"
-            [formControl]="filterForm.controls.type"
+            formControlName="type"
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả loại</mat-option>
             @for (type of questionTypes; track type) {
@@ -95,9 +88,9 @@
         <label class="field-label" id="question-filter-tags-label">Thẻ</label>
         <div class="input-wrap input-wrap--multiple">
           <mat-select
-            class="field-input field-select field-select-multiple"
+            class="question-select"
             aria-labelledby="question-filter-tags-label"
-            [formControl]="filterForm.controls.tagIds"
+            formControlName="tagIds"
             multiple
             placeholder="Tất cả thẻ"
             panelClass="filter-select-panel filter-select-panel--multiple">
@@ -108,7 +101,7 @@
         </div>
       </div>
 
-      <div class="filter-actions full-span">
+      <div class="filter-actions">
         <button class="btn-ghost" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
         <button class="btn-primary" type="submit">Áp dụng bộ lọc</button>
       </div>
@@ -122,7 +115,7 @@
         <button class="text-action" type="button" (click)="loadQuestions()">Tải lại danh sách</button>
       </div>
     } @else if (questions().length) {
-      <div class="table-wrapper">
+      <div class="table-wrapper" role="region" tabindex="0" aria-label="Danh sách câu hỏi">
         <table mat-table [dataSource]="questions()" class="ih-table">
           <ng-container matColumnDef="questionText">
             <th mat-header-cell *matHeaderCellDef>Câu hỏi</th>
@@ -183,8 +176,8 @@
         <span class="footer-note">Lọc theo chủ đề chỉ lấy câu hỏi của đúng chủ đề đó, không gồm chủ đề con.</span>
       </div>
     } @else if (!loading()) {
-      <div class="empty-panel compact">
-        <h3>Không có kết quả</h3>
+      <div class="empty-panel">
+        <h2>Không có kết quả</h2>
         <p>Chưa có câu hỏi nào khớp bộ lọc này.</p>
         <button class="text-action" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
       </div>

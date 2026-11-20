@@ -37,16 +37,4 @@ export class AdminService {
   listRoles(page = 0, size = 50): Observable<PageResponse<AdminRole>> {
     return this.api.get<PageResponse<AdminRole>>('/v1/admin/roles', { page: String(page), size: String(size) });
   }
-
-  createRole(name: string, description?: string): Observable<AdminRole> {
-    return this.api.post<AdminRole>('/v1/admin/roles', { name, description });
-  }
-
-  updateRole(id: number, name: string, description: string | null, isActive: boolean): Observable<AdminRole> {
-    return this.api.put<AdminRole>(`/v1/admin/roles/${id}`, { name, description, is_active: isActive });
-  }
-
-  deleteRole(id: number): Observable<void> {
-    return this.api.delete<void>(`/v1/admin/roles/${id}`);
-  }
 }

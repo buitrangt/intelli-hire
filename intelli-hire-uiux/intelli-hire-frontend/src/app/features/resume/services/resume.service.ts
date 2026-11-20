@@ -30,10 +30,6 @@ export class ResumeService {
     return this.api.delete<void>(`${this.path}/${id}`);
   }
 
-  reprocess(id: string): Observable<Resume> {
-    return this.api.post<Resume>(`${this.path}/${id}/reprocess`, {});
-  }
-
   /** Contact-free digest of a parsed CV; the backend answers PRF_001 while the CV is not parsed yet. */
   getProfile(id: string): Observable<CandidateProfile> {
     return this.api.get<CandidateProfile>(`${this.path}/${id}/profile`);

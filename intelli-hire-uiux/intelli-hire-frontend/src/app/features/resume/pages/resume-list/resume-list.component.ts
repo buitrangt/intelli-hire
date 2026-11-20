@@ -1,12 +1,9 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ResumeService } from '../../services/resume.service';
+import { formatResumeDate } from '../../resume-date';
 import { Resume } from '../../../../core/models/resume.model';
 import { ResumeStatusBadgeComponent } from '../../components/resume-status-badge/resume-status-badge.component';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
@@ -16,10 +13,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
   selector: 'app-resume-list',
   standalone: true,
   imports: [
-    CommonModule,
-    MatTableModule,
-    MatButtonModule,
-    MatIconModule,
+    RouterLink,
     MatDialogModule,
     ResumeStatusBadgeComponent,
     LoadingSpinnerComponent
@@ -32,11 +26,10 @@ export class ResumeListComponent implements OnInit {
 
   resumes: Resume[] = [];
   loading = false;
-  displayedColumns = ['title', 'status', 'created_at', 'actions'];
+  loadFailed = false;
 
   constructor(
     private resumeService: ResumeService,
-    public router: Router,
     private dialog: MatDialog
   ) {}
 
@@ -46,6 +39,7 @@ export class ResumeListComponent implements OnInit {
 
   loadResumes(): void {
     this.loading = true;
+    this.loadFailed = false;
     this.resumeService.list()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -53,21 +47,14 @@ export class ResumeListComponent implements OnInit {
           this.resumes = items ?? [];
           this.loading = false;
         },
-        error: () => { this.loading = false; }
+        error: () => {
+          this.loadFailed = true;
+          this.loading = false;
+        }
       });
   }
 
-  viewResume(id: string): void {
-    this.router.navigate(['/resumes', id]);
-  }
-
-  editResume(event: Event, id: string): void {
-    event.stopPropagation();
-    this.router.navigate(['/resumes', id, 'edit']);
-  }
-
-  deleteResume(event: Event, resume: Resume): void {
-    event.stopPropagation();
+  deleteResume(resume: Resume): void {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Xoá CV',
@@ -81,11 +68,5 @@ export class ResumeListComponent implements OnInit {
     });
   }
 
-  formatDate(date: string): string {
-    return new Date(date).toLocaleDateString('vi-VN', {
-      year: 'numeric', month: 'short', day: 'numeric'
-    });
-  }
-
-  get totalElements(): number { return this.resumes.length; }
+  readonly formatDate = formatResumeDate;
 }

@@ -28,9 +28,9 @@
           <div class="panel-title">
             <div class="title-main">
               <span class="job-title">{{ exp.title }}</span>
-              <span *ngIf="exp.is_current" class="current-badge">Hiện tại</span>
+              <span *ngIf="exp.current" class="current-badge">Hiện tại</span>
             </div>
-            <span class="company">{{ exp.company }}</span>
+            <span class="company">{{ exp.company }} · {{ experienceTypes[exp.type] }}</span>
           </div>
         </mat-panel-title>
         <mat-panel-description>
@@ -39,9 +39,6 @@
       </mat-expansion-panel-header>
 
       <div class="panel-body">
-        <p class="description" *ngIf="exp.description">{{ exp.description }}</p>
-        <p class="no-desc" *ngIf="!exp.description">Chưa có mô tả.</p>
-
         <div class="panel-actions">
           <button class="icon-btn" (click)="openEdit(exp); $event.stopPropagation()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

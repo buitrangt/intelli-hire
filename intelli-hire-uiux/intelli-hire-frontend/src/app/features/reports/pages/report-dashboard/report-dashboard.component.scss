@@ -32,23 +32,39 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-bottom: 24px;
+  margin: 0 0 24px;
 }
 
 .stat-card {
   padding: 18px 20px;
   text-align: left;
+  &:first-child { background: var(--cyan-glow); border-color: var(--cyan-glow-strong); }
 }
 
 .stat-label {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 10px;
+
+  .material-icons {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    color: var(--cyan);
+    background: var(--bg-muted);
+    font-size: 18px;
+  }
 }
 
 .stat-value {
+  margin: 0;
   font-family: var(--font-body);
   font-size: 28px;
   font-weight: 600;
@@ -57,11 +73,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stat-hint {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
+.section-title { margin: 0; }
 
 .load-error {
   display: flex;

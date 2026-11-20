@@ -14,7 +14,6 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { QuestionMessage } from '../../../../core/models/interview.model';
 import { GradingResponse } from '../../../../core/models/grading.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 
 type RoomState = 'connecting' | 'ready' | 'question' | 'submitting' | 'grading' | 'finished' | 'error';
 
@@ -28,8 +27,7 @@ const MAX_POLL_ATTEMPTS = 40; // 40 × 3s = 2 minutes timeout
     CommonModule,
     ReactiveFormsModule,
     MatProgressBarModule,
-    MatDialogModule,
-    LoadingSpinnerComponent
+    MatDialogModule
   ],
   templateUrl: './interview-room.component.html',
   styleUrl: './interview-room.component.scss'

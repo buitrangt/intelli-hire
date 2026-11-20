@@ -31,7 +31,10 @@ export class LoginComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.loading = true; this.error = '';
     this.auth.login(this.form.value).subscribe({
       next: () => { this.loading = false; this.router.navigate([this.homeRoute]); },

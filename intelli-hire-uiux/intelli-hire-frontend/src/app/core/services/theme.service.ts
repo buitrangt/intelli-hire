@@ -5,7 +5,7 @@ export type Theme = 'dark' | 'light';
 
 /** Must match the key read by the boot script in src/index.html. */
 export const THEME_STORAGE_KEY = 'ih-theme';
-const DEFAULT_THEME: Theme = 'dark';
+const DEFAULT_THEME: Theme = 'light';
 
 /**
  * Owns the light/dark palette. The palette is the `data-theme` attribute on <html>;
@@ -14,7 +14,7 @@ const DEFAULT_THEME: Theme = 'dark';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   get current(): Theme {
-    return document.documentElement.dataset['theme'] === 'light' ? 'light' : DEFAULT_THEME;
+    return document.documentElement.dataset['theme'] === 'dark' ? 'dark' : DEFAULT_THEME;
   }
 
   toggle(): void {

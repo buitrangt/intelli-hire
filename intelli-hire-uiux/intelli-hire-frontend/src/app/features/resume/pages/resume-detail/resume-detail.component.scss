@@ -23,7 +23,7 @@
 
   &:hover {
     color: var(--text-primary);
-    background: rgba(24, 24, 27, 0.04);
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
     border-color: var(--border);
   }
 }
@@ -118,15 +118,15 @@
   font-weight: 600;
   font-family: var(--font-body);
   border: 1px solid var(--border);
-  background: rgba(24, 24, 27, 0.04);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(24, 24, 27, 0.08);
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
     color: var(--text-primary);
-    border-color: rgba(24, 24, 27, 0.12);
+    border-color: color-mix(in srgb, var(--text-primary) 12%, transparent);
   }
 
   &:disabled {
@@ -142,8 +142,8 @@
 
   &.danger-chip:hover {
     color: var(--danger);
-    border-color: rgba(220, 38, 38, 0.3);
-    background: rgba(220, 38, 38, 0.06);
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
   }
 }
 
@@ -157,7 +157,7 @@
       border-radius: var(--radius-lg);
       padding: 6px 8px;
       margin-bottom: 8px;
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.06);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 6%, transparent);
     }
 
     .mat-mdc-tab-label-container {
@@ -188,7 +188,7 @@
       }
 
       &:hover:not(.mdc-tab--active) {
-        background: rgba(24, 24, 27, 0.05) !important;
+        background: color-mix(in srgb, var(--text-primary) 5%, transparent) !important;
 
         .mdc-tab__text-label {
           color: var(--text-primary) !important;
@@ -198,7 +198,7 @@
       /* Active tab: cyan text + cyan-glow background */
       &.mdc-tab--active {
         background: var(--cyan-glow) !important;
-        border: 1px solid rgba(59, 130, 246, 0.18) !important;
+        border: 1px solid color-mix(in srgb, var(--cyan) 18%, transparent) !important;
         font-weight: 700 !important;
 
         .mdc-tab__text-label {
@@ -296,7 +296,7 @@
     font-weight: 600;
     color: var(--cyan);
     background: var(--cyan-glow);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    border: 1px solid color-mix(in srgb, var(--cyan) 20%, transparent);
     border-radius: var(--radius-xs);
     padding: 2px 8px;
     text-transform: uppercase;

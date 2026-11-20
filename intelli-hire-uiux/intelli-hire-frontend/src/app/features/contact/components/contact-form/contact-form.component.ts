@@ -29,12 +29,11 @@ export class ContactFormComponent implements OnInit {
     private snackBar: MatSnackBar
   ) {
     this.form = this.fb.group({
-      fullName: ['', [Validators.required, Validators.maxLength(200)]],
-      email: ['', [Validators.email, Validators.maxLength(200)]],
-      phone: ['', [Validators.pattern(/^[+]?[\d\s\-]{7,15}$/)]],
-      location: ['', Validators.maxLength(300)],
-      linkedinUrl: ['', [Validators.pattern(/^(https?:\/\/)?(www\.)?linkedin\.com\/.*$/)]],
-      otherInfo: ['', Validators.maxLength(1000)]
+      fullName: ['', Validators.maxLength(255)],
+      email: ['', [Validators.email, Validators.maxLength(255)]],
+      phone: ['', Validators.maxLength(30)],
+      location: ['', Validators.maxLength(255)],
+      linkedinUrl: ['', Validators.maxLength(500)]
     });
   }
 
@@ -47,12 +46,11 @@ export class ContactFormComponent implements OnInit {
     this.contactService.getByResumeId(this.resumeId).subscribe({
       next: (contact: ResumeContact) => {
         this.form.patchValue({
-          fullName: contact.full_name ?? '',
+          fullName: contact.fullName ?? '',
           email: contact.email ?? '',
           phone: contact.phone ?? '',
           location: contact.location ?? '',
-          linkedinUrl: contact.linkedin_url ?? '',
-          otherInfo: contact.other_info ?? ''
+          linkedinUrl: contact.linkedinUrl ?? ''
         });
         this.loading = false;
       },
@@ -68,12 +66,11 @@ export class ContactFormComponent implements OnInit {
     this.saving = true;
     const val = this.form.value;
     this.contactService.upsert(this.resumeId, {
-      full_name: val.fullName,
-      email: val.email || undefined,
-      phone: val.phone || undefined,
-      location: val.location || undefined,
-      linkedin_url: val.linkedinUrl || undefined,
-      other_info: val.otherInfo || undefined
+      fullName: val.fullName.trim() || undefined,
+      email: val.email.trim() || undefined,
+      phone: val.phone.trim() || undefined,
+      location: val.location.trim() || undefined,
+      linkedinUrl: val.linkedinUrl.trim() || undefined
     }).subscribe({
       next: () => {
         this.saving = false;

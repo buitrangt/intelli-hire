@@ -29,7 +29,7 @@
     <!-- Full Name -->
     <div class="field-group full-width">
       <label class="field-label" for="cf-fullName">
-        Họ và tên <span class="required-star">*</span>
+        Họ và tên
       </label>
       <div class="input-wrap" [class.has-error]="fullName.touched && fullName.invalid" [class.focused]="false">
         <span class="field-icon">
@@ -46,8 +46,7 @@
           autocomplete="name"
         >
       </div>
-      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('required')">Vui lòng nhập họ và tên</span>
-      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('maxlength')">Tối đa 200 ký tự</span>
+      <span class="field-error" *ngIf="fullName.touched && fullName.hasError('maxlength')">Tối đa 255 ký tự</span>
     </div>
 
     <!-- Email + Phone -->
@@ -71,6 +70,7 @@
           >
         </div>
         <span class="field-error" *ngIf="email.touched && email.hasError('email')">Vui lòng nhập email hợp lệ</span>
+        <span class="field-error" *ngIf="email.touched && email.hasError('maxlength')">Tối đa 255 ký tự</span>
       </div>
 
       <div class="field-group">
@@ -85,11 +85,12 @@
             id="cf-phone"
             class="field-input"
             formControlName="phone"
+            type="tel"
             placeholder="+84 912 345 678"
             autocomplete="tel"
           >
         </div>
-        <span class="field-error" *ngIf="phone.touched && phone.hasError('pattern')">Vui lòng nhập số điện thoại hợp lệ</span>
+        <span class="field-error" *ngIf="phone.touched && phone.hasError('maxlength')">Tối đa 30 ký tự</span>
       </div>
     </div>
 
@@ -107,6 +108,7 @@
           id="cf-location"
           class="field-input"
           formControlName="location"
+          maxlength="255"
           placeholder="VD: TP. Hồ Chí Minh, Việt Nam"
           autocomplete="address-level1"
         >
@@ -128,31 +130,11 @@
           id="cf-linkedin"
           class="field-input"
           formControlName="linkedinUrl"
+          inputmode="url"
           placeholder="linkedin.com/in/janedoe"
         >
       </div>
-      <span class="field-error" *ngIf="linkedinUrl.touched && linkedinUrl.hasError('pattern')">Vui lòng nhập URL LinkedIn hợp lệ</span>
-    </div>
-
-    <!-- Other Info -->
-    <div class="field-group full-width">
-      <label class="field-label" for="cf-other">Thông tin khác</label>
-      <div class="input-wrap textarea-wrap">
-        <span class="field-icon field-icon--top">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-        </span>
-        <textarea
-          id="cf-other"
-          class="field-input field-textarea"
-          formControlName="otherInfo"
-          rows="3"
-          placeholder="GitHub, portfolio, website cá nhân…"
-        ></textarea>
-      </div>
+      <span class="field-error" *ngIf="linkedinUrl.touched && linkedinUrl.hasError('maxlength')">Tối đa 500 ký tự</span>
     </div>
 
     <!-- Actions -->

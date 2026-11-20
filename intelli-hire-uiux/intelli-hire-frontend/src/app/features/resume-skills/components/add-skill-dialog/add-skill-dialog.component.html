@@ -16,12 +16,13 @@
       <input
         matInput
         formControlName="skillSearch"
-        placeholder="Tìm trong danh mục kỹ năng..."
+        maxlength="100"
+        placeholder="Tìm hoặc nhập tên kỹ năng"
         [matAutocomplete]="auto"
         (input)="onSearchInput($any($event.target).value)"
-        [disabled]="isEdit">
-      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn">
-        <mat-option *ngFor="let skill of filteredSkills" [value]="skill" (click)="selectSkill(skill)">
+        [readonly]="isEdit">
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="selectSkill($event.option.value)">
+        <mat-option *ngFor="let skill of filteredSkills" [value]="skill">
           <div class="skill-option">
             <span class="skill-option-name">{{ skill.name }}</span>
             <span class="skill-option-cat">{{ skill.category }}</span>
@@ -29,7 +30,7 @@
         </mat-option>
         <mat-option *ngIf="searching" disabled>Đang tìm kiếm...</mat-option>
       </mat-autocomplete>
-      <mat-error *ngIf="form.get('skillSearch')?.hasError('required')">Vui lòng chọn một kỹ năng</mat-error>
+      <mat-error *ngIf="form.get('skillSearch')?.hasError('required')">Vui lòng nhập tên kỹ năng</mat-error>
     </mat-form-field>
 
     <div *ngIf="selectedSkill" class="selected-skill-badge">
@@ -37,32 +38,39 @@
       <span class="selected-cat">{{ selectedSkill.category }}</span>
     </div>
 
+    <mat-form-field *ngIf="hasTypedSkill" appearance="outline" floatLabel="always" class="ih-field full-width">
+      <mat-label>Loại kỹ năng</mat-label>
+      <mat-select formControlName="skillType">
+        <mat-option *ngFor="let type of skillTypes | keyvalue" [value]="type.key">{{ type.value }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
     <!-- Proficiency Level -->
     <mat-form-field appearance="outline" floatLabel="always" class="ih-field full-width">
-      <mat-label>Mức độ thành thạo *</mat-label>
-      <mat-select formControlName="proficiency_level">
-        <mat-option *ngFor="let level of proficiencyLevels" [value]="level">{{ level }}</mat-option>
+      <mat-label>Mức độ thành thạo</mat-label>
+      <mat-select formControlName="proficiencyLevel">
+        <mat-option [value]="null">Chưa xác định</mat-option>
+        <mat-option *ngFor="let level of proficiencyLevels" [value]="level">{{ level | viLabel }}</mat-option>
       </mat-select>
-      <mat-error *ngIf="form.get('proficiency_level')?.hasError('required')">Bắt buộc</mat-error>
     </mat-form-field>
 
     <!-- Years Experience -->
     <mat-form-field appearance="outline" floatLabel="always" class="ih-field full-width">
-      <mat-label>Số năm kinh nghiệm *</mat-label>
-      <input matInput type="number" formControlName="years_experience" min="0" max="50" step="0.5">
-      <mat-error *ngIf="form.get('years_experience')?.hasError('required')">Bắt buộc</mat-error>
-      <mat-error *ngIf="form.get('years_experience')?.hasError('min')">Phải từ 0 trở lên</mat-error>
-      <mat-error *ngIf="form.get('years_experience')?.hasError('max')">Tối đa 50 năm</mat-error>
+      <mat-label>Số năm kinh nghiệm</mat-label>
+      <input matInput type="number" formControlName="yearsExperience" min="0" max="50" step="0.1">
+      <mat-error *ngIf="form.get('yearsExperience')?.hasError('min')">Phải từ 0 trở lên</mat-error>
+      <mat-error *ngIf="form.get('yearsExperience')?.hasError('max')">Tối đa 50 năm</mat-error>
+      <mat-error *ngIf="form.get('yearsExperience')?.hasError('pattern')">Tối đa một chữ số thập phân</mat-error>
     </mat-form-field>
 
     <!-- Primary Skill -->
     <div class="checkbox-row">
-      <mat-checkbox formControlName="is_primary" color="primary">Đánh dấu là kỹ năng chính</mat-checkbox>
+      <mat-checkbox formControlName="primary" color="primary">Đánh dấu là kỹ năng chính</mat-checkbox>
     </div>
 
     <div class="dialog-actions">
       <button type="button" class="btn-ghost" (click)="cancel()">Huỷ</button>
-      <button type="submit" class="btn-primary" [disabled]="!selectedSkill">
+      <button type="submit" class="btn-primary">
         {{ isEdit ? 'Lưu thay đổi' : 'Thêm kỹ năng' }}
       </button>
     </div>

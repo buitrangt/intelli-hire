@@ -25,7 +25,7 @@
   position: relative;
 }
 
-/* Eyebrow / section label: JetBrains Mono, uppercase, tracked (Midnight label style) */
+/* Compact technical labels and counts. */
 @mixin mono-label {
   font-family: var(--font-mono);
   font-size: 11px;

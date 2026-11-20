@@ -28,24 +28,25 @@
   }
 }
 
-.settings-card { padding: 28px; }
+.settings-card { padding: clamp(16px, 3vw, 28px); }
 
 .settings-form { display: flex; flex-direction: column; gap: 32px; }
 
 .form-section { display: flex; flex-direction: column; gap: 16px; }
 
 .section-label {
-  font-family: var(--font-body);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--cyan);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border-bottom: 1px solid var(--border-accent);
-  padding-bottom: 8px;
+  margin: 0;
+  font: 700 17px / 1.4 var(--font-display);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
 }
 
-.field-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.field-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+@media (max-width: 600px) {
+  .field-row, .field-row-3 { grid-template-columns: minmax(0, 1fr); }
+}
 
 .form-actions { display: flex; justify-content: flex-end; }

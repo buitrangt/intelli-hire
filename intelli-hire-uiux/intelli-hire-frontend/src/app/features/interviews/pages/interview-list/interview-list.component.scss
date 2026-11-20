@@ -132,15 +132,15 @@
   color: var(--text-secondary);
 
   &:hover {
-    background: rgba(24, 24, 27, 0.06);
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
     color: var(--text-primary);
   }
 
   &.view-btn:hover { color: var(--accent); border-color: var(--border-accent); }
   &.delete-btn:hover {
     color: var(--danger);
-    border-color: rgba(220, 38, 38, 0.4);
-    background: rgba(220, 38, 38, 0.08);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
   }
 }
 
@@ -217,7 +217,7 @@
   .mat-mdc-icon-button {
     color: var(--text-secondary) !important;
     &:disabled { opacity: 0.3; }
-    &:not(:disabled):hover { background: rgba(24, 24, 27, 0.06); }
+    &:not(:disabled):hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
   }
 
   .mat-mdc-select-arrow { color: var(--text-secondary) !important; }

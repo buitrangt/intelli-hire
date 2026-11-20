@@ -1,94 +1,93 @@
 <div class="profile-wrapper">
-
-  <!-- Loading -->
-  <div class="loading-row" *ngIf="loading">
-    <div class="skeleton tall"></div>
-    <div class="skeleton-row">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    </div>
+  <div class="loading-row" *ngIf="loading" role="status">
+    <span>Đang tải hồ sơ kỹ năng…</span>
   </div>
 
-  <!-- Not Generated Yet -->
-  <div class="empty-profile" *ngIf="!loading && notFound">
-    <div class="empty-icon">📊</div>
-    <h3>Chưa có hồ sơ kỹ năng</h3>
-    <p>Tạo hồ sơ dựa trên các kỹ năng bạn đã thêm vào CV này.</p>
-    <button class="btn-primary" (click)="generate()" [disabled]="generating">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polygon points="5 3 19 12 5 21 5 3"/>
-      </svg>
-      {{ generating ? 'Đang tạo...' : 'Tạo hồ sơ' }}
+  <div class="error-banner" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="empty-profile" *ngIf="!loading && !profile">
+    <h3>Hồ sơ kỹ năng</h3>
+    <p>Tạo hồ sơ từ kinh nghiệm, học vấn và kỹ năng đã lưu trong CV.</p>
+    <button type="button" class="btn-primary" (click)="generate()" [disabled]="generating">
+      {{ generating ? 'Đang tạo…' : 'Tạo hồ sơ' }}
     </button>
   </div>
 
-  <!-- Profile Content -->
   <div class="profile-content" *ngIf="!loading && profile">
-
-    <!-- Header row -->
     <div class="profile-header">
-      <button class="btn-regen" (click)="generate()" [disabled]="generating">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M23 4v6h-6"/>
-          <path d="M1 20v-6h6"/>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-        </svg>
-        {{ generating ? 'Đang tạo...' : 'Tạo lại' }}
+      <button type="button" class="btn-ghost" (click)="startEditSummary()" [disabled]="editingSummary || generating">
+        Sửa hồ sơ
+      </button>
+      <button type="button" class="btn-regen" (click)="generate()" [disabled]="generating || editingSummary">
+        {{ generating ? 'Đang tạo…' : 'Tạo lại' }}
       </button>
     </div>
 
-    <!-- Top Skills -->
-    <div class="section" *ngIf="topSkillEntries().length > 0">
-      <div class="section-label">Kỹ năng nổi bật</div>
+    <section class="section">
+      <h3 class="section-label">Tóm tắt</h3>
+      <dl class="profile-metrics">
+        <div><dt>Cấp bậc</dt><dd>{{ profile.seniority | viLabel }}</dd></div>
+        <div><dt>Năm kinh nghiệm</dt><dd>{{ profile.yearsEstimated | number:'1.0-1' }}</dd></div>
+        <div><dt>Tháng làm dự án cá nhân</dt><dd>{{ profile.practiceMonths }}</dd></div>
+        <div *ngIf="profile.codeLevel"><dt>Đánh giá mã nguồn</dt><dd>{{ profile.codeLevel | viLabel }}</dd></div>
+      </dl>
+      <p *ngIf="profile.codeLevelReason">{{ profile.codeLevelReason }}</p>
+
+      <form *ngIf="editingSummary; else summaryText" (ngSubmit)="saveSummary()" class="profile-editor">
+        <mat-form-field appearance="outline">
+          <mat-label>Cấp bậc</mat-label>
+          <mat-select [(ngModel)]="seniorityDraft" name="seniority">
+            <mat-option *ngFor="let level of seniorityLevels" [value]="level">{{ level | viLabel }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Tóm tắt</mat-label>
+          <textarea matInput [(ngModel)]="summaryDraft" name="summary" maxlength="2000" rows="4"></textarea>
+        </mat-form-field>
+        <div class="profile-header">
+          <button type="button" class="btn-ghost" (click)="editingSummary = false" [disabled]="saving">Huỷ</button>
+          <button type="submit" class="btn-primary" [disabled]="saving">Lưu hồ sơ</button>
+        </div>
+      </form>
+      <ng-template #summaryText><p *ngIf="profile.summary">{{ profile.summary }}</p></ng-template>
+    </section>
+
+    <section class="section" *ngIf="profile.topSkills.length">
+      <h3 class="section-label">Kỹ năng nổi bật</h3>
       <div class="top-skills-list">
-        <div class="top-skill-item" *ngFor="let entry of topSkillEntries(); let i = index">
-          <div class="skill-rank">#{{ i + 1 }}</div>
+        <div class="top-skill-item" *ngFor="let skill of profile.topSkills; let i = index">
+          <div class="skill-rank">{{ i + 1 }}</div>
           <div class="skill-bar-wrap">
             <div class="skill-bar-label-row">
-              <span class="skill-bar-label">{{ entry[0] }}</span>
-              <span class="skill-bar-pct">{{ toConfidencePct(entry[1]) }}%</span>
+              <span class="skill-bar-label">{{ skill.name }}</span>
+              <span class="skill-bar-pct">{{ skill.score | number:'1.0-2' }} điểm</span>
             </div>
-            <div class="skill-bar-track">
-              <div class="skill-bar-fill"
-                [style.width.%]="toConfidencePct(entry[1])">
-              </div>
+            <div class="skill-bar-track" aria-hidden="true">
+              <div class="skill-bar-fill" [style.width.%]="skill.score / maxSkillScore * 100"></div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Signals -->
-    <div class="section">
-      <div class="section-label">Tín hiệu</div>
-      <div class="signals-list" *ngIf="signalEntries().length > 0">
-        <div class="signal-item" *ngFor="let entry of signalEntries()">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span>{{ entry[1] }}</span>
-          <button class="remove-signal-btn" (click)="removeSignal(entry[0])" title="Gỡ bỏ">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
+    <section class="section" *ngIf="profile.signals as signals">
+      <h3 class="section-label">Dữ liệu phân tích</h3>
+      <dl class="profile-metrics">
+        <div><dt>Công việc và thực tập</dt><dd>{{ signals.experienceCount }}</dd></div>
+        <div><dt>Dự án cá nhân</dt><dd>{{ signals.projectCount }}</dd></div>
+        <div><dt>Mục học vấn</dt><dd>{{ signals.educationCount }}</dd></div>
+        <div><dt>Tổng số kỹ năng</dt><dd>{{ signals.skillCount }}</dd></div>
+        <div><dt>Kỹ năng kỹ thuật</dt><dd>{{ signals.technicalSkillCount }}</dd></div>
+        <div><dt>Kỹ năng chính</dt><dd>{{ signals.primarySkillCount }}</dd></div>
+        <div><dt>Đang làm việc</dt><dd>{{ signals.currentlyWorking ? 'Có' : 'Không' }}</dd></div>
+      </dl>
+      <div class="signals-list">
+        <span class="signal-item" *ngFor="let category of signals.categories | keyvalue">
+          {{ category.key }} · {{ category.value }}
+        </span>
       </div>
-      <p class="no-content" *ngIf="signalEntries().length === 0">Chưa ghi nhận tín hiệu nào.</p>
+    </section>
 
-      <div class="add-signal-row">
-        <input class="signal-input" type="text" [(ngModel)]="newSignal"
-          placeholder="Thêm tín hiệu (VD: 'Dẫn dắt nhóm 5 người')"
-          (keydown.enter)="addSignal()">
-        <button class="btn-ghost-sm" (click)="addSignal()" [disabled]="!newSignal.trim()">Thêm</button>
-      </div>
-    </div>
-
-    <!-- Generated At -->
-    <div class="generated-at" *ngIf="profile.generated_at">
-      Tạo lần cuối: {{ formatDate(profile.generated_at!) }}
-    </div>
-
+    <div class="generated-at" *ngIf="profile.updatedAt">Cập nhật lần cuối: {{ formatDate(profile.updatedAt) }}</div>
   </div>
-
 </div>
