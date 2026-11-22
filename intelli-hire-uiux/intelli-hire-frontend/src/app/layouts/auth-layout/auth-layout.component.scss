@@ -79,3 +79,17 @@
 @media (max-width: 480px) {
   .auth-card { margin-block: 24px auto; }
 }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover { color: var(--cyan); }
+  .material-icons { font-size: 20px; }
+}
