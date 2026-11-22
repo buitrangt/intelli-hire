@@ -8,6 +8,7 @@ import org.intellihireinterview.dto.SessionResponse;
 import org.intellihireinterview.entity.InterviewSession;
 import org.intellihireinterview.entity.enums.SessionStatus;
 import org.intellihireinterview.exception.GlobalExceptionHandler;
+import org.intellihireinterview.exception.QuestionGenerationException;
 import org.intellihireinterview.exception.SessionNotFoundException;
 import org.intellihireinterview.mapper.SessionMapper;
 import org.intellihireinterview.service.AnswerService;
@@ -113,5 +114,31 @@ class InterviewRestControllerTest {
                 .header("X-User-Id", "42")
                 .requestAttr("userId", "42"))
             .andExpect(status().isOk());
+    }
+
+    @Test
+    void createSession_resumeSourceWithoutResumeId_returns400() throws Exception {
+        mockMvc.perform(post("/api/v1/interviews/sessions")
+                .header("X-User-Id", "42")
+                .requestAttr("userId", "42")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"topic\":\"My CV\",\"question_source\":\"resume\",\"question_count\":5}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.success").value(false));
+        verify(sessionService, never()).createSession(any(), any());
+    }
+
+    @Test
+    void createSession_generationFailure_returns502WithMessage() throws Exception {
+        when(sessionService.createSession(eq("42"), any()))
+            .thenThrow(new QuestionGenerationException("Resume not found"));
+
+        mockMvc.perform(post("/api/v1/interviews/sessions")
+                .header("X-User-Id", "42")
+                .requestAttr("userId", "42")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"topic\":\"My CV\",\"question_source\":\"resume\",\"resume_id\":\"r1\"}"))
+            .andExpect(status().isBadGateway())
+            .andExpect(jsonPath("$.errors[0].message").value("Resume not found"));
     }
 }

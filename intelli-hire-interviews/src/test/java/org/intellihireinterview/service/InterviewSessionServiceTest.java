@@ -1,9 +1,12 @@
 package org.intellihireinterview.service;
 
 import org.intellihireinterview.client.QuestionServiceClient;
+import org.intellihireinterview.client.dto.GeneratedQuestionDto;
 import org.intellihireinterview.client.dto.QuestionDto;
+import org.intellihireinterview.exception.QuestionGenerationException;
 import org.intellihireinterview.dto.event.SessionCompletedEvent;
 import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.QuestionLog;
 import org.intellihireinterview.entity.enums.SessionStatus;
 import org.intellihireinterview.dto.CreateSessionRequest;
 import org.intellihireinterview.exception.SessionNotActiveException;
@@ -23,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -140,5 +144,83 @@ class InterviewSessionServiceTest {
             "COMPLETED".equals(event.getFinalStatus()) &&
             event.getUserId().equals("1")
         ));
+    }
+
+    private CreateSessionRequest resumeRequest(String resumeId, String jdAnalysisId) {
+        var request = new CreateSessionRequest();
+        request.setTopic("My CV");
+        request.setDifficulty("MID");
+        request.setQuestionCount(3);
+        request.setQuestionSource("resume");
+        request.setResumeId(resumeId);
+        request.setJdAnalysisId(jdAnalysisId);
+        request.setQuestionType("mixed");
+        request.setLanguage("Vietnamese");
+        return request;
+    }
+
+    @Test
+    void resumeSource_storesGeneratedQuestionsAndIds() {
+        when(questionClient.generateQuestions(eq("1"), eq("r1"), eq("a1"), eq(3), any(), any(), any()))
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null), new GeneratedQuestionDto("Q2", "bank-2"),
+                new GeneratedQuestionDto("Q3", null)));
+        when(sessionRepo.save(any())).thenAnswer(inv -> {
+            var s = (InterviewSession) inv.getArgument(0);
+            s.setId(1L);
+            return s;
+        });
+
+        var result = service.createSession("1", resumeRequest("r1", "a1"));
+
+        assertThat(result.getStatus()).isEqualTo(SessionStatus.ACTIVE);
+        assertThat(result.getResumeId()).isEqualTo("r1");
+        assertThat(result.getJdAnalysisId()).isEqualTo("a1");
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<QuestionLog>> logs = ArgumentCaptor.forClass(List.class);
+        verify(questionLogRepo).saveAll(logs.capture());
+        assertThat(logs.getValue()).extracting(QuestionLog::getQuestionText).containsExactly("Q1", "Q2", "Q3");
+        assertThat(logs.getValue()).extracting(QuestionLog::getQuestionId).containsExactly(null, "bank-2", null);
+        assertThat(logs.getValue()).extracting(QuestionLog::getQuestionOrder).containsExactly(1, 2, 3);
+        verify(questionClient, never()).getRandomQuestions(any(), any(), anyInt());
+    }
+
+    @Test
+    void resumeSource_mapsFormValuesToQuestionServiceValues() {
+        when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+        when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        var request = resumeRequest("r1", null);
+        request.setDifficultyName("Senior");
+        request.setQuestionType("behavioral");
+
+        service.createSession("1", request);
+
+        // senior -> HARD, behavioral kept, Vietnamese -> vi
+        verify(questionClient).generateQuestions("1", "r1", null, 3, "behavioral", "HARD", "vi");
+    }
+
+    @Test
+    void resumeSource_mixedTypeAndUnknownLanguageAreNotSent() {
+        when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+        when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        var request = resumeRequest("r1", null);
+        request.setLanguage("Klingon");
+
+        service.createSession("1", request);
+
+        verify(questionClient).generateQuestions("1", "r1", null, 3, null, "MEDIUM", null);
+    }
+
+    @Test
+    void resumeSource_generationFailureLeavesNoSession() {
+        when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
+            .thenThrow(new QuestionGenerationException("Resume not found"));
+
+        assertThatThrownBy(() -> service.createSession("1", resumeRequest("r1", null)))
+            .isInstanceOf(QuestionGenerationException.class);
+
+        verify(sessionRepo, never()).save(any());
+        verify(questionLogRepo, never()).saveAll(anyList());
     }
 }

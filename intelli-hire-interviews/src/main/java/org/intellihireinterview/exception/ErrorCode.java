@@ -11,6 +11,7 @@ public enum ErrorCode {
     INT_002("INT_002", "Interview session is not active"),
     INT_003("INT_003", "Answer already submitted for this question"),
     INT_004("INT_004", "No questions available for this topic. Please try a different topic or difficulty."),
+    INT_005("INT_005", "Could not generate AI questions. Please try again."),
 
     // Common errors
     COM_001("COM_001", "Validation error"),

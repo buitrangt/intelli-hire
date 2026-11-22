@@ -43,6 +43,9 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     @Override
     @Transactional
     public InterviewSession createSession(String userId, CreateSessionRequest request) {
+        if (request.isResumeSource()) {
+            return createFromResume(userId, request);
+        }
         var session = InterviewSession.builder()
             .userId(userId)
             .topic(request.getTopic())
@@ -76,6 +79,79 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         log.info("Created interview session {} for user {} with {} questions",
                  session.getId(), userId, logs.size());
         return session;
+    }
+
+    /** AI questions from a CV (and optionally a JD analysis); generated first so a failure leaves no session. */
+    private InterviewSession createFromResume(String userId, CreateSessionRequest request) {
+        var resumeId = request.getResumeId().strip();
+        var jdAnalysisId = blankToNull(request.getJdAnalysisId());
+        var questions = questionClient.generateQuestions(userId, resumeId, jdAnalysisId,
+            request.getQuestionCount(), mapQuestionType(request.getQuestionType()),
+            mapDifficulty(blankToNull(request.getDifficultyName()) != null ? request.getDifficultyName() : request.getDifficulty()), mapLanguage(request.getLanguage()));
+
+        var session = sessionRepo.save(InterviewSession.builder()
+            .userId(userId)
+            .topic(request.getTopic())
+            .difficulty(request.getDifficulty())
+            .resumeId(resumeId)
+            .jdAnalysisId(jdAnalysisId)
+            .status(SessionStatus.CREATED)
+            .build());
+
+        var counter = new AtomicInteger(1);
+        var logs = new ArrayList<QuestionLog>();
+        for (var q : questions) {
+            logs.add(QuestionLog.builder()
+                .session(session)
+                .questionId(q.questionId())
+                .questionText(q.questionText())
+                .questionOrder(counter.getAndIncrement())
+                .build());
+        }
+        questionLogRepo.saveAll(logs);
+
+        session.setStatus(SessionStatus.ACTIVE);
+        session = sessionRepo.save(session);
+        log.info("Created CV interview session {} for user {} (resume {}, jdAnalysis {}) with {} questions",
+                 session.getId(), userId, resumeId, jdAnalysisId, logs.size());
+        return session;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    /** question-service knows technical | behavioral | coding; the form's "mixed" means no restriction. */
+    static String mapQuestionType(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        var lower = value.toLowerCase();
+        return lower.equals("technical") || lower.equals("behavioral") || lower.equals("coding") ? lower : null;
+    }
+
+    /** The form's Junior/Mid/Senior (or already EASY/MEDIUM/HARD) to the catalogue's difficulty names. */
+    static String mapDifficulty(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        return switch (value.toLowerCase()) {
+            case "junior", "easy" -> "EASY";
+            case "mid", "medium" -> "MEDIUM";
+            case "senior", "hard" -> "HARD";
+            default -> null;
+        };
+    }
+
+    /** The form's language names to the 2-letter code question-service wants; unknown -> not sent (its default). */
+    static String mapLanguage(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        var lower = value.toLowerCase();
+        if (lower.matches("[a-z]{2}")) return lower;
+        return switch (lower) {
+            case "english" -> "en";
+            case "vietnamese" -> "vi";
+            default -> null;
+        };
     }
 
     @Override

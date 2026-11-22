@@ -2,7 +2,11 @@ package org.intellihireinterview.client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.intellihireinterview.client.dto.GeneratedQuestionDto;
 import org.intellihireinterview.client.dto.QuestionDto;
+import org.intellihireinterview.exception.ErrorCode;
+import org.intellihireinterview.exception.QuestionGenerationException;
+import reactor.netty.http.client.HttpClientRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -11,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +23,9 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 public class QuestionServiceClient {
+
+    /** AI generation takes far longer than the 5s bank lookup the shared client is tuned for. */
+    static final Duration GENERATE_TIMEOUT = Duration.ofSeconds(60);
 
     private final WebClient questionWebClient;
     private final ObjectMapper objectMapper;
@@ -67,5 +75,83 @@ public class QuestionServiceClient {
                      topicId, e.getMessage());
             return Collections.emptyList();
         }
+    }
+
+    /**
+     * POST /api/v1/questions/generate. Sends jdAnalysisId when given (the analysis already contains the CV),
+     * otherwise resumeId; never both. Null/blank optional values are left out of the body.
+     *
+     * @throws QuestionGenerationException on any failure or an empty answer; the service's own message is kept when it sent one
+     */
+    @SuppressWarnings("unchecked")
+    public List<GeneratedQuestionDto> generateQuestions(String userId, String resumeId, String jdAnalysisId,
+                                                        int count, String questionType, String difficultyName,
+                                                        String language) {
+        var body = new LinkedHashMap<String, Object>();
+        if (jdAnalysisId != null && !jdAnalysisId.isBlank()) {
+            body.put("jdAnalysisId", jdAnalysisId);
+        } else {
+            body.put("resumeId", resumeId);
+        }
+        body.put("count", count);
+        putIfText(body, "questionType", questionType);
+        putIfText(body, "difficultyName", difficultyName);
+        putIfText(body, "language", language);
+
+        Map<String, Object> response;
+        try {
+            response = questionWebClient.post()
+                .uri("/api/v1/questions/generate")
+                .header("X-User-Id", userId)
+                .httpRequest(request -> {
+                    if (request.getNativeRequest() instanceof HttpClientRequest nativeRequest) {
+                        nativeRequest.responseTimeout(GENERATE_TIMEOUT);
+                    }
+                })
+                .bodyValue(body)
+                .retrieve()
+                .bodyToMono(Map.class)
+                .timeout(GENERATE_TIMEOUT)
+                .block();
+        } catch (WebClientResponseException e) {
+            log.warn("Question Service answered HTTP {} to generate: {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new QuestionGenerationException(serviceMessage(e.getResponseBodyAsString()));
+        } catch (Exception e) {
+            log.warn("Question generation failed: {}", e.getMessage());
+            throw new QuestionGenerationException(ErrorCode.INT_005.getMessage());
+        }
+
+        if (response == null || !Boolean.TRUE.equals(response.get("success"))
+                || !(response.get("data") instanceof List<?> raw) || raw.isEmpty()) {
+            throw new QuestionGenerationException(ErrorCode.INT_005.getMessage());
+        }
+        var questions = ((List<Map<String, Object>>) raw).stream()
+            .map(m -> objectMapper.convertValue(m, GeneratedQuestionDto.class))
+            .filter(q -> q.questionText() != null && !q.questionText().isBlank())
+            .toList();
+        if (questions.isEmpty()) {
+            throw new QuestionGenerationException(ErrorCode.INT_005.getMessage());
+        }
+        return questions;
+    }
+
+    private static void putIfText(Map<String, Object> body, String key, String value) {
+        if (value != null && !value.isBlank()) {
+            body.put(key, value);
+        }
+    }
+
+    /** errors[0].message of question-service's error body, else a generic message. */
+    private String serviceMessage(String responseBody) {
+        try {
+            var tree = objectMapper.readTree(responseBody);
+            var message = tree.path("errors").path(0).path("message");
+            if (message.isTextual() && !message.asText().isBlank()) {
+                return message.asText();
+            }
+        } catch (Exception ignored) {
+            // not JSON: fall through to the generic message
+        }
+        return ErrorCode.INT_005.getMessage();
     }
 }
