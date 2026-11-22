@@ -158,6 +158,17 @@ class QuestionServiceClientTest {
     }
 
     @Test
+    void generateQuestions_usesTopLevelMessageOfQuestionServiceErrors() throws Exception {
+        enqueueJson(404, Map.of("success", false, "code", "QUE_024",
+            "message", "Resume not found, not yours, or not parsed yet"));
+
+        assertThatThrownBy(() -> client.generateQuestions("u1", "r1", null, 2, null, null, null))
+            .isInstanceOf(QuestionGenerationException.class)
+            .hasMessage("Resume not found, not yours, or not parsed yet");
+        mockServer.takeRequest();
+    }
+
+    @Test
     void generateQuestions_throwsOnEmptyList() throws Exception {
         enqueueJson(200, Map.of("success", true, "data", List.of()));
 

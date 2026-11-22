@@ -141,13 +141,15 @@ public class QuestionServiceClient {
         }
     }
 
-    /** errors[0].message of question-service's error body, else a generic message. */
+    /** question-service's error body message (top-level "message", or errors[0].message), else a generic message. */
     private String serviceMessage(String responseBody) {
         try {
             var tree = objectMapper.readTree(responseBody);
-            var message = tree.path("errors").path(0).path("message");
-            if (message.isTextual() && !message.asText().isBlank()) {
-                return message.asText();
+            for (var message : new com.fasterxml.jackson.databind.JsonNode[] {
+                    tree.path("message"), tree.path("errors").path(0).path("message")}) {
+                if (message.isTextual() && !message.asText().isBlank()) {
+                    return message.asText();
+                }
             }
         } catch (Exception ignored) {
             // not JSON: fall through to the generic message
