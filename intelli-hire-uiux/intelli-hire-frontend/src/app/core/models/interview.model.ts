@@ -47,7 +47,8 @@ export interface InterviewSessionDetail extends InterviewSession {
 // REST Request DTOs
 export interface CreateSessionRequest {
   topic: string;
-  difficulty: Difficulty;
+  /** Bank source only; a CV session takes its level from the CV. */
+  difficulty?: Difficulty;
   difficulty_id?: string;
   topic_id?: string;
   question_source?: 'bank' | 'resume';

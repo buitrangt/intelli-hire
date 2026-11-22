@@ -74,7 +74,6 @@ export class InterviewCreateComponent implements OnInit {
       jd_analysis_id: [''],
       question_type: ['technical'],
       language: ['English'],
-      difficulty_name: [Difficulty.MID],
       // Common
       question_count: [5, [Validators.required, Validators.min(1), Validators.max(20)]]
     });
@@ -150,16 +149,13 @@ export class InterviewCreateComponent implements OnInit {
       };
     } else {
       const selectedResume = this.resumes.find(r => r.id === v.resume_id);
-      const diffLabel = this.difficulties.find(d => d.value === v.difficulty_name)?.label ?? 'Mid';
       request = {
         topic: selectedResume?.title ?? '',
-        difficulty: v.difficulty_name,
         question_source: 'resume',
         resume_id: v.resume_id,
         ...(v.jd_analysis_id ? { jd_analysis_id: v.jd_analysis_id } : {}),
         question_type: v.question_type,
         language: v.language,
-        difficulty_name: diffLabel,
         question_count: v.question_count
       };
     }

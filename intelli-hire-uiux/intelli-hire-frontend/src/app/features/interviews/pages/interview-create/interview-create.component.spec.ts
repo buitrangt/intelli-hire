@@ -90,6 +90,19 @@ describe('InterviewCreateComponent (CV + optional JD)', () => {
     withoutJd.flush({ success: true, data: { id: 2 } });
   });
 
+  it('has no difficulty select in CV mode and sends no difficulty (level comes from the CV)', () => {
+    expect(fixture.nativeElement.querySelector('#ic-level')).toBeNull();
+
+    component.form.patchValue({ resume_id: 'r1' });
+    http.expectOne(completedUrl('r1')).flush({ success: true, data: [] });
+    component.submit();
+
+    const req = http.expectOne({ url: '/api/v1/interviews/sessions', method: 'POST' });
+    expect('difficulty' in req.request.body).toBeFalse();
+    expect('difficulty_name' in req.request.body).toBeFalse();
+    req.flush({ success: true, data: { id: 3 } });
+  });
+
   it('shows the backend message from errors[0] when creating fails', () => {
     component.form.patchValue({ resume_id: 'r1' });
     http.expectOne(completedUrl('r1')).flush({ success: true, data: [] });
