@@ -16,7 +16,7 @@ public class QuestionLog {
     @JoinColumn(name = "session_id", nullable = false)
     private InterviewSession session;
 
-    @Column(name = "question_id", nullable = false, length = 255)
+    @Column(name = "question_id", length = 255)
     private String questionId;
 
     @Column(name = "question_text", nullable = false, columnDefinition = "TEXT")
