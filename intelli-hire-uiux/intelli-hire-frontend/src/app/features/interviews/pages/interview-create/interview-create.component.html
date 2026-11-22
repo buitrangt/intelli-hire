@@ -150,6 +150,26 @@
           </span>
         </div>
 
+        <div class="field-group">
+          <label class="field-label" for="ic-jd">JD (tuỳ chọn)</label>
+          <div class="input-wrap" [class.disabled]="!form.value.resume_id || loadingJd">
+            <mat-select
+              id="ic-jd"
+              class="field-input field-select"
+              formControlName="jd_analysis_id"
+              [disabled]="!form.value.resume_id || loadingJd"
+              panelClass="ih-select-panel">
+              <mat-option value="">Không dùng JD</mat-option>
+              <mat-option *ngFor="let a of jdAnalyses" [value]="a.analysisId">
+                {{ a.jobTitle }}<ng-container *ngIf="a.companyName"> – {{ a.companyName }}</ng-container><ng-container *ngIf="a.matchScore != null"> (khớp {{ a.matchScore }}%)</ng-container>
+              </mat-option>
+            </mat-select>
+          </div>
+          <span class="field-hint" *ngIf="form.value.resume_id && !loadingJd && jdAnalyses.length === 0">
+            Chưa có JD nào được phân tích với CV này. Câu hỏi sẽ được tạo từ CV.
+          </span>
+        </div>
+
         <div class="two-col">
           <div class="field-group">
             <label class="field-label" for="ic-qtype">Loại câu hỏi</label>
@@ -189,25 +209,6 @@
                 <mat-option *ngFor="let l of languages" [value]="l.value">{{ l.label }}</mat-option>
               </mat-select>
             </div>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="ic-level">Mức độ khó</label>
-          <div class="input-wrap">
-            <span class="field-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 3 4 8l8 5 8-5-8-5Z"/>
-                <path d="m4 16 8 5 8-5"/><path d="m4 12 8 5 8-5"/>
-              </svg>
-            </span>
-            <mat-select
-              id="ic-level"
-              class="field-input field-select"
-              formControlName="difficulty_name"
-              panelClass="ih-select-panel">
-              <mat-option *ngFor="let d of difficulties" [value]="d.value">{{ d.label }}</mat-option>
-            </mat-select>
           </div>
         </div>
 

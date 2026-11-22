@@ -41,4 +41,19 @@ class FlywayMigrationTest {
             assertThat(tables).contains("interview_sessions", "question_logs", "user_answers_raw");
         }
     }
+
+    @Test
+    void sessionHasResumeAndJdColumnsAndQuestionIdIsNullable() throws Exception {
+        try (var conn = dataSource.getConnection()) {
+            var cols = new HashSet<String>();
+            try (var rs = conn.getMetaData().getColumns(null, "interviews", "interview_sessions", "%")) {
+                while (rs.next()) cols.add(rs.getString("COLUMN_NAME").toLowerCase());
+            }
+            assertThat(cols).contains("resume_id", "jd_analysis_id");
+            try (var rs = conn.getMetaData().getColumns(null, "interviews", "question_logs", "question_id")) {
+                assertThat(rs.next()).isTrue();
+                assertThat(rs.getString("IS_NULLABLE")).isEqualTo("YES");
+            }
+        }
+    }
 }

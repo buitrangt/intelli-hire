@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, throwError, timer } from 'rxjs';
 import { exhaustMap, take, takeWhile } from 'rxjs/operators';
 import { ApiService } from '../../../core/services/api.service';
-import { JdAnalysis } from '../../../core/models/job-description.model';
+import { CompletedJdAnalysis, JdAnalysis } from '../../../core/models/job-description.model';
 
 /** Poll every 2s for at most ~2 minutes (plan phase 7). */
 export const POLL_INTERVAL_MS = 2000;
@@ -32,6 +32,11 @@ export class JdAnalysisService {
   /** Newest first. */
   listForJobDescription(jobDescriptionId: string): Observable<JdAnalysis[]> {
     return this.api.get<JdAnalysis[]>(`/v1/job-descriptions/${jobDescriptionId}/analyses`);
+  }
+
+  /** The COMPLETED analyses of one CV (newest first), with JD title, company and match score. */
+  listCompletedForResume(resumeId: string): Observable<CompletedJdAnalysis[]> {
+    return this.api.get<CompletedJdAnalysis[]>(`/v1/resumes/${resumeId}/jd-analyses/completed`);
   }
 
   get(analysisId: string): Observable<JdAnalysis> {

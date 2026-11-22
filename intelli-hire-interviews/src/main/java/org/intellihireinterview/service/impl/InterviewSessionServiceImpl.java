@@ -1,6 +1,7 @@
 package org.intellihireinterview.service.impl;
 
 import org.intellihireinterview.client.QuestionServiceClient;
+import org.intellihireinterview.client.dto.GeneratedQuestionDto;
 import org.intellihireinterview.dto.event.SessionCompletedEvent;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,11 +22,14 @@ import org.intellihireinterview.service.InterviewSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
@@ -39,10 +43,18 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     private final QuestionServiceClient questionClient;
     private final SessionMapper sessionMapper;
     private final SessionEventProducer sessionEventProducer;
+    private final PlatformTransactionManager txManager;
 
+    /** Not @Transactional: the slow AI call of the resume source must not hold a DB connection. */
     @Override
-    @Transactional
     public InterviewSession createSession(String userId, CreateSessionRequest request) {
+        if (request.isResumeSource()) {
+            return createFromResume(userId, request);
+        }
+        return new TransactionTemplate(txManager).execute(status -> createFromBank(userId, request));
+    }
+
+    private InterviewSession createFromBank(String userId, CreateSessionRequest request) {
         var session = InterviewSession.builder()
             .userId(userId)
             .topic(request.getTopic())
@@ -76,6 +88,94 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         log.info("Created interview session {} for user {} with {} questions",
                  session.getId(), userId, logs.size());
         return session;
+    }
+
+    /** AI questions from a CV (and optionally a JD analysis); generated first so a failure leaves no session. */
+    private InterviewSession createFromResume(String userId, CreateSessionRequest request) {
+        var resumeId = request.getResumeId().strip();
+        var jdAnalysisId = blankToNull(request.getJdAnalysisId());
+        var questions = questionClient.generateQuestions(userId, resumeId, jdAnalysisId,
+            request.getQuestionCount(), mapQuestionType(request.getQuestionType()),
+            mapDifficulty(blankToNull(request.getDifficultyName()) != null ? request.getDifficultyName() : request.getDifficulty()), mapLanguage(request.getLanguage()));
+
+        return new TransactionTemplate(txManager).execute(status ->
+            persistResumeSession(userId, request, resumeId, jdAnalysisId, questions));
+    }
+
+    private InterviewSession persistResumeSession(String userId, CreateSessionRequest request, String resumeId,
+                                                  String jdAnalysisId, List<GeneratedQuestionDto> questions) {
+        var session = sessionRepo.save(InterviewSession.builder()
+            .userId(userId)
+            .topic(request.getTopic())
+            .difficulty(request.getDifficulty())
+            .resumeId(resumeId)
+            .jdAnalysisId(jdAnalysisId)
+            .status(SessionStatus.CREATED)
+            .build());
+
+        var counter = new AtomicInteger(1);
+        var logs = new ArrayList<QuestionLog>();
+        for (var q : questions) {
+            logs.add(QuestionLog.builder()
+                .session(session)
+                .questionId(questionKey(q))
+                .questionText(q.questionText())
+                .questionOrder(counter.getAndIncrement())
+                .build());
+        }
+        questionLogRepo.saveAll(logs);
+
+        session.setStatus(SessionStatus.ACTIVE);
+        session = sessionRepo.save(session);
+        log.info("Created CV interview session {} for user {} (resume {}, jdAnalysis {}) with {} questions",
+                 session.getId(), userId, resumeId, jdAnalysisId, logs.size());
+        return session;
+    }
+
+    /**
+     * The room, answers, grading and report key on question_id: an AI question has no bank id, so it gets a unique
+     * one. At most 36 characters, because grading and report store it in varchar(36) ("ai-" + 32 hex = 35).
+     */
+    private static String questionKey(GeneratedQuestionDto q) {
+        return q.questionId() != null && !q.questionId().isBlank() ? q.questionId()
+            : "ai-" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+
+    /** question-service knows technical | behavioral | coding; the form's "mixed" means no restriction. */
+    static String mapQuestionType(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        var lower = value.toLowerCase();
+        return lower.equals("technical") || lower.equals("behavioral") || lower.equals("coding") ? lower : null;
+    }
+
+    /** The form's Junior/Mid/Senior (or already EASY/MEDIUM/HARD) to the catalogue's difficulty names. */
+    static String mapDifficulty(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        return switch (value.toLowerCase()) {
+            case "junior", "easy" -> "EASY";
+            case "mid", "medium" -> "MEDIUM";
+            case "senior", "hard" -> "HARD";
+            default -> null;
+        };
+    }
+
+    /** The form's language names to the 2-letter code question-service wants; unknown -> not sent (its default). */
+    static String mapLanguage(String formValue) {
+        var value = blankToNull(formValue);
+        if (value == null) return null;
+        var lower = value.toLowerCase();
+        if (lower.matches("[a-z]{2}")) return lower;
+        return switch (lower) {
+            case "english" -> "en";
+            case "vietnamese" -> "vi";
+            default -> null;
+        };
     }
 
     @Override

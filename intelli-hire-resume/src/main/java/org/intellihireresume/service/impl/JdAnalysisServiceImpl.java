@@ -1,9 +1,13 @@
 package org.intellihireresume.service.impl;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.intellihireresume.dto.response.CandidateProfileResponse;
+import org.intellihireresume.dto.response.CompletedJdAnalysisResponse;
 import org.intellihireresume.dto.response.JdAnalysisResponse;
 import org.intellihireresume.dto.response.PracticeProfileResponse;
 import org.intellihireresume.entity.JdAnalysis;
@@ -71,6 +75,26 @@ public class JdAnalysisServiceImpl implements JdAnalysisService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<CompletedJdAnalysisResponse> listCompletedForResume(String userId, String resumeId) {
+        List<JdAnalysis> analyses = analysisRepository.findByResumeIdAndUserIdAndStatusOrderByCreatedAtDesc(
+                resumeId, userId, JdAnalysisStatus.COMPLETED);
+        if (analyses.isEmpty()) {
+            return List.of();
+        }
+        Map<String, JobDescription> jds = jdRepository
+                .findAllById(analyses.stream().map(JdAnalysis::getJobDescriptionId).distinct().toList())
+                .stream().filter(jd -> jd.getStatus() != JdStatus.DELETED)
+                .collect(Collectors.toMap(JobDescription::getId, Function.identity()));
+        return analyses.stream().filter(a -> jds.containsKey(a.getJobDescriptionId()))
+                .map(a -> {
+                    JobDescription jd = jds.get(a.getJobDescriptionId());
+                    return new CompletedJdAnalysisResponse(a.getId(), jd.getId(), jd.getTitle(),
+                            jd.getCompanyName(), a.getMatchScore(), a.getFinishedAt());
+                }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public JdAnalysisResponse get(String userId, String analysisId) {
         return analysisMapper.toResponse(findOwned(userId, analysisId));
     }
@@ -87,7 +111,7 @@ public class JdAnalysisServiceImpl implements JdAnalysisService {
                 .filter(j -> userId.equals(j.getUserId()))
                 .orElseThrow(() -> new BaseException(ErrorCode.JD_001));
         return new PracticeProfileResponse(a.getId(), jd.getId(), a.getResumeId(), jd.getTitle(), jd.getCompanyName(),
-                jd.getRequirements(), a.getMatchScore(), a.getMissingSkills(), a.getWeakSkills(), a.getPracticePlan(),
+                jd.getRequirements(), a.getMatchScore(), a.getMatchedSkills(), a.getMissingSkills(), a.getWeakSkills(), a.getPracticePlan(),
                 a.getSummary(), candidate(userId, a.getResumeId()));
     }
 

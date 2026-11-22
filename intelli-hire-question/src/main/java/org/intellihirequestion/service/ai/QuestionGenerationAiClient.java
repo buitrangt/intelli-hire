@@ -44,6 +44,10 @@ public class QuestionGenerationAiClient {
             - Review claim checks with verdict NOT_FOUND or PARTLY are claims the code did not confirm: write
               probing questions that make the candidate show real, hands-on knowledge of them.
             - Mix question types unless one type is required. "coding" = the candidate writes or reads code.
+            - Prefer scenario and experience questions ("how did you...", "how would you handle X when...") over
+              textbook definitions ("what is...", "explain how X works"); at most one pure-definition question.
+            - A question that refers to code (every "coding" question) carries the full code inside questionText;
+              never write "the following snippet" without including it.
             - Each question is self-contained, one question per item, no numbering, no answers in the text.
             - "rationale": one sentence on why this question fits this candidate (which skill or claim it probes).
             - "keywords": 2-6 short points a good answer mentions.
@@ -60,14 +64,26 @@ public class QuestionGenerationAiClient {
                             "skill": str, "topic": str, "difficulty": str, "rationale": str, "keywords": [str]}]}
             Rules:
             - Write exactly the number of questions requested, in the requested language.
-            - Every question trains one practice-plan item: "skill" is that item's skill written exactly as in the
-              plan. Spread the questions over the plan, more for priority 1-2 items; never invent other skills.
-            - Use the item's questionTypes and difficulty when given (EASY = the easiest catalogue level, HARD the
-              hardest); a required questionType or difficulty in the request wins.
+            - Most questions train one practice-plan item: "skill" is that item's skill written exactly as in the
+              plan. Spread them over the plan, more for priority 1-2 items; never invent skills that are in
+              neither the plan nor matchedSkills.
+            - matchedSkills are strengths the candidate already has and the job also asks for. When matchedSkills
+              is not empty and 4 or more questions are requested, make 1 of them (2 when 8 or more) probe how deep
+              the candidate really is in a matched skill, tied to their own projects or experience; "skill" is that
+              matched skill exactly as listed. Its difficulty follows the candidate's level (candidate.seniority:
+              INTERN/JUNIOR -> the easiest levels, MID -> the middle ones, SENIOR/LEAD -> the hardest), not the plan.
+            - For plan items use the item's questionTypes when given. Treat the item's difficulty (EASY = the easiest
+              catalogue level, HARD the hardest) as a minimum: when the candidate's seniority is MID or higher and the
+              profile shows a related skill, use one level higher. A required questionType or difficulty in the
+              request wins.
             - Ask what this job will really test: tie questions to the job's responsibilities and domain, and to
               the candidate's own experience when the profile has it (e.g. "In your project X, how would you ...").
             - "topic": the closest topic name from the catalogue, written exactly as listed; if none fits, the
               item's topic.
+            - Prefer scenario and experience questions ("how did you...", "how would you handle X when...") over
+              textbook definitions ("what is...", "explain how X works"); at most one pure-definition question.
+            - A question that refers to code (every "coding" question) carries the full code inside questionText;
+              never write "the following snippet" without including it.
             - Each question is self-contained, one question per item, no numbering, no answers in the text.
             - "rationale": one sentence on why this question matters for this job.
             - "keywords": 2-6 short points a good answer mentions.

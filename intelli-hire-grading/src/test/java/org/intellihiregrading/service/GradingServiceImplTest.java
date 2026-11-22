@@ -139,6 +139,33 @@ class GradingServiceImplTest {
         }
 
         @Test
+        void grade_whenSavingResultsFails_marksSessionFailedSoItCanBeRegraded() {
+            GradeRequest request = GradeRequest.builder()
+                    .sessionId("sess-err").userId("1").topic("Java")
+                    .answers(List.of(AnswerRequest.builder().questionId("q1").questionText("Q")
+                            .answerText("A").maxScore(10.0).build()))
+                    .build();
+            when(sessionRepository.findBySessionIdAndStatus("sess-err", GradingStatus.FAILED))
+                    .thenReturn(Optional.empty());
+            when(sessionRepository.existsBySessionIdAndStatusNot("sess-err", GradingStatus.FAILED))
+                    .thenReturn(false);
+            GradingSession savedSession = GradingSession.builder()
+                    .sessionId("sess-err").userId("1").topic("Java").totalQuestions(1).build();
+            savedSession.initId();
+            when(sessionRepository.save(any(GradingSession.class))).thenReturn(savedSession);
+            when(llmService.grade(anyString())).thenReturn(
+                    LlmGradingResult.builder().score(7.0).feedback("ok").model("m").build());
+            // e.g. "value too long for type character varying(36)"
+            when(resultRepository.saveAll(anyList())).thenThrow(new RuntimeException("value too long"));
+
+            assertThrows(RuntimeException.class, () -> gradingService.grade(request));
+
+            // the PROCESSING row must not stay behind: a stuck row makes every Kafka retry a duplicate
+            assertEquals(GradingStatus.FAILED, savedSession.getStatus());
+            verify(gradingCompletedProducer, never()).publish(any(), anyList());
+        }
+
+        @Test
         void grade_duplicateCompletedSession_throwsDuplicateException() {
             GradeRequest request = GradeRequest.builder()
                     .sessionId("sess-dup")

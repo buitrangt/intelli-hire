@@ -28,6 +28,12 @@ public class InterviewSession {
     @Column(nullable = false, length = 20)
     private SessionStatus status;
 
+    @Column(name = "resume_id", length = 36)
+    private String resumeId;
+
+    @Column(name = "jd_analysis_id", length = 36)
+    private String jdAnalysisId;
+
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 

@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,6 +9,8 @@ import { MatSliderModule } from '@angular/material/slider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { InterviewService } from '../../services/interview.service';
 import { ResumeService } from '../../../resume/services/resume.service';
+import { JdAnalysisService } from '../../../job-description/services/jd-analysis.service';
+import { CompletedJdAnalysis } from '../../../../core/models/job-description.model';
 import { CreateSessionRequest, Difficulty } from '../../../../core/models/interview.model';
 import { Resume, ResumeStatus } from '../../../../core/models/resume.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
@@ -33,6 +37,8 @@ export class InterviewCreateComponent implements OnInit {
   loadingResumes = false;
   questionSource: QuestionSource = 'bank';
   resumes: Resume[] = [];
+  jdAnalyses: CompletedJdAnalysis[] = [];
+  loadingJd = false;
 
   readonly difficulties = [
     { value: Difficulty.JUNIOR, label: 'Junior' },
@@ -55,6 +61,7 @@ export class InterviewCreateComponent implements OnInit {
     private fb: FormBuilder,
     private interviewService: InterviewService,
     private resumeService: ResumeService,
+    private jdAnalysisService: JdAnalysisService,
     private router: Router,
     private snackBar: MatSnackBar
   ) {
@@ -64,11 +71,30 @@ export class InterviewCreateComponent implements OnInit {
       difficulty: [Difficulty.MID, [Validators.required]],
       // Resume fields
       resume_id: [''],
+      jd_analysis_id: [''],
       question_type: ['technical'],
       language: ['English'],
-      difficulty_name: [Difficulty.MID],
       // Common
       question_count: [5, [Validators.required, Validators.min(1), Validators.max(20)]]
+    });
+
+    // Changing the CV drops the chosen JD and lists the JDs already analysed with that CV.
+    this.form.get('resume_id')!.valueChanges.pipe(
+      tap(() => {
+        this.form.get('jd_analysis_id')!.setValue('', { emitEvent: false });
+        this.jdAnalyses = [];
+      }),
+      switchMap(resumeId => {
+        if (!resumeId) { this.loadingJd = false; return of<CompletedJdAnalysis[]>([]); }
+        this.loadingJd = true;
+        return this.jdAnalysisService.listCompletedForResume(resumeId).pipe(
+          catchError(() => of<CompletedJdAnalysis[]>([]))
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(list => {
+      this.jdAnalyses = list;
+      this.loadingJd = false;
     });
   }
 
@@ -123,15 +149,13 @@ export class InterviewCreateComponent implements OnInit {
       };
     } else {
       const selectedResume = this.resumes.find(r => r.id === v.resume_id);
-      const diffLabel = this.difficulties.find(d => d.value === v.difficulty_name)?.label ?? 'Mid';
       request = {
         topic: selectedResume?.title ?? '',
-        difficulty: v.difficulty_name,
         question_source: 'resume',
         resume_id: v.resume_id,
+        ...(v.jd_analysis_id ? { jd_analysis_id: v.jd_analysis_id } : {}),
         question_type: v.question_type,
         language: v.language,
-        difficulty_name: diffLabel,
         question_count: v.question_count
       };
     }
@@ -143,7 +167,7 @@ export class InterviewCreateComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        const msg = err?.error?.message ?? 'Không tạo được phiên phỏng vấn. Vui lòng kiểm tra dịch vụ phỏng vấn đang chạy.';
+        const msg = err?.error?.errors?.[0]?.message ?? err?.error?.message ?? 'Không tạo được phiên phỏng vấn. Vui lòng kiểm tra dịch vụ phỏng vấn đang chạy.';
         this.snackBar.open(msg, 'Đóng', { duration: 5000 });
       }
     });

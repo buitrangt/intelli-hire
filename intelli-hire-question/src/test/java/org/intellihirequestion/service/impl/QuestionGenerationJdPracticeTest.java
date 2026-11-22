@@ -49,7 +49,7 @@ class QuestionGenerationJdPracticeTest {
     @InjectMocks QuestionGenerationServiceImpl service;
 
     private final PracticeProfile profile = new PracticeProfile("a1", "jd1", "r1", "Backend Java", "FPT", null,
-            null, List.of(), List.of(), PLAN, "summary", null);
+            null, List.of(), List.of(), List.of(), PLAN, "summary", null);
 
     @BeforeEach
     void setUp() {
