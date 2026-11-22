@@ -74,18 +74,25 @@ public class GradingServiceImpl implements GradingService {
             return sessionRepository.save(s);
         });
 
-        // 3. Parallel LLM grading (NO transaction — avoid holding DB connections)
-        List<GradingResult> results = gradeInParallel(request.getAnswers(), request.getTopic(), session.getId());
+        List<GradingResult> results;
+        try {
+            // 3. Parallel LLM grading (NO transaction — avoid holding DB connections)
+            results = gradeInParallel(request.getAnswers(), request.getTopic(), session.getId());
 
-        // 4. Save results + update session (in transaction)
-        boolean allFailed = results.stream().allMatch(r ->
-                r.getFeedback() != null && r.getFeedback().startsWith("Unable to grade"));
-        transactionTemplate.executeWithoutResult(status -> {
-            resultRepository.saveAll(results);
-            session.setGradedCount(results.size());
-            session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
-            sessionRepository.save(session);
-        });
+            // 4. Save results + update session (in transaction)
+            boolean allFailed = results.stream().allMatch(r ->
+                    r.getFeedback() != null && r.getFeedback().startsWith("Unable to grade"));
+            transactionTemplate.executeWithoutResult(status -> {
+                resultRepository.saveAll(results);
+                session.setGradedCount(results.size());
+                session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
+                sessionRepository.save(session);
+            });
+        } catch (RuntimeException e) {
+            // Without this the PROCESSING row stays forever and every retry fails as a duplicate.
+            markFailed(session, e);
+            throw e;
+        }
 
         // 5. Publish grading_completed event to Kafka (Report Service consumes)
         gradingCompletedProducer.publish(session, results);
@@ -142,6 +149,18 @@ public class GradingServiceImpl implements GradingService {
     }
 
     // --- Private helpers ---
+
+    private void markFailed(GradingSession session, RuntimeException cause) {
+        log.error("Grading failed for sessionId {}: {}", session.getSessionId(), cause.getMessage(), cause);
+        try {
+            transactionTemplate.executeWithoutResult(status -> {
+                session.setStatus(GradingStatus.FAILED);
+                sessionRepository.save(session);
+            });
+        } catch (RuntimeException markError) {
+            log.error("Could not mark grading session {} FAILED: {}", session.getSessionId(), markError.getMessage());
+        }
+    }
 
     private void handleDuplicateSession(String sessionId) {
         sessionRepository.findBySessionIdAndStatus(sessionId, GradingStatus.FAILED)

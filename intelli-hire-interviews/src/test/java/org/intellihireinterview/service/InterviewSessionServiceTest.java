@@ -185,6 +185,8 @@ class InterviewSessionServiceTest {
         assertThat(ids.get(0)).startsWith("ai-");
         assertThat(ids.get(1)).isEqualTo("bank-2");
         assertThat(ids.get(2)).startsWith("ai-").isNotEqualTo(ids.get(0));
+        // grading_results.question_id and report.question_scores.question_id are varchar(36)
+        assertThat(ids).allSatisfy(id -> assertThat(id.length()).isLessThanOrEqualTo(36));
         assertThat(logs.getValue()).extracting(QuestionLog::getQuestionOrder).containsExactly(1, 2, 3);
         verify(questionClient, never()).getRandomQuestions(any(), any(), anyInt());
     }

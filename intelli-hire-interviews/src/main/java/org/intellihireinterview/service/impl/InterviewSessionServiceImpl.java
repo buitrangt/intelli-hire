@@ -132,9 +132,13 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         return session;
     }
 
-    /** The room, answers and grading key on question_id: an AI question has no bank id, so it gets a unique one. */
+    /**
+     * The room, answers, grading and report key on question_id: an AI question has no bank id, so it gets a unique
+     * one. At most 36 characters, because grading and report store it in varchar(36) ("ai-" + 32 hex = 35).
+     */
     private static String questionKey(GeneratedQuestionDto q) {
-        return q.questionId() != null && !q.questionId().isBlank() ? q.questionId() : "ai-" + UUID.randomUUID();
+        return q.questionId() != null && !q.questionId().isBlank() ? q.questionId()
+            : "ai-" + UUID.randomUUID().toString().replace("-", "");
     }
 
     private static String blankToNull(String value) {
