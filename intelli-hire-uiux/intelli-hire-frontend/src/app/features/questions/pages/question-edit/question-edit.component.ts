@@ -126,12 +126,11 @@ export class QuestionEditComponent implements OnInit {
     this.saving = true;
 
     this.questionBankService.update(this.questionId, {
-      topic_id: this.form.value.topic_id ?? '',
-      difficulty_id: this.form.value.difficulty_id ?? '',
-      question_text: this.form.value.question_text ?? '',
-      question_type: this.form.value.question_type ?? QuestionType.TECHNICAL,
-      tag_ids: this.form.value.tag_ids ?? [],
-      is_active: this.form.value.is_active ?? true
+      topicId: this.form.value.topic_id ?? '',
+      difficultyId: this.form.value.difficulty_id ?? '',
+      questionText: this.form.value.question_text ?? '',
+      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,
+      tagIds: this.form.value.tag_ids ?? []
     }).pipe(
       switchMap(question => {
         const rubricPayload = this.buildRubricPayload();

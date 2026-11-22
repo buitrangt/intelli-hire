@@ -141,7 +141,7 @@
         <span class="chip chip-accent" *ngFor="let tag of selectedTagList">{{ tag.name }}</span>
       </div>
 
-      <div class="quick-tag-row">
+      <div class="quick-tag-row" *ngIf="isAdminCreate">
         <div class="field-group">
           <label class="field-label" for="quick-tag">Tạo nhanh thẻ</label>
           <div class="input-wrap">

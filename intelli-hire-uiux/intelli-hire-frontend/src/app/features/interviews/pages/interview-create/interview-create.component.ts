@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSliderModule } from '@angular/material/slider';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -39,6 +39,8 @@ export class InterviewCreateComponent implements OnInit {
   resumes: Resume[] = [];
   jdAnalyses: CompletedJdAnalysis[] = [];
   loadingJd = false;
+  /** JD analysis to select once the CV's list has loaded (set when arriving from "Luyện ngay"). */
+  private pendingJdAnalysisId = '';
 
   readonly difficulties = [
     { value: Difficulty.JUNIOR, label: 'Junior' },
@@ -63,6 +65,7 @@ export class InterviewCreateComponent implements OnInit {
     private resumeService: ResumeService,
     private jdAnalysisService: JdAnalysisService,
     private router: Router,
+    private route: ActivatedRoute,
     private snackBar: MatSnackBar
   ) {
     this.form = this.fb.group({
@@ -95,11 +98,33 @@ export class InterviewCreateComponent implements OnInit {
     ).subscribe(list => {
       this.jdAnalyses = list;
       this.loadingJd = false;
+      if (this.pendingJdAnalysisId) {
+        if (list.some(a => a.analysisId === this.pendingJdAnalysisId)) {
+          this.form.get('jd_analysis_id')!.setValue(this.pendingJdAnalysisId, { emitEvent: false });
+        }
+        this.pendingJdAnalysisId = '';
+      }
     });
   }
 
   ngOnInit(): void {
     this.loadResumes();
+    this.prefillFromQuery();
+  }
+
+  /** "Luyện ngay" on a JD links here with the CV, the analysed JD, count and language already chosen. */
+  private prefillFromQuery(): void {
+    const query = this.route.snapshot.queryParamMap;
+    const resumeId = query.get('resume_id');
+    if (!resumeId) { return; }
+    this.setSource('resume');
+    this.pendingJdAnalysisId = query.get('jd_analysis_id') ?? '';
+    const count = Number(query.get('count'));
+    this.form.patchValue({
+      ...(Number.isFinite(count) && count >= 1 && count <= 20 ? { question_count: Math.round(count) } : {}),
+      ...(query.get('language') === 'vi' ? { language: 'Vietnamese' } : query.get('language') === 'en' ? { language: 'English' } : {})
+    });
+    this.form.get('resume_id')!.setValue(resumeId);
   }
 
   private loadResumes(): void {
