@@ -106,4 +106,21 @@ class QuestionGenerationAiClientTest {
         assertThat(QuestionGenerationAiClient.PRACTICE_SYSTEM_PROMPT)
                 .contains("matchedSkills", "candidate's level", "never invent");
     }
+
+    @Test
+    void bothPromptsRequireCodeInTheQuestionAndPreferScenarioQuestions() {
+        for (String prompt : List.of(QuestionGenerationAiClient.SYSTEM_PROMPT,
+                QuestionGenerationAiClient.PRACTICE_SYSTEM_PROMPT)) {
+            // a question that points at code must carry it
+            assertThat(prompt).contains("full code", "never write \"the following snippet\"");
+            // scenario / experience questions over textbook definitions
+            assertThat(prompt).contains("scenario", "at most one");
+        }
+    }
+
+    @Test
+    void practicePromptTreatsPlanDifficultyAsAMinimumRaisedForSeniorCandidates() {
+        assertThat(QuestionGenerationAiClient.PRACTICE_SYSTEM_PROMPT)
+                .contains("minimum", "one level higher", "related skill");
+    }
 }
