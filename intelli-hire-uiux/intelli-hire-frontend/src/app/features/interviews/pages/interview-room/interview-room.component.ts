@@ -218,6 +218,16 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
     this.router.navigate(['/interviews', this.sessionId, 'detail']);
   }
 
+  /** One entry per question, for the segmented progress bar. */
+  get stepList(): number[] {
+    return Array.from({ length: this.currentQuestion?.total_questions ?? 0 });
+  }
+
+  /** Questions already answered before the current one. */
+  get doneCount(): number {
+    return Math.max((this.currentQuestion?.question_order ?? 1) - 1, 0);
+  }
+
   get progress(): number {
     if (!this.currentQuestion) return 0;
     const total = this.currentQuestion.total_questions ?? 1;

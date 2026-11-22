@@ -19,7 +19,7 @@
   }
 
   .job-label {
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--text-secondary);
     letter-spacing: 0.05em;
@@ -32,7 +32,7 @@
     align-items: center;
     padding: 3px 10px;
     border-radius: 0;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.02em;
     border: 1px solid transparent;
@@ -45,9 +45,9 @@
   }
 
   .cancel-btn {
-    font-size: 12px;
+    font-size: 15px;
     height: 28px;
-    line-height: 28px;
+    line-height: 35px;
     color: var(--text-secondary);
     border-color: var(--border);
   }
@@ -74,7 +74,7 @@
     display: flex;
     gap: 12px;
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 15px;
     color: var(--text-tertiary);
 
     .error-msg {

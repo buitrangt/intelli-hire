@@ -27,7 +27,7 @@
 
   p {
     margin: 0 0 16px;
-    font: 700 clamp(32px, 3.4vw, 56px) / 1.18 var(--font-display);
+    font: 700 clamp(26px, 2.8vw, 40px) / 1.18 var(--font-display);
     letter-spacing: -0.057em;
     text-wrap: balance;
   }
@@ -36,7 +36,7 @@
     display: block;
     max-width: 37ch;
     color: var(--on-hero-muted);
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1.65;
   }
 }
@@ -65,7 +65,7 @@
 
 .auth-card {
   width: 100%;
-  max-width: 420px;
+  max-width: 520px;
   margin: auto;
   padding: clamp(28px, 6vh, 64px) 0;
 }
@@ -78,4 +78,18 @@
 
 @media (max-width: 480px) {
   .auth-card { margin-block: 24px auto; }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover { color: var(--cyan); }
+  .material-icons { font-size: 20px; }
 }

@@ -71,6 +71,13 @@ export class ReportDashboardComponent implements OnInit {
     return 'var(--danger)';
   }
 
+  /** stroke-dasharray for a ring of radius 50 filled to `percent` (0-100). */
+  ringDash(percent: number): string {
+    const circumference = 2 * Math.PI * 50;
+    const filled = (Math.min(Math.max(percent, 0), 100) / 100) * circumference;
+    return `${filled} ${circumference}`;
+  }
+
   getTrendBarHeight(value: number, trend: number[]): number {
     const max = Math.max(...trend, 1);
     return (value / max) * 100;

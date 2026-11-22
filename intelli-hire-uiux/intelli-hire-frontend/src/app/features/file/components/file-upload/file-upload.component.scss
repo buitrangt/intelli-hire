@@ -32,13 +32,13 @@
     gap: 4px;
 
     .file-name {
-      font-size: 15px;
+      font-size: 19px;
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .file-meta {
-      font-size: 12px;
+      font-size: 15px;
       color: var(--text-secondary);
     }
   }
@@ -59,7 +59,7 @@
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -87,7 +87,7 @@
   border-radius: 0;
 
   .upload-label {
-    font-size: 13px;
+    font-size: 17px;
     color: var(--text-secondary);
     white-space: nowrap;
   }
@@ -97,7 +97,7 @@
   }
 
   .upload-percent {
-    font-size: 12px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--accent);
     width: 36px;
@@ -134,14 +134,14 @@
   }
 
   .drop-title {
-    font-size: 15px;
+    font-size: 19px;
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
   }
 
   .drop-subtitle {
-    font-size: 13px;
+    font-size: 17px;
     color: var(--text-tertiary);
     margin: 0;
   }
@@ -156,7 +156,7 @@
   background: var(--accent-glow);
   border: 1px solid var(--border-accent);
   color: var(--accent);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
@@ -179,7 +179,7 @@
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;

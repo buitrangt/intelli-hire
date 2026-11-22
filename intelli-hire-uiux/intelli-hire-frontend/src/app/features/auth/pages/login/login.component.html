@@ -17,12 +17,25 @@
 
     <div class="field-group">
       <label class="field-label" for="login-password">Mật khẩu</label>
-      <input id="login-password" class="field-input" formControlName="password" type="password" autocomplete="current-password"
-             required [attr.aria-invalid]="form.controls['password'].touched && form.controls['password'].invalid"
-             [attr.aria-describedby]="form.controls['password'].touched && form.controls['password'].invalid ? 'login-password-error' : null" />
+      <div class="password-wrap">
+        <input id="login-password" class="field-input" formControlName="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password"
+               required [attr.aria-invalid]="form.controls['password'].touched && form.controls['password'].invalid"
+               [attr.aria-describedby]="form.controls['password'].touched && form.controls['password'].invalid ? 'login-password-error' : null" />
+        <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" [attr.aria-pressed]="showPassword">
+          <span class="material-icons" aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+        </button>
+      </div>
       <span id="login-password-error" class="field-error" *ngIf="form.controls['password'].touched && form.controls['password'].invalid">
         Nhập mật khẩu.
       </span>
+    </div>
+
+    <div class="login-options">
+      <label class="remember">
+        <input type="checkbox" formControlName="remember" />
+        <span>Ghi nhớ đăng nhập</span>
+      </label>
       <a class="forgot-link" routerLink="/auth/forgot-password">Quên mật khẩu?</a>
     </div>
 

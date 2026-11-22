@@ -38,7 +38,7 @@
   .form-header h1 {
     margin: 0;
     color: var(--text-primary);
-    font: 700 28px / 38px var(--font-display);
+    font: 700 31px / 41px var(--font-display);
     letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
@@ -56,7 +56,7 @@
     max-width: 68ch;
     margin: 9px 0 0;
     color: var(--text-tertiary);
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.65;
   }
 
@@ -69,7 +69,7 @@
     color: var(--brand-bright);
     border: 1px solid var(--cyan-glow-strong);
     border-radius: var(--radius-pill);
-    font: 600 11px var(--font-mono);
+    font: 600 14px var(--font-mono);
     letter-spacing: 0;
   }
 
@@ -88,7 +88,7 @@
 
   th.mat-mdc-header-cell,
   table th {
-    font: 600 12px var(--font-body);
+    font: 600 15px var(--font-body);
     letter-spacing: normal;
     text-transform: none;
     color: var(--text-tertiary);
@@ -124,11 +124,11 @@
     }
 
     > div { flex: 1 1 230px; }
-    h2 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
-    p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+    h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.4; }
+    p { margin: 0; color: var(--text-secondary); font-size: 17px; }
     .btn-ghost { margin-inline-start: auto; background: var(--bg-card); }
     .btn-ghost:hover { background: var(--bg-card-hover); }
-    .btn-ghost .material-icons { font-size: 17px; }
+    .btn-ghost .material-icons { font-size: 22px; }
   }
 
   @media (max-width: 600px) {

@@ -19,7 +19,7 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 25px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0 0 4px;
@@ -29,7 +29,7 @@
 
 .form-subtitle {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 18px;
   margin: 0;
   font-family: var(--font-body);
 }
@@ -61,7 +61,7 @@
 
 .field-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -112,7 +112,7 @@
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   caret-color: var(--cyan);
 
   &::placeholder {
@@ -123,7 +123,7 @@
 
 .field-error {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--danger);
   letter-spacing: 0.02em;
 }

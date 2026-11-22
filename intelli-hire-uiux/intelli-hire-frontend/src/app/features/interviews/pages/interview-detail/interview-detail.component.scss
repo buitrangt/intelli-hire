@@ -45,7 +45,7 @@
 
   h1 {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 28px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -61,14 +61,14 @@
 }
 
 .meta-text {
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-secondary);
   font-family: var(--font-body);
 }
 
 .meta-sep {
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: 17px;
 }
 
 // Status + difficulty badges
@@ -77,7 +77,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 0;
@@ -98,7 +98,7 @@
 
 .difficulty-badge {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 0;
@@ -121,7 +121,7 @@
   background: transparent;
   color: var(--cyan);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -156,7 +156,7 @@
 
   .q-num {
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
     background: var(--cyan-glow);
@@ -168,7 +168,7 @@
   }
 
   .q-text {
-    font-size: 15px;
+    font-size: 19px;
     font-weight: 500;
     color: var(--text-primary);
     line-height: 1.6;
@@ -181,7 +181,7 @@
 
   .answer-label {
     font-family: var(--font-body);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-tertiary);
     letter-spacing: 0.08em;
@@ -191,7 +191,7 @@
   }
 
   .answer-text {
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-secondary);
     line-height: 1.7;
     white-space: pre-wrap;
@@ -207,7 +207,7 @@
   gap: 12px;
   padding: 60px 20px;
   color: var(--text-tertiary);
-  font-size: 14px;
+  font-size: 18px;
 
   p { margin: 0; }
 }

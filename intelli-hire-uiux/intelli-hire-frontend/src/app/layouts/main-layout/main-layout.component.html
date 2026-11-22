@@ -37,6 +37,10 @@
           <a routerLink="/account/security" (click)="openPage($event)">
             <span class="material-icons" aria-hidden="true">shield</span> Bảo mật
           </a>
+          <button type="button" (click)="theme.toggle()">
+            <span class="material-icons" aria-hidden="true">{{ theme.current === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+            {{ theme.current === 'dark' ? 'Giao diện sáng' : 'Giao diện tối' }}
+          </button>
           <button type="button" class="sign-out" (click)="logout()">
             <span class="material-icons" aria-hidden="true">logout</span> Đăng xuất
           </button>

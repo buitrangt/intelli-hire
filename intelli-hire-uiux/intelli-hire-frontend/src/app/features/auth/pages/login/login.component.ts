@@ -16,12 +16,14 @@ export class LoginComponent implements OnInit {
   form: FormGroup;
   loading = false;
   error = '';
+  showPassword = false;
   oauthProviders: OAuthProvider[] = [];
 
   constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
     this.form = this.fb.group({
       identifier: ['', Validators.required],
-      password: ['', Validators.required]
+      password: ['', Validators.required],
+      remember: [true]
     });
   }
 
@@ -36,14 +38,15 @@ export class LoginComponent implements OnInit {
       return;
     }
     this.loading = true; this.error = '';
-    this.auth.login(this.form.value).subscribe({
+    const { identifier, password, remember } = this.form.value;
+    this.auth.login({ identifier, password }, !!remember).subscribe({
       next: () => { this.loading = false; this.router.navigate([this.homeRoute]); },
       error: err => { this.error = err?.error?.message ?? 'Thông tin đăng nhập không đúng'; this.loading = false; }
     });
   }
 
   private get homeRoute(): string {
-    return this.auth.isAdmin ? '/admin/accounts' : '/resumes';
+    return this.auth.isAdmin ? '/admin/accounts' : '/home';
   }
 
   loginWithOAuth(provider: string): void {

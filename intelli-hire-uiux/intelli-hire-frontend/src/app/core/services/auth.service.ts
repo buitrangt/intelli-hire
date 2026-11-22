@@ -21,13 +21,18 @@ export class AuthService {
 
   get isLoggedIn(): boolean { return !!this.currentUserSubject.value; }
   get currentUser(): AuthUser | null { return this.currentUserSubject.value; }
-  get accessToken(): string | null { return localStorage.getItem(ACCESS_TOKEN_KEY); }
-  get refreshToken(): string | null { return localStorage.getItem(REFRESH_TOKEN_KEY); }
+  get accessToken(): string | null { return AuthService.read(ACCESS_TOKEN_KEY); }
+  get refreshToken(): string | null { return AuthService.read(REFRESH_TOKEN_KEY); }
   get isAdmin(): boolean { return this.currentUser?.roles.some(r => r === 'ROLE_ADMIN' || r === 'ROLE_SUPER_ADMIN' || r === 'ADMIN' || r === 'SUPER_ADMIN') ?? false; }
 
-  login(request: LoginRequest): Observable<LoginResponse> {
+  /**
+   * `remember` true keeps the session across browser restarts (localStorage);
+   * false keeps it only until the browser tab/window closes (sessionStorage).
+   * The password is never stored either way.
+   */
+  login(request: LoginRequest, remember = true): Observable<LoginResponse> {
     return this.api.post<LoginResponse>('/v1/auth/login', request).pipe(
-      tap(res => this.saveSession(res))
+      tap(res => this.saveSession(res, remember))
     );
   }
 
@@ -87,12 +92,27 @@ export class AuthService {
     );
   }
 
-  private saveSession(res: LoginResponse): void {
-    localStorage.setItem(ACCESS_TOKEN_KEY, res.access_token);
-    localStorage.setItem(REFRESH_TOKEN_KEY, res.refresh_token);
+  /** Reads from the session store first, then the persistent one, so sessions saved before "remember me" existed still work. */
+  private static read(key: string): string | null {
+    try { return sessionStorage.getItem(key) ?? localStorage.getItem(key); } catch { return null; }
+  }
+
+  /**
+   * An explicit `remember` choice (login) wins. Otherwise (token refresh, OAuth) keep the store
+   * that already holds the refresh token, defaulting to persistent.
+   */
+  private saveSession(res: LoginResponse, remember?: boolean): void {
+    const keepAcrossRestarts = remember ?? !sessionStorage.getItem(REFRESH_TOKEN_KEY);
+    const target = keepAcrossRestarts ? localStorage : sessionStorage;
+    const other = keepAcrossRestarts ? sessionStorage : localStorage;
     const roles = this.extractRoles(res.access_token, res.roles);
     const user: AuthUser = { accountId: res.account_id, email: res.email, username: res.username, roles };
-    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+    other.removeItem(ACCESS_TOKEN_KEY);
+    other.removeItem(REFRESH_TOKEN_KEY);
+    other.removeItem(AUTH_USER_KEY);
+    target.setItem(ACCESS_TOKEN_KEY, res.access_token);
+    target.setItem(REFRESH_TOKEN_KEY, res.refresh_token);
+    target.setItem(AUTH_USER_KEY, JSON.stringify(user));
     this.currentUserSubject.next(user);
   }
 
@@ -107,15 +127,17 @@ export class AuthService {
   }
 
   private clearSession(): void {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(AUTH_USER_KEY);
+    for (const store of [localStorage, sessionStorage]) {
+      store.removeItem(ACCESS_TOKEN_KEY);
+      store.removeItem(REFRESH_TOKEN_KEY);
+      store.removeItem(AUTH_USER_KEY);
+    }
     this.currentUserSubject.next(null);
   }
 
   private loadUser(): AuthUser | null {
     try {
-      const raw = localStorage.getItem(AUTH_USER_KEY);
+      const raw = AuthService.read(AUTH_USER_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   }

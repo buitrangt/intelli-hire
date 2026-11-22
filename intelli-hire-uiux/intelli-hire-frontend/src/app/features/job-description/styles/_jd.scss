@@ -2,7 +2,7 @@
 
 @mixin mono-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -49,7 +49,7 @@
 
   .field-error {
     color: var(--danger);
-    font-size: 13px;
+    font-size: 17px;
     margin: 0;
   }
 
@@ -57,7 +57,7 @@
   .btn-ghost.small {
     height: 34px;
     padding: 0 14px;
-    font-size: 13px;
+    font-size: 17px;
   }
 
   button[disabled] {
@@ -83,7 +83,7 @@
     display: inline-block;
     padding: 3px 9px;
     border-radius: 0;
-    font-size: 13px;
+    font-size: 17px;
     border: 1px solid var(--border);
     background: var(--bg-muted);
     color: var(--text-primary);

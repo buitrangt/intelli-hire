@@ -18,7 +18,7 @@
 
   h2 {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 33px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -27,7 +27,7 @@
 
   .state-label {
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: 18px;
     max-width: 400px;
     margin: 0;
   }
@@ -89,7 +89,7 @@
 
   .grading-hint {
     font-family: var(--font-body);
-    font-size: 12px;
+    font-size: 15px;
     color: var(--text-muted);
     margin: 0;
   }
@@ -135,7 +135,7 @@
 
   .question-num {
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--cyan);
     white-space: nowrap;
@@ -151,7 +151,7 @@
   border-left: 3px solid var(--cyan);
 
   .question-text {
-    font-size: 18px;
+    font-size: 23px;
     font-weight: 500;
     color: var(--text-primary);
     line-height: 1.6;
@@ -176,7 +176,7 @@
 
 .field-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -233,7 +233,7 @@
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   caret-color: var(--cyan);
 
   &::placeholder {
@@ -252,7 +252,7 @@
 
 .field-error {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--danger);
 }
 
@@ -268,12 +268,49 @@
 .btn-large {
   padding: 0 32px;
   height: 44px;
-  font-size: 15px;
+  font-size: 19px;
 }
 
 .btn-sm {
   height: 34px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: 17px;
   white-space: nowrap;
+}
+
+/* Segmented progress: one segment per question */
+.steps {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 120px;
+
+  i {
+    flex: 1;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+
+    &.done { background: var(--accent-solid); }
+    &.current { background: color-mix(in srgb, var(--accent-solid) 45%, var(--bg-muted)); }
+  }
+}
+
+/* Question shown as the interviewer speaking */
+.question-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  .interviewer {
+    display: grid;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-solid);
+    color: var(--on-accent);
+    font-size: 25px;
+  }
 }

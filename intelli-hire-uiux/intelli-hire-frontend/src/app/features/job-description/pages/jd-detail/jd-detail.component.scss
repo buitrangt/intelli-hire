@@ -17,7 +17,7 @@
   background: var(--warning-glow-subtle);
   color: var(--text-primary);
 
-  p { margin: 0; font-size: 14px; }
+  p { margin: 0; font-size: 18px; }
 
   &.danger {
     border-color: var(--danger);
@@ -34,7 +34,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
 }
 
@@ -52,7 +52,7 @@
   padding-left: 18px;
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
 }
 
@@ -62,7 +62,7 @@
   border: none;
   padding: 0;
   color: var(--cyan);
-  font-size: 13px;
+  font-size: 17px;
   cursor: pointer;
 }
 
@@ -72,7 +72,7 @@
   overflow: auto;
   white-space: pre-wrap;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-secondary);
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -92,7 +92,7 @@
 .cv-select { flex: 1 1 280px; }
 .count-field { width: 140px; }
 .lang-field { width: 180px; }
-.small-text { font-size: 13px; margin: 0; }
+.small-text { font-size: 17px; margin: 0; }
 
 .result {
   display: grid;
@@ -116,13 +116,13 @@
 
 .score {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 51px;
   font-weight: 700;
   line-height: 1;
 }
 
 .denom {
-  font-size: 16px;
+  font-size: 20px;
   color: var(--text-tertiary);
   margin-left: 4px;
 }
@@ -130,7 +130,7 @@
 .summary {
   flex: 1 1 320px;
   margin: 0;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
   line-height: 1.6;
 }
@@ -168,7 +168,7 @@
   display: grid;
   gap: 6px;
 
-  p { margin: 0; font-size: 13px; }
+  p { margin: 0; font-size: 17px; }
 }
 
 .plan-head {
@@ -176,6 +176,6 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
 }

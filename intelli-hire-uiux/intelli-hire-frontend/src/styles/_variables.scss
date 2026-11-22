@@ -7,16 +7,16 @@
   --radius-xl: 22px;
   --radius-pill: 999px;
 
-  --nav-height: 64px;
-  --rail-width: 248px;
+  --nav-height: 72px;
+  --rail-width: 288px;
   --content-max: 1440px;
   --workspace-gutter: 32px;
   --workspace-gap: 24px;
-  --font-display: 'Be Vietnam Pro', system-ui, sans-serif;
-  --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --on-accent: #ffffff;
+  --on-accent: #0f1714;
   --photo-backdrop: #172d24;
   --photo-scrim: linear-gradient(180deg, #10261e9e 0%, transparent 35%, #10261ee6 100%);
   --on-hero: #ffffff;
@@ -45,9 +45,9 @@
 
 :root {
   color-scheme: light;
-  --bg-void: #f5f6f8;
-  --bg-primary: #f5f6f8;
-  --bg-secondary: #f0f2f4;
+  --bg-void: #ffffff;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f9f9;
   --bg-surface: #ffffff;
   --bg-card: #ffffff;
   --bg-card-hover: #f5f7f8;
@@ -57,15 +57,15 @@
   --nav-text: var(--text-primary);
   --nav-text-active: var(--cyan-dim);
 
-  --accent-mark: #147f69;
-  --focus-ring: #147f69;
-  --cyan: #126b58;
-  --cyan-dim: #105e4d;
-  --cyan-glow: #e8f4ef;
-  --cyan-glow-strong: #d7ede4;
+  --accent-mark: #34bfa6;
+  --focus-ring: #34bfa6;
+  --cyan: #16796a;
+  --cyan-dim: #0f5e4d;
+  --cyan-glow: #def5f0;
+  --cyan-glow-strong: #c6ece4;
   --brand-bright: var(--cyan);
-  --accent-solid: #147f69;
-  --accent-solid-hover: #1a6f5c;
+  --accent-solid: #34bfa6;
+  --accent-solid-hover: #2aa991;
 
   --chip-blue-bg: #e9f2fa;
   --chip-green-bg: #e6f3ed;
@@ -99,4 +99,47 @@
   --shadow-hover: 0 8px 24px #20283015;
   --shadow-elevated: 0 12px 36px #20283026;
   --glow-cyan: 0 0 0 2px var(--focus-ring);
+}
+
+/* ---- Dark theme: toggled by data-theme="dark" on <html> (see ThemeService) ---- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-void: #0d1312;
+  --bg-primary: #0d1312;
+  --bg-secondary: #121a19;
+  --bg-surface: #151d1c;
+  --bg-card: #151d1c;
+  --bg-card-hover: #1b2524;
+  --bg-elevated: #1b2524;
+  --bg-muted: #1b2524;
+  --nav-bg: #151d1c;
+
+  --cyan: #34bfa6;
+  --cyan-dim: #6fe0cb;
+  --cyan-glow: #16302a;
+  --cyan-glow-strong: #1c3d36;
+
+  --chip-blue-bg: #18293a;
+  --chip-green-bg: #16302a;
+  --chip-amber-bg: #39301a;
+  --chip-rose-bg: #3a1e23;
+  --chip-purple-bg: #2a2140;
+  --chip-blue-ink: #9cc6e8;
+  --chip-green-ink: #6fe0cb;
+  --chip-amber-ink: #e8c882;
+  --chip-rose-ink: #f0a1ab;
+  --chip-purple-ink: #c4b0e8;
+  --warning-border: #7a6430;
+
+  --text-primary: #e6eeeb;
+  --text-secondary: #a3b2ae;
+  --text-tertiary: #8d9d98;
+  --text-muted: #8d9d98;
+  --border: #27332f;
+  --border-subtle: #1f2a27;
+  --border-bright: #3a4a45;
+
+  --shadow-card: 0 1px 2px #0006;
+  --shadow-hover: 0 12px 28px #0008;
+  --shadow-elevated: 0 12px 36px #000a;
 }

@@ -10,7 +10,7 @@
   border-color: var(--warning-border);
   background: var(--warning-glow-subtle);
 
-  p { margin: 0; font-size: 14px; color: var(--text-primary); }
+  p { margin: 0; font-size: 18px; color: var(--text-primary); }
 
   &.danger {
     border-color: var(--danger);
@@ -45,14 +45,14 @@
 
 .question-text {
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.6;
   color: var(--text-primary);
 }
 
 .rationale {
   margin: 0;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .hint-block {
@@ -67,7 +67,7 @@
 .hint-list {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-secondary);
 }
 

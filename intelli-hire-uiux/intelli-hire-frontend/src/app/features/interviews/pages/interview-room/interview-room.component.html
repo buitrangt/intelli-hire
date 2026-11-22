@@ -31,7 +31,11 @@
     <div class="question-header card">
       <div class="question-meta">
         <span class="question-num">Câu {{ currentQuestion?.question_order }}/{{ currentQuestion?.total_questions }}</span>
-        <mat-progress-bar mode="determinate" [value]="progress" class="progress-bar" aria-label="Tiến độ phiên phỏng vấn" />
+        <div class="steps" role="progressbar" aria-label="Tiến độ phiên phỏng vấn" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress">
+          @for (step of stepList; track $index) {
+            <i [class.done]="$index < doneCount" [class.current]="$index === doneCount"></i>
+          }
+        </div>
       </div>
       <button type="button" class="btn-danger btn-sm" (click)="endSession()" [disabled]="endingSession">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -42,6 +46,7 @@
     </div>
 
     <div class="question-card card">
+      <span class="interviewer material-icons" aria-hidden="true">smart_toy</span>
       <h2 class="question-text" aria-live="polite">{{ currentQuestion?.question_text }}</h2>
     </div>
 

@@ -18,7 +18,7 @@
 
 .field-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -69,7 +69,7 @@
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   caret-color: var(--cyan);
 
   &::placeholder {
@@ -98,7 +98,7 @@
 
 .field-hint {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-tertiary);
   letter-spacing: 0.02em;
 }
@@ -127,7 +127,7 @@
     .mat-mdc-select-placeholder,
     .mat-mdc-select-min-line {
       color: var(--text-primary) !important;
-      font-size: 14px !important;
+      font-size: 18px !important;
     }
 
     .mat-mdc-select-arrow {
@@ -160,7 +160,7 @@
     .mat-mdc-option {
       min-height: 42px !important;
       color: var(--text-primary) !important;
-      font-size: 13px !important;
+      font-size: 17px !important;
     }
 
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),
@@ -223,13 +223,13 @@
 .btn-skip {
   color: var(--text-tertiary);
   font-style: italic;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .btn-sm {
   min-height: 28px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 // ── Step indicator ─────────────────────────────────────────────
@@ -266,7 +266,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   flex-shrink: 0;
   transition: all 0.25s ease;
@@ -298,7 +298,7 @@
 
 .step-name {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -308,7 +308,7 @@
 
 .step-sub {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
   opacity: 0.5;
   text-transform: uppercase;
@@ -341,7 +341,7 @@
 
 .summary-key {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -351,7 +351,7 @@
 
 .summary-val {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
   text-align: right;
 
   &--truncate {
@@ -373,7 +373,7 @@
   border: 1px dashed var(--warning-border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
   line-height: 1.55;
 
   svg {

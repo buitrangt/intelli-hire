@@ -86,7 +86,7 @@
 }
 
 .tool-card .metric-value {
-  font-size: 18px;
+  font-size: 23px;
   font-family: var(--font-body);
   font-weight: 700;
   letter-spacing: 0;
@@ -113,14 +113,14 @@
 .activity-time {
   color: var(--text-tertiary);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
 .activity-detail {
   margin: 10px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
   line-height: 1.6;
 
   // Truncate long question text in the activity feed

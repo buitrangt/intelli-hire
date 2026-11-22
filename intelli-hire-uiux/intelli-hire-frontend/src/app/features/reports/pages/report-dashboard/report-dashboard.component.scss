@@ -19,7 +19,7 @@
 
   h1 {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 33px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -46,7 +46,7 @@
   justify-items: start;
   gap: 10px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 10px;
@@ -59,14 +59,14 @@
     border-radius: var(--radius-sm);
     color: var(--cyan);
     background: var(--bg-muted);
-    font-size: 18px;
+    font-size: 23px;
   }
 }
 
 .stat-value {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 28px;
+  font-size: 35px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -86,7 +86,7 @@
   border-left: 3px solid var(--warning);
   border-radius: var(--radius-md);
   background: var(--warning-bg);
-  font-size: 13px;
+  font-size: 17px;
 
   strong { color: var(--text-primary); margin-right: 6px; }
   span { color: var(--text-secondary); }
@@ -113,7 +113,7 @@
 
 .section-title {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -134,7 +134,7 @@
 
 .skill-rank {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--cyan);
   width: 24px;
@@ -156,14 +156,14 @@
 }
 
 .skill-name {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
 .skill-score {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--cyan);
 
@@ -186,14 +186,14 @@
 
 .skill-attempts {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .no-content {
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-tertiary);
   margin: 0;
 }
@@ -228,7 +228,7 @@
 }
 
 .progress-skill-name {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -241,21 +241,21 @@
 
 .meta-label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
   text-transform: uppercase;
 }
 
 .meta-value {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .meta-sep {
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 // ---- Trend Chart (mini bar chart) ----
@@ -292,7 +292,7 @@
 
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-tertiary);
   }
 }
@@ -300,7 +300,7 @@
 .btn-primary.small {
   height: 36px;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 // ---- Responsive ----
@@ -316,4 +316,25 @@
     align-items: flex-start;
     gap: 6px;
   }
+}
+
+// ---- Score overview ring ----
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+
+  h2 { margin: 0 0 4px; font: 600 23px / 33px var(--font-display); }
+  p { margin: 0; color: var(--text-secondary); }
+}
+
+.score-ring {
+  flex: none;
+  width: 112px;
+  height: 112px;
+
+  circle:nth-of-type(2) { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ring-text { fill: var(--text-primary); font: 700 37px var(--font-display); }
 }

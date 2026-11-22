@@ -19,7 +19,7 @@
 
   h1 {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 33px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -40,7 +40,7 @@
 .section-label {
   display: block;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--cyan);
   text-transform: uppercase;
@@ -60,13 +60,13 @@
 
 .detail-label {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 13px;
   color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.detail-value { font-size: 14px; color: var(--text-primary); }
+.detail-value { font-size: 18px; color: var(--text-primary); }
 .detail-value.mono { font-family: var(--font-body); }
 
 .protected-notice {
@@ -79,7 +79,7 @@
   border-radius: var(--radius-sm);
   color: var(--warning);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   margin-bottom: 4px;
 }
 
@@ -98,9 +98,9 @@
   &:hover { border-color: var(--border-accent); }
 }
 
-.role-name { font-size: 13px; color: var(--text-primary); font-family: var(--font-body); }
+.role-name { font-size: 17px; color: var(--text-primary); font-family: var(--font-body); }
 
-.empty-text { font-size: 13px; color: var(--text-tertiary); padding: 8px 0; margin: 0; }
+.empty-text { font-size: 17px; color: var(--text-tertiary); padding: 8px 0; margin: 0; }
 
 .assign-section {
   display: flex;
@@ -121,7 +121,7 @@
   border-radius: var(--radius-xs);
   color: var(--cyan);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.2s;
   &:hover { background: color-mix(in srgb, var(--cyan) 12%, transparent); box-shadow: var(--glow-subtle); }
