@@ -31,6 +31,9 @@ public class QuestionServiceClient {
     @org.springframework.beans.factory.annotation.Value("${question-service.generate-timeout:PT4M30S}")
     private Duration generateTimeout = Duration.ofSeconds(60);
 
+    static final String AI_UNAVAILABLE_MESSAGE =
+        "Dịch vụ AI đang quá tải nên chưa sinh được câu hỏi theo CV/JD của bạn. Vui lòng thử lại sau ít phút.";
+
     private final WebClient questionWebClient;
     private final ObjectMapper objectMapper;
 
@@ -128,6 +131,12 @@ public class QuestionServiceClient {
         if (response == null || !Boolean.TRUE.equals(response.get("success"))
                 || !(response.get("data") instanceof List<?> raw) || raw.isEmpty()) {
             throw new QuestionGenerationException(ErrorCode.INT_005.getMessage());
+        }
+        // question-service answers with generic bank questions (fallback=true) when its AI provider fails;
+        // those do not follow the CV/JD, so no session is made from them.
+        if (((List<Map<String, Object>>) raw).stream().anyMatch(m -> Boolean.TRUE.equals(m.get("fallback")))) {
+            log.warn("Question Service fell back to bank questions (AI unavailable) for resume {}", resumeId);
+            throw new QuestionGenerationException(AI_UNAVAILABLE_MESSAGE);
         }
         var questions = ((List<Map<String, Object>>) raw).stream()
             .map(m -> objectMapper.convertValue(m, GeneratedQuestionDto.class))

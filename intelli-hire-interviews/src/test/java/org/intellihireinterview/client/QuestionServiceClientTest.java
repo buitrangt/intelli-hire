@@ -135,7 +135,7 @@ class QuestionServiceClientTest {
     void generateQuestions_mapsQuestionTextAndBankId() throws Exception {
         enqueueJson(200, Map.of("success", true, "data", List.of(
             Map.of("questionText", "AI question"),
-            Map.of("questionText", "Bank question", "questionId", "bank-1", "fallback", true))));
+            Map.of("questionText", "Bank question", "questionId", "bank-1"))));
 
         var result = client.generateQuestions("u1", "r1", null, 2, null, null, null);
         mockServer.takeRequest();
@@ -184,6 +184,19 @@ class QuestionServiceClientTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).questionText()).isEqualTo("AI question");
         assertThat(result.get(0).questionId()).isEqualTo("bank-9");
+    }
+
+    @Test
+    void generateQuestions_throwsWhenQuestionServiceFellBackToBankQuestions() throws Exception {
+        // the AI provider was down: question-service answers 200 with generic bank questions flagged fallback=true
+        enqueueJson(200, Map.of("success", true, "data", List.of(
+            Map.of("questionText", "What is INNER JOIN?", "questionId", "bank-1", "fallback", true),
+            Map.of("questionText", "When add an index?", "questionId", "bank-2", "fallback", true))));
+
+        assertThatThrownBy(() -> client.generateQuestions("u1", "r1", "a1", 5, null, null, null))
+            .isInstanceOf(QuestionGenerationException.class)
+            .hasMessageContaining("AI");
+        mockServer.takeRequest();
     }
 
     @Test
