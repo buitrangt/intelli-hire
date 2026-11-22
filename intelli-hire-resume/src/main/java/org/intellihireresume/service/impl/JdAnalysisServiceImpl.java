@@ -1,9 +1,13 @@
 package org.intellihireresume.service.impl;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.intellihireresume.dto.response.CandidateProfileResponse;
+import org.intellihireresume.dto.response.CompletedJdAnalysisResponse;
 import org.intellihireresume.dto.response.JdAnalysisResponse;
 import org.intellihireresume.dto.response.PracticeProfileResponse;
 import org.intellihireresume.entity.JdAnalysis;
@@ -67,6 +71,26 @@ public class JdAnalysisServiceImpl implements JdAnalysisService {
         findOwnedJd(userId, jobDescriptionId);
         return analysisRepository.findByJobDescriptionIdAndUserIdOrderByCreatedAtDesc(jobDescriptionId, userId)
                 .stream().map(analysisMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CompletedJdAnalysisResponse> listCompletedForResume(String userId, String resumeId) {
+        List<JdAnalysis> analyses = analysisRepository.findByResumeIdAndUserIdAndStatusOrderByCreatedAtDesc(
+                resumeId, userId, JdAnalysisStatus.COMPLETED);
+        if (analyses.isEmpty()) {
+            return List.of();
+        }
+        Map<String, JobDescription> jds = jdRepository
+                .findAllById(analyses.stream().map(JdAnalysis::getJobDescriptionId).distinct().toList())
+                .stream().filter(jd -> jd.getStatus() != JdStatus.DELETED)
+                .collect(Collectors.toMap(JobDescription::getId, Function.identity()));
+        return analyses.stream().filter(a -> jds.containsKey(a.getJobDescriptionId()))
+                .map(a -> {
+                    JobDescription jd = jds.get(a.getJobDescriptionId());
+                    return new CompletedJdAnalysisResponse(a.getId(), jd.getId(), jd.getTitle(),
+                            jd.getCompanyName(), a.getMatchScore(), a.getFinishedAt());
+                }).toList();
     }
 
     @Override

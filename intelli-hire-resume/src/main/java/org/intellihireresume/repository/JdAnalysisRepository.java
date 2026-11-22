@@ -16,6 +16,9 @@ public interface JdAnalysisRepository extends JpaRepository<JdAnalysis, String> 
 
     List<JdAnalysis> findByJobDescriptionIdAndUserIdOrderByCreatedAtDesc(String jobDescriptionId, String userId);
 
+    List<JdAnalysis> findByResumeIdAndUserIdAndStatusOrderByCreatedAtDesc(String resumeId, String userId,
+                                                                          JdAnalysisStatus status);
+
     /** QUEUED -> RUNNING in one UPDATE: 1 for the worker that won, 0 for anyone else. */
     @Modifying(clearAutomatically = true)
     @Query("update JdAnalysis a set a.status = :running, a.startedAt = :now, a.updatedAt = :now "

@@ -1,6 +1,7 @@
 package org.intellihireresume.service;
 
 import java.util.List;
+import org.intellihireresume.dto.response.CompletedJdAnalysisResponse;
 import org.intellihireresume.dto.response.JdAnalysisResponse;
 import org.intellihireresume.dto.response.PracticeProfileResponse;
 
@@ -15,6 +16,9 @@ public interface JdAnalysisService {
 
     /** Newest first. */
     List<JdAnalysisResponse> listForJobDescription(String userId, String jobDescriptionId);
+
+    /** COMPLETED analyses of one of my CVs, newest first; analyses whose JD was deleted are left out. */
+    List<CompletedJdAnalysisResponse> listCompletedForResume(String userId, String resumeId);
 
     JdAnalysisResponse get(String userId, String analysisId);
 

@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.intellihireresume.dto.request.CreateJdAnalysisRequest;
 import org.intellihireresume.dto.response.BaseResponse;
+import org.intellihireresume.dto.response.CompletedJdAnalysisResponse;
 import org.intellihireresume.dto.response.JdAnalysisResponse;
 import org.intellihireresume.dto.response.PracticeProfileResponse;
 import org.intellihireresume.service.JdAnalysisService;
@@ -44,6 +45,13 @@ public class JdAnalysisController {
     public BaseResponse<List<JdAnalysisResponse>> list(@RequestHeader(USER_ID_HEADER) String userId,
                                                        @PathVariable String jobDescriptionId) {
         return BaseResponse.ok(analysisService.listForJobDescription(userId, jobDescriptionId));
+    }
+
+    @Operation(summary = "COMPLETED analyses of one of my CVs (JD title, company, match score), newest first")
+    @GetMapping("/resumes/{resumeId}/jd-analyses/completed")
+    public BaseResponse<List<CompletedJdAnalysisResponse>> completedForResume(
+            @RequestHeader(USER_ID_HEADER) String userId, @PathVariable String resumeId) {
+        return BaseResponse.ok(analysisService.listCompletedForResume(userId, resumeId));
     }
 
     @Operation(summary = "Get an analysis: status, match score, skills and practice plan")
