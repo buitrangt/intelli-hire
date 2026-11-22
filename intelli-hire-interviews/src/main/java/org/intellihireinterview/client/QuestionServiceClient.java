@@ -24,8 +24,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class QuestionServiceClient {
 
-    /** AI generation takes far longer than the 5s bank lookup the shared client is tuned for. */
-    static final Duration GENERATE_TIMEOUT = Duration.ofSeconds(60);
+    /**
+     * AI generation takes far longer than the 5s bank lookup the shared client is tuned for. question-service may
+     * retry the AI a few times before it falls back to the bank, so this must outlast that.
+     */
+    @org.springframework.beans.factory.annotation.Value("${question-service.generate-timeout:PT4M30S}")
+    private Duration generateTimeout = Duration.ofSeconds(60);
 
     private final WebClient questionWebClient;
     private final ObjectMapper objectMapper;
@@ -105,13 +109,13 @@ public class QuestionServiceClient {
                 .header("X-User-Id", userId)
                 .httpRequest(request -> {
                     if (request.getNativeRequest() instanceof HttpClientRequest nativeRequest) {
-                        nativeRequest.responseTimeout(GENERATE_TIMEOUT);
+                        nativeRequest.responseTimeout(generateTimeout);
                     }
                 })
                 .bodyValue(body)
                 .retrieve()
                 .bodyToMono(Map.class)
-                .timeout(GENERATE_TIMEOUT)
+                .timeout(generateTimeout)
                 .block();
         } catch (WebClientResponseException e) {
             log.warn("Question Service answered HTTP {} to generate: {}", e.getStatusCode(), e.getResponseBodyAsString());

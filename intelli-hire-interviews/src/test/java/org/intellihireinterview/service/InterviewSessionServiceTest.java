@@ -39,6 +39,7 @@ class InterviewSessionServiceTest {
     @Mock QuestionServiceClient questionClient;
     @Mock SessionMapper sessionMapper;
     @Mock SessionEventProducer sessionEventProducer;
+    @Mock org.springframework.transaction.PlatformTransactionManager txManager;
     @InjectMocks InterviewSessionServiceImpl service;
 
     @Test
@@ -179,9 +180,27 @@ class InterviewSessionServiceTest {
         ArgumentCaptor<List<QuestionLog>> logs = ArgumentCaptor.forClass(List.class);
         verify(questionLogRepo).saveAll(logs.capture());
         assertThat(logs.getValue()).extracting(QuestionLog::getQuestionText).containsExactly("Q1", "Q2", "Q3");
-        assertThat(logs.getValue()).extracting(QuestionLog::getQuestionId).containsExactly(null, "bank-2", null);
+        var ids = logs.getValue().stream().map(QuestionLog::getQuestionId).toList();
+        // AI questions get a unique synthetic id (the room and answers key on it); bank fallback keeps its id
+        assertThat(ids.get(0)).startsWith("ai-");
+        assertThat(ids.get(1)).isEqualTo("bank-2");
+        assertThat(ids.get(2)).startsWith("ai-").isNotEqualTo(ids.get(0));
         assertThat(logs.getValue()).extracting(QuestionLog::getQuestionOrder).containsExactly(1, 2, 3);
         verify(questionClient, never()).getRandomQuestions(any(), any(), anyInt());
+    }
+
+    @Test
+    void resumeSource_generatesBeforeOpeningATransaction() {
+        when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+        when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.createSession("1", resumeRequest("r1", null));
+
+        // the slow AI call must not hold a DB connection
+        var order = inOrder(questionClient, txManager);
+        order.verify(questionClient).generateQuestions(any(), any(), any(), anyInt(), any(), any(), any());
+        order.verify(txManager).getTransaction(any());
     }
 
     @Test

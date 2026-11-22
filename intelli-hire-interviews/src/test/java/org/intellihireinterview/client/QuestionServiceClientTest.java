@@ -169,6 +169,24 @@ class QuestionServiceClientTest {
     }
 
     @Test
+    void generateQuestions_readsCamelCaseFieldsEvenWhenAppMapperIsSnakeCase() throws Exception {
+        // the real app mapper is SNAKE_CASE (application.yml) but question-service answers camelCase
+        var snake = new ObjectMapper().setPropertyNamingStrategy(
+            com.fasterxml.jackson.databind.PropertyNamingStrategies.SNAKE_CASE);
+        var snakeClient = new QuestionServiceClient(
+            WebClient.builder().baseUrl(mockServer.url("/").toString()).build(), snake);
+        enqueueJson(200, Map.of("success", true, "data", List.of(
+            Map.of("questionText", "AI question", "questionId", "bank-9"))));
+
+        var result = snakeClient.generateQuestions("u1", "r1", null, 1, null, null, null);
+        mockServer.takeRequest();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).questionText()).isEqualTo("AI question");
+        assertThat(result.get(0).questionId()).isEqualTo("bank-9");
+    }
+
+    @Test
     void generateQuestions_throwsOnEmptyList() throws Exception {
         enqueueJson(200, Map.of("success", true, "data", List.of()));
 

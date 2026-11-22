@@ -1,6 +1,7 @@
 package org.intellihireinterview.service.impl;
 
 import org.intellihireinterview.client.QuestionServiceClient;
+import org.intellihireinterview.client.dto.GeneratedQuestionDto;
 import org.intellihireinterview.dto.event.SessionCompletedEvent;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,11 +22,14 @@ import org.intellihireinterview.service.InterviewSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Slf4j
@@ -39,13 +43,18 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     private final QuestionServiceClient questionClient;
     private final SessionMapper sessionMapper;
     private final SessionEventProducer sessionEventProducer;
+    private final PlatformTransactionManager txManager;
 
+    /** Not @Transactional: the slow AI call of the resume source must not hold a DB connection. */
     @Override
-    @Transactional
     public InterviewSession createSession(String userId, CreateSessionRequest request) {
         if (request.isResumeSource()) {
             return createFromResume(userId, request);
         }
+        return new TransactionTemplate(txManager).execute(status -> createFromBank(userId, request));
+    }
+
+    private InterviewSession createFromBank(String userId, CreateSessionRequest request) {
         var session = InterviewSession.builder()
             .userId(userId)
             .topic(request.getTopic())
@@ -89,6 +98,12 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
             request.getQuestionCount(), mapQuestionType(request.getQuestionType()),
             mapDifficulty(blankToNull(request.getDifficultyName()) != null ? request.getDifficultyName() : request.getDifficulty()), mapLanguage(request.getLanguage()));
 
+        return new TransactionTemplate(txManager).execute(status ->
+            persistResumeSession(userId, request, resumeId, jdAnalysisId, questions));
+    }
+
+    private InterviewSession persistResumeSession(String userId, CreateSessionRequest request, String resumeId,
+                                                  String jdAnalysisId, List<GeneratedQuestionDto> questions) {
         var session = sessionRepo.save(InterviewSession.builder()
             .userId(userId)
             .topic(request.getTopic())
@@ -103,7 +118,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         for (var q : questions) {
             logs.add(QuestionLog.builder()
                 .session(session)
-                .questionId(q.questionId())
+                .questionId(questionKey(q))
                 .questionText(q.questionText())
                 .questionOrder(counter.getAndIncrement())
                 .build());
@@ -115,6 +130,11 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         log.info("Created CV interview session {} for user {} (resume {}, jdAnalysis {}) with {} questions",
                  session.getId(), userId, resumeId, jdAnalysisId, logs.size());
         return session;
+    }
+
+    /** The room, answers and grading key on question_id: an AI question has no bank id, so it gets a unique one. */
+    private static String questionKey(GeneratedQuestionDto q) {
+        return q.questionId() != null && !q.questionId().isBlank() ? q.questionId() : "ai-" + UUID.randomUUID();
     }
 
     private static String blankToNull(String value) {
