@@ -175,23 +175,21 @@ export class QuestionCreateComponent implements OnInit {
     }
 
     this.form.patchValue({
-      topic_id: draft.topic_id ?? '',
-      difficulty_id: draft.difficulty_id ?? '',
-      question_text: draft.question_text ?? '',
-      question_type: draft.question_type ?? QuestionType.TECHNICAL,
-      tag_ids: draft.tag_ids ?? [],
-      is_active: draft.is_active ?? true
+      topic_id: draft.topicId ?? '',
+      difficulty_id: draft.difficultyId ?? '',
+      question_text: draft.questionText ?? '',
+      question_type: draft.questionType ?? QuestionType.TECHNICAL,
+      tag_ids: draft.tagIds ?? []
     });
   }
 
   private buildQuestionPayload(): QuestionRequest {
     return {
-      topic_id: this.form.value.topic_id ?? '',
-      difficulty_id: this.form.value.difficulty_id ?? '',
-      question_text: this.form.value.question_text ?? '',
-      question_type: this.form.value.question_type ?? QuestionType.TECHNICAL,
-      tag_ids: this.form.value.tag_ids ?? [],
-      is_active: this.form.value.is_active ?? true
+      topicId: this.form.value.topic_id ?? '',
+      difficultyId: this.form.value.difficulty_id ?? '',
+      questionText: this.form.value.question_text ?? '',
+      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,
+      tagIds: this.form.value.tag_ids ?? []
     };
   }
 }

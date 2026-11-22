@@ -165,8 +165,13 @@ export class JdDetailComponent implements OnInit {
     if (!this.canPractice || !this.analysis) {
       return;
     }
-    this.router.navigate(['/job-descriptions', 'practice', this.analysis.id], {
-      queryParams: { count: this.questionCount, language: this.language }
+    this.router.navigate(['/interviews', 'create'], {
+      queryParams: {
+        resume_id: this.analysis.resumeId,
+        jd_analysis_id: this.analysis.id,
+        count: this.questionCount,
+        language: this.language
+      }
     });
   }
 
