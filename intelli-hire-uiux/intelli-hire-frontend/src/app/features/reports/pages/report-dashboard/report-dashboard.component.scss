@@ -317,3 +317,24 @@
     gap: 6px;
   }
 }
+
+// ---- Score overview ring ----
+.overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+
+  h2 { margin: 0 0 4px; font: 600 18px / 26px var(--font-display); }
+  p { margin: 0; color: var(--text-secondary); }
+}
+
+.score-ring {
+  flex: none;
+  width: 112px;
+  height: 112px;
+
+  circle:nth-of-type(2) { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ring-text { fill: var(--text-primary); font: 700 30px var(--font-display); }
+}

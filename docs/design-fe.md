@@ -6,7 +6,7 @@ IntelliHire là ứng dụng luyện phỏng vấn. Giao diện desktop tổ ch�
 
 ## 1. Hướng thiết kế
 
-Dùng nền xám trắng nhẹ, bề mặt trắng và chữ xám đậm. Xanh ngọc làm điểm nhấn cho nút chính, liên kết, mục điều hướng đang chọn và biểu đồ. Bố cục lấy cảm hứng từ bộ ảnh tham khảo ở cách tổ chức sidebar, card và form. Ngôn ngữ hình ảnh của IntelliHire dựa trên wordmark hiện có, chữ tiếng Việt và các thông tin người dùng cần để ra quyết định trên từng trang.
+Dùng nền trắng, bề mặt trắng và chữ xám đậm. Xanh ngọc `#34BFA6` làm điểm nhấn cho nút chính, liên kết, mục điều hướng đang chọn và biểu đồ. Bố cục lấy cảm hứng từ bộ ảnh tham khảo ở cách tổ chức sidebar, card và form. Ngôn ngữ hình ảnh của IntelliHire dựa trên wordmark hiện có, chữ tiếng Việt và các thông tin người dùng cần để ra quyết định trên từng trang.
 
 - **Trang làm việc** dùng header gọn, một hành động chính ở cấp trang nếu luồng có bước tiếp theo, và nội dung căn theo cùng lưới.
 - **Phòng phỏng vấn** dành phần lớn không gian cho câu hỏi và ô trả lời. Tiến độ và trạng thái kết nối nằm sát vùng làm bài.
@@ -36,7 +36,7 @@ Dùng nền xám trắng nhẹ, bề mặt trắng và chữ xám đậm. Xanh n
 - **Thanh trên** cao `64px`, nền trắng, viền dưới mảnh. Bên trái hiện vị trí hiện tại. Bên phải là menu tài khoản gồm **Hồ sơ**, **Bảo mật** và **Đăng xuất**.
 - **Vùng nội dung** có lề ngang `32px`, cách đầu `24px`, rộng tối đa `1440px` kể cả lề trong. Dùng lưới 12 cột, khoảng cách `24px`. Thư viện CV hiển thị ba card mỗi hàng khi đủ chỗ và hai card ở cửa sổ desktop hẹp. Form tập trung rộng tối đa `720px`, nội dung đọc dài hoặc làm bài rộng tối đa `880px`.
 - **Header trang** đặt tiêu đề và mô tả bên trái, hành động chính bên phải. Trang chi tiết có liên kết quay về danh sách hoặc trang cha theo luồng. Bảng rộng cuộn ngang trong vùng bảng.
-- **Điều hướng quản trị** dùng sidebar với nhóm **Quản trị**, gồm **Tài khoản** và **Câu hỏi**. Mục Câu hỏi có badge khi có câu chờ duyệt. Sau đăng nhập, người dùng vào `/resumes` và quản trị viên vào `/admin/accounts`.
+- **Điều hướng quản trị** dùng sidebar với nhóm **Quản trị**, gồm **Tài khoản** và **Câu hỏi**. Mục Câu hỏi có badge khi có câu chờ duyệt. Sau đăng nhập, người dùng vào `/home` (Hôm nay) và quản trị viên vào `/admin/accounts`. Người chưa đăng nhập vào `/` thấy trang giới thiệu.
 
 ### Khung xác thực
 
@@ -46,14 +46,14 @@ Bố cục hai cột. Cột minh hoạ bên trái khoảng 42% chiều rộng, d
 
 | Vai trò | Giá trị | Áp dụng |
 |---|---|---|
-| Nền workspace | `#F5F6F8` | Vùng ngoài card |
+| Nền workspace | `#FFFFFF` | Vùng ngoài card |
 | Bề mặt chính | `#FFFFFF` | Card, bảng, ô nhập, thanh trên, sidebar và dialog |
-| Bề mặt phụ | `#F0F2F4` | Tiêu đề bảng và khối phụ |
-| Điều hướng đang chọn | `#E8F4EF` | Nền xanh ngọc nhạt, kèm vạch xanh ngọc |
+| Bề mặt phụ | `#F7F9F9` / `#F0F2F4` | Dải xen kẽ, tiêu đề bảng và khối phụ |
+| Điều hướng đang chọn | `#DEF5F0` | Nền xanh ngọc nhạt, kèm vạch xanh ngọc |
 | Chữ | `#202830` | Tiêu đề và nội dung chính |
-| Điểm nhấn | `#147F69` | Vạch điều hướng, tiến độ và biểu đồ |
-| Nút chính và hover | `#147F69` / `#1A6F5C` | Nền nút với chữ trắng |
-| Viền focus | `#147F69` | Vòng báo focus khi dùng bàn phím |
+| Điểm nhấn | `#34BFA6` | Vạch điều hướng, tiến độ và biểu đồ. Chữ nhấn trên nền sáng dùng `#16796A` để đủ tương phản |
+| Nút chính và hover | `#34BFA6` / `#2AA991` | Nền nút với chữ gần đen `#0F1714` (chữ trắng trên màu này không đủ tương phản) |
+| Viền focus | `#34BFA6` | Vòng báo focus khi dùng bàn phím |
 | Viền bề mặt | `#DBE0E5` | Viền card và đường phân cách |
 | Viền trường nhập | `#808B94` | Viền nút phụ và ô nhập |
 
@@ -65,7 +65,7 @@ Bố cục hai cột. Cột minh hoạ bên trái khoảng 42% chiều rộng, d
 | Lỗi | `#FAEAEA` | `#992F3E` | Thất bại, Bị từ chối, kèm viền nét đứt |
 | Trung tính | `#F0F2F4` | `#505D68` | Bản nháp, Đã lưu trữ |
 
-- **Chữ.** Dùng Be Vietnam Pro cho giao diện, JetBrains Mono cho đoạn mã và chỉ số khi cần chữ số đồng đều. Tiêu đề trang `28/38px` weight 700, tiêu đề khối `20/28px` weight 600, tiêu đề card `16/24px` weight 600, nội dung `14/22px`, metadata `12/18px`. Nhãn viết theo kiểu câu và có đủ chiều cao cho dấu tiếng Việt.
+- **Chữ.** Dùng Space Grotesk cho giao diện, JetBrains Mono cho đoạn mã và chỉ số khi cần chữ số đồng đều. Tiêu đề trang `24/32px` weight 700, tiêu đề khối `20/28px` weight 600, tiêu đề card `16/24px` weight 600, nội dung `14/22px`, metadata `12/18px`. Nhãn viết theo kiểu câu và có đủ chiều cao cho dấu tiếng Việt.
 - **Khoảng cách.** Dùng thang `4 / 8 / 12 / 16 / 24 / 32 / 48px`. Card padding `24px`, bán kính `16px`. Nút và ô nhập bo `10px`, dialog bo `16px`, badge dạng pill. Card dùng viền mảnh và bóng nhẹ. Dialog nổi rõ hơn nền trang.
 - **Icon.** Dùng Material Icons đã có trong dự án. Icon hỗ trợ nhận diện hành động và trạng thái. Nút chỉ có icon phải có tên truy cập.
 
@@ -75,16 +75,18 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 
 | Màn hình | Route | Thứ tự nội dung và thao tác |
 |---|---|---|
+| Giới thiệu | `/` | Chỉ hiện khi chưa đăng nhập: hero, cách hoạt động, tính năng, câu hỏi mẫu theo vị trí, hỏi đáp, kêu gọi đăng ký. Nội dung tĩnh, số liệu chỉ là ví dụ. Người đã đăng nhập được chuyển tới `/home`. |
+| Hôm nay | `/home` | Bước tiếp theo nổi bật (tiếp tục phiên đang dở, tạo CV hoặc tạo phiên mới) → bốn chỉ số (phiên đã chấm, điểm trung bình, CV đã lưu, chuỗi ngày luyện tập) → phiên gần đây và kỹ năng nên luyện tiếp. Dữ liệu lấy từ báo cáo, phiên phỏng vấn và CV hiện có. |
 | Xác thực | `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password`, `/auth/callback/:provider` | Tiêu đề → form hoặc trạng thái → hành động chính → liên kết chuyển bước. Đăng nhập qua nhà cung cấp OAuth hiển thị theo dữ liệu hiện có. |
-| Thư viện CV | `/resumes` | Header với **Tạo CV** → lưới card. Mỗi card có tiêu đề dẫn tới chi tiết, trạng thái, thông tin cập nhật và thao tác liên quan. Khi chưa có CV, trình bày bước đầu tiên ngay trong khối rỗng. |
+| Thư viện CV | `/resumes` | Header với **Tạo CV** → lưới card. Mỗi card có tiêu đề dẫn tới chi tiết, trạng thái, điểm CV khi đã có đánh giá, thông tin cập nhật và thao tác liên quan. Khi chưa có CV, trình bày bước đầu tiên ngay trong khối rỗng. |
 | Tạo, sửa và xem CV | `/resumes/create`, `/resumes/:id/edit`, `/resumes/:id` | Form tạo và sửa dùng khung tập trung. Trang chi tiết đặt tiêu đề, trạng thái và **Sửa CV** trên đầu. Tiếp theo là tệp và tiến độ xử lý, liên hệ, kinh nghiệm, học vấn, kỹ năng, hồ sơ kỹ năng và đánh giá CV. Hiện tải xuống, xử lý lại hoặc thử lại theo trạng thái tệp. |
 | Mô tả công việc | `/job-descriptions`, `/job-descriptions/:id`, `/job-descriptions/practice/:analysisId` | Danh sách có form thêm bằng văn bản hoặc tệp. Trang chi tiết đặt thông tin JD và trạng thái đọc tệp trước khối chọn CV và **Phân tích**. Kết quả ưu tiên độ phù hợp, kỹ năng trùng và khoảng thiếu. **Luyện ngay** mở trang bộ câu hỏi theo JD khi có kết quả phân tích hợp lệ. |
 | Ngân hàng câu hỏi | `/questions`, `/questions/overview`, `/questions/:id` | Danh sách đặt bộ lọc từ khoá, chủ đề, loại, độ khó và thẻ trước kết quả và phân trang. Card kết quả ưu tiên nội dung câu hỏi và phân loại. Trang chi tiết đặt câu hỏi trước lời giải và rubric khi dữ liệu có sẵn. Trang tổng quan gom lối vào các công cụ câu hỏi. |
 | Tạo và theo dõi câu hỏi | `/questions/create`, `/questions/:id/edit`, `/questions/submitted` | Form chia theo nội dung, phân loại và các phần bổ sung đang có. Danh sách đã gửi làm nổi trạng thái và lý do từ chối. Hiển thị **Sửa** hoặc thao tác gửi lại theo quyền và trạng thái tương ứng. |
 | Công cụ câu hỏi | `/questions/topics`, `/questions/tags`, `/questions/difficulties`, `/questions/articles`, `/questions/random-lab`, `/questions/bulk-import` | Các trang danh mục dùng danh sách hoặc cây chủ đề bên cạnh form. Bài học đặt bộ lọc trước nội dung. Công cụ tạo ngẫu nhiên hiển thị cấu hình trước kết quả. Nhập hàng loạt đặt dữ liệu đầu vào trước bản tổng kết và lỗi theo mục. |
 | Danh sách và tạo phiên | `/interviews`, `/interviews/create` | Danh sách phiên ưu tiên trạng thái, chủ đề và hành động mở phiên hoặc xem chi tiết. Trang tạo đặt nguồn câu hỏi **Ngân hàng câu hỏi** hoặc **CV** trước các trường cấu hình tương ứng. |
-| Phòng và chi tiết phiên | `/interviews/:id/room`, `/interviews/:id/detail` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. Chi tiết phiên hiển thị câu hỏi, câu trả lời, điểm và liên kết **Xem báo cáo** khi đã có báo cáo. |
-| Báo cáo | `/reports`, `/reports/history`, `/reports/:id` | Tổng quan có KPI, kỹ năng nổi bật, kỹ năng cần cải thiện, tiến độ và **Xem lịch sử**. Lịch sử dùng bảng có trạng thái, thời gian và điểm. Chi tiết đặt điểm tổng trên đầu, tiếp theo là nhận xét, điểm theo kỹ năng và từng câu, lộ trình học nếu có dữ liệu. |
+| Phòng và chi tiết phiên | `/interviews/:id/room`, `/interviews/:id/detail` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Tiến độ chia theo từng câu. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. Chi tiết phiên hiển thị câu hỏi, câu trả lời, điểm và liên kết **Xem báo cáo** khi đã có báo cáo. |
+| Báo cáo | `/reports`, `/reports/history`, `/reports/:id` | Tổng quan có vòng điểm trung bình, KPI, kỹ năng nổi bật, kỹ năng cần cải thiện, tiến độ và **Xem lịch sử**. Lịch sử dùng bảng có trạng thái, thời gian và điểm. Chi tiết đặt điểm tổng trên đầu, tiếp theo là nhận xét, điểm theo kỹ năng và từng câu, lộ trình học nếu có dữ liệu. |
 | Tài khoản cá nhân | `/account/profile`, `/account/security` | Hồ sơ chia thông tin cá nhân, liên kết và ảnh đại diện. Bảo mật trình bày từng nhóm thao tác theo component hiện có. Nút lưu đặt cạnh phần dữ liệu được cập nhật và phản hồi ngay trong phần đó. |
 | Quản trị tài khoản | `/admin/accounts`, `/admin/accounts/:id` | Danh sách có tìm kiếm và trạng thái trước bảng. Chi tiết trình bày thông tin tài khoản, vai trò và thao tác theo quyền. Tên tài khoản xuất hiện trong nội dung xác nhận khi khoá hoặc mở khoá. |
 | Kiểm duyệt câu hỏi | `/admin/questions` | Tab trạng thái → bộ lọc → bảng. Cột trạng thái nằm gần nội dung câu hỏi. **Duyệt**, **Từ chối**, **Lưu trữ** và **Khôi phục** hiển thị theo trạng thái. Form từ chối đặt trường lý do ngay trên nút xác nhận. |
@@ -156,3 +158,7 @@ Dùng tiếng Việt cho nhãn, thông báo, tooltip và tên truy cập. Dùng 
 3. Kiểm tra ở độ rộng desktop `1024px`, `1280px` và `1440px`. Xác nhận sidebar chỉ ra đúng mục, header và thao tác chính luôn đọc được, bảng rộng cuộn trong khung và trang không phát sinh cuộn ngang.
 4. Kiểm tra bằng bàn phím với menu tài khoản, bộ lọc, form và dialog. Đọc thử nội dung dài có dấu tiếng Việt, tiêu đề CV dài, câu hỏi dài và hàng bảng nhiều dữ liệu.
 5. Chạy các luồng chính sau khi triển khai: tạo và mở CV, thêm và phân tích JD, luyện theo JD, tìm và gửi câu hỏi, tạo và hoàn thành phiên phỏng vấn, mở báo cáo, kiểm duyệt câu hỏi. Kiểm tra cả tải, rỗng, lỗi và thử lại với dữ liệu thật. Chạy build Angular trước khi bàn giao.
+
+## 7. Giao diện sáng và tối
+
+Người dùng đổi giao diện sáng hoặc tối trong menu tài khoản (và trên trang giới thiệu). Lựa chọn lưu trong trình duyệt, mặc định theo cài đặt hệ điều hành. Token màu của giao diện tối nằm trong khối `:root[data-theme='dark']` của `_variables.scss`.

@@ -1,0 +1,106 @@
+<header class="nav" [class.scrolled]="scrolled">
+  <div class="wrap nav-inner">
+    <a class="logo" routerLink="/"><i>IH</i><span>Intelli<b>Hire</b></span></a>
+    <nav class="links" aria-label="Điều hướng">
+      <a href="#cach-hoat-dong" (click)="scrollTo('cach-hoat-dong', $event)">Cách hoạt động</a>
+      <a href="#tinh-nang" (click)="scrollTo('tinh-nang', $event)">Tính năng</a>
+      <a href="#cau-hoi-mau" (click)="scrollTo('cau-hoi-mau', $event)">Câu hỏi mẫu</a>
+      <a href="#hoi-dap" (click)="scrollTo('hoi-dap', $event)">Hỏi đáp</a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" (click)="theme.toggle()" aria-label="Đổi giao diện sáng tối">
+        <span class="material-icons" aria-hidden="true">{{ theme.current === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
+      <a class="btn-ghost login-link" routerLink="/auth/login">Đăng nhập</a>
+      <a class="btn-primary" routerLink="/auth/register">Đăng ký</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <span class="chip"><b>AI</b>Luyện phỏng vấn theo CV và JD</span>
+      <h1>Luyện phỏng vấn như thật, <em>nhận điểm và cách sửa</em></h1>
+      <p class="lead">Chọn CV hoặc dán mô tả công việc, trả lời từng câu và nhận điểm kèm nhận xét để biết nên luyện gì tiếp.</p>
+      <div class="cta">
+        <a class="btn-primary" routerLink="/auth/register"><span class="material-icons" aria-hidden="true">rocket_launch</span>Bắt đầu ngay</a>
+        <a class="btn-ghost" href="#cach-hoat-dong" (click)="scrollTo('cach-hoat-dong', $event)"><span class="material-icons" aria-hidden="true">play_circle</span>Xem cách hoạt động</a>
+      </div>
+      <div class="tags" aria-label="Vị trí hỗ trợ">
+        @for (role of roles; track role) { <span>{{ role }}</span> }
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="window">
+        <div class="window-bar"><i></i><i></i><i></i><span>Câu 1 / 5 · Backend Java</span></div>
+        <div class="window-body">
+          <div class="msg"><span class="avatar material-icons">smart_toy</span><div class="bubble">Hãy kể về một lần bạn tối ưu hiệu năng một truy vấn chậm.</div></div>
+          <div class="msg me"><span class="avatar material-icons">person</span><div class="bubble">Ở dự án gần nhất, mình phát hiện một truy vấn mất hơn 3 giây…</div></div>
+        </div>
+      </div>
+      <div class="float"><span class="material-icons">trending_up</span><div><b>78 / 100</b><small>điểm ví dụ</small></div></div>
+    </div>
+  </section>
+
+  <section class="band wrap" id="cach-hoat-dong">
+    <div class="section-head"><span class="eyebrow">Cách hoạt động</span><h2>Tạo câu hỏi, luyện trả lời, cải thiện</h2></div>
+    <div class="steps">
+      <article><span class="step-tag">01 · TẠO</span><h3>Câu hỏi sát vị trí</h3><p>Chọn CV hoặc phân tích một mô tả công việc. Câu hỏi được tạo theo đúng yêu cầu đó.</p></article>
+      <article><span class="step-tag">02 · LUYỆN</span><h3>Trả lời từng câu</h3><p>Trả lời lần lượt trong phòng phỏng vấn dạng hội thoại, như một buổi phỏng vấn thật.</p></article>
+      <article><span class="step-tag">03 · CẢI THIỆN</span><h3>Điểm và nhận xét</h3><p>Xem điểm từng câu, điểm theo kỹ năng và luyện lại phần còn yếu.</p></article>
+    </div>
+  </section>
+
+  <div class="band alt" id="tinh-nang"><div class="wrap">
+    <div class="section-head"><span class="eyebrow">Tính năng</span><h2>Đủ công cụ để luyện đều mỗi tuần</h2></div>
+    <div class="features">
+      <article><span class="material-icons">description</span><h3>Thư viện CV có đánh giá</h3><p>Lưu CV, nhận điểm và gợi ý sửa cho từng mục.</p></article>
+      <article><span class="material-icons">work_outline</span><h3>Phân tích mô tả công việc</h3><p>So CV với JD để biết kỹ năng còn thiếu.</p></article>
+      <article><span class="material-icons">forum</span><h3>Phòng phỏng vấn</h3><p>Hỏi đáp từng câu, câu hỏi bám theo CV và JD.</p></article>
+      <article><span class="material-icons">bar_chart</span><h3>Báo cáo và tiến bộ</h3><p>Điểm từng phiên, điểm theo kỹ năng và xu hướng.</p></article>
+      <article><span class="material-icons">quiz</span><h3>Ngân hàng câu hỏi</h3><p>Câu hỏi theo chủ đề, thẻ và độ khó.</p></article>
+      <article><span class="material-icons">outbox</span><h3>Đóng góp câu hỏi</h3><p>Gửi câu hỏi của bạn để quản trị viên duyệt.</p></article>
+    </div>
+  </div></div>
+
+  <section class="band wrap" id="cau-hoi-mau">
+    <div class="section-head"><span class="eyebrow">Câu hỏi mẫu</span><h2>Xem thử loại câu hỏi bạn sẽ gặp</h2></div>
+    <div class="tabs" role="tablist">
+      @for (g of samples; track g.role) {
+        <button type="button" role="tab" [attr.aria-selected]="g === selectedRole" (click)="selectedRole = g">{{ g.role }}</button>
+      }
+    </div>
+    <div class="questions">
+      @for (q of selectedRole.questions; track q.text; let i = $index) {
+        <div class="question">
+          <span class="num">0{{ i + 1 }}</span>
+          <div><b>{{ q.text }}</b><span>Người phỏng vấn muốn xem: {{ q.check }}</span></div>
+          <a class="btn-ghost" routerLink="/auth/register">Luyện câu này</a>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="band alt" id="hoi-dap"><div class="wrap">
+    <div class="section-head"><span class="eyebrow">Hỏi đáp</span><h2>Câu hỏi thường gặp</h2></div>
+    <div class="faq">
+      @for (item of faq; track item.q) {
+        <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      }
+    </div>
+  </div></div>
+
+  <section class="band wrap">
+    <div class="final">
+      <h2>Sẵn sàng cho buổi phỏng vấn tiếp theo?</h2>
+      <p>Tạo tài khoản và luyện câu đầu tiên trong vài phút.</p>
+      <a class="btn-dark" routerLink="/auth/register">Bắt đầu ngay</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <div><a class="logo" routerLink="/"><i>IH</i><span>Intelli<b>Hire</b></span></a><p>Nền tảng luyện phỏng vấn theo CV và JD.</p></div>
+  <nav aria-label="Chân trang"><a routerLink="/auth/login">Đăng nhập</a><a routerLink="/auth/register">Đăng ký</a></nav>
+</footer>

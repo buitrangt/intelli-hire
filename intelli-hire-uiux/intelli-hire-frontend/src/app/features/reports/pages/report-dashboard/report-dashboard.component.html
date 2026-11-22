@@ -24,6 +24,19 @@
     <button class="btn-ghost" (click)="load()">Thử lại</button>
   </div>
 
+  <section class="overview card" *ngIf="!loading && stats && stats.total_sessions > 0" aria-label="Điểm tổng quan">
+    <svg class="score-ring" viewBox="0 0 120 120" role="img" [attr.aria-label]="'Điểm trung bình ' + formatScore(stats.average_score) + ' trên 100'">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg-muted)" stroke-width="12" />
+      <circle cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)"
+              [attr.stroke]="getScoreColor(stats.average_score)" [attr.stroke-dasharray]="ringDash(stats.average_score)" />
+      <text x="60" y="68" text-anchor="middle" class="ring-text">{{ formatScore(stats.average_score) }}</text>
+    </svg>
+    <div>
+      <h2>Điểm trung bình {{ formatScore(stats.average_score) }}%</h2>
+      <p>Từ {{ stats.total_sessions }} phiên đã chấm. Cao nhất {{ formatScore(stats.highest_score) }}%, thấp nhất {{ formatScore(stats.lowest_score) }}%.</p>
+    </div>
+  </section>
+
   <dl class="stats-grid" *ngIf="!loading">
     <div class="stat-card card">
       <dt class="stat-label"><span class="material-icons" aria-hidden="true">forum</span> Phiên đã hoàn thành</dt>

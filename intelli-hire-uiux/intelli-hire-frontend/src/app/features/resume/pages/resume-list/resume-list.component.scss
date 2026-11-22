@@ -95,3 +95,11 @@
   h2 { margin: 5px 0 0; font-size: 20px; font-weight: 700; }
   p { margin: 0; color: var(--text-tertiary); }
 }
+
+.resume-score {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+
+  b { color: var(--cyan); font: 700 20px var(--font-display); }
+}

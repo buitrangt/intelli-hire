@@ -277,3 +277,40 @@
   font-size: 13px;
   white-space: nowrap;
 }
+
+/* Segmented progress: one segment per question */
+.steps {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 120px;
+
+  i {
+    flex: 1;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+
+    &.done { background: var(--accent-solid); }
+    &.current { background: color-mix(in srgb, var(--accent-solid) 45%, var(--bg-muted)); }
+  }
+}
+
+/* Question shown as the interviewer speaking */
+.question-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  .interviewer {
+    display: grid;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-solid);
+    color: var(--on-accent);
+    font-size: 20px;
+  }
+}

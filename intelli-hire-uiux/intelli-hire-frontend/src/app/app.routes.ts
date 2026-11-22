@@ -5,6 +5,14 @@ import { AuthService } from './core/services/auth.service';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 
 export const routes: Routes = [
+  // Public landing page for visitors; signed-in users skip it and fall through to the app shell below
+  {
+    path: '',
+    pathMatch: 'full',
+    canMatch: [() => !inject(AuthService).isLoggedIn],
+    loadComponent: () => import('./features/landing/pages/landing/landing.component').then(m => m.LandingComponent)
+  },
+
   // Auth routes — no shell, AuthLayoutComponent is parent inside auth.routes.ts
   {
     path: 'auth',
@@ -22,8 +30,12 @@ export const routes: Routes = [
         pathMatch: 'full',
         redirectTo: () => {
           const auth = inject(AuthService);
-          return auth.isAdmin ? '/admin/accounts' : '/resumes';
+          return auth.isAdmin ? '/admin/accounts' : '/home';
         }
+      },
+      {
+        path: 'home',
+        loadComponent: () => import('./features/home/pages/home/home.component').then(m => m.HomeComponent)
       },
       {
         path: 'resumes',

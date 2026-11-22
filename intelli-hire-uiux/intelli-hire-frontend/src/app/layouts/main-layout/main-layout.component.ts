@@ -3,6 +3,7 @@ import { Router, RouterOutlet, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
+import { ThemeService } from '../../core/services/theme.service';
 
 interface WorkspaceLink {
   label: string;
@@ -11,6 +12,10 @@ interface WorkspaceLink {
 }
 
 const USER_NAVIGATION: { title: string; links: WorkspaceLink[] }[] = [
+  {
+    title: 'Tổng quan',
+    links: [{ label: 'Hôm nay', path: '/home', icon: 'space_dashboard' }]
+  },
   {
     title: 'Chuẩn bị',
     links: [
@@ -60,11 +65,12 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   constructor(
     public auth: AuthService,
     private adminQuestionService: AdminQuestionService,
+    public theme: ThemeService,
     private router: Router
   ) {}
 
   get homePath(): string {
-    return this.auth.isAdmin ? '/admin/accounts' : '/resumes';
+    return this.auth.isAdmin ? '/admin/accounts' : '/home';
   }
 
   get navigation() {

@@ -29,6 +29,9 @@
           </div>
           <h2><a [routerLink]="['/resumes', resume.id]">{{ resume.title }}</a></h2>
           @let updated = resume.updatedAt || resume.createdAt;
+          @if (reviewScores[resume.id] !== undefined) {
+            <p class="resume-score"><b>{{ reviewScores[resume.id].toFixed(1) }}</b>/10 điểm CV</p>
+          }
           <p class="resume-date">Cập nhật <time [attr.datetime]="updated">{{ formatDate(updated) }}</time></p>
           <div class="resume-actions">
             <a class="btn-ghost" [routerLink]="['/resumes', resume.id, 'edit']" [attr.aria-label]="'Sửa CV ' + resume.title">
