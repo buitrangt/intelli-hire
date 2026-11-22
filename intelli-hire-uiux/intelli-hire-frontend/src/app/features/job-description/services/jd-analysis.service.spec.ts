@@ -36,6 +36,19 @@ describe('JdAnalysisService (resume-service contract)', () => {
     expect(status).toBe('QUEUED');
   });
 
+  it('listCompletedForResume calls the resume-service completed-analyses endpoint', () => {
+    let titles: string[] = [];
+    service.listCompletedForResume('r1').subscribe(list => (titles = list.map(a => a.jobTitle)));
+
+    const req = httpMock.expectOne('/api/v1/resumes/r1/jd-analyses/completed');
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      success: true,
+      data: [{ analysisId: 'a1', jobDescriptionId: 'jd1', jobTitle: 'Backend Dev', companyName: 'FPT', matchScore: 72 }]
+    });
+    expect(titles).toEqual(['Backend Dev']);
+  });
+
   it('create surfaces the JD_005 code so the page can explain it', () => {
     let code = '';
     service.create('jd1', 'r1').subscribe({ error: err => (code = err.error.code) });

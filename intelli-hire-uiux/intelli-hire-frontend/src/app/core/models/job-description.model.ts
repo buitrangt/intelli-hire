@@ -110,6 +110,16 @@ export interface JdAnalysis {
   updatedAt: string;
 }
 
+/** One COMPLETED analysis of a CV with its JD's title (GET /resumes/{id}/jd-analyses/completed). */
+export interface CompletedJdAnalysis {
+  analysisId: string;
+  jobDescriptionId: string;
+  jobTitle: string;
+  companyName?: string | null;
+  matchScore?: number | null;
+  finishedAt?: string | null;
+}
+
 export interface GeneratePracticeRequest {
   jdAnalysisId: string;
   /** 1-20. */

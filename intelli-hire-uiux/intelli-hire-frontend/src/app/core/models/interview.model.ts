@@ -52,6 +52,8 @@ export interface CreateSessionRequest {
   topic_id?: string;
   question_source?: 'bank' | 'resume';
   resume_id?: string;
+  /** Optional: a COMPLETED CV-vs-JD analysis of resume_id; questions then use both. */
+  jd_analysis_id?: string;
   question_type?: string;
   difficulty_name?: string;
   language?: string;
