@@ -92,13 +92,13 @@ export interface QuestionResponse {
 
 export type QuestionDetail = QuestionResponse;
 
+/** Body of POST / PUT /v1/questions: question-service reads camelCase and ignores anything else. */
 export interface QuestionRequest {
-  topic_id: string;
-  difficulty_id: string;
-  question_text: string;
-  question_type: QuestionType;
-  tag_ids: string[];
-  is_active: boolean;
+  topicId: string;
+  difficultyId: string;
+  questionText: string;
+  questionType: QuestionType;
+  tagIds: string[];
 }
 
 export interface QuestionSearchParams {
