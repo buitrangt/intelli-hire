@@ -45,7 +45,7 @@ export interface ConfirmDialogData {
     .dialog-title {
       padding: 0;
       font-family: var(--font-display);
-      font-size: 17px;
+      font-size: 22px;
       font-weight: 700;
       color: var(--text-primary);
       margin: 0;
@@ -58,7 +58,7 @@ export interface ConfirmDialogData {
 
     .dialog-message {
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: 18px;
       color: var(--text-secondary);
       margin: 0;
       line-height: 1.6;
@@ -80,7 +80,7 @@ export interface ConfirmDialogData {
       border: 1px solid var(--border-bright);
       color: var(--text-primary);
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: 18px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -99,7 +99,7 @@ export interface ConfirmDialogData {
       border: 1px dashed var(--border-bright);
       color: var(--danger);
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;

@@ -43,18 +43,18 @@
   color: var(--text-secondary);
   text-align: center;
 
-  .empty-icon { font-size: 36px; }
+  .empty-icon { font-size: 45px; }
 
   h3 {
     margin: 0;
-    font-size: 17px;
+    font-size: 22px;
     font-weight: 700;
     color: var(--text-primary);
   }
 
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: 18px;
     max-width: 360px;
   }
 }
@@ -67,7 +67,7 @@
   border-radius: 0;
   background: var(--accent);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
   border: none;
   cursor: pointer;
@@ -100,7 +100,7 @@
 }
 
 .seniority-badge {
-  font-size: 20px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 8px 20px;
@@ -114,14 +114,14 @@
   flex-direction: column;
 
   .years-num {
-    font-size: 28px;
+    font-size: 35px;
     font-weight: 800;
     color: var(--text-primary);
     line-height: 1;
   }
 
   .years-text {
-    font-size: 12px;
+    font-size: 15px;
     color: var(--text-secondary);
     font-weight: 500;
   }
@@ -136,7 +136,7 @@
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -160,7 +160,7 @@
 }
 
 .section-label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -182,7 +182,7 @@
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -205,7 +205,7 @@
   gap: 10px;
 
   .skill-rank {
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--text-tertiary);
     width: 24px;
@@ -226,13 +226,13 @@
   }
 
   .skill-bar-label {
-    font-size: 13px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--text-primary);
   }
 
   .skill-bar-pct {
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--cyan);
     font-family: var(--font-body);
@@ -254,14 +254,14 @@
 }
 
 .summary-text {
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-secondary);
   line-height: 1.7;
   margin: 0;
 }
 
 .no-content {
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-tertiary);
   font-style: italic;
   margin: 0;
@@ -279,7 +279,7 @@
   border: 1px solid var(--border);
   border-radius: 0;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
   resize: vertical;
   font-family: inherit;
@@ -308,11 +308,11 @@
   border-radius: var(--radius-sm);
   background: var(--bg-muted);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 17px;
 }
 
 .generated-at {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-tertiary);
   text-align: right;
 }

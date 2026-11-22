@@ -18,7 +18,7 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
       gap: 6px;
       padding: 4px 9px;
       border-radius: var(--radius-pill);
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 600;
       font-family: var(--font-body);
     }

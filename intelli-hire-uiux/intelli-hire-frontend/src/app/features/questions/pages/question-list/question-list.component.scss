@@ -13,7 +13,7 @@
 
 .section-title {
   margin: 0;
-  font: 700 16px / 1.4 var(--font-display);
+  font: 700 20px / 1.4 var(--font-display);
 }
 
 .filter-grid {
@@ -35,7 +35,7 @@
   border: 1px solid var(--muted-control-border);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
-  font: 400 14px var(--font-body);
+  font: 400 18px var(--font-body);
 
   &.mat-focused {
     border-color: var(--cyan);
@@ -73,10 +73,10 @@
   min-width: 0;
   overflow-wrap: anywhere;
 
-  h2 { margin: 0 0 8px; font: 600 16px / 24px var(--font-display); }
+  h2 { margin: 0 0 8px; font: 600 20px / 31px var(--font-display); }
   a { color: var(--text-primary); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .question-meta { margin: 0; font-size: 12px; }
+  .question-meta { margin: 0; font-size: 15px; }
 }
 
 .chip-list {
@@ -92,7 +92,7 @@
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
   background: var(--bg-muted);
-  font-size: 12px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -116,7 +116,7 @@
   border: 0;
   color: var(--cyan);
   background: transparent;
-  font: 600 13px var(--font-body);
+  font: 600 17px var(--font-body);
   cursor: pointer;
 
   &:hover { text-decoration: underline; }
@@ -130,7 +130,7 @@
   padding: 12px 20px;
   border-block: 1px solid var(--border-subtle);
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .result-count { color: var(--text-primary); font-weight: 700; }
@@ -142,7 +142,7 @@
   padding: 36px 20px;
   text-align: center;
 
-  h2 { margin: 0; font: 700 18px / 1.4 var(--font-display); }
+  h2 { margin: 0; font: 700 23px / 1.4 var(--font-display); }
   p { margin: 0; color: var(--text-secondary); }
 }
 

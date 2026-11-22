@@ -98,7 +98,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   background: var(--accent-solid);
   color: var(--on-accent);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 18px;
   font-weight: 600;
   padding: 0 20px;
   min-height: 44px;
@@ -132,7 +132,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 18px;
   font-weight: 600;
   padding: 0 18px;
   min-height: 44px;
@@ -156,7 +156,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   background: transparent;
   color: var(--danger);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 18px;
   font-weight: 500;
   padding: 0 18px;
   min-height: 44px;
@@ -180,7 +180,7 @@ a.btn-primary, a.btn-ghost, a.btn-danger, a.back-btn { text-decoration: none; }
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   padding: 6px 12px 6px 8px;
   border: 1px solid transparent;
@@ -255,13 +255,13 @@ mat-form-field {
   .mdc-floating-label {
     color: var(--text-tertiary) !important;
     font-family: var(--font-body) !important;
-    font-size: 14px !important;
+    font-size: 18px !important;
   }
 
   /* Label — when floating above: smaller size via MDC transform */
   .mdc-floating-label--float-above {
     color: var(--text-secondary) !important;
-    font-size: 12px !important;
+    font-size: 15px !important;
   }
 
   /* Label — focused */
@@ -287,7 +287,7 @@ mat-form-field {
     color: var(--text-primary) !important;
     caret-color: var(--cyan) !important;
     font-family: var(--font-body) !important;
-    font-size: 14px !important;
+    font-size: 18px !important;
     line-height: 1.6 !important;
   }
 
@@ -302,13 +302,13 @@ mat-form-field {
   mat-error,
   .mat-mdc-form-field-error {
     color: var(--danger) !important;
-    font-size: 12px !important;
+    font-size: 15px !important;
     font-family: var(--font-body) !important;
   }
 
   .mat-mdc-form-field-hint {
     color: var(--text-tertiary) !important;
-    font-size: 11.5px !important;
+    font-size: 14px !important;
   }
 
   /* Subscript wrapper */
@@ -374,7 +374,7 @@ mat-form-field {
   .mat-mdc-option {
     color: var(--text-secondary) !important;
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
     min-height: 40px;
 
     &:hover, &.mat-mdc-option-active {
@@ -400,7 +400,7 @@ mat-form-field {
   .mat-mdc-option {
     color: var(--text-secondary) !important;
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
     border-radius: var(--radius-sm);
     min-height: 40px;
     margin: 2px 0;
@@ -433,7 +433,7 @@ mat-form-field {
   .mdc-label {
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
   }
 }
 
@@ -465,7 +465,7 @@ mat-form-field {
   border: 1px solid var(--border) !important;
   color: var(--text-secondary) !important;
   font-family: var(--font-body) !important;
-  font-size: 13px !important;
+  font-size: 17px !important;
 }
 
 .mat-datepicker-popup {
@@ -507,7 +507,7 @@ mat-form-field {
 .auth-page {
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(26px, 3.6vw, 34px);
+    font-size: clamp(30px, 3.4vw, 44px);
     font-weight: 700;
     line-height: 1.15;
     color: var(--text-primary);
@@ -517,12 +517,18 @@ mat-form-field {
 
   .subtitle {
     color: var(--text-secondary);
-    font-size: 15px;
-    margin: 0 0 32px;
+    font-size: 18px;
+    margin: 0 0 36px;
   }
 
-  .field-input { min-height: 48px; font-size: 16px; }
-  .full-width { min-height: 48px; }
+  .field-label { font-size: 16px; }
+  .field-input { min-height: 54px; font-size: 17px; padding-inline: 16px; }
+  .btn-primary, .full-width { min-height: 54px; font-size: 17px; }
+  .error-banner { font-size: 15px; }
+  .btn-oauth { min-height: 52px; font-size: 16px; }
+  .oauth-divider, .auth-divider { font-size: 14px; }
+  .auth-link { font-size: 16px; }
+  .forgot-link { font-size: 15px; }
 }
 
 .auth-form {
@@ -539,7 +545,7 @@ mat-form-field {
 
 .field-label {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -553,7 +559,7 @@ mat-form-field {
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
@@ -575,7 +581,7 @@ mat-form-field {
   padding: 10px 12px;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   outline: none;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -599,7 +605,7 @@ mat-form-field {
 
 .field-error {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   color: var(--danger);
   margin-top: 2px;
 }
@@ -624,7 +630,7 @@ mat-form-field {
 
   span {
     font-family: var(--font-body);
-    font-size: 12px;
+    font-size: 15px;
     color: var(--text-tertiary);
     white-space: nowrap;
   }
@@ -644,7 +650,7 @@ mat-form-field {
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -661,7 +667,7 @@ mat-form-field {
 .auth-page .auth-link {
   text-align: center;
   margin: 16px 0 0;
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-secondary);
 
   a {
@@ -678,7 +684,7 @@ mat-form-field {
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--danger);
-  font-size: 13px;
+  font-size: 17px;
   margin-bottom: 16px;
 }
 
@@ -688,7 +694,7 @@ mat-form-field {
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   color: var(--success);
-  font-size: 13px;
+  font-size: 17px;
   margin-bottom: 16px;
 }
 
@@ -699,17 +705,17 @@ mat-form-field {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--danger);
-  font-size: 12px;
+  font-size: 15px;
   cursor: pointer;
   transition: all 0.2s;
   &:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); border-color: var(--danger); }
-  &.small { padding: 4px 10px; font-size: 11px; }
+  &.small { padding: 4px 10px; font-size: 14px; }
 }
 
 // --- Shared utility: account status badge ---
 .status-badge {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: var(--radius-pill);

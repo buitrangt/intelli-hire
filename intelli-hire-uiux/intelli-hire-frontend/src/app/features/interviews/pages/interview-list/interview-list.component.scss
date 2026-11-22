@@ -19,7 +19,7 @@
 
   h1 {
     font-family: var(--font-display);
-    font-size: 26px;
+    font-size: 33px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -34,7 +34,7 @@
   border: 1px solid var(--border-accent);
   border-radius: 0;
   padding: 2px 10px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   font-family: var(--font-body);
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 
   th {
     font-family: var(--font-body);
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-tertiary);
     text-transform: uppercase;
@@ -63,7 +63,7 @@
 
   td {
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border);
     padding: 16px;
@@ -109,7 +109,7 @@
 
 .date-cell {
   color: var(--text-secondary) !important;
-  font-size: 13px !important;
+  font-size: 17px !important;
 }
 
 .actions-cell {
@@ -146,7 +146,7 @@
 
 .difficulty-badge {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 0;
@@ -162,7 +162,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 0;
@@ -191,7 +191,7 @@
 
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-tertiary);
   }
 }
@@ -199,7 +199,7 @@
 .btn-primary.small {
   height: 36px;
   padding: 0 16px;
-  font-size: 13px;
+  font-size: 17px;
 }
 
 // Paginator override

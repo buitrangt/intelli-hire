@@ -12,7 +12,7 @@
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
@@ -66,7 +66,7 @@
 
   h1 {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 28px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -79,7 +79,7 @@
 
 .description {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-secondary);
   margin: 0 0 10px;
   line-height: 1.6;
@@ -95,7 +95,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--text-tertiary);
   font-family: var(--font-body);
 }
@@ -114,7 +114,7 @@
   gap: 7px;
   padding: 8px 16px;
   border-radius: 0;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 600;
   font-family: var(--font-body);
   border: 1px solid var(--border);
@@ -171,7 +171,7 @@
 
     .mat-mdc-tab {
       font-family: var(--font-display) !important;
-      font-size: 13.5px !important;
+      font-size: 18px !important;
       font-weight: 500 !important;
       min-width: 80px;
       opacity: 1 !important;
@@ -234,13 +234,13 @@
   color: var(--text-tertiary);
 
   .stub-icon {
-    font-size: 36px;
+    font-size: 45px;
     opacity: 0.5;
   }
 
   p {
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-tertiary);
     margin: 0;
   }
@@ -264,7 +264,7 @@
 
 .info-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -278,7 +278,7 @@
 
   .years-num {
     font-family: var(--font-body);
-    font-size: 22px;
+    font-size: 28px;
     font-weight: 700;
     color: var(--cyan);
     line-height: 1;
@@ -286,13 +286,13 @@
 
   .years-unit {
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 17px;
     color: var(--text-tertiary);
   }
 
   .seniority-pill {
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--cyan);
     background: var(--cyan-glow);
@@ -316,7 +316,7 @@
 
   .summary-text {
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: 18px;
     color: var(--text-secondary);
     line-height: 1.7;
     margin: 0;
@@ -326,12 +326,12 @@
 
 .info-value {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-primary);
 
   &.mono {
     font-family: var(--font-body);
-    font-size: 12px;
+    font-size: 15px;
     color: var(--cyan);
     background: var(--cyan-glow);
     padding: 4px 8px;

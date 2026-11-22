@@ -18,7 +18,7 @@
 
 .field-label {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -69,7 +69,7 @@
   outline: none;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 18px;
   caret-color: var(--cyan);
 
   &::placeholder {
@@ -98,7 +98,7 @@
 
 .field-hint {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-tertiary);
   letter-spacing: 0.02em;
 }
@@ -127,7 +127,7 @@
     .mat-mdc-select-placeholder,
     .mat-mdc-select-min-line {
       color: var(--text-primary) !important;
-      font-size: 14px !important;
+      font-size: 18px !important;
     }
 
     .mat-mdc-select-arrow {
@@ -160,7 +160,7 @@
     .mat-mdc-option {
       min-height: 42px !important;
       color: var(--text-primary) !important;
-      font-size: 13px !important;
+      font-size: 17px !important;
     }
 
     .mat-mdc-option:hover:not(.mdc-list-item--disabled),

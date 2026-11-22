@@ -1,11 +1,51 @@
 .forgot-link {
-  display: block;
-  text-align: right;
-  margin-top: 6px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--cyan);
   text-decoration: none;
   font-family: var(--font-body);
   font-weight: 600;
   &:hover { text-decoration: underline; }
+}
+
+.password-wrap {
+  position: relative;
+
+  .field-input { padding-inline-end: 52px; }
+}
+
+.toggle-password {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 52px;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+
+  &:hover { color: var(--text-primary); }
+  .material-icons { font-size: 20px; }
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px 0 20px;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  cursor: pointer;
+
+  input { width: 18px; height: 18px; accent-color: var(--accent-solid); cursor: pointer; }
 }
