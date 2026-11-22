@@ -20,6 +20,7 @@ public record PracticeProfile(
         String companyName,
         Requirements requirements,
         BigDecimal matchScore,
+        List<MatchedSkill> matchedSkills,
         List<MissingSkill> missingSkills,
         List<WeakSkill> weakSkills,
         List<PracticeItem> practicePlan,
@@ -35,6 +36,11 @@ public record PracticeProfile(
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SkillRequirement(String name, Integer minYears) {
+    }
+
+    /** A strength: in the CV and asked by the JD. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record MatchedSkill(String skill, String evidence) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

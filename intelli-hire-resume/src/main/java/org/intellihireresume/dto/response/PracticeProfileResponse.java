@@ -2,6 +2,7 @@ package org.intellihireresume.dto.response;
 
 import java.math.BigDecimal;
 import java.util.List;
+import org.intellihireresume.entity.JdAnalysis.MatchedSkill;
 import org.intellihireresume.entity.JdAnalysis.MissingSkill;
 import org.intellihireresume.entity.JdAnalysis.PracticeItem;
 import org.intellihireresume.entity.JdAnalysis.WeakSkill;
@@ -21,6 +22,7 @@ public record PracticeProfileResponse(
         String companyName,
         Requirements requirements,
         BigDecimal matchScore,
+        List<MatchedSkill> matchedSkills,
         List<MissingSkill> missingSkills,
         List<WeakSkill> weakSkills,
         List<PracticeItem> practicePlan,

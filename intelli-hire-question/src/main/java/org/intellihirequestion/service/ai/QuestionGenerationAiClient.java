@@ -60,10 +60,16 @@ public class QuestionGenerationAiClient {
                             "skill": str, "topic": str, "difficulty": str, "rationale": str, "keywords": [str]}]}
             Rules:
             - Write exactly the number of questions requested, in the requested language.
-            - Every question trains one practice-plan item: "skill" is that item's skill written exactly as in the
-              plan. Spread the questions over the plan, more for priority 1-2 items; never invent other skills.
-            - Use the item's questionTypes and difficulty when given (EASY = the easiest catalogue level, HARD the
-              hardest); a required questionType or difficulty in the request wins.
+            - Most questions train one practice-plan item: "skill" is that item's skill written exactly as in the
+              plan. Spread them over the plan, more for priority 1-2 items; never invent skills that are in
+              neither the plan nor matchedSkills.
+            - matchedSkills are strengths the candidate already has and the job also asks for. When matchedSkills
+              is not empty and 4 or more questions are requested, make 1 of them (2 when 8 or more) probe how deep
+              the candidate really is in a matched skill, tied to their own projects or experience; "skill" is that
+              matched skill exactly as listed. Its difficulty follows the candidate's level (candidate.seniority:
+              INTERN/JUNIOR -> the easiest levels, MID -> the middle ones, SENIOR/LEAD -> the hardest), not the plan.
+            - For plan items use the item's questionTypes and difficulty when given (EASY = the easiest catalogue
+              level, HARD the hardest); a required questionType or difficulty in the request wins.
             - Ask what this job will really test: tie questions to the job's responsibilities and domain, and to
               the candidate's own experience when the profile has it (e.g. "In your project X, how would you ...").
             - "topic": the closest topic name from the catalogue, written exactly as listed; if none fits, the

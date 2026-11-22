@@ -177,6 +177,19 @@ class JdAnalysisServiceImplTest {
     }
 
     @Test
+    void practiceProfile_completed_includesMatchedSkillsSoQuestionsCanProbeStrengths() {
+        JdAnalysis a = ownedAnalysis(JdAnalysisStatus.COMPLETED);
+        a.setMatchedSkills(List.of(new JdAnalysis.MatchedSkill("Java", "3 years of Spring Boot")));
+        ownedJd(JdStatus.PARSED);
+        when(candidateProfileService.get(USER, CV)).thenReturn(mock(CandidateProfileResponse.class));
+
+        PracticeProfileResponse p = service.practiceProfile(USER, ANALYSIS);
+
+        assertThat(p.matchedSkills()).extracting(JdAnalysis.MatchedSkill::skill).containsExactly("Java");
+        assertThat(p.matchedSkills().get(0).evidence()).isEqualTo("3 years of Spring Boot");
+    }
+
+    @Test
     void practiceProfile_cvNeverParsed_hasNoCandidate() {
         ownedAnalysis(JdAnalysisStatus.COMPLETED);
         ownedJd(JdStatus.PARSED);

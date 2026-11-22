@@ -410,7 +410,7 @@ Không có UQ(`job_description_id`, `resume_id`): phân tích lại khi CV đổ
 
 ```json
 {"analysisId": "…", "jobDescriptionId": "…", "resumeId": "…", "jobTitle": "Backend Java", "companyName": "FPT",
- "requirements": {"…": "như trên"}, "matchScore": 62.5, "missingSkills": [], "weakSkills": [], "practicePlan": [],
+ "requirements": {"…": "như trên"}, "matchScore": 62.5, "matchedSkills": [{"skill": "Java", "evidence": "…"}], "missingSkills": [], "weakSkills": [], "practicePlan": [],
  "summary": "…", "candidate": {"…": "như GET /resumes/{id}/profile, null khi CV chưa parse"}}
 ```
 

@@ -111,7 +111,7 @@ public class JdAnalysisServiceImpl implements JdAnalysisService {
                 .filter(j -> userId.equals(j.getUserId()))
                 .orElseThrow(() -> new BaseException(ErrorCode.JD_001));
         return new PracticeProfileResponse(a.getId(), jd.getId(), a.getResumeId(), jd.getTitle(), jd.getCompanyName(),
-                jd.getRequirements(), a.getMatchScore(), a.getMissingSkills(), a.getWeakSkills(), a.getPracticePlan(),
+                jd.getRequirements(), a.getMatchScore(), a.getMatchedSkills(), a.getMissingSkills(), a.getWeakSkills(), a.getPracticePlan(),
                 a.getSummary(), candidate(userId, a.getResumeId()));
     }
 
