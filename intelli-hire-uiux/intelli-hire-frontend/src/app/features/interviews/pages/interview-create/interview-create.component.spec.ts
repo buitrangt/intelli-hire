@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { InterviewCreateComponent } from './interview-create.component';
 
 describe('InterviewCreateComponent (CV + optional JD)', () => {
@@ -115,5 +115,43 @@ describe('InterviewCreateComponent (CV + optional JD)', () => {
 
     expect(snackOpen).toHaveBeenCalledWith('Resume not found', 'Đóng', { duration: 5000 });
     expect(component.saving).toBeFalse();
+  });
+});
+
+describe('InterviewCreateComponent (prefilled from "Luyện ngay")', () => {
+  let http: HttpTestingController;
+
+  function create(query: Record<string, string>) {
+    TestBed.configureTestingModule({
+      imports: [InterviewCreateComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } }]
+    });
+    const fixture = TestBed.createComponent(InterviewCreateComponent);
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  afterEach(() => http.verify());
+
+  it('opens the CV tab with the CV, JD analysis, count and language from the query', () => {
+    const component = create({ resume_id: 'r1', jd_analysis_id: 'a1', count: '7', language: 'vi' });
+    http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne('/api/v1/resumes/r1/jd-analyses/completed').flush({
+      success: true, data: [{ analysisId: 'a1', jobDescriptionId: 'j1', jobTitle: 'Backend', matchScore: 70 }] });
+
+    expect(component.questionSource).toBe('resume');
+    expect(component.form.value.resume_id).toBe('r1');
+    expect(component.form.value.jd_analysis_id).toBe('a1');
+    expect(component.form.value.question_count).toBe(7);
+    expect(component.form.value.language).toBe('Vietnamese');
+  });
+
+  it('stays on the bank tab without query params', () => {
+    const component = create({});
+    http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+
+    expect(component.questionSource).toBe('bank');
   });
 });
