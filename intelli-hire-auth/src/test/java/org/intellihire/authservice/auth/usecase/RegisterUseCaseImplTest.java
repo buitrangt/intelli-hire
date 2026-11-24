@@ -18,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -94,5 +96,33 @@ class RegisterUseCaseImplTest {
 
         assertThatThrownBy(() -> registerUseCase.execute(command))
                 .isInstanceOf(UsernameAlreadyExistsException.class);
+    }
+
+    @Test
+    void resendVerification_pendingAccountStoresAndSendsNewToken() {
+        AccountEntity account = new AccountEntity();
+        account.setId(1L);
+        account.setEmail("test@example.com");
+        account.setPassword("encoded");
+        when(accountRepository.findByEmailForUpdate("test@example.com")).thenReturn(Optional.of(account));
+
+        registerUseCase.resendVerification("Test@example.com");
+
+        verify(emailVerificationTokenRepository).save(any());
+        verify(emailService).sendEmailVerificationEmail(eq("test@example.com"), anyString());
+    }
+
+    @Test
+    void resendVerification_recentTokenDoesNotGenerateAnother() {
+        AccountEntity account = new AccountEntity();
+        account.setId(1L);
+        account.setPassword("encoded");
+        when(accountRepository.findByEmailForUpdate("test@example.com")).thenReturn(Optional.of(account));
+        when(emailVerificationTokenRepository.existsByAccountIdAndCreatedAtAfter(eq(1L), any())).thenReturn(true);
+
+        registerUseCase.resendVerification("test@example.com");
+
+        verify(emailVerificationTokenRepository, never()).save(any());
+        verifyNoInteractions(emailService);
     }
 }

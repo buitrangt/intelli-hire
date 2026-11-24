@@ -28,6 +28,9 @@ public class AccountEntity {
     @Column(name = "email", nullable = false, unique = true, length = 100)
     private String email;
 
+    @Column(name = "email_verified_at", updatable = false)
+    private LocalDateTime emailVerifiedAt;
+
     @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
@@ -80,6 +83,10 @@ public class AccountEntity {
 
     public boolean isInactive() {
         return status == AccountStatus.INACTIVE;
+    }
+
+    public boolean requiresEmailVerification() {
+        return password != null && emailVerifiedAt == null;
     }
 
     public void incrementFailedLoginAttempts() {
