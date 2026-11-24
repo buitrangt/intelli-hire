@@ -2,11 +2,13 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { retry, timer } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ReportService } from '../../services/report.service';
 import { ReportResponse, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-
+
+
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-report-detail',
@@ -31,9 +33,14 @@ export class ReportDetailComponent implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
+    const sessionId = this.route.snapshot.paramMap.get('sessionId');
+    if (!id && !sessionId) return;
     this.loading = true;
-    this.reportService.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    // By session: the report is built asynchronously after grading, so retry briefly until it exists.
+    const report$ = sessionId
+      ? this.reportService.getBySessionId(sessionId).pipe(retry({ count: 8, delay: () => timer(2000) }))
+      : this.reportService.getById(id!);
+    report$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.report = r; this.loading = false; },
       error: () => {
         this.loading = false;

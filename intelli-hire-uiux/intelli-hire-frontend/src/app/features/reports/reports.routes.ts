@@ -14,6 +14,12 @@ export const REPORT_ROUTES: Routes = [
         .then(m => m.ReportHistoryComponent)
   },
   {
+    path: 'session/:sessionId',
+    loadComponent: () =>
+      import('./pages/report-detail/report-detail.component')
+        .then(m => m.ReportDetailComponent)
+  },
+  {
     path: ':id',
     loadComponent: () =>
       import('./pages/report-detail/report-detail.component')

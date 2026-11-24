@@ -141,7 +141,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
 
         if (grading.status === 'COMPLETED') {
           this.stopGradingPoll();
-          this.router.navigate(['/interviews', this.sessionId, 'detail']);
+          this.router.navigate(['/reports', 'session', this.sessionId]);
           return;
         }
 
@@ -215,7 +215,7 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
   }
 
   viewResults(): void {
-    this.router.navigate(['/interviews', this.sessionId, 'detail']);
+    this.router.navigate(['/reports', 'session', this.sessionId]);
   }
 
   /** One entry per question, for the segmented progress bar. */
