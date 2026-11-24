@@ -5,23 +5,25 @@
 
   .field-input {
     width: 100%;
-    padding-right: 64px;
+    padding-inline-end: 52px;
   }
 }
 
 .eye-btn {
   position: absolute;
-  right: 4px;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 52px;
+  place-items: center;
+  border: 0;
   background: none;
-  border: none;
+  color: var(--text-tertiary);
   cursor: pointer;
-  min-width: 44px;
-  min-height: 40px;
-  padding: 0 6px;
-  border-radius: var(--radius-xs);
-  font: 600 17px var(--font-body);
-  color: var(--text-muted);
-  &:hover { color: var(--cyan); background: var(--bg-muted); }
+  border-radius: var(--radius-md);
+
+  &:hover { color: var(--text-primary); }
+  .material-icons { font-size: 20px; }
 }
 
 .field-row {

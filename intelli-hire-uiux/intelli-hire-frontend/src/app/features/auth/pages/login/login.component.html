@@ -51,11 +51,20 @@
 
   <div class="oauth-buttons" *ngIf="oauthProviders.length > 0">
     <button class="btn-oauth" type="button" *ngFor="let p of oauthProviders" (click)="loginWithOAuth(p.code)">
-      <img *ngIf="p.icon_url" [src]="p.icon_url" alt="" width="18" height="18" />
+      @switch (p.code) {
+        @case ('google') {
+          <img src="oauth/google.svg" alt="" width="18" height="18" />
+        }
+        @case ('github') {
+          <img class="github-logo" src="oauth/github.svg" alt="" width="18" height="18" />
+        }
+        @default {
+          <img *ngIf="p.icon_url" [src]="p.icon_url" alt="" width="18" height="18" />
+        }
+      }
       {{ p.name }}
     </button>
   </div>
 
   <p class="auth-link">Chưa có tài khoản? <a routerLink="/auth/register">Đăng ký</a></p>
-  <p class="auth-link"><a routerLink="/auth/verify-email">Gửi lại email xác thực</a></p>
 </div>
