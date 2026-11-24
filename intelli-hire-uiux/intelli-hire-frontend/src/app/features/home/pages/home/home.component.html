@@ -73,7 +73,7 @@
           <ul class="rows">
             @for (s of sessions; track s.id) {
               <li>
-                <a [routerLink]="s.status === SessionStatus.COMPLETED ? ['/interviews', s.id, 'detail'] : ['/interviews', s.id, 'room']">
+                <a [routerLink]="s.status === SessionStatus.COMPLETED ? ['/reports', 'session', s.id] : ['/interviews', s.id, 'room']">
                   <span class="row-icon material-icons" aria-hidden="true">forum</span>
                   <span class="row-text"><b>{{ s.topic }}</b><small>{{ s.created_at | date:'dd/MM/yyyy HH:mm' }}</small></span>
                   <span class="status-badge" [class]="'status-' + s.status">{{ s.status | viLabel }}</span>

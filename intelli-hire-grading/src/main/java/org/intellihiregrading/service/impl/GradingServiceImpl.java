@@ -88,6 +88,8 @@ public class GradingServiceImpl implements GradingService {
                 session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
                 sessionRepository.save(session);
             });
+            // Pollers may have cached the PROCESSING snapshot while the LLM was running.
+            evictSessionCaches(session);
         } catch (RuntimeException e) {
             // Without this the PROCESSING row stays forever and every retry fails as a duplicate.
             markFailed(session, e);
@@ -105,7 +107,7 @@ public class GradingServiceImpl implements GradingService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "grading", key = "#id")
+    @Cacheable(value = "grading", key = "#id", unless = "#result.status == 'PROCESSING'")
     public GradingResponse getById(String id) {
         GradingSession session = sessionRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.GRD_001));
@@ -115,7 +117,7 @@ public class GradingServiceImpl implements GradingService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "grading_session", key = "#sessionId")
+    @Cacheable(value = "grading_session", key = "#sessionId", unless = "#result.status == 'PROCESSING'")
     public GradingResponse getBySessionId(String sessionId) {
         GradingSession session = sessionRepository.findBySessionId(sessionId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.GRD_001));
@@ -157,6 +159,7 @@ public class GradingServiceImpl implements GradingService {
                 session.setStatus(GradingStatus.FAILED);
                 sessionRepository.save(session);
             });
+            evictSessionCaches(session);
         } catch (RuntimeException markError) {
             log.error("Could not mark grading session {} FAILED: {}", session.getSessionId(), markError.getMessage());
         }
@@ -231,6 +234,11 @@ public class GradingServiceImpl implements GradingService {
                 .modelUsed("N/A")
                 .latencyMs(0L)
                 .build();
+    }
+
+    private void evictSessionCaches(GradingSession session) {
+        evictCache("grading", session.getId());
+        evictCache("grading_session", session.getSessionId());
     }
 
     private void evictCache(String cacheName, String key) {
