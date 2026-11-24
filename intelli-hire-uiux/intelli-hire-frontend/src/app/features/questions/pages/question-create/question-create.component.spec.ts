@@ -31,6 +31,29 @@ describe('QuestionCreateComponent', () => {
 
   afterEach(() => http.verify());
 
+  it('hiển thị viền focus quanh cả khung cho ô câu hỏi và danh sách chủ đề', () => {
+    setup(false);
+    const page: HTMLElement = fixture.nativeElement;
+
+    for (const selector of ['#question-text', '#question-topic']) {
+      const control = page.querySelector<HTMLElement>(selector)!;
+      control.focus();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(control);
+      expect(getComputedStyle(control).boxShadow).withContext(selector).toBe('none');
+      expect(getComputedStyle(control).outlineStyle).withContext(selector).toBe('none');
+      expect(getComputedStyle(control.parentElement!).outlineStyle).withContext(selector).toBe('solid');
+    }
+
+    const topic = page.querySelector<HTMLElement>('#question-topic')!;
+    topic.querySelector<HTMLElement>('.mat-mdc-select-trigger')!.click();
+    fixture.detectChanges();
+    expect(topic.getAttribute('aria-expanded')).toBe('true');
+    expect(getComputedStyle(topic.parentElement!).outlineStyle).toBe('solid');
+    expect(getComputedStyle(topic).boxShadow).toBe('none');
+  });
+
   it('sends the question in the camelCase the question service validates (not snake_case)', () => {
     setup(false);
     component.form.patchValue({
