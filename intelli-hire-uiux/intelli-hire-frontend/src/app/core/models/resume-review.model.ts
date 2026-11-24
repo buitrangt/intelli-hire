@@ -7,7 +7,6 @@ export interface SectionScore {
 }
 
 export interface ReviewSections {
-  contact: SectionScore;
   experience: SectionScore;
   education: SectionScore;
   skills: SectionScore;

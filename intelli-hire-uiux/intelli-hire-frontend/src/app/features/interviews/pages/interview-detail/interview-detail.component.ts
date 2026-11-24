@@ -4,8 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { InterviewService } from '../../services/interview.service';
 import { InterviewSessionDetail, SessionStatus } from '../../../../core/models/interview.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import { ReportService } from '../../../reports/services/report.service';
-import { ReportResponse } from '../../../../core/models/report.model';
 
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
@@ -21,13 +19,11 @@ import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 export class InterviewDetailComponent implements OnInit {
   session: InterviewSessionDetail | null = null;
   loading = false;
-  reportId: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private interviewService: InterviewService,
-    private reportService: ReportService
+    private interviewService: InterviewService
   ) {}
 
   ngOnInit(): void {
@@ -37,12 +33,6 @@ export class InterviewDetailComponent implements OnInit {
       next: s => {
         this.session = s;
         this.loading = false;
-        if (s.status === SessionStatus.COMPLETED) {
-          this.reportService.getBySessionId(String(s.id)).subscribe({
-            next: r => { this.reportId = r.id; },
-            error: () => {}
-          });
-        }
       },
       error: () => { this.loading = false; }
     });
@@ -60,12 +50,6 @@ export class InterviewDetailComponent implements OnInit {
       [SessionStatus.EXPIRED]: 'status-expired'
     };
     return map[status] ?? '';
-  }
-
-  viewReport(): void {
-    if (this.reportId) {
-      this.router.navigate(['/reports', this.reportId]);
-    }
   }
 
   back(): void {

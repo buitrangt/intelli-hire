@@ -39,7 +39,7 @@ class ResumeServiceImplTest {
 
     @Test
     void create_duplicateTitle_throwsRes002() {
-        when(resumeRepository.existsByUserIdAndTitle(USER, "CV Java")).thenReturn(true);
+        when(resumeRepository.existsByUserIdAndTitleAndActiveTrue(USER, "CV Java")).thenReturn(true);
 
         assertThatThrownBy(() -> resumeService.create(USER, createReq("CV Java")))
                 .isInstanceOf(BaseException.class)
@@ -51,7 +51,7 @@ class ResumeServiceImplTest {
     void create_newTitle_savesWithUserId() {
         // 1. CHUẨN BỊ
         Resume entity = Resume.builder().title("CV Java").build();
-        when(resumeRepository.existsByUserIdAndTitle(USER, "CV Java")).thenReturn(false);
+        when(resumeRepository.existsByUserIdAndTitleAndActiveTrue(USER, "CV Java")).thenReturn(false);
         when(resumeMapper.toEntity(any())).thenReturn(entity);
         when(resumeRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(resumeMapper.toResponse(any())).thenReturn(mock(ResumeResponse.class));

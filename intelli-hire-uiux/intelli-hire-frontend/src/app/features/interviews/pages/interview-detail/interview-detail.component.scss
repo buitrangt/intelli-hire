@@ -109,30 +109,6 @@
   &.difficulty-senior { color: var(--danger);  border: 1px solid var(--danger); }
 }
 
-// View Report Button
-.btn-view-report {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 10px 20px;
-  border: 2px solid var(--cyan);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--cyan);
-  font-family: var(--font-body);
-  font-size: 15px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  &:hover {
-    background: var(--cyan-glow);
-    box-shadow: var(--glow-subtle);
-  }
-}
 
 // Q&A List
 .qa-list {

@@ -11,5 +11,5 @@ public interface ResumeRepository extends JpaRepository<Resume, String> {
 
     List<Resume> findByUserIdAndActiveTrue(String userId);
 
-    boolean existsByUserIdAndTitle(String userId, String title);
+    boolean existsByUserIdAndTitleAndActiveTrue(String userId, String title);
 }
