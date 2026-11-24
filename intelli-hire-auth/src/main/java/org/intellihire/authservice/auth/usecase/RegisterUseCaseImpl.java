@@ -17,11 +17,13 @@ import org.intellihire.authservice.shared.email.EmailService;
 import org.intellihire.authservice.shared.exception.BaseException;
 import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.intellihire.authservice.shared.util.SecureTokenGenerator;
+import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Slf4j
 @Service
@@ -29,6 +31,7 @@ import java.time.LocalDateTime;
 public class RegisterUseCaseImpl implements RegisterUseCase {
 
     private static final int VERIFICATION_TOKEN_EXPIRATION_HOURS = 24;
+    private static final int VERIFICATION_RESEND_COOLDOWN_MINUTES = 1;
 
     private final AccountRepository accountRepository;
     private final UserProfileRepository userProfileRepository;
@@ -48,7 +51,7 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
         }
 
         // Validate email uniqueness
-        String normalizedEmail = command.email().toLowerCase().trim();
+        String normalizedEmail = command.email().trim().toLowerCase(Locale.ROOT);
         if (accountRepository.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyExistsException(normalizedEmail);
         }
@@ -80,19 +83,7 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
         accountAuthorizationRepository.assignDefaultRole(savedAccount.getId());
         log.debug("Default role assigned to account: {}", savedAccount.getId());
 
-        // Generate and send email verification token
-        String plainToken = SecureTokenGenerator.generateToken();
-        String tokenHash = SecureTokenGenerator.hashToken(plainToken);
-
-        EmailVerificationTokenEntity verificationToken = new EmailVerificationTokenEntity();
-        verificationToken.setAccountId(savedAccount.getId());
-        verificationToken.setTokenHash(tokenHash);
-        verificationToken.setEmail(normalizedEmail);
-        verificationToken.setExpiresAt(LocalDateTime.now().plusHours(VERIFICATION_TOKEN_EXPIRATION_HOURS));
-        emailVerificationTokenRepository.save(verificationToken);
-
-        emailService.sendEmailVerificationEmail(normalizedEmail, plainToken);
-        log.info("Verification email sent to: {}", normalizedEmail);
+        sendVerification(savedAccount, LocalDateTime.now());
 
         return new RegisterResponse(
                 savedAccount.getId(),
@@ -100,5 +91,43 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
                 savedAccount.getUsername(),
                 "Registration successful. Please check your email to verify your account."
         );
+    }
+
+    @Override
+    @Transactional
+    public void resendVerification(String email) {
+        AccountEntity account = accountRepository.findByEmailForUpdate(email.trim().toLowerCase(Locale.ROOT))
+                .filter(AccountEntity::requiresEmailVerification)
+                .orElse(null);
+        if (account == null) {
+            return;
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (emailVerificationTokenRepository.existsByAccountIdAndCreatedAtAfter(
+                account.getId(), now.minusMinutes(VERIFICATION_RESEND_COOLDOWN_MINUTES))) {
+            return;
+        }
+
+        try {
+            sendVerification(account, now);
+        } catch (MailException exception) {
+            log.warn("Could not resend verification email for account: {}", account.getId());
+        }
+    }
+
+    private void sendVerification(AccountEntity account, LocalDateTime now) {
+        String plainToken = SecureTokenGenerator.generateToken();
+        String tokenHash = SecureTokenGenerator.hashToken(plainToken);
+
+        EmailVerificationTokenEntity verificationToken = new EmailVerificationTokenEntity();
+        verificationToken.setAccountId(account.getId());
+        verificationToken.setTokenHash(tokenHash);
+        verificationToken.setEmail(account.getEmail());
+        verificationToken.setExpiresAt(now.plusHours(VERIFICATION_TOKEN_EXPIRATION_HOURS));
+        emailVerificationTokenRepository.save(verificationToken);
+
+        emailService.sendEmailVerificationEmail(account.getEmail(), plainToken);
+        log.info("Verification email sent for account: {}", account.getId());
     }
 }

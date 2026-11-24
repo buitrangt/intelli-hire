@@ -21,6 +21,9 @@ import org.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
 import org.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
 import org.intellihire.authservice.profile.domain.UserProfileEntity;
 import org.intellihire.authservice.rbac.adapter.repository.AccountAuthorizationRepository;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
+import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +45,7 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
     private final AccountAuthorizationRepository accountAuthorizationRepository;
     private final OAuthClientFactory oAuthClientFactory;
     private final JwtTokenService jwtTokenService;
+    private final SessionActivityService sessionActivityService;
 
     @Override
     @Transactional
@@ -75,6 +79,9 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
 
         // 4. Validate account status
         validateAccountStatus(account);
+        if (account.requiresEmailVerification()) {
+            throw new BaseException(ErrorCode.EMAIL_NOT_VERIFIED) {};
+        }
 
         // 5. Record successful login
         account.recordSuccessfulLogin();
@@ -95,6 +102,7 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
 
         // 8. Save refresh token
         saveRefreshToken(account.getId(), tokenBundle, command.deviceInfo(), command.ipAddress());
+        sessionActivityService.create(account.getId());
 
         log.info("OAuth login successful for account: {} via provider: {}", account.getId(), command.providerCode());
 

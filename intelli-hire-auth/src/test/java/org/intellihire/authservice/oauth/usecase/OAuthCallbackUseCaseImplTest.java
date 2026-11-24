@@ -19,6 +19,7 @@ import org.intellihire.authservice.oauth.domain.OAuthUserInfo;
 import org.intellihire.authservice.oauth.usecase.command.OAuthCallbackCommand;
 import org.intellihire.authservice.profile.adapter.repository.UserProfileRepository;
 import org.intellihire.authservice.rbac.adapter.repository.AccountAuthorizationRepository;
+import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,9 @@ class OAuthCallbackUseCaseImplTest {
 
     @Mock
     private JwtTokenService jwtTokenService;
+
+    @Mock
+    private SessionActivityService sessionActivityService;
 
     @InjectMocks
     private OAuthCallbackUseCaseImpl useCase;
@@ -112,6 +116,7 @@ class OAuthCallbackUseCaseImplTest {
         assertThat(response.accessToken()).isEqualTo("access-tok");
         assertThat(response.refreshToken()).isEqualTo("refresh-tok");
         verify(accountRepository).save(account);
+        verify(sessionActivityService).create(50L);
     }
 
     @Test
@@ -146,6 +151,7 @@ class OAuthCallbackUseCaseImplTest {
         verify(profileRepository).save(any());
         verify(authRepository).assignDefaultRole(77L);
         verify(linkRepository).save(any(AccountOAuthLinkEntity.class));
+        verify(sessionActivityService).create(77L);
     }
 
     @Test

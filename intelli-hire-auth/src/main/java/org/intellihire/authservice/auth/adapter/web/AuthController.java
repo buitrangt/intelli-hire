@@ -64,6 +64,17 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(responseDTO));
     }
 
+    @PostMapping("/resend-verification")
+    @Operation(summary = "Resend email verification link")
+    public ResponseEntity<ApiResponse<Void>> resendVerification(
+            @Valid @RequestBody ResendVerificationRequestDTO request
+    ) {
+        registerUseCase.resendVerification(request.email());
+        return ResponseEntity.ok(ApiResponse.message(
+                "Nếu tài khoản cần xác thực, bạn sẽ nhận được liên kết qua email."
+        ));
+    }
+
     @PostMapping("/login")
     @Operation(summary = "Login", description = "Authenticates user and returns JWT tokens")
     public ResponseEntity<ApiResponse<LoginResponseDTO>> login(
