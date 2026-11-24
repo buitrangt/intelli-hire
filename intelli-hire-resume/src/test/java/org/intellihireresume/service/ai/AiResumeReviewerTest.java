@@ -28,7 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AiResumeReviewerTest {
 
     private static final String SECTIONS = """
-            "sections":{"contact":{"score":9,"feedback":"ok"},"experience":{"score":7,"feedback":"x"},
+            "sections":{"experience":{"score":7,"feedback":"x"},
               "education":{"score":8,"feedback":"x"},"skills":{"score":7,"feedback":"x"},
               "presentation":{"score":6,"feedback":"x"}}""";
 

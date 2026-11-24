@@ -42,7 +42,6 @@ public class AiResumeReviewer {
             {
               "overallScore": number,
               "sections": {
-                "contact": {"score": number, "feedback": str},
                 "experience": {"score": number, "feedback": str},
                 "education": {"score": number, "feedback": str},
                 "skills": {"score": number, "feedback": str},
@@ -107,12 +106,12 @@ public class AiResumeReviewer {
             throw new BaseException(ErrorCode.REVIEW_003);
         }
         Sections s = a == null ? null : a.sections();
-        if (s == null || a.overallScore() == null || Stream.of(s.contact(), s.experience(), s.education(), s.skills(),
+        if (s == null || a.overallScore() == null || Stream.of(s.experience(), s.education(), s.skills(),
                 s.presentation()).anyMatch(x -> x == null || x.score() == null)) {
             log.warn("AI review misses the overall score or a section score");
             throw new BaseException(ErrorCode.REVIEW_003);
         }
-        Sections sections = new Sections(section(s.contact()), section(s.experience()), section(s.education()),
+        Sections sections = new Sections(section(s.experience()), section(s.education()),
                 section(s.skills()), section(s.presentation()));
         List<ClaimCheck> claims = a.claimChecks() == null ? List.of() : a.claimChecks().stream()
                 .filter(c -> c != null && cut(c.claim()) != null)

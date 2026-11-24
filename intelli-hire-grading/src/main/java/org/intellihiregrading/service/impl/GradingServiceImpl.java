@@ -88,8 +88,7 @@ public class GradingServiceImpl implements GradingService {
                 session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
                 sessionRepository.save(session);
             });
-            // Pollers may have cached the PROCESSING snapshot while the LLM was running.
-            evictSessionCaches(session);
+            evictSessionCache(session);
         } catch (RuntimeException e) {
             // Without this the PROCESSING row stays forever and every retry fails as a duplicate.
             markFailed(session, e);
@@ -159,10 +158,16 @@ public class GradingServiceImpl implements GradingService {
                 session.setStatus(GradingStatus.FAILED);
                 sessionRepository.save(session);
             });
-            evictSessionCaches(session);
         } catch (RuntimeException markError) {
             log.error("Could not mark grading session {} FAILED: {}", session.getSessionId(), markError.getMessage());
         }
+        evictSessionCache(session);
+    }
+
+    /** A status change must drop the cached copy, or readers keep seeing the old status until the TTL ends. */
+    private void evictSessionCache(GradingSession session) {
+        evictCache("grading", session.getId());
+        evictCache("grading_session", session.getSessionId());
     }
 
     private void handleDuplicateSession(String sessionId) {
@@ -234,11 +239,6 @@ public class GradingServiceImpl implements GradingService {
                 .modelUsed("N/A")
                 .latencyMs(0L)
                 .build();
-    }
-
-    private void evictSessionCaches(GradingSession session) {
-        evictCache("grading", session.getId());
-        evictCache("grading_session", session.getSessionId());
     }
 
     private void evictCache(String cacheName, String key) {

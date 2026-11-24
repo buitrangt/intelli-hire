@@ -26,7 +26,7 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     @Transactional
     public ResumeResponse create(String userId, CreateResumeRequest request) {
-        if (resumeRepository.existsByUserIdAndTitle(userId, request.getTitle())) {
+        if (resumeRepository.existsByUserIdAndTitleAndActiveTrue(userId, request.getTitle())) {
             throw new BaseException(ErrorCode.RES_002);
         }
         Resume resume = resumeMapper.toEntity(request);
@@ -55,7 +55,7 @@ public class ResumeServiceImpl implements ResumeService {
     public ResumeResponse update(String userId, String id, UpdateResumeRequest request) {
         Resume resume = findOwned(userId, id);
         boolean titleChanged = !resume.getTitle().equals(request.getTitle());
-        if (titleChanged && resumeRepository.existsByUserIdAndTitle(userId, request.getTitle())) {
+        if (titleChanged && resumeRepository.existsByUserIdAndTitleAndActiveTrue(userId, request.getTitle())) {
             throw new BaseException(ErrorCode.RES_002);
         }
         resume.setTitle(request.getTitle());
