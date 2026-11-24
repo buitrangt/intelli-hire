@@ -25,7 +25,6 @@ export class CvReviewComponent implements OnInit {
   errorMessage = '';
 
   readonly sectionLabels: Partial<Record<string, string>> = {
-    contact: 'Liên hệ',
     experience: 'Kinh nghiệm',
     education: 'Học vấn',
     skills: 'Kỹ năng',

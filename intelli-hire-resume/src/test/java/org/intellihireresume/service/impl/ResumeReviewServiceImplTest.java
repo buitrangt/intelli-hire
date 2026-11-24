@@ -34,7 +34,7 @@ class ResumeReviewServiceImplTest {
     private static final String RESUME = "r1";
     private static final SectionScore S = new SectionScore(new BigDecimal("7.0"), "ok");
     private static final AiResumeReviewer.Result RESULT = new AiResumeReviewer.Result(new BigDecimal("7.5"),
-            new Sections(S, S, S, S, S), List.of("good"), List.of("weak"), List.of("fix"), List.of());
+            new Sections(S, S, S, S), List.of("good"), List.of("weak"), List.of("fix"), List.of());
 
     @Mock ResumeRepository resumeRepository;
     @Mock ResumeReviewRepository reviewRepository;
