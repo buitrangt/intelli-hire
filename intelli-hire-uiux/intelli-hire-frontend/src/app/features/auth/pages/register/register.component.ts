@@ -21,7 +21,6 @@ export class RegisterComponent {
   form: FormGroup;
   loading = false;
   error = '';
-  success = '';
   showPassword = false;
   showConfirm = false;
 
@@ -37,10 +36,17 @@ export class RegisterComponent {
   }
 
   submit(): void {
+    if (this.loading) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading = true; this.error = '';
-    this.auth.register(this.form.value).subscribe({
-      next: res => { this.success = res.message || 'Đăng ký thành công! Vui lòng xác minh email của bạn.'; this.loading = false; },
+    const request = this.form.value;
+    this.auth.register(request).subscribe({
+      next: res => {
+        this.loading = false;
+        void this.router.navigate(['/auth/verify-email'], {
+          state: { verificationEmail: res.email || request.email, verificationSentAt: Date.now() }
+        });
+      },
       error: err => { this.error = err?.error?.message ?? 'Đăng ký thất bại'; this.loading = false; }
     });
   }

@@ -3,9 +3,8 @@
   <p class="subtitle">Tham gia IntelliHire để luyện phỏng vấn cùng AI</p>
 
   <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
-  <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
 
-  <form *ngIf="!success" [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
     <div class="field-row">
       <div class="field-group">
         <label class="field-label" for="register-first">Tên</label>
@@ -47,7 +46,7 @@
                [attr.aria-invalid]="hasError('password','required') || hasError('password','minlength')" aria-describedby="register-password-error" />
         <button type="button" class="eye-btn" (click)="showPassword = !showPassword"
                 [attr.aria-label]="showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'" aria-controls="register-password">
-          {{ showPassword ? 'Ẩn' : 'Hiện' }}
+          <span class="material-icons" aria-hidden="true">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
         </button>
       </div>
       <div id="register-password-error" aria-live="polite">
@@ -64,7 +63,7 @@
                [attr.aria-invalid]="hasError('confirmPassword','required') || passwordMismatch" aria-describedby="register-confirm-error" />
         <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm"
                 [attr.aria-label]="showConfirm ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'" aria-controls="register-confirm">
-          {{ showConfirm ? 'Ẩn' : 'Hiện' }}
+          <span class="material-icons" aria-hidden="true">{{ showConfirm ? 'visibility_off' : 'visibility' }}</span>
         </button>
       </div>
       <div id="register-confirm-error" aria-live="polite">

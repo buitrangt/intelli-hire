@@ -49,3 +49,7 @@
 
   input { width: 18px; height: 18px; accent-color: var(--accent-solid); cursor: pointer; }
 }
+
+:host-context([data-theme='dark']) .github-logo {
+  filter: invert(1);
+}

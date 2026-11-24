@@ -598,6 +598,16 @@ mat-form-field {
   }
 }
 
+/* The wrapper includes the leading icon, so it owns the focus ring. */
+.input-wrap:has(> :is(.field-input, .field-select):focus) {
+  outline: 2px solid var(--focus-ring);
+
+  > :is(.field-input, .field-select):focus {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
 .field-input--error {
   border-color: var(--danger) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent) !important;
