@@ -63,6 +63,10 @@ public class LoginUseCaseImpl implements LoginUseCase {
             throw new InvalidCredentialsException();
         }
 
+        if (account.requiresEmailVerification()) {
+            throw new BaseException(ErrorCode.EMAIL_NOT_VERIFIED) {};
+        }
+
         // Successful login
         account.recordSuccessfulLogin();
         accountRepository.save(account);

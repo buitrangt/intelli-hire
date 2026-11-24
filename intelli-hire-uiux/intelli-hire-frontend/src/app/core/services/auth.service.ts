@@ -2,7 +2,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, share, tap, finalize } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, share, tap, finalize, takeUntil } from 'rxjs';
 import { ApiService } from './api.service';
 import { AuthUser, LoginRequest, LoginResponse, OAuthProvider, RegisterRequest, RegisterResponse } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
@@ -16,6 +16,8 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<AuthUser | null>(this.loadUser());
   currentUser$ = this.currentUserSubject.asObservable();
   private refreshInProgress$: Observable<LoginResponse> | null = null;
+  private readonly sessionChanged$ = new Subject<void>();
+  private sessionRevision = 0;
 
   constructor(private api: ApiService, private router: Router, private http: HttpClient) {}
 
@@ -23,6 +25,7 @@ export class AuthService {
   get currentUser(): AuthUser | null { return this.currentUserSubject.value; }
   get accessToken(): string | null { return AuthService.read(ACCESS_TOKEN_KEY); }
   get refreshToken(): string | null { return AuthService.read(REFRESH_TOKEN_KEY); }
+  get sessionVersion(): number { return this.sessionRevision; }
   get isAdmin(): boolean { return this.currentUser?.roles.some(r => r === 'ROLE_ADMIN' || r === 'ROLE_SUPER_ADMIN' || r === 'ADMIN' || r === 'SUPER_ADMIN') ?? false; }
 
   /**
@@ -32,7 +35,7 @@ export class AuthService {
    */
   login(request: LoginRequest, remember = true): Observable<LoginResponse> {
     return this.api.post<LoginResponse>('/v1/auth/login', request).pipe(
-      tap(res => this.saveSession(res, remember))
+      tap(res => this.startSession(res, remember))
     );
   }
 
@@ -52,9 +55,10 @@ export class AuthService {
   refreshTokens(): Observable<LoginResponse> {
     if (this.refreshInProgress$) return this.refreshInProgress$;
     this.refreshInProgress$ = this.api.post<LoginResponse>('/v1/auth/refresh', { refresh_token: this.refreshToken }).pipe(
+      takeUntil(this.sessionChanged$),
       tap(res => this.saveSession(res)),
-      share(),
-      finalize(() => { this.refreshInProgress$ = null; })
+      finalize(() => { this.refreshInProgress$ = null; }),
+      share()
     );
     return this.refreshInProgress$;
   }
@@ -78,6 +82,10 @@ export class AuthService {
     return this.api.post<void>('/v1/auth/verify-email', { token });
   }
 
+  resendVerification(email: string): Observable<void> {
+    return this.api.post<void>('/v1/auth/resend-verification', { email });
+  }
+
   getOAuthProviders(): Observable<OAuthProvider[]> {
     return this.api.get<OAuthProvider[]>('/v1/oauth/providers');
   }
@@ -88,8 +96,14 @@ export class AuthService {
 
   handleOAuthCallback(provider: string, code: string, state: string): Observable<LoginResponse> {
     return this.api.post<LoginResponse>(`/v1/oauth/${provider}/callback`, { code, state }).pipe(
-      tap(res => this.saveSession(res))
+      tap(res => this.startSession(res))
     );
+  }
+
+  private startSession(res: LoginResponse, remember?: boolean): void {
+    this.sessionRevision++;
+    this.sessionChanged$.next();
+    this.saveSession(res, remember);
   }
 
   /** Reads from the session store first, then the persistent one, so sessions saved before "remember me" existed still work. */
@@ -127,6 +141,8 @@ export class AuthService {
   }
 
   private clearSession(): void {
+    this.sessionRevision++;
+    this.sessionChanged$.next();
     for (const store of [localStorage, sessionStorage]) {
       store.removeItem(ACCESS_TOKEN_KEY);
       store.removeItem(REFRESH_TOKEN_KEY);

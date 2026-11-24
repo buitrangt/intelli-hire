@@ -11,6 +11,8 @@ import org.intellihire.authservice.auth.token.JwtTokenService;
 import org.intellihire.authservice.auth.usecase.command.LoginCommand;
 import org.intellihire.authservice.rbac.adapter.repository.AccountAuthorizationRepository;
 import org.intellihire.authservice.shared.config.properties.PasswordProperties;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,6 +57,7 @@ class LoginUseCaseImplTest {
         account.setUsername("testuser");
         account.setPassword("encoded");
         account.setStatus(AccountStatus.ACTIVE);
+        account.setEmailVerifiedAt(LocalDateTime.now());
     }
 
     @Test
@@ -84,6 +88,18 @@ class LoginUseCaseImplTest {
         loginUseCase.execute(command);
 
         verify(sessionActivityService).create(1L);
+    }
+
+    @Test
+    void execute_unverifiedEmail_rejectsValidPasswordWithoutIssuingTokens() {
+        account.setEmailVerifiedAt(null);
+        when(accountRepository.findByEmailOrUsername(anyString())).thenReturn(Optional.of(account));
+        when(passwordEncoder.matches(anyString(), anyString())).thenReturn(true);
+
+        assertThatThrownBy(() -> loginUseCase.execute(command))
+                .isInstanceOfSatisfying(BaseException.class,
+                        error -> assertThat(error.getErrorCode()).isEqualTo(ErrorCode.EMAIL_NOT_VERIFIED));
+        verifyNoInteractions(jwtTokenService, refreshTokenRepository, sessionActivityService);
     }
 
     @Test

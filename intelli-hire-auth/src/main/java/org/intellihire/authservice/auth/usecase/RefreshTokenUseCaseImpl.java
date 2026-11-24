@@ -68,6 +68,9 @@ public class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
         if (!account.isActive()) {
             throw new BaseException(ErrorCode.ACCOUNT_INACTIVE) {};
         }
+        if (account.requiresEmailVerification()) {
+            throw new BaseException(ErrorCode.EMAIL_NOT_VERIFIED) {};
+        }
 
         // Get roles and permissions
         List<String> roles = accountAuthorizationRepository.findRolesByAccountId(account.getId());

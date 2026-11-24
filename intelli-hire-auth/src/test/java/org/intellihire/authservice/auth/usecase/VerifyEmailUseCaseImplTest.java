@@ -67,6 +67,24 @@ class VerifyEmailUseCaseImplTest {
         assertThat(response.message()).isEqualTo("Email verified successfully.");
         assertThat(tokenEntity.isVerified()).isTrue();
         verify(emailVerificationTokenRepository).save(tokenEntity);
+        verify(accountRepository).markEmailVerified(1L, "test@example.com", tokenEntity.getVerifiedAt());
+    }
+
+    @Test
+    void execute_tokenForDifferentEmail_doesNotVerifyAccount() {
+        EmailVerificationTokenEntity token = new EmailVerificationTokenEntity();
+        token.setAccountId(1L);
+        token.setEmail("previous@example.com");
+        AccountEntity account = new AccountEntity();
+        account.setEmail("current@example.com");
+        when(emailVerificationTokenRepository.findValidToken(eq(tokenHash), any(LocalDateTime.class)))
+                .thenReturn(Optional.of(token));
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
+
+        assertThatThrownBy(() -> verifyEmailUseCase.execute(new VerifyEmailCommand(rawToken)))
+                .isInstanceOf(BaseException.class);
+        assertThat(token.isVerified()).isFalse();
+        verify(accountRepository, never()).markEmailVerified(any(), any(), any());
     }
 
     @Test

@@ -1,7 +1,9 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpContextToken, HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
+
+export const SUPPRESS_ERROR_NOTIFICATION = new HttpContextToken<() => boolean>(() => () => false);
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const snackBar = inject(MatSnackBar);
@@ -10,7 +12,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       // 404 là bình thường khi dữ liệu chưa tồn tại (file, contact, skill-profile...).
       // Các component tự xử lý trong error callback, không cần snackbar.
-      if (error.status === 404) {
+      if (error.status === 404 || req.context.get(SUPPRESS_ERROR_NOTIFICATION)()) {
         return throwError(() => error);
       }
 

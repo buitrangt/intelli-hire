@@ -40,12 +40,17 @@ public class VerifyEmailUseCaseImpl implements VerifyEmailUseCase {
         AccountEntity account = accountRepository.findById(tokenEntity.getAccountId())
                 .orElseThrow(AccountNotFoundException::new);
 
+        if (!account.getEmail().equalsIgnoreCase(tokenEntity.getEmail())) {
+            throw new BaseException(ErrorCode.EMAIL_VERIFICATION_TOKEN_INVALID) {};
+        }
+
         // Mark token as verified
         tokenEntity.markAsVerified();
         emailVerificationTokenRepository.save(tokenEntity);
 
-        // Note: Account doesn't have emailVerified field in current schema
-        // If needed, add a field to track email verification status
+        if (account.getEmailVerifiedAt() == null) {
+            accountRepository.markEmailVerified(account.getId(), account.getEmail(), tokenEntity.getVerifiedAt());
+        }
         log.info("Email verified for account: {}", account.getId());
 
         return new VerifyEmailResponse("Email verified successfully.");
