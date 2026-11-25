@@ -25,4 +25,7 @@ public class AnswerRequest {
     @Max(value = 100, message = "Max score must be <= 100")
     @Builder.Default
     private Double maxScore = 10.0;
+
+    /** "en" or "vi": the language of the feedback; null means Vietnamese. */
+    private String language;
 }

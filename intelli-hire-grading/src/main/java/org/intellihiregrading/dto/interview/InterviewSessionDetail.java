@@ -15,6 +15,7 @@ public class InterviewSessionDetail {
     private Long id;
     private String topic;
     private String difficulty;
+    private String language;
     private String status;
     private LocalDateTime startedAt;
     private LocalDateTime endedAt;

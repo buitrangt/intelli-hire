@@ -61,6 +61,82 @@ class OpenRouterLlmServiceImplTest {
     }
 
     @Test
+    void grade_fullEvaluation_isParsedAndSampleTextIsDerived() {
+        String inner = "{\\\"score\\\": 6.5, \\\"criteria\\\": {\\\"structure\\\": 7, \\\"specificity\\\": 5, \\\"delivery\\\": 8},"
+                + " \\\"headline\\\": \\\"Đúng hướng, còn thiếu\\\","
+                + " \\\"improvements\\\": [\\\"Nêu rõ cơ chế\\\", \\\"Thêm ví dụ\\\", \\\"Nói về GC\\\"],"
+                + " \\\"feedback\\\": \\\"Bạn đúng ý chính. Thiếu GC.\\\", \\\"tips\\\": [],"
+                + " \\\"sample\\\": {\\\"direct\\\": \\\"JVM chạy bytecode.\\\", \\\"reasoning\\\": \\\"Bytecode độc lập nền tảng.\\\","
+                + " \\\"example\\\": \\\"Cùng file jar chạy trên Windows và Linux.\\\", \\\"fit\\\": \\\"Triển khai dễ dàng.\\\"}}";
+        String body = "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"" + inner + "\"}}], \"model\": \"test-model\"}";
+        mockServer.enqueue(new MockResponse()
+                .setBody(body)
+                .setHeader("Content-Type", "application/json"));
+
+        LlmGradingResult result = llmService.grade("test prompt");
+
+        assertEquals(6.5, result.getScore());
+        assertEquals("Bạn đúng ý chính. Thiếu GC.", result.getFeedback());
+        assertNotNull(result.getEvaluation());
+        assertEquals("Đúng hướng, còn thiếu", result.getEvaluation().getHeadline());
+        assertEquals(5.0, result.getEvaluation().getCriteria().getSpecificity());
+        assertEquals(3, result.getEvaluation().getImprovements().size());
+        assertTrue(result.getEvaluation().getTips().isEmpty());
+        assertEquals("JVM chạy bytecode. Bytecode độc lập nền tảng. Cùng file jar chạy trên Windows và Linux. Triển khai dễ dàng.",
+                result.getSampleAnswer());
+    }
+
+    @Test
+    void grade_oldStyleResponse_hasNoEvaluation() {
+        String body = """
+                {
+                  "choices": [{"message": {"role": "assistant", "content": "{\\"score\\": 4, \\"feedback\\": \\"ok\\"}"}}],
+                  "model": "test-model"
+                }
+                """;
+        mockServer.enqueue(new MockResponse()
+                .setBody(body)
+                .setHeader("Content-Type", "application/json"));
+
+        LlmGradingResult result = llmService.grade("test prompt");
+
+        assertNull(result.getEvaluation());
+        assertEquals("ok", result.getFeedback());
+    }
+
+    @Test
+    void grade_responseWithSampleAnswer_keepsIt() {
+        String body = """
+                {
+                  "choices": [{"message": {"role": "assistant", "content": "{\\"score\\": 6, \\"feedback\\": \\"Thiếu GC\\", \\"sample_answer\\": \\"  JVM chạy bytecode.  \\"}"}}],
+                  "model": "test-model"
+                }
+                """;
+        mockServer.enqueue(new MockResponse()
+                .setBody(body)
+                .setHeader("Content-Type", "application/json"));
+
+        LlmGradingResult result = llmService.grade("test prompt");
+
+        assertEquals("JVM chạy bytecode.", result.getSampleAnswer());
+    }
+
+    @Test
+    void grade_blankSampleAnswer_isNull() {
+        String body = """
+                {
+                  "choices": [{"message": {"role": "assistant", "content": "{\\"score\\": 6, \\"feedback\\": \\"ok\\", \\"sample_answer\\": \\"  \\"}"}}],
+                  "model": "test-model"
+                }
+                """;
+        mockServer.enqueue(new MockResponse()
+                .setBody(body)
+                .setHeader("Content-Type", "application/json"));
+
+        assertNull(llmService.grade("test prompt").getSampleAnswer());
+    }
+
+    @Test
     void grade_markdownWrappedResponse_stripsAndParses() {
         String body = """
                 {
@@ -159,6 +235,7 @@ class OpenRouterLlmServiceImplTest {
 
         assertEquals(9.0, result.getScore());
         assertEquals("No feedback provided", result.getFeedback());
+        assertNull(result.getSampleAnswer());
     }
 
     @Test

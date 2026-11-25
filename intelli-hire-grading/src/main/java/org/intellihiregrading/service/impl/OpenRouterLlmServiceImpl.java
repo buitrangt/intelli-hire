@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.intellihiregrading.config.OpenRouterConfig;
+import org.intellihiregrading.dto.AnswerEvaluation;
 import org.intellihiregrading.dto.openrouter.ChatRequest;
 import org.intellihiregrading.dto.openrouter.ChatResponse;
 import org.intellihiregrading.dto.openrouter.LlmGradingResult;
@@ -102,9 +103,15 @@ public class OpenRouterLlmServiceImpl implements LlmService {
             JsonNode node = objectMapper.readTree(content);
             double score = node.has("score") ? node.get("score").asDouble() : 0.0;
             String feedback = node.has("feedback") ? node.get("feedback").asText() : "No feedback provided";
+            AnswerEvaluation evaluation = readEvaluation(node);
+            String sampleAnswer = evaluation != null && evaluation.sampleText() != null
+                    ? evaluation.sampleText()
+                    : textOrNull(node, "sample_answer", "sampleAnswer");
             return LlmGradingResult.builder()
                     .score(score)
                     .feedback(feedback)
+                    .sampleAnswer(sampleAnswer)
+                    .evaluation(evaluation)
                     .model(model)
                     .build();
         } catch (Exception e) {
@@ -115,6 +122,28 @@ public class OpenRouterLlmServiceImpl implements LlmService {
                     .model(model)
                     .build();
         }
+    }
+
+    /** The structured part of the answer (headline, criteria, improvements, tips, sample); null if unusable. */
+    private AnswerEvaluation readEvaluation(JsonNode node) {
+        try {
+            AnswerEvaluation evaluation = objectMapper.treeToValue(node, AnswerEvaluation.class);
+            return evaluation == null ? null : evaluation.normalized();
+        } catch (Exception e) {
+            log.warn("LLM evaluation fields could not be read: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /** First non-blank text among the given field names, or null. */
+    private String textOrNull(JsonNode node, String... names) {
+        for (String name : names) {
+            JsonNode value = node.get(name);
+            if (value != null && !value.isNull() && !value.asText().isBlank()) {
+                return value.asText().trim();
+            }
+        }
+        return null;
     }
 
     private String stripMarkdownFences(String content) {

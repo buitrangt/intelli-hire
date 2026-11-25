@@ -17,13 +17,17 @@ import org.intellihiregrading.utils.PromptBuilder;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -67,6 +71,19 @@ public class GradingServiceImpl implements GradingService {
     public GradingResponse grade(GradeRequest request) {
         log.info("Starting grading for sessionId: {}", request.getSessionId());
 
+        // The feedback is written in the interview's language.
+        request.getAnswers().forEach(a -> {
+            if (a.getLanguage() == null) a.setLanguage(request.getLanguage());
+        });
+
+        // Answers were already graded one by one during the interview: only finish what is left.
+        Optional<GradingSession> incremental = sessionRepository
+                .findBySessionIdAndStatus(request.getSessionId(), GradingStatus.PROCESSING)
+                .filter(GradingSession::isIncremental);
+        if (incremental.isPresent()) {
+            return completeIncremental(incremental.get(), request);
+        }
+
         // 1+2. Check duplicate + save session PROCESSING (single transaction to avoid race condition)
         GradingSession session = transactionTemplate.execute(status -> {
             handleDuplicateSession(request.getSessionId());
@@ -102,6 +119,38 @@ public class GradingServiceImpl implements GradingService {
         log.info("Grading completed for sessionId: {}, gradedCount: {}",
                 request.getSessionId(), results.size());
         return gradingMapper.toGradingResponse(session, results);
+    }
+
+    @Override
+    public GradingResultResponse gradeAnswer(GradeAnswerRequest request) {
+        GradingSession session = findOrCreateIncrementalSession(request);
+        if (!session.getUserId().equals(request.getUserId())) {
+            throw new NotFoundException(ErrorCode.GRD_001);
+        }
+        if (!session.isIncremental() || session.getStatus() != GradingStatus.PROCESSING) {
+            throw new DuplicateException(ErrorCode.GRD_002); // already finished (or graded in one batch)
+        }
+
+        Optional<GradingResult> already = resultRepository
+                .findFirstByGradingSessionIdAndQuestionId(session.getId(), request.getQuestionId());
+        if (already.isPresent()) {
+            return gradingMapper.toResultResponse(already.get());
+        }
+
+        AnswerRequest answer = AnswerRequest.builder()
+                .questionId(request.getQuestionId())
+                .questionText(request.getQuestionText())
+                .answerText(request.getAnswerText())
+                .skillName(request.getSkillName())
+                .maxScore(request.getMaxScore())
+                .language(request.getLanguage())
+                .build();
+        GradingResult result = gradeOneQuestion(answer, request.getTopic(), session.getId());
+        if (isUngraded(result)) {
+            // Nothing is stored: the end-of-session grading will take this answer again.
+            throw new LlmUnavailableException();
+        }
+        return gradingMapper.toResultResponse(resultRepository.save(result));
     }
 
     @Override
@@ -150,6 +199,66 @@ public class GradingServiceImpl implements GradingService {
     }
 
     // --- Private helpers ---
+
+    private GradingSession findOrCreateIncrementalSession(GradeAnswerRequest request) {
+        return sessionRepository.findBySessionId(request.getSessionId()).orElseGet(() -> {
+            try {
+                return transactionTemplate.execute(status -> sessionRepository.saveAndFlush(GradingSession.builder()
+                        .sessionId(request.getSessionId())
+                        .userId(request.getUserId())
+                        .topic(request.getTopic())
+                        .totalQuestions(request.getTotalQuestions())
+                        .incremental(true)
+                        .build()));
+            } catch (DataIntegrityViolationException race) {
+                // Two first answers at once: the other one created it.
+                return sessionRepository.findBySessionId(request.getSessionId()).orElseThrow(() -> race);
+            }
+        });
+    }
+
+    /** Ends a session whose answers were graded along the way: grades what is still missing, then publishes. */
+    private GradingResponse completeIncremental(GradingSession session, GradeRequest request) {
+        List<GradingResult> graded = resultRepository.findByGradingSessionId(session.getId());
+        Set<String> gradedIds = graded.stream().map(GradingResult::getQuestionId).collect(Collectors.toSet());
+        List<AnswerRequest> missing = request.getAnswers().stream()
+                .filter(a -> !gradedIds.contains(a.getQuestionId()))
+                .collect(Collectors.toList());
+        log.info("Completing incremental grading for sessionId {}: {} already graded, {} to grade",
+                request.getSessionId(), graded.size(), missing.size());
+
+        List<GradingResult> results;
+        try {
+            List<GradingResult> added = missing.isEmpty()
+                    ? List.of() : gradeInParallel(missing, request.getTopic(), session.getId());
+            results = new ArrayList<>(graded);
+            results.addAll(added);
+
+            boolean allFailed = !results.isEmpty() && results.stream().allMatch(this::isUngraded);
+            List<GradingResult> all = results;
+            transactionTemplate.executeWithoutResult(status -> {
+                resultRepository.saveAll(added);
+                session.setTotalQuestions(request.getAnswers().size());
+                session.setGradedCount(all.size());
+                session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
+                sessionRepository.save(session);
+            });
+            evictSessionCache(session);
+        } catch (RuntimeException e) {
+            markFailed(session, e);
+            throw e;
+        }
+
+        gradingCompletedProducer.publish(session, results);
+        log.info("Grading completed for sessionId: {}, gradedCount: {}", request.getSessionId(), results.size());
+        return gradingMapper.toGradingResponse(session, results);
+    }
+
+    /** The LLM call failed or answered with something that is not a grade. */
+    private boolean isUngraded(GradingResult result) {
+        String feedback = result.getFeedback();
+        return feedback != null && (feedback.startsWith("Unable to grade") || feedback.startsWith("Parse error"));
+    }
 
     private void markFailed(GradingSession session, RuntimeException cause) {
         log.error("Grading failed for sessionId {}: {}", session.getSessionId(), cause.getMessage(), cause);
@@ -220,6 +329,8 @@ public class GradingServiceImpl implements GradingService {
                 .score(clampedScore)
                 .maxScore(answer.getMaxScore())
                 .feedback(llmResult.getFeedback())
+                .sampleAnswer(llmResult.getSampleAnswer())
+                .evaluation(AnswerEvaluation.toJson(llmResult.getEvaluation()))
                 .promptUsed(prompt)
                 .modelUsed(llmResult.getModel())
                 .latencyMs(latencyMs)

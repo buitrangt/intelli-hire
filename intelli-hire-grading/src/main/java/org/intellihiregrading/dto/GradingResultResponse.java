@@ -19,6 +19,8 @@ public class GradingResultResponse {
     private Double score;
     private Double maxScore;
     private String feedback;
+    private String sampleAnswer;
+    private AnswerEvaluation evaluation;
     private String modelUsed;
     private Long latencyMs;
     private LocalDateTime createdAt;

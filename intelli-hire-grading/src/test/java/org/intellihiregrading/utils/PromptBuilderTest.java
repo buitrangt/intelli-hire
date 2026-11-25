@@ -36,6 +36,57 @@ class PromptBuilderTest {
     }
 
     @Test
+    void build_asksForTheStructuredEvaluation() {
+        AnswerRequest answer = AnswerRequest.builder()
+                .questionId("q1").questionText("Q?").answerText("A").maxScore(10.0).build();
+
+        String prompt = promptBuilder.build(answer, "Java");
+
+        // score, three sub-scores, verdict, what to improve, short comment, tips, sectioned model answer
+        for (String field : new String[]{"score", "criteria", "structure", "specificity", "delivery", "headline",
+                "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
+            assertTrue(prompt.contains("\"" + field + "\""), field);
+        }
+        // short, readable, no code
+        assertTrue(prompt.contains("không quá 30 từ"));
+        assertTrue(prompt.contains("tối đa 25 từ"));
+        assertTrue(prompt.contains("không chèn code"));
+        // always "bạn", never "em"
+        assertTrue(prompt.contains("tuyệt đối không xưng \"em\""));
+        // the answer is scored out of the requested maximum
+        assertTrue(prompt.contains("từ 0 đến 10.0"));
+    }
+
+    @Test
+    void build_inEnglish_asksForEnglishFeedbackWithTheSameFields() {
+        AnswerRequest answer = AnswerRequest.builder()
+                .questionId("q1").questionText("What is DI?").answerText("A pattern").maxScore(10.0).language("en").build();
+
+        String prompt = promptBuilder.build(answer, "Java");
+
+        assertTrue(prompt.contains("natural English"));
+        assertTrue(prompt.contains("Topic: Java"));
+        assertTrue(prompt.contains("What is DI?"));
+        assertTrue(prompt.contains("from 0 to 10.0"));
+        for (String field : new String[]{"score", "criteria", "structure", "specificity", "delivery", "headline",
+                "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
+            assertTrue(prompt.contains("\"" + field + "\""), field);
+        }
+        assertFalse(prompt.contains("tiếng Việt"));
+        assertTrue(prompt.contains("\"Not an answer\""));
+    }
+
+    @Test
+    void build_otherOrMissingLanguage_isVietnamese() {
+        for (String language : new String[]{null, "vi", "Vietnamese", "fr"}) {
+            AnswerRequest answer = AnswerRequest.builder()
+                    .questionId("q1").questionText("Q?").answerText("A").maxScore(10.0).language(language).build();
+
+            assertTrue(promptBuilder.build(answer, "Java").contains("tiếng Việt"), String.valueOf(language));
+        }
+    }
+
+    @Test
     void build_withNullTopic_usesGeneral() {
         AnswerRequest answer = AnswerRequest.builder()
                 .questionId("q1")

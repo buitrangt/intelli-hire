@@ -7,6 +7,9 @@ public interface GradingService {
 
     GradingResponse grade(GradeRequest request);
 
+    /** Grades one answer now. Idempotent per question; the session is completed later by {@link #grade}. */
+    GradingResultResponse gradeAnswer(GradeAnswerRequest request);
+
     GradingResponse getById(String id);
 
     GradingResponse getBySessionId(String sessionId);
