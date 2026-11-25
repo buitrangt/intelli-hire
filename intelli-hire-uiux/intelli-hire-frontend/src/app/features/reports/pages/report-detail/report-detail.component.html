@@ -102,17 +102,23 @@
               <span class="q-num">Q{{ i + 1 }}</span>
               <span class="skill-tag" *ngIf="q.skill_name">{{ q.skill_name }}</span>
             </div>
-            <span class="q-score">{{ q.score }}/{{ q.max_score }}</span>
+            <span class="q-score" *ngIf="!detailedGrade(q.question_id)">{{ q.score }}/{{ q.max_score }}</span>
           </div>
           <p class="q-text">{{ q.question_text }}</p>
           <div class="q-answer">
             <span class="answer-label">Câu trả lời</span>
             <p class="answer-text">{{ q.answer_text || '—' }}</p>
           </div>
-          <div class="q-feedback" *ngIf="q.feedback">
-            <span class="feedback-label">Nhận xét</span>
-            <p class="feedback-text">{{ q.feedback }}</p>
-          </div>
+          @if (detailedGrade(q.question_id); as grade) {
+            <app-answer-result class="q-result"
+              [score]="grade.score" [maxScore]="grade.max_score" [feedback]="grade.feedback"
+              [sampleAnswer]="grade.sample_answer ?? null" [evaluation]="grade.evaluation ?? null" />
+          } @else if (q.feedback) {
+            <div class="q-feedback">
+              <span class="feedback-label">Nhận xét</span>
+              <p class="feedback-text">{{ q.feedback }}</p>
+            </div>
+          }
         </div>
       </div>
     </div>

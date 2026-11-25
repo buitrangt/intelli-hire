@@ -314,3 +314,18 @@
     font-size: 25px;
   }
 }
+
+/* Feedback shown right after each answer; the grade itself is <app-answer-result> */
+.feedback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+
+  .feedback-text {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+}

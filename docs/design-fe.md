@@ -85,7 +85,7 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 | Tạo và theo dõi câu hỏi | `/questions/create`, `/questions/:id/edit`, `/questions/submitted` | Form chia theo nội dung, phân loại và các phần bổ sung đang có. Danh sách đã gửi làm nổi trạng thái và lý do từ chối. Hiển thị **Sửa** hoặc thao tác gửi lại theo quyền và trạng thái tương ứng. |
 | Công cụ câu hỏi | `/questions/topics`, `/questions/tags`, `/questions/difficulties`, `/questions/articles`, `/questions/random-lab`, `/questions/bulk-import` | Các trang danh mục dùng danh sách hoặc cây chủ đề bên cạnh form. Bài học đặt bộ lọc trước nội dung. Công cụ tạo ngẫu nhiên hiển thị cấu hình trước kết quả. Nhập hàng loạt đặt dữ liệu đầu vào trước bản tổng kết và lỗi theo mục. |
 | Danh sách và tạo phiên | `/interviews`, `/interviews/create` | Danh sách phiên ưu tiên trạng thái, chủ đề và hành động mở phiên hoặc xem chi tiết. Trang tạo đặt nguồn câu hỏi **Ngân hàng câu hỏi** hoặc **CV** trước các trường cấu hình tương ứng. |
-| Phòng và chi tiết phiên | `/interviews/:id/room`, `/interviews/:id/detail` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Tiến độ chia theo từng câu. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. Chi tiết phiên hiển thị câu hỏi, câu trả lời, điểm và liên kết **Xem báo cáo** khi đã có báo cáo. |
+| Phòng phỏng vấn | `/interviews/:id/room` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Tiến độ chia theo từng câu. Sau mỗi câu trả lời, phòng chấm ngay và hiện thẻ kết quả (điểm, nhận xét ngắn, câu trả lời mẫu gấp lại) rồi mới sang câu sau bằng **Câu tiếp theo**. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. `/interviews/:id/detail` chuyển thẳng tới báo cáo của phiên (`/reports/session/:id`). |
 | Báo cáo | `/reports`, `/reports/history`, `/reports/:id` | Tổng quan có vòng điểm trung bình, KPI, kỹ năng nổi bật, kỹ năng cần cải thiện, tiến độ và **Xem lịch sử**. Lịch sử dùng bảng có trạng thái, thời gian và điểm. Chi tiết đặt điểm tổng trên đầu, tiếp theo là nhận xét, điểm theo kỹ năng và từng câu, lộ trình học nếu có dữ liệu. |
 | Tài khoản cá nhân | `/account/profile`, `/account/security` | Hồ sơ chia thông tin cá nhân, liên kết và ảnh đại diện. Bảo mật trình bày từng nhóm thao tác theo component hiện có. Nút lưu đặt cạnh phần dữ liệu được cập nhật và phản hồi ngay trong phần đó. |
 | Quản trị tài khoản | `/admin/accounts`, `/admin/accounts/:id` | Danh sách có tìm kiếm và trạng thái trước bảng. Chi tiết trình bày thông tin tài khoản, vai trò và thao tác theo quyền. Tên tài khoản xuất hiện trong nội dung xác nhận khi khoá hoặc mở khoá. |
@@ -109,10 +109,11 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 | Trạng thái | Hiển thị và thao tác |
 |---|---|
 | Sẵn sàng | Tóm tắt phiên và nút **Bắt đầu phỏng vấn**. |
-| Đang làm bài | Hiện câu hiện tại, tiến độ và ô trả lời. Giữ nội dung nhập khi gửi thất bại để người dùng có thể thử lại. |
+| Đang làm bài | Hiện câu hiện tại, tiến độ và ô trả lời. Giữ nội dung nhập khi gửi thất bại để người dùng có thể thử lại. Khi đã gửi, nút ghi **Đang chấm điểm…** và chặn gửi lặp. |
+| Xem kết quả câu | Hiện điểm (màu theo mức), **Nhận xét** tối đa hai câu và **Xem câu trả lời mẫu** gấp sẵn, kèm nút **Câu tiếp theo** (câu cuối là **Xem kết quả**). Nếu chưa chấm được, báo rõ và vẫn cho đi tiếp; câu đó được chấm lại khi kết thúc phiên. Thẻ được công bố cho trình đọc màn hình. |
 | Gián đoạn | Hiện thông báo kết nối trong vùng làm bài. Phản hồi kết nối lại hoặc các thao tác được hỗ trợ theo trạng thái phiên. |
 | Đang chấm | Hiện thông báo đã kết thúc phần trả lời và đang chấm. Dùng trạng thái chờ theo dữ liệu phiên. |
-| Hoàn thành | Nút **Xem kết quả** mở chi tiết phiên. Từ chi tiết, mở báo cáo khi có dữ liệu. |
+| Hoàn thành | Nút **Xem kết quả** mở báo cáo của phiên. |
 
 ### Thuật ngữ giao diện tiếng Việt
 

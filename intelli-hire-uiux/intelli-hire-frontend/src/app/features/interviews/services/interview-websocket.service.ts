@@ -71,6 +71,17 @@ export class InterviewWebSocketService {
     });
   }
 
+  /** Done with the feedback of `questionId`: ask for the following question (or the end of the session). */
+  nextQuestion(sessionId: number, questionId: string, userId: string): void {
+    if (!this.isConnected) return;
+    const headers: StompHeaders = { 'X-User-Id': userId };
+    this.client!.publish({
+      destination: `/app/interview/${sessionId}/next`,
+      headers,
+      body: JSON.stringify({ question_id: questionId })
+    });
+  }
+
   disconnect(): void {
     this.client?.deactivate();
     this.client = null;

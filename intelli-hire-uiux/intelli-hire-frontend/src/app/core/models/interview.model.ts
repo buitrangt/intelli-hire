@@ -69,7 +69,19 @@ export interface SubmitAnswerRequest {
 
 // WebSocket Message DTOs
 // NOTE: backend dùng global SNAKE_CASE Jackson → tất cả field là snake_case
-export type WsMessageType = 'QUESTION' | 'SESSION_END' | 'ERROR';
+export type WsMessageType = 'QUESTION' | 'FEEDBACK' | 'SESSION_END' | 'ERROR';
+
+/** What the candidate sees for one answer besides the score (all parts optional: older answers have none). */
+export interface AnswerEvaluation {
+  /** 2-5 words, e.g. "Đúng hướng, còn thiếu". */
+  headline?: string | null;
+  /** Sub-scores, each 0-10. */
+  criteria?: { structure?: number | null; specificity?: number | null; delivery?: number | null } | null;
+  improvements?: string[] | null;
+  /** Only for answers too weak to coach (empty, too short, off topic). */
+  tips?: string[] | null;
+  sample?: { direct?: string | null; reasoning?: string | null; example?: string | null; fit?: string | null } | null;
+}
 
 export interface QuestionMessage {
   type: WsMessageType;
@@ -77,6 +89,14 @@ export interface QuestionMessage {
   question_text: string | null;
   question_order: number | null;
   total_questions: number | null;
+  /** FEEDBACK: the grade of the answer just given. */
+  score?: number | null;
+  max_score?: number | null;
+  feedback?: string | null;
+  sample_answer?: string | null;
+  evaluation?: AnswerEvaluation | null;
+  /** FEEDBACK: the answer could not be graded now; it is graded when the session ends. */
+  grading_failed?: boolean | null;
 }
 
 export interface AnswerMessage {

@@ -59,12 +59,14 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
             .userId(userId)
             .topic(request.getTopic())
             .difficulty(request.getDifficulty())
+            .language(mapLanguage(request.getLanguage()))
             .status(SessionStatus.CREATED)
             .build();
         session = sessionRepo.save(session);
 
         var questions = questionClient.getRandomQuestions(
-            null, null, request.getQuestionCount());
+            blankToNull(request.getTopicId()), blankToNull(request.getDifficultyId()),
+            bankQuestionType(request.getQuestionType()), request.getQuestionCount());
 
         if (questions.isEmpty()) {
             throw new NoQuestionsAvailableException();
@@ -90,6 +92,16 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         return session;
     }
 
+    /** Bank question type filter: only the Question Service's own types narrow the pick; "mixed"/blank mean any. */
+    private static String bankQuestionType(String questionType) {
+        var type = blankToNull(questionType);
+        if (type == null) {
+            return null;
+        }
+        var lower = type.strip().toLowerCase();
+        return List.of("technical", "behavioral", "coding").contains(lower) ? lower : null;
+    }
+
     /** AI questions from a CV (and optionally a JD analysis); generated first so a failure leaves no session. */
     private InterviewSession createFromResume(String userId, CreateSessionRequest request) {
         var resumeId = request.getResumeId().strip();
@@ -108,6 +120,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
             .userId(userId)
             .topic(request.getTopic())
             .difficulty(request.getDifficulty())
+            .language(mapLanguage(request.getLanguage()))
             .resumeId(resumeId)
             .jdAnalysisId(jdAnalysisId)
             .status(SessionStatus.CREATED)

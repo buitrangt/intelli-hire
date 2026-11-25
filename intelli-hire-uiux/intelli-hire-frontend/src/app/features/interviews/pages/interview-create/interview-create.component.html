@@ -77,24 +77,49 @@
 
         <div class="field-group">
           <label class="field-label" for="ic-topic">Chủ đề</label>
-          <div class="input-wrap">
+          <div class="input-wrap" [class.disabled]="loadingTopics">
             <span class="field-icon">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 7h16"/><path d="M7 12h10"/><path d="M10 18h4"/>
               </svg>
             </span>
-            <input
+            <mat-select
               id="ic-topic"
-              class="field-input"
-              formControlName="topic"
-              placeholder="VD: Java Spring Boot, React, SQL…"
-            />
+              class="field-input field-select"
+              formControlName="topic_id"
+              [disabled]="loadingTopics"
+              placeholder="Chọn chủ đề"
+              panelClass="ih-select-panel">
+              <mat-option *ngIf="loadingTopics" [value]="null" disabled>Đang tải chủ đề...</mat-option>
+              <mat-option *ngIf="!loadingTopics && topics.length === 0" [value]="null" disabled>Chưa có chủ đề nào</mat-option>
+              <mat-option *ngFor="let t of visibleTopics" [value]="t.id">{{ t.name }}</mat-option>
+            </mat-select>
           </div>
-          <span class="field-error" *ngIf="form.get('topic')?.touched && form.get('topic')?.hasError('required')">
-            Vui lòng nhập chủ đề
+          <span class="field-error" *ngIf="form.get('topic_id')?.touched && form.get('topic_id')?.hasError('required')">
+            Vui lòng chọn chủ đề
           </span>
-          <span class="field-error" *ngIf="form.get('topic')?.touched && form.get('topic')?.hasError('maxlength')">
-            Tối đa 100 ký tự
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ic-bank-type">Loại câu hỏi</label>
+          <div class="input-wrap">
+            <span class="field-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </span>
+            <mat-select
+              id="ic-bank-type"
+              class="field-input field-select"
+              formControlName="bank_question_type"
+              panelClass="ih-select-panel">
+              <mat-option *ngFor="let t of visibleTypes" [value]="t.value">{{ t.label }}</mat-option>
+            </mat-select>
+          </div>
+          <span class="field-hint warn" *ngIf="bankEmpty">
+            Chưa có câu hỏi nào cho lựa chọn này. Hãy chọn chủ đề hoặc loại khác.
           </span>
         </div>
 
@@ -219,7 +244,7 @@
         <label class="field-label">
           Số câu hỏi: <span class="count-value">{{ form.get('question_count')?.value }}</span>
         </label>
-        <mat-slider min="1" max="20" step="1" discrete>
+        <mat-slider min="1" [max]="maxQuestions" step="1" discrete>
           <input matSliderThumb formControlName="question_count" />
         </mat-slider>
       </div>
@@ -227,7 +252,7 @@
       <!-- ── Actions ───────────────────────────────────────────── -->
       <div class="form-actions">
         <button type="button" class="btn-ghost" (click)="cancel()">Huỷ</button>
-        <button type="submit" class="btn-primary" [disabled]="saving">
+        <button type="submit" class="btn-primary" [disabled]="saving || bankEmpty">
           <ng-container *ngIf="!saving">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <polygon points="5 3 19 12 5 21 5 3"/>

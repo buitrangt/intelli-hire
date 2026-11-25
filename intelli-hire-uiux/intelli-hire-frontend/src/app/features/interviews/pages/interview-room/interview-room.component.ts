@@ -14,8 +14,9 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { InterviewSessionDetail, QuestionMessage } from '../../../../core/models/interview.model';
 import { GradingResponse } from '../../../../core/models/grading.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { AnswerResultComponent } from '../../../../shared/components/answer-result/answer-result.component';
 
-type RoomState = 'connecting' | 'ready' | 'question' | 'submitting' | 'grading' | 'finished' | 'error';
+type RoomState = 'connecting' | 'ready' | 'question' | 'submitting' | 'feedback' | 'grading' | 'finished' | 'error';
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 40; // 40 × 3s = 2 minutes timeout
@@ -27,7 +28,8 @@ const MAX_POLL_ATTEMPTS = 40; // 40 × 3s = 2 minutes timeout
     CommonModule,
     ReactiveFormsModule,
     MatProgressBarModule,
-    MatDialogModule
+    MatDialogModule,
+    AnswerResultComponent
   ],
   templateUrl: './interview-room.component.html',
   styleUrl: './interview-room.component.scss'
@@ -38,6 +40,10 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
 
   state: RoomState = 'connecting';
   currentQuestion: QuestionMessage | null = null;
+  /** The grade of the answer just given, shown before the next question. */
+  feedback: QuestionMessage | null = null;
+  /** The candidate asked for the next question and the server has not answered yet. */
+  advancing = false;
   session: InterviewSessionDetail | null = null;
   errorMessage = '';
   answerError = '';
@@ -83,7 +89,8 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
       this.wsService.connected$.subscribe(connected => {
         if (connected) {
           this.state = 'ready';
-        } else if (this.state === 'ready' || this.state === 'question' || this.state === 'submitting') {
+        } else if (this.state === 'ready' || this.state === 'question' || this.state === 'submitting'
+          || this.state === 'feedback') {
           this.state = 'error';
           this.errorMessage = 'Mất kết nối. Vui lòng kết thúc phiên và thử lại.';
         }
@@ -93,14 +100,25 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
     this.subs.add(
       this.wsService.question$.subscribe(msg => {
         if (msg.type === 'SESSION_END') {
+          this.advancing = false;
           this.startGradingPoll();
+        } else if (msg.type === 'FEEDBACK') {
+          this.feedback = msg;
+          this.advancing = false;
+          this.answerError = '';
+          this.state = 'feedback';
         } else if (msg.type === 'QUESTION') {
           this.answerError = '';
+          this.advancing = false;
+          this.feedback = null;
           this.currentQuestion = msg;
           this.state = 'question';
           this.answerForm.reset();
         } else if (msg.type === 'ERROR') {
-          if (this.state === 'submitting' && this.wsService.isConnected) {
+          if (this.state === 'feedback' && this.wsService.isConnected) {
+            this.advancing = false;
+            this.answerError = 'Không chuyển sang câu tiếp theo được. Hãy thử lại.';
+          } else if (this.state === 'submitting' && this.wsService.isConnected) {
             this.state = 'question';
             this.answerError = msg.question_text || 'Không gửi được câu trả lời. Hãy thử lại.';
           } else {
@@ -184,6 +202,20 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** Done reading the feedback: next question, or the final result after the last one. */
+  goNext(): void {
+    if (this.state !== 'feedback' || this.advancing || !this.feedback?.question_id
+      || !this.wsService.isConnected) return;
+    this.answerError = '';
+    this.advancing = true;
+    this.wsService.nextQuestion(this.sessionId, this.feedback.question_id, this.userId);
+  }
+
+  /** The answer just graded was the last question of the session. */
+  get isLastQuestion(): boolean {
+    return (this.feedback?.question_order ?? 0) >= (this.feedback?.total_questions ?? Number.MAX_SAFE_INTEGER);
+  }
+
   endSession(): void {
     if (this.endingSession) return;
     const ref = this.dialog.open(ConfirmDialogComponent, {
@@ -223,9 +255,10 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
     return Array.from({ length: this.currentQuestion?.total_questions ?? 0 });
   }
 
-  /** Questions already answered before the current one. */
+  /** Questions already answered (the current one counts once its feedback is shown). */
   get doneCount(): number {
-    return Math.max((this.currentQuestion?.question_order ?? 1) - 1, 0);
+    const order = this.currentQuestion?.question_order ?? 1;
+    return Math.max(this.state === 'feedback' ? order : order - 1, 0);
   }
 
   get progress(): number {

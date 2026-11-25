@@ -28,6 +28,10 @@ public class InterviewSession {
     @Column(nullable = false, length = 20)
     private SessionStatus status;
 
+    /** "en" or "vi"; null means Vietnamese. */
+    @Column(length = 5)
+    private String language;
+
     @Column(name = "resume_id", length = 36)
     private String resumeId;
 

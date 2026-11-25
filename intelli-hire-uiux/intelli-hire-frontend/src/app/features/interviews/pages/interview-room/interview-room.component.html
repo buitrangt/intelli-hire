@@ -26,7 +26,7 @@
   </div>
 
   <!-- Question state -->
-  <div class="question-panel" *ngIf="state === 'question' || state === 'submitting'">
+  <div class="question-panel" *ngIf="state === 'question' || state === 'submitting' || state === 'feedback'">
     <div class="error-banner" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
     <div class="question-header card">
       <div class="question-meta">
@@ -50,7 +50,32 @@
       <h2 class="question-text" aria-live="polite">{{ currentQuestion?.question_text }}</h2>
     </div>
 
-    <div class="answer-card card">
+    <!-- Feedback: the grade of the answer just given, before the next question -->
+    <div class="feedback-card card" role="status" aria-live="polite" *ngIf="state === 'feedback' && feedback">
+      @if (!feedback.grading_failed) {
+        <app-answer-result
+          [score]="feedback.score ?? 0"
+          [maxScore]="feedback.max_score ?? 10"
+          [feedback]="feedback.feedback ?? null"
+          [sampleAnswer]="feedback.sample_answer ?? null"
+          [evaluation]="feedback.evaluation ?? null" />
+      } @else {
+        <div class="feedback-body">
+          <p class="feedback-text">Chưa chấm được câu này. Hệ thống sẽ chấm lại khi bạn kết thúc phiên.</p>
+        </div>
+      }
+      <p class="field-error" role="alert" *ngIf="answerError">{{ answerError }}</p>
+      <div class="form-actions">
+        <button type="button" class="btn-primary" (click)="goNext()" [disabled]="advancing || endingSession">
+          {{ advancing ? 'Đang chuyển…' : (isLastQuestion ? 'Xem kết quả' : 'Câu tiếp theo') }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="answer-card card" *ngIf="state !== 'feedback'">
       <form [formGroup]="answerForm" (ngSubmit)="submitAnswer()" [attr.aria-busy]="state === 'submitting'">
 
         <div class="field-group">
@@ -87,7 +112,7 @@
               <line x1="22" y1="2" x2="11" y2="13"/>
               <polygon points="22 2 15 22 11 13 2 9 22 2"/>
             </svg>
-            {{ state === 'submitting' ? 'Đang gửi…' : 'Gửi câu trả lời' }}
+            {{ state === 'submitting' ? 'Đang chấm điểm…' : 'Gửi câu trả lời' }}
           </button>
         </div>
         <p class="field-error" role="alert" *ngIf="answerError">{{ answerError }}</p>

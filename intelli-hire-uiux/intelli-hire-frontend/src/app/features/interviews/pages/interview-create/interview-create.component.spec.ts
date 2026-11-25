@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { InterviewCreateComponent } from './interview-create.component';
 
 describe('InterviewCreateComponent (CV + optional JD)', () => {
@@ -29,6 +29,7 @@ describe('InterviewCreateComponent (CV + optional JD)', () => {
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: resumes });
+    http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
     component.setSource('resume');
     fixture.detectChanges();
   });
@@ -138,6 +139,7 @@ describe('InterviewCreateComponent (prefilled from "Luyện ngay")', () => {
   it('opens the CV tab with the CV, JD analysis, count and language from the query', () => {
     const component = create({ resume_id: 'r1', jd_analysis_id: 'a1', count: '7', language: 'vi' });
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
     http.expectOne('/api/v1/resumes/r1/jd-analyses/completed').flush({
       success: true, data: [{ analysisId: 'a1', jobDescriptionId: 'j1', jobTitle: 'Backend', matchScore: 70 }] });
 
@@ -151,7 +153,153 @@ describe('InterviewCreateComponent (prefilled from "Luyện ngay")', () => {
   it('stays on the bank tab without query params', () => {
     const component = create({});
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
 
     expect(component.questionSource).toBe('bank');
+  });
+});
+
+describe('InterviewCreateComponent (question bank: topic and type from the DB)', () => {
+  let fixture: ComponentFixture<InterviewCreateComponent>;
+  let component: InterviewCreateComponent;
+  let http: HttpTestingController;
+  let router: Router;
+
+  const topics = [
+    { id: 't-java', name: 'Java', description: null, parent_id: null, order: 2, is_active: true, created_at: '', last_updated_at: '' },
+    { id: 't-db', name: 'Database', description: null, parent_id: null, order: 1, is_active: true, created_at: '', last_updated_at: '' },
+    { id: 't-empty', name: 'Programming', description: null, parent_id: null, order: 3, is_active: true, created_at: '', last_updated_at: '' },
+    { id: 't-old', name: 'Old', description: null, parent_id: null, order: 4, is_active: false, created_at: '', last_updated_at: '' }
+  ];
+  const page = (total: number) => ({ success: true, data: { content: [], page: 0, size: 1, totalElements: total, totalPages: total } });
+  const search = (topicId: string, type?: string) => http.expectOne(r =>
+    r.url === '/api/v1/questions/search' && r.params.get('topicId') === topicId && (r.params.get('type') ?? undefined) === type);
+  /** Answers the three per-type counts the page asks for once a topic is chosen. */
+  const flushTypeCounts = (topicId: string, counts: { technical: number; coding: number; behavioral: number }) => {
+    search(topicId, 'technical').flush(page(counts.technical));
+    search(topicId, 'coding').flush(page(counts.coding));
+    search(topicId, 'behavioral').flush(page(counts.behavioral));
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [InterviewCreateComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([])]
+    });
+    fixture = TestBed.createComponent(InterviewCreateComponent);
+    component = fixture.componentInstance;
+    http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    fixture.detectChanges();
+    http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: topics });
+    // one count per active topic, shown in the dropdown
+    search('t-db').flush(page(3));
+    search('t-java').flush(page(4));
+    search('t-empty').flush(page(0));
+  });
+
+  afterEach(() => http.verify());
+
+  it('lists the active topics from the DB, ordered, instead of a free text field', () => {
+    expect(component.topics.map(t => t.name)).toEqual(['Database', 'Java', 'Programming']);
+    expect(fixture.nativeElement.querySelector('input#ic-topic')).toBeNull();
+  });
+
+  it('knows how many questions each topic has, so the empty one can be disabled', () => {
+    expect(component.topicCounts).toEqual({ 't-db': 3, 't-java': 4, 't-empty': 0 });
+  });
+
+  it('hides topics without any question from the dropdown', () => {
+    expect(component.visibleTopics.map(t => t.name)).toEqual(['Database', 'Java']);
+  });
+
+  it('only offers the types the chosen topic has, plus "all"', () => {
+    expect(component.visibleTypes.map(t => t.value)).toEqual(['', 'technical', 'coding', 'behavioral']);
+
+    component.form.patchValue({ topic_id: 't-db' });
+    flushTypeCounts('t-db', { technical: 2, coding: 1, behavioral: 0 });
+
+    expect(component.visibleTypes.map(t => t.value)).toEqual(['', 'technical', 'coding']);
+  });
+
+  it('offers the question types of the bank plus "all"', () => {
+    expect(component.bankQuestionTypes.map(t => t.value)).toEqual(['', 'technical', 'coding', 'behavioral']);
+  });
+
+  it('requires a topic before submitting', () => {
+    component.submit();
+    expect(component.form.get('topic_id')!.invalid).toBeTrue();
+    http.expectNone({ method: 'POST' });
+  });
+
+  it('counts the chosen topic per type and caps the slider to the total', () => {
+    component.form.patchValue({ topic_id: 't-db', question_count: 10 });
+    flushTypeCounts('t-db', { technical: 2, coding: 1, behavioral: 0 });
+
+    expect(component.typeOptionCount('')).toBe(3);
+    expect(component.typeOptionCount('technical')).toBe(2);
+    expect(component.typeOptionCount('behavioral')).toBe(0);
+    expect(component.maxQuestions).toBe(3);
+    expect(component.form.value.question_count).toBe(3);
+  });
+
+  it('caps the slider to the chosen type and resets a type the new topic does not have', () => {
+    component.form.patchValue({ topic_id: 't-db' });
+    flushTypeCounts('t-db', { technical: 2, coding: 1, behavioral: 0 });
+    component.form.patchValue({ question_count: 5 });
+    component.form.patchValue({ bank_question_type: 'coding' });
+    expect(component.form.value.question_count).toBe(1);
+
+    component.form.patchValue({ topic_id: 't-java' });
+    flushTypeCounts('t-java', { technical: 4, coding: 0, behavioral: 0 });
+
+    expect(component.form.value.bank_question_type).toBe('');
+  });
+
+  it('blocks starting when the chosen topic has no question at all', () => {
+    component.form.patchValue({ topic_id: 't-empty' });
+    flushTypeCounts('t-empty', { technical: 0, coding: 0, behavioral: 0 });
+
+    expect(component.bankEmpty).toBeTrue();
+    component.submit();
+    http.expectNone({ method: 'POST' });
+  });
+
+  it('creates the session with the topic id and name and the chosen type', () => {
+    const navigate = spyOn(router, 'navigate');
+    component.form.patchValue({ topic_id: 't-java' });
+    flushTypeCounts('t-java', { technical: 4, coding: 0, behavioral: 2 });
+    component.form.patchValue({ bank_question_type: 'behavioral', question_count: 2 });
+
+    component.submit();
+
+    const req = http.expectOne({ url: '/api/v1/interviews/sessions', method: 'POST' });
+    expect(req.request.body).toEqual(jasmine.objectContaining({
+      topic: 'Java', topic_id: 't-java', question_type: 'behavioral', question_source: 'bank', question_count: 2
+    }));
+    req.flush({ success: true, data: { id: 9 } });
+    expect(navigate).toHaveBeenCalledWith(['/interviews', 9, 'room']);
+  });
+
+  it('leaves out the type when "all" is selected', () => {
+    component.form.patchValue({ topic_id: 't-db' });
+    flushTypeCounts('t-db', { technical: 2, coding: 1, behavioral: 0 });
+
+    component.submit();
+
+    const req = http.expectOne({ method: 'POST' });
+    expect(req.request.body.question_type).toBeUndefined();
+    req.flush({ success: true, data: { id: 1 } });
+  });
+
+  it('does not block starting when the counts cannot be loaded', () => {
+    component.form.patchValue({ topic_id: 't-db' });
+    // the first failing count cancels the other two
+    search('t-db', 'technical').flush('x', { status: 500, statusText: 'err' });
+    http.match(r => r.url === '/api/v1/questions/search');
+
+    expect(component.availableCount).toBeNull();
+    expect(component.bankEmpty).toBeFalse();
   });
 });
