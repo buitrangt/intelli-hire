@@ -6,7 +6,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountNotFoundException;
 import org.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
-import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
 import org.intellihire.authservice.shared.exception.BaseException;
 import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,8 +32,8 @@ public class ChangePasswordUseCaseImpl implements ChangePasswordUseCase {
         AccountEntity account = accountRepository.findById(command.accountId())
                 .orElseThrow(AccountNotFoundException::new);
 
-        if (!passwordEncoder.matches(command.currentPassword(), account.getPassword())) {
-            throw new InvalidCredentialsException();
+        if (account.getPassword() == null || !passwordEncoder.matches(command.currentPassword(), account.getPassword())) {
+            throw new BaseException(ErrorCode.INCORRECT_CURRENT_PASSWORD);
         }
 
         if (passwordEncoder.matches(command.newPassword(), account.getPassword())) {

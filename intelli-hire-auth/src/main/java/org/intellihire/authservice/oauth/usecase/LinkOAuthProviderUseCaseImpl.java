@@ -43,11 +43,13 @@ public class LinkOAuthProviderUseCaseImpl implements LinkOAuthProviderUseCase {
         OAuthUserInfo userInfo = client.exchangeCodeForUserInfo(command.code());
 
         // 4. Check if this OAuth account is already linked to another account
-        if (accountOAuthLinkRepository.findByProviderIdAndProviderUserId(provider.getId(), userInfo.providerUserId()).isPresent()) {
-            log.warn("OAuth account already linked to another user: provider={}, providerUserId={}",
-                    command.providerCode(), userInfo.providerUserId());
-            throw new OAuthLinkAlreadyExistsException();
-        }
+        accountOAuthLinkRepository.findByProviderIdAndProviderUserId(provider.getId(), userInfo.providerUserId())
+                .ifPresent(existingLink -> {
+                    if (command.accountId().equals(existingLink.getAccountId())) {
+                        throw new OAuthLinkAlreadyExistsException();
+                    }
+                    throw new OAuthIdentityLinkedToAnotherAccountException();
+                });
 
         // 5. Create link
         AccountOAuthLinkEntity link = new AccountOAuthLinkEntity();

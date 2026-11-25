@@ -50,8 +50,7 @@ export class LoginComponent implements OnInit {
   }
 
   loginWithOAuth(provider: string): void {
-    this.auth.getOAuthAuthorizationUrl(provider).subscribe({
-      next: res => { localStorage.setItem('oauth_state', res.state); window.location.href = res.authorization_url; },
+    this.auth.startOAuth(provider, 'login').subscribe({
       error: () => { this.error = 'Không thể bắt đầu đăng nhập OAuth'; }
     });
   }

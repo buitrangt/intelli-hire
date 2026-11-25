@@ -39,7 +39,7 @@ class UpdateProfileUseCaseImplTest {
         existing.setFirstName("Old");
         existing.setLastName("Name");
 
-        when(userProfileRepository.findByAccountId(accountId)).thenReturn(Optional.of(existing));
+        when(userProfileRepository.findByAccountIdForUpdate(accountId)).thenReturn(Optional.of(existing));
         when(userProfileRepository.findByPhone("0987654321")).thenReturn(Optional.empty());
         when(userProfileRepository.save(any(UserProfileEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -86,7 +86,7 @@ class UpdateProfileUseCaseImplTest {
         otherAccountProfile.setAccountId(2L); // Different account
         otherAccountProfile.setPhone("0987654321");
 
-        when(userProfileRepository.findByAccountId(accountId)).thenReturn(Optional.of(existing));
+        when(userProfileRepository.findByAccountIdForUpdate(accountId)).thenReturn(Optional.of(existing));
         when(userProfileRepository.findByPhone("0987654321")).thenReturn(Optional.of(otherAccountProfile));
 
         UpdateProfileCommand command = new UpdateProfileCommand(
@@ -112,7 +112,7 @@ class UpdateProfileUseCaseImplTest {
         existing.setAccountId(accountId);
         existing.setPhone("0987654321");
 
-        when(userProfileRepository.findByAccountId(accountId)).thenReturn(Optional.of(existing));
+        when(userProfileRepository.findByAccountIdForUpdate(accountId)).thenReturn(Optional.of(existing));
         when(userProfileRepository.findByPhone("0987654321")).thenReturn(Optional.of(existing));
         when(userProfileRepository.save(any(UserProfileEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -132,7 +132,7 @@ class UpdateProfileUseCaseImplTest {
     @DisplayName("Should lazily create profile if not existing")
     void shouldCreateProfileLazilyIfNotFound() {
         Long accountId = 100L;
-        when(userProfileRepository.findByAccountId(accountId)).thenReturn(Optional.empty());
+        when(userProfileRepository.findByAccountIdForUpdate(accountId)).thenReturn(Optional.empty());
         when(userProfileRepository.save(any(UserProfileEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         UpdateProfileCommand command = new UpdateProfileCommand(

@@ -6,6 +6,7 @@ import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
+import org.intellihire.authservice.auth.domain.PasswordLoginTemporarilyLockedException;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
 import org.intellihire.authservice.auth.token.JwtTokenService;
 import org.intellihire.authservice.auth.usecase.command.LoginCommand;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -39,7 +41,7 @@ class LoginUseCaseImplTest {
     @Mock private AccountAuthorizationRepository accountAuthorizationRepository;
     @Mock private JwtTokenService jwtTokenService;
     @Mock private PasswordEncoder passwordEncoder;
-    @Mock private PasswordProperties passwordProperties;
+    @Spy private PasswordProperties passwordProperties = new PasswordProperties();
     @Mock private SessionActivityService sessionActivityService;
 
     @InjectMocks
@@ -50,6 +52,7 @@ class LoginUseCaseImplTest {
 
     @BeforeEach
     void setUp() {
+        passwordProperties.setLockDurationMinutes(15);
         command = new LoginCommand("test@example.com", "Password1", "127.0.0.1", "Test-Agent");
         account = new AccountEntity();
         account.setId(1L);
@@ -106,10 +109,29 @@ class LoginUseCaseImplTest {
     void execute_wrongPassword_throwsException() {
         when(accountRepository.findByEmailOrUsername(anyString())).thenReturn(Optional.of(account));
         when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
-        when(passwordProperties.getMaxFailedAttempts()).thenReturn(5);
 
         assertThatThrownBy(() -> loginUseCase.execute(command))
                 .isInstanceOf(InvalidCredentialsException.class);
+    }
+
+    @Test
+    void locksPasswordLoginAtThresholdAndAllowsRetryAfterCooldown() {
+        account.setFailedLoginAttempts(4);
+        when(accountRepository.findByEmailOrUsername(anyString())).thenReturn(Optional.of(account));
+        when(passwordEncoder.matches(anyString(), anyString())).thenReturn(false);
+
+        assertThatThrownBy(() -> loginUseCase.execute(command))
+                .isInstanceOf(PasswordLoginTemporarilyLockedException.class);
+        assertThat(account.getFailedLoginAttempts()).isEqualTo(5);
+
+        assertThatThrownBy(() -> loginUseCase.execute(command))
+                .isInstanceOf(PasswordLoginTemporarilyLockedException.class);
+        verify(passwordEncoder, times(1)).matches(anyString(), anyString());
+
+        account.setLastFailedLoginAt(LocalDateTime.now().minusMinutes(16));
+        assertThatThrownBy(() -> loginUseCase.execute(command))
+                .isInstanceOf(InvalidCredentialsException.class);
+        assertThat(account.getFailedLoginAttempts()).isEqualTo(1);
     }
 
     @Test

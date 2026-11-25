@@ -22,7 +22,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -37,6 +36,8 @@ public class OAuthController {
     private final LinkOAuthProviderUseCase linkOAuthProviderUseCase;
     private final UnlinkOAuthProviderUseCase unlinkOAuthProviderUseCase;
     private final GetLinkedOAuthProvidersUseCase getLinkedOAuthProvidersUseCase;
+
+    private final OAuthStateService oAuthStateService;
 
     @GetMapping("/providers")
     @Operation(summary = "List OAuth providers", description = "Returns a list of available OAuth providers")
@@ -55,18 +56,31 @@ public class OAuthController {
     @GetMapping("/{provider}/authorize")
     @Operation(summary = "Get OAuth authorization URL", description = "Returns the authorization URL for the specified provider")
     public ResponseEntity<ApiResponse<OAuthAuthorizationUrlResponseDTO>> getAuthorizationUrl(
-            @PathVariable String provider
+            @PathVariable String provider,
+            @RequestParam(required = false) String challenge
     ) {
-        log.debug("Getting authorization URL for provider: {}", provider);
+        return startAuthorization(provider, null, challenge);
+    }
 
-        String state = UUID.randomUUID().toString();
+    @PostMapping("/{provider}/link/start")
+    @SecurityRequirement(name = "bearerAuth")
+    public ResponseEntity<ApiResponse<OAuthAuthorizationUrlResponseDTO>> startLink(
+            @PathVariable String provider,
+            @RequestParam(required = false) String challenge,
+            @AuthenticationPrincipal JwtAuthenticationToken authentication
+    ) {
+        return startAuthorization(provider, authentication.getAccountId(), challenge);
+    }
+
+    private ResponseEntity<ApiResponse<OAuthAuthorizationUrlResponseDTO>> startAuthorization(
+            String provider, Long accountId, String challenge
+    ) {
+        String state = oAuthStateService.issue(provider, accountId, challenge);
         String authorizationUrl = getOAuthAuthorizationUrlUseCase.execute(provider, state);
-
-        OAuthAuthorizationUrlResponseDTO response = OAuthAuthorizationUrlResponseDTO.builder()
+        var response = OAuthAuthorizationUrlResponseDTO.builder()
                 .authorizationUrl(authorizationUrl)
                 .state(state)
                 .build();
-
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -77,6 +91,7 @@ public class OAuthController {
             @Valid @RequestBody OAuthCallbackRequestDTO requestDTO,
             HttpServletRequest request
     ) {
+        oAuthStateService.consume(provider, null, requestDTO.getState(), requestDTO.getVerifier());
         log.info("OAuth callback for provider: {}", provider);
 
         OAuthCallbackCommand command = new OAuthCallbackCommand(
@@ -100,6 +115,7 @@ public class OAuthController {
             @Valid @RequestBody OAuthCallbackRequestDTO requestDTO,
             @AuthenticationPrincipal JwtAuthenticationToken authentication
     ) {
+        oAuthStateService.consume(provider, authentication.getAccountId(), requestDTO.getState(), requestDTO.getVerifier());
         log.info("Linking OAuth provider {} to account {}", provider, authentication.getAccountId());
 
         LinkOAuthProviderCommand command = new LinkOAuthProviderCommand(

@@ -46,6 +46,9 @@ class OAuthControllerTest {
     @Mock
     private GetLinkedOAuthProvidersUseCase getLinkedOAuthProvidersUseCase;
 
+    @Mock
+    private OAuthStateService oAuthStateService;
+
     @InjectMocks
     private OAuthController controller;
 
@@ -69,7 +72,9 @@ class OAuthControllerTest {
     void shouldReturnAuthUrl() {
         when(getOAuthAuthorizationUrlUseCase.execute(eq("google"), any())).thenReturn("https://google.com/auth");
 
-        var response = controller.getAuthorizationUrl("google");
+        when(oAuthStateService.issue("google", null, "challenge")).thenReturn("state");
+
+        var response = controller.getAuthorizationUrl("google", "challenge");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody().getData().getAuthorizationUrl()).isEqualTo("https://google.com/auth");
@@ -81,7 +86,7 @@ class OAuthControllerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("User-Agent", "TestBrowser");
 
-        OAuthCallbackRequestDTO requestDTO = new OAuthCallbackRequestDTO("sample-code", "sample-state");
+        OAuthCallbackRequestDTO requestDTO = new OAuthCallbackRequestDTO("sample-code", "sample-state", "verifier");
         LoginUseCase.LoginResponse loginResponse = new LoginUseCase.LoginResponse(
                 "access", "refresh", "Bearer", 900L, 604800L, 1L, "u@test.com", "u", List.of("ROLE_USER")
         );
@@ -100,11 +105,12 @@ class OAuthControllerTest {
         JwtAuthenticationToken auth = mock(JwtAuthenticationToken.class);
         when(auth.getAccountId()).thenReturn(100L);
 
-        OAuthCallbackRequestDTO requestDTO = new OAuthCallbackRequestDTO("code", "state");
+        OAuthCallbackRequestDTO requestDTO = new OAuthCallbackRequestDTO("code", "state", "verifier");
 
         var response = controller.linkProvider("github", requestDTO, auth);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        verify(oAuthStateService).consume("github", 100L, "state", "verifier");
         verify(linkOAuthProviderUseCase).execute(any(LinkOAuthProviderCommand.class));
     }
 

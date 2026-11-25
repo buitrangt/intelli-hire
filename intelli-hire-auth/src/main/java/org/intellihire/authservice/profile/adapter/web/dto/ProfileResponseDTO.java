@@ -35,6 +35,9 @@ public class ProfileResponseDTO {
     @JsonProperty("avatar_url")
     private String avatarUrl;
 
+    @JsonProperty("has_uploaded_avatar")
+    private boolean hasUploadedAvatar;
+
     private String phone;
 
     private String address;
@@ -62,6 +65,7 @@ public class ProfileResponseDTO {
                 .lastName(entity.getLastName())
                 .fullName(entity.getFullName())
                 .avatarUrl(entity.getAvatarUrl())
+                .hasUploadedAvatar(entity.getAvatarObjectKey() != null)
                 .phone(entity.getPhone())
                 .address(entity.getAddress())
                 .birthOfDate(entity.getBirthOfDate())

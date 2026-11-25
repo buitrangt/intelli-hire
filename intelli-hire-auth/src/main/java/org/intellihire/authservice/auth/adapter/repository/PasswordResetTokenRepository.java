@@ -1,5 +1,7 @@
 package org.intellihire.authservice.auth.adapter.repository;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.intellihire.authservice.auth.domain.PasswordResetTokenEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,6 +17,7 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
 
     Optional<PasswordResetTokenEntity> findByTokenHash(String tokenHash);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM PasswordResetTokenEntity t " +
             "WHERE t.tokenHash = :tokenHash " +
             "AND t.usedAt IS NULL " +

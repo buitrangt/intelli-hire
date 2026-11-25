@@ -14,6 +14,24 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="settings-form">
       <div class="form-section">
+        <h2 class="section-label">Ảnh đại diện</h2>
+        <div class="avatar-section">
+          <app-account-avatar class="profile-avatar" role="img" aria-label="Ảnh đại diện" />
+          <div class="avatar-actions">
+            <button class="btn-ghost avatar-upload" type="button" [disabled]="avatarUploading" (click)="avatarFile.click()"
+                    aria-describedby="avatar-requirements">
+              <span class="material-icons" aria-hidden="true">upload</span>
+              {{ avatarUploading ? 'Đang tải ảnh...' : 'Tải ảnh lên' }}
+            </button>
+            <input #avatarFile type="file" accept="image/jpeg,image/png" hidden (change)="uploadAvatar($event)" />
+            <span id="avatar-requirements" class="field-hint">JPEG hoặc PNG, tối đa 2 MB.</span>
+          </div>
+        </div>
+        <div class="field-error" role="alert" *ngIf="avatarError">{{ avatarError }}</div>
+        <div class="success-banner" role="status" *ngIf="avatarSuccess">{{ avatarSuccess }}</div>
+      </div>
+
+      <div class="form-section">
         <h2 class="section-label">Thông tin cá nhân</h2>
         <div class="field-row-3">
           <div class="field-group"><label class="field-label" for="profile-first">Tên</label><input id="profile-first" class="field-input" formControlName="firstName" autocomplete="given-name" /></div>
@@ -48,12 +66,11 @@
       </div>
 
       <div class="form-section" *ngIf="!auth.isAdmin">
-        <h2 class="section-label">Liên kết và ảnh đại diện</h2>
+        <h2 class="section-label">Liên kết hồ sơ</h2>
         <div class="field-row">
           <div class="field-group"><label class="field-label" for="profile-github">Liên kết GitHub</label><input id="profile-github" class="field-input" formControlName="githubUrl" inputmode="url" placeholder="https://github.com/..." /></div>
           <div class="field-group"><label class="field-label" for="profile-linkedin">Liên kết LinkedIn</label><input id="profile-linkedin" class="field-input" formControlName="linkedInUrl" inputmode="url" placeholder="https://linkedin.com/in/..." /></div>
         </div>
-        <div class="field-group"><label class="field-label" for="profile-avatar">Liên kết ảnh đại diện</label><input id="profile-avatar" class="field-input" formControlName="avatarUrl" inputmode="url" placeholder="https://..." /></div>
       </div>
 
       <div class="form-actions">

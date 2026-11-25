@@ -4,6 +4,10 @@ server:
     context-path: ${CONTEXT_PATH:/}
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   application:
     name: auth-service
   profiles:

@@ -23,5 +23,7 @@ public interface AccountOAuthLinkRepository extends JpaRepository<AccountOAuthLi
     @Query("SELECT a FROM AccountOAuthLinkEntity a JOIN FETCH a.provider WHERE a.accountId = :accountId")
     List<AccountOAuthLinkEntity> findByAccountIdWithProvider(@Param("accountId") Long accountId);
 
+    boolean existsByAccountIdAndProviderIdNotAndProvider_IsActiveTrue(Long accountId, Long providerId);
+
     void deleteByAccountIdAndProviderId(Long accountId, Long providerId);
 }

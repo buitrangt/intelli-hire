@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { AccountAvatarComponent } from '../../shared/components/account-avatar/account-avatar.component';
 
 interface WorkspaceLink {
   label: string;
@@ -47,7 +48,7 @@ const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, AccountAvatarComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })

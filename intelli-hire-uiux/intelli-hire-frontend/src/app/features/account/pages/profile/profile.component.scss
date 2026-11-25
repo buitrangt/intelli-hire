@@ -50,3 +50,39 @@
 }
 
 .form-actions { display: flex; justify-content: flex-end; }
+
+.avatar-section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.profile-avatar {
+  --avatar-size: 80px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-size: 28px;
+}
+
+.avatar-actions {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.avatar-upload {
+  &:focus-visible {
+    outline: 2px solid var(--brand-bright);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .material-icons { font-size: 20px; }
+}
+
+.field-hint { color: var(--text-secondary); }

@@ -8,14 +8,29 @@
 
   <app-loading-spinner [isLoading]="loading" />
 
-  <!-- Change Password -->
-  <div class="card settings-card">
-    <h2 class="section-label">Đổi mật khẩu</h2>
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+  <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
+  <button *ngIf="!loading && !passwordStatus" class="btn-secondary" type="button" (click)="loadSettings()">
+    Thử lại
+  </button>
+
+  <div class="card settings-card" *ngIf="!loading && passwordStatus as password">
+    <h2 class="section-label">Mật khẩu</h2>
 
     <div class="error-banner" role="alert" *ngIf="pwError">{{ pwError }}</div>
     <div class="success-banner" role="status" *ngIf="pwSuccess">{{ pwSuccess }}</div>
 
-    <form [formGroup]="pwForm" (ngSubmit)="changePassword()" class="pw-form">
+    <div class="provider-row" *ngIf="!password.has_password">
+      <div class="provider-info">
+        <span class="provider-name">Chưa có mật khẩu</span>
+        <span class="provider-email">Gửi link đặt mật khẩu tới {{ password.email }}.</span>
+      </div>
+      <button class="btn-primary" type="button" (click)="requestPasswordSetup()" [disabled]="pwSaving">
+        {{ pwSaving ? 'Đang gửi...' : 'Đặt mật khẩu' }}
+      </button>
+    </div>
+
+    <form *ngIf="password.has_password" [formGroup]="pwForm" (ngSubmit)="changePassword()" class="pw-form">
       <div class="field-group">
         <label class="field-label" for="security-current">Mật khẩu hiện tại</label>
         <div class="input-wrapper">
@@ -83,24 +98,33 @@
     </form>
   </div>
 
-  <!-- Linked OAuth Providers -->
-  <div class="card settings-card" *ngIf="!loading">
-    <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
-    <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
-
-    <h2 class="section-label">Nhà cung cấp OAuth đã liên kết</h2>
-
-    <div class="empty-state" *ngIf="linkedProviders.length === 0">
-      <p>Tài khoản của bạn chưa liên kết nhà cung cấp OAuth nào.</p>
-    </div>
-
-    <div class="provider-list" *ngIf="linkedProviders.length > 0">
-      <div class="provider-row" *ngFor="let p of linkedProviders">
+  <div class="card settings-card" *ngIf="!loading && passwordStatus as password">
+    <h2 class="section-label">Đăng nhập bằng Google hoặc GitHub</h2>
+    <div class="provider-list">
+      <div class="provider-row" *ngFor="let provider of providers">
         <div class="provider-info">
-          <span class="provider-name">{{ p.provider_name }}</span>
-          <span class="provider-email">{{ p.provider_email }}</span>
+          <span class="provider-name">{{ provider.name }}</span>
+          <ng-container *ngIf="linkedProvider(provider.code) as linked; else notLinked">
+            <span class="provider-email">Đã liên kết<span *ngIf="linked.provider_email"> · {{ linked.provider_email }}</span></span>
+            <span class="provider-email" *ngIf="!canUnlink(provider.code)">
+              {{ password.has_password ? 'Xác minh email trước khi gỡ liên kết.' : 'Đặt mật khẩu hoặc liên kết phương thức khác trước khi gỡ.' }}
+            </span>
+          </ng-container>
+          <ng-template #notLinked>
+            <span class="provider-email">{{ availableProviders.includes(provider.code) ? 'Chưa liên kết' : 'Tạm thời không khả dụng' }}</span>
+          </ng-template>
         </div>
-        <button class="btn-danger-outline" (click)="unlink(p.provider_code)">Huỷ liên kết</button>
+        <button *ngIf="linkedProvider(provider.code); else linkButton" type="button" class="btn-danger-outline"
+                [attr.aria-label]="'Gỡ liên kết ' + provider.name"
+                [disabled]="!!providerBusy || !canUnlink(provider.code)" (click)="unlink(provider.code, provider.name)">
+          {{ providerBusy === provider.code ? 'Đang gỡ...' : 'Gỡ liên kết' }}
+        </button>
+        <ng-template #linkButton>
+          <button type="button" class="btn-primary" [attr.aria-label]="'Liên kết ' + provider.name"
+                  [disabled]="!!providerBusy || !availableProviders.includes(provider.code)" (click)="link(provider.code)">
+            {{ providerBusy === provider.code ? 'Đang mở...' : 'Liên kết' }}
+          </button>
+        </ng-template>
       </div>
     </div>
   </div>

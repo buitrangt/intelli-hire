@@ -135,14 +135,8 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
     private AccountEntity handleNewOAuthUser(OAuthProviderEntity provider, OAuthUserInfo userInfo) {
         log.debug("New OAuth user, checking email: {}", userInfo.email());
 
-        Optional<AccountEntity> existingAccount = accountRepository.findByEmail(userInfo.email());
-
-        if (existingAccount.isPresent()) {
-            AccountEntity account = existingAccount.get();
-            log.info("Linking OAuth provider {} to existing account: {}", provider.getCode(), account.getId());
-
-            createOAuthLink(account.getId(), provider.getId(), userInfo);
-            return account;
+        if (accountRepository.findByEmail(userInfo.email()).isPresent()) {
+            throw new OAuthEmailAlreadyRegisteredException();
         }
 
         log.info("Creating new account via OAuth provider: {}", provider.getCode());
