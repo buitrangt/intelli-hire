@@ -21,7 +21,7 @@
         <button #accountTrigger type="button" class="account-trigger" (click)="toggleMenu($event)"
                 [attr.aria-expanded]="menuOpen" aria-controls="account-panel"
                 [attr.aria-label]="'Tài khoản ' + (auth.currentUser?.username || 'Người dùng')">
-          <span class="avatar" aria-hidden="true">{{ (auth.currentUser?.username || 'U').charAt(0).toUpperCase() }}</span>
+          <app-account-avatar aria-hidden="true" />
           <span class="account-name">{{ auth.currentUser?.username || 'Người dùng' }}</span>
           <span class="material-icons account-chevron" aria-hidden="true">expand_more</span>
         </button>

@@ -27,10 +27,8 @@ public class AdminAssignRoleUseCaseImpl implements AdminAssignRoleUseCase {
     public void execute(AssignRoleCommand command) {
         log.debug("Admin assigning role {} to account {}", command.roleId(), command.accountId());
 
-        // Validate account exists
-        if (!accountRepository.existsById(command.accountId())) {
-            throw new AccountNotFoundException();
-        }
+        // Serialize assigning a role with administrative status changes to this account.
+        accountRepository.findByIdForUpdate(command.accountId()).orElseThrow(AccountNotFoundException::new);
 
         // Validate role exists
         if (!roleRepository.existsById(command.roleId())) {

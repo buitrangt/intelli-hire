@@ -6,7 +6,9 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountNotFoundException;
 import org.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.admin.AdminAuthorization;
 import org.intellihire.authservice.admin.usecase.command.UpdateAccountStatusCommand;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminUpdateAccountStatusUseCaseImpl implements AdminUpdateAccountStatusUseCase {
 
     private final AccountRepository accountRepository;
+    private final AdminAuthorization authorization;
 
     @Override
     @Transactional
@@ -23,10 +26,16 @@ public class AdminUpdateAccountStatusUseCaseImpl implements AdminUpdateAccountSt
         log.debug("Admin updating account status: accountId={}, status={}",
                 command.accountId(), command.status());
 
-        AccountEntity account = accountRepository.findById(command.accountId())
+        AccountEntity account = accountRepository.findByIdForUpdate(command.accountId())
                 .orElseThrow(AccountNotFoundException::new);
 
         AccountStatus previousStatus = account.getStatus();
+        boolean canLockOrUnlock = authorization.canLockAccounts()
+                && !authorization.isAdministrator(account.getId());
+        if (!canLockOrUnlock && !authorization.canManage("admin:accounts:update")) {
+            throw new AccessDeniedException("Không có quyền cập nhật trạng thái tài khoản này");
+        }
+
         account.setStatus(command.status());
 
         if (command.status() == AccountStatus.LOCKED) {

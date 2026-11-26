@@ -35,6 +35,9 @@ public class UserProfileEntity {
     @Column(name = "last_name", length = 50)
     private String lastName;
 
+    @Column(name = "avatar_object_key", length = 200)
+    private String avatarObjectKey;
+
     @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarUrl;
 

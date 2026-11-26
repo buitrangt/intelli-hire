@@ -2,6 +2,10 @@ package org.intellihire.authservice.oauth.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountNotFoundException;
+import org.intellihire.authservice.shared.exception.BaseException;
+import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.intellihire.authservice.oauth.adapter.repository.AccountOAuthLinkRepository;
 import org.intellihire.authservice.oauth.adapter.repository.OAuthProviderRepository;
 import org.intellihire.authservice.oauth.domain.OAuthLinkNotFoundException;
@@ -18,6 +22,8 @@ public class UnlinkOAuthProviderUseCaseImpl implements UnlinkOAuthProviderUseCas
     private final OAuthProviderRepository oAuthProviderRepository;
     private final AccountOAuthLinkRepository accountOAuthLinkRepository;
 
+    private final AccountRepository accountRepository;
+
     @Override
     @Transactional
     public void execute(Long accountId, String providerCode) {
@@ -27,12 +33,20 @@ public class UnlinkOAuthProviderUseCaseImpl implements UnlinkOAuthProviderUseCas
         OAuthProviderEntity provider = oAuthProviderRepository.findByCode(providerCode.toLowerCase())
                 .orElseThrow(OAuthProviderNotFoundException::new);
 
-        // 2. Check if link exists
+        var account = accountRepository.findByIdForUpdate(accountId).orElseThrow(AccountNotFoundException::new);
+        // Serialize changes that could remove the last usable login method.
         if (!accountOAuthLinkRepository.existsByAccountIdAndProviderId(accountId, provider.getId())) {
             throw new OAuthLinkNotFoundException();
         }
 
-        // 3. Delete link
+        boolean wouldLoseAccess = account.requiresEmailVerification() || (account.getPassword() == null &&
+                !accountOAuthLinkRepository.existsByAccountIdAndProviderIdNotAndProvider_IsActiveTrue(
+                        accountId, provider.getId()));
+        if (wouldLoseAccess) {
+            throw new BaseException(ErrorCode.OAUTH_LAST_LOGIN_METHOD);
+        }
+
+        // Delete the link only when another usable sign-in method remains.
         accountOAuthLinkRepository.deleteByAccountIdAndProviderId(accountId, provider.getId());
 
         log.info("Unlinked OAuth provider {} from account {}", providerCode, accountId);

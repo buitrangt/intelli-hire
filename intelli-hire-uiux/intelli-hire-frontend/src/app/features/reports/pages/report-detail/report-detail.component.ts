@@ -27,8 +27,13 @@ export class ReportDetailComponent implements OnInit {
   report: ReportResponse | null = null;
   loading = false;
   regenerating = false;
+  error = '';
   /** The detailed grade of each answer (sub-scores, improvements, model answer), by question id. */
   gradeByQuestion = new Map<string, GradingResultResponse>();
+
+  get adminReport(): boolean {
+    return this.route.snapshot.data['adminReport'] === true;
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -43,14 +48,14 @@ export class ReportDetailComponent implements OnInit {
     if (!id && !sessionId) return;
     this.loading = true;
     // By session: the report is built asynchronously after grading, so retry briefly until it exists.
-    const report$ = sessionId
+    const request = sessionId
       ? this.reportService.getBySessionId(sessionId).pipe(retry({ count: 8, delay: () => timer(2000) }))
-      : this.reportService.getById(id!);
-    report$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      : this.adminReport ? this.reportService.getAdminReport(id!) : this.reportService.getById(id!);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.report = r; this.loading = false; this.loadGrades(r.session_id); },
       error: () => {
         this.loading = false;
-        this.snackBar.open('Không tải được báo cáo', 'Đóng', { duration: 4000 });
+        this.error = 'Không tải được báo cáo.';
       }
     });
   }
@@ -72,11 +77,11 @@ export class ReportDetailComponent implements OnInit {
   }
 
   back(): void {
-    this.router.navigate(['/reports', 'history']);
+    this.router.navigate(this.adminReport ? ['/admin', 'reports'] : ['/reports', 'history']);
   }
 
   regenerateRoadmap(): void {
-    if (!this.report) return;
+    if (!this.report || this.adminReport) return;
     this.regenerating = true;
     this.reportService.regenerateRoadmap(this.report.id, this.report.roadmap_json)
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

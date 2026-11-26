@@ -34,19 +34,20 @@ flowchart LR
 | resume | `HeaderAuthFilter` bắt buộc `X-User-Id` từ gateway, thiếu → 401 | Kiểm `resume.user_id == X-User-Id` |
 | interviews | `HeaderAuthFilter` cho REST; JWT ở STOMP CONNECT cho WebSocket | Kiểm sở hữu phiên |
 | grading | `X-User-Id`, `X-User-Role` từ gateway | `history/{userId}` chỉ trả dữ liệu của chính người gọi, trừ admin; `/admin/all` yêu cầu `ADMIN` |
-| report | `X-User-Id`, `X-User-Role` từ gateway | Kiểm sở hữu (`RPT_007`), chỉ admin xem `/admin/all` |
+| report | `X-User-Id`, `X-User-Role` từ gateway | `ADMIN` và `SUPER_ADMIN` xem danh sách `/admin/all` và chi tiết `/admin/{id}` |
 
 ### Ma trận quyền
 
 | Tài nguyên | USER | ADMIN / SUPER_ADMIN |
 |---|---|---|
 | Hồ sơ, phiên đăng nhập của mình | RW | RW |
-| Account, role, permission | – | RW (xóa role hệ thống: không) |
+| Account, role, permission | – | ADMIN xem, khóa, mở khóa tài khoản thường. SUPER_ADMIN thêm, sửa, xóa tài khoản theo quy tắc bảo vệ, quản lý trạng thái tài khoản, gán hoặc gỡ role, quản lý role tùy chỉnh và xem permission. |
 | Resume và các mục | RW của mình | R |
 | Câu hỏi | R (đã duyệt), C (PENDING), U câu của mình khi bị từ chối | RW, kiểm duyệt |
 | Topic, tag, độ khó, bài học | R | RW |
 | Phiên phỏng vấn | RW của mình | R |
-| Kết quả chấm, báo cáo | R của mình | R tất cả |
+| Kết quả chấm | R của mình | API xem tất cả yêu cầu giá trị role `ADMIN` hoặc `ROLE_ADMIN` |
+| Báo cáo | R của mình | R tất cả |
 
 ## 7.3 Kiểm soát bảo mật
 

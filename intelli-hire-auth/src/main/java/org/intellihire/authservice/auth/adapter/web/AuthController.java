@@ -10,11 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.intellihire.authservice.auth.adapter.web.dto.*;
 import org.intellihire.authservice.auth.usecase.*;
 import org.intellihire.authservice.auth.usecase.command.*;
-import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -168,19 +166,6 @@ public class AuthController {
         logoutUseCase.execute(command);
 
         return ResponseEntity.ok(ApiResponse.success("Logged out successfully."));
-    }
-
-    @PostMapping("/logout-all")
-    @Operation(summary = "Logout from all devices", description = "Revokes all refresh tokens for the current user",
-            security = @SecurityRequirement(name = "bearerAuth"))
-    public ResponseEntity<ApiResponse<Void>> logoutAll(
-            @AuthenticationPrincipal JwtAuthenticationToken authentication
-    ) {
-        log.debug("Logout all request for account: {}", authentication.getAccountId());
-
-        logoutUseCase.logoutAll(authentication.getAccountId());
-
-        return ResponseEntity.ok(ApiResponse.success("Logged out from all devices successfully."));
     }
 
     private LoginResponseDTO toLoginResponseDTO(LoginUseCase.LoginResponse response) {

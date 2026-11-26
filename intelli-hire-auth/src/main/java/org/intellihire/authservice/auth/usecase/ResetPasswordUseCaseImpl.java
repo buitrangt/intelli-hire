@@ -45,9 +45,12 @@ public class ResetPasswordUseCaseImpl implements ResetPasswordUseCase {
         AccountEntity account = accountRepository.findById(tokenEntity.getAccountId())
                 .orElseThrow(AccountNotFoundException::new);
 
-        // Update password
+        boolean firstPassword = account.getPassword() == null;
         account.setPassword(passwordEncoder.encode(command.newPassword()));
         accountRepository.save(account);
+        if (firstPassword && account.getEmailVerifiedAt() == null) {
+            accountRepository.markEmailVerified(account.getId(), account.getEmail(), LocalDateTime.now());
+        }
 
         // Mark token as used
         tokenEntity.markAsUsed();

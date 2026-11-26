@@ -57,6 +57,15 @@ export class QuestionCreateComponent implements OnInit {
     return this.authService.isAdmin;
   }
 
+  /** Where back, cancel and a successful submit lead: the admin question list, or the user's own submissions. */
+  get returnPath(): string {
+    return this.isAdminCreate ? '/admin/questions' : '/questions/submitted';
+  }
+
+  get returnLabel(): string {
+    return this.isAdminCreate ? 'Quay lại Quản lý câu hỏi' : 'Quay lại Câu hỏi đã gửi';
+  }
+
   readonly quickTagControl = this.fb.control('', [Validators.required, Validators.maxLength(100)]);
 
   readonly form = this.fb.group({
@@ -136,11 +145,10 @@ export class QuestionCreateComponent implements OnInit {
         if (this.isAdminCreate) {
           this.successMessage = 'Đã tạo và duyệt câu hỏi.';
           this.adminQuestionService.refreshPendingCount();
-          setTimeout(() => this.router.navigate(['/admin/questions']), 1500);
         } else {
           this.successMessage = 'Đã gửi câu hỏi! Đang chờ quản trị viên duyệt.';
-          setTimeout(() => this.router.navigate(['/questions/submitted']), 1500);
         }
+        setTimeout(() => this.router.navigateByUrl(this.returnPath), 1500);
       },
       error: () => {
         this.saving = false;

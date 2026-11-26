@@ -6,6 +6,7 @@ public record ListAccountsCommand(
         int page,
         int size,
         AccountStatus status,
-        String search
+        String search,
+        boolean includeAdministrators
 ) {
 }

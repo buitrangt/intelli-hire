@@ -30,7 +30,7 @@ export const routes: Routes = [
         pathMatch: 'full',
         redirectTo: () => {
           const auth = inject(AuthService);
-          return auth.isAdmin ? '/admin/accounts' : '/home';
+          return auth.isAdmin ? '/admin' : '/home';
         }
       },
       {

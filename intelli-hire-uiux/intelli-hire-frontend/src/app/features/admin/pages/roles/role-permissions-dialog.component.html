@@ -1,0 +1,25 @@
+<h2 mat-dialog-title>Quyền của {{ role.name }}</h2>
+<mat-dialog-content [attr.aria-busy]="loading || saving">
+  @if (loading) { <p role="status">Đang tải quyền…</p> }
+  @if (error) {
+    <p class="error-banner" role="alert">{{ error }}</p>
+    @if (!selection) { <button type="button" class="btn-ghost" (click)="load()" [disabled]="loading">Thử lại</button> }
+  }
+  @if (selection) {
+    @if (!selection.editable) {
+      <p>Bộ quyền của SUPER_ADMIN được giữ cố định để luôn có thể quản trị hệ thống.</p>
+    } @else {
+      <p>Các quyền quản trị cũng cần vai trò phù hợp. Thao tác quản lý vai trò và thêm, sửa, xóa tài khoản yêu cầu SUPER_ADMIN.</p>
+    }
+    <app-role-permission-options [permissions]="selection.permissions" [selectedIds]="selectedIds"
+                                 [disabled]="!editable || saving" (selectionChange)="selectedIds = $event" />
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn-ghost" mat-dialog-close [disabled]="saving">{{ editable ? 'Hủy' : 'Đóng' }}</button>
+  @if (editable) {
+    <button type="button" class="btn-primary" (click)="save()" [disabled]="!changed || saving">
+      {{ saving ? 'Đang lưu…' : 'Lưu quyền' }}
+    </button>
+  }
+</mat-dialog-actions>

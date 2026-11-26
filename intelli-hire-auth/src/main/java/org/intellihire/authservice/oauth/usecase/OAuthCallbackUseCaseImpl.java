@@ -6,7 +6,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.intellihire.authservice.auth.domain.AccountInactiveException;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
@@ -135,14 +134,8 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
     private AccountEntity handleNewOAuthUser(OAuthProviderEntity provider, OAuthUserInfo userInfo) {
         log.debug("New OAuth user, checking email: {}", userInfo.email());
 
-        Optional<AccountEntity> existingAccount = accountRepository.findByEmail(userInfo.email());
-
-        if (existingAccount.isPresent()) {
-            AccountEntity account = existingAccount.get();
-            log.info("Linking OAuth provider {} to existing account: {}", provider.getCode(), account.getId());
-
-            createOAuthLink(account.getId(), provider.getId(), userInfo);
-            return account;
+        if (accountRepository.findByEmail(userInfo.email()).isPresent()) {
+            throw new OAuthEmailAlreadyRegisteredException();
         }
 
         log.info("Creating new account via OAuth provider: {}", provider.getCode());
@@ -232,10 +225,6 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
         if (account.isLocked()) {
             log.warn("Login attempt for locked account: {}", account.getId());
             throw new AccountLockedException();
-        }
-        if (account.isInactive()) {
-            log.warn("Login attempt for inactive account: {}", account.getId());
-            throw new AccountInactiveException();
         }
     }
 

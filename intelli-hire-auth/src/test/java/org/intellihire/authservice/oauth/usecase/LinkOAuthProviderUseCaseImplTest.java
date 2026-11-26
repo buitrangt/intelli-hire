@@ -74,7 +74,7 @@ class LinkOAuthProviderUseCaseImplTest {
     }
 
     @Test
-    @DisplayName("Should throw OAuthLinkAlreadyExistsException when linked to another user account")
+    @DisplayName("Should report that the selected OAuth account belongs to another IntelliHire account")
     void shouldThrowWhenLinkedToAnotherUser() {
         OAuthProviderEntity provider = new OAuthProviderEntity();
         provider.setId(1L);
@@ -87,10 +87,14 @@ class LinkOAuthProviderUseCaseImplTest {
         when(client.exchangeCodeForUserInfo("auth-code")).thenReturn(
                 new OAuthUserInfo("google-user-1", "user@gmail.com", "User", null)
         );
+        AccountOAuthLinkEntity existingLink = new AccountOAuthLinkEntity();
+        existingLink.setAccountId(20L);
         when(linkRepository.findByProviderIdAndProviderUserId(1L, "google-user-1"))
-                .thenReturn(Optional.of(new AccountOAuthLinkEntity()));
+                .thenReturn(Optional.of(existingLink));
 
         assertThatThrownBy(() -> useCase.execute(new LinkOAuthProviderCommand(10L, "google", "auth-code")))
-                .isInstanceOf(OAuthLinkAlreadyExistsException.class);
+                .isInstanceOf(OAuthIdentityLinkedToAnotherAccountException.class)
+                .hasMessage("Tài khoản bạn vừa chọn đã được liên kết với một tài khoản IntelliHire khác.");
+        verify(linkRepository, never()).save(any(AccountOAuthLinkEntity.class));
     }
 }

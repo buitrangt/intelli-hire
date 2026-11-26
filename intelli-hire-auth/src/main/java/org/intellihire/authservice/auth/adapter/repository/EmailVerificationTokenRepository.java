@@ -43,4 +43,8 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
     @Modifying
     @Query("DELETE FROM EmailVerificationTokenEntity t WHERE t.expiresAt < :before")
     int deleteExpiredTokens(@Param("before") LocalDateTime before);
+
+    @Modifying
+    @Query("DELETE FROM EmailVerificationTokenEntity t WHERE t.accountId = :accountId")
+    void deleteByAccountId(@Param("accountId") Long accountId);
 }

@@ -8,7 +8,7 @@
 ## 1. Cấu trúc và Kiến trúc Đã Hoàn Thiện
 
 Module `intelli-hire-auth` tuân thủ kiến trúc Hexagonal / Clean Architecture:
-- **`account`**: Domain `AccountEntity`, `AccountStatus`, các domain exceptions, `AccountRepository`, use cases `ChangePasswordUseCase`, `DeleteAccountUseCase`, `AccountController` (`POST /v1/accounts/me/change-password`, `DELETE /v1/accounts/me`).
+- **`account`**: Domain `AccountEntity`, `AccountStatus`, `AccountRepository`, `ChangePasswordUseCase`, `AccountController` (`POST /v1/accounts/me/change-password`).
 - **`profile`**:
   - Domain `UserProfileEntity`, `UserProfileRepository` (thêm `findByPhone`), Flyway `V002__create_user_profiles.sql`.
   - Domain exceptions: `ProfileNotFoundException`.
@@ -29,13 +29,10 @@ Module `intelli-hire-auth` tuân thủ kiến trúc Hexagonal / Clean Architectu
   - `LoginUseCase` & `LoginUseCaseImpl`
   - `RefreshTokenUseCase` & `RefreshTokenUseCaseImpl`
   - `LogoutUseCase` & `LogoutUseCaseImpl`
-  - `ListActiveSessionsUseCase` & `ListActiveSessionsUseCaseImpl`
-  - `RevokeSessionUseCase` & `RevokeSessionUseCaseImpl`
   - `ForgotPasswordUseCase` & `ForgotPasswordUseCaseImpl`
   - `ResetPasswordUseCase` & `ResetPasswordUseCaseImpl`
 - **`auth/adapter/web`**:
-  - `AuthController`: Đầy đủ 8 endpoints `/register`, `/login`, `/refresh`, `/forgot-password`, `/reset-password`, `/verify-email`, `/logout`, `/logout-all`.
-  - `SessionController`: 2 endpoints `GET /v1/auth/sessions`, `DELETE /v1/auth/sessions/{sessionId}`.
+  - `AuthController` cung cấp `/register`, `/login`, `/refresh`, `/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification` và `/logout`.
   - DTOs chuẩn xác cho tất cả request/response.
 - **`shared`**:
   - `RateLimitFilter` & `InMemoryRateLimiter`
@@ -49,12 +46,12 @@ Module `intelli-hire-auth` tuân thủ kiến trúc Hexagonal / Clean Architectu
 
 ## 2. Danh Sách Kiểm Thử Tự Động (Unit Tests)
 
-Đã triển khai 54 file unit tests đạt tỷ lệ pass 100%:
+Các nhóm kiểm thử:
 - **Admin Roles & Permissions**: `AdminRoleControllerTest`, `AdminPermissionControllerTest`, `AdminCreateRoleUseCaseImplTest`, `AdminDeleteRoleUseCaseImplTest`, `AdminListPermissionsUseCaseImplTest`, `AdminListRolesUseCaseImplTest`, `AdminUpdateRoleUseCaseImplTest`
 - **Admin Accounts**: `AdminAccountControllerTest`, `AdminListAccountsUseCaseImplTest`, `AdminGetAccountUseCaseImplTest`, `AdminUpdateAccountStatusUseCaseImplTest`, `AdminGetAccountRolesUseCaseImplTest`, `AdminAssignRoleUseCaseImplTest`, `AdminRemoveRoleUseCaseImplTest`
-- **Account Management**: `AccountEntityTest`, `ChangePasswordUseCaseImplTest`, `DeleteAccountUseCaseImplTest`, `AccountControllerTest`
+- **Account Management**: `AccountEntityTest`, `ChangePasswordUseCaseImplTest`, `AccountControllerTest`
 - **User Profile**: `UserProfileEntityTest`, `GetProfileUseCaseImplTest`, `UpdateProfileUseCaseImplTest`, `ProfileControllerTest`
-- **Auth Tokens & Use Cases**: `RefreshTokenEntityTest`, `EmailVerificationTokenEntityTest`, `PasswordResetTokenEntityTest`, `SecureTokenGeneratorTest`, `JwtTokenServiceTest`, `RegisterUseCaseImplTest`, `VerifyEmailUseCaseImplTest`, `LoginUseCaseImplTest`, `RefreshTokenUseCaseImplTest`, `LogoutUseCaseImplTest`, `ListActiveSessionsUseCaseImplTest`, `RevokeSessionUseCaseImplTest`, `ForgotPasswordUseCaseImplTest`, `ResetPasswordUseCaseImplTest`, `JwtAuthenticationFilterTest`, `AuthControllerTest`, `SessionControllerTest`
+- **Auth Tokens & Use Cases**: `RefreshTokenEntityTest`, `EmailVerificationTokenEntityTest`, `PasswordResetTokenEntityTest`, `SecureTokenGeneratorTest`, `JwtTokenServiceTest`, `RegisterUseCaseImplTest`, `VerifyEmailUseCaseImplTest`, `LoginUseCaseImplTest`, `RefreshTokenUseCaseImplTest`, `LogoutUseCaseImplTest`, `ForgotPasswordUseCaseImplTest`, `ResetPasswordUseCaseImplTest`, `JwtAuthenticationFilterTest`, `AuthControllerTest`
 - **Infrastructure & RBAC**: `InMemoryRateLimiterTest`, `RateLimitFilterTest`, `SessionActivityServiceTest`, `AccountRoleEntityTest`, `PermissionEntityTest`, `RoleEntityTest`, `RolePermissionEntityTest`, `RbacExceptionsTest`, và các test nền tảng (`ApiResponseTest`, `GlobalExceptionHandlerTest`, `InputSanitizerTest`,...).
 
 Lệnh chạy kiểm thử:
@@ -68,7 +65,7 @@ rtk test mvn test -f intelli-hire-auth/pom.xml
 
 1. **Sprint 2 Hoàn thành (Backend 100%)**:
    - [x] `UserProfile`: xem/sửa hồ sơ (`/v1/profiles/me`)
-   - [x] `Account`: đổi mật khẩu, xóa tài khoản (`/v1/accounts/me`)
+   - [x] `Account`: đổi mật khẩu (`/v1/accounts/me/change-password`)
    - [x] `Admin Accounts`: quản lý tài khoản người dùng (`/v1/admin/accounts`)
    - [x] `Admin Roles`: CRUD roles (`/v1/admin/roles`)
    - [x] `Admin Permissions`: danh mục quyền (`/v1/admin/permissions`)

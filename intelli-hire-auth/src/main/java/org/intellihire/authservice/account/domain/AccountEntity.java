@@ -81,10 +81,6 @@ public class AccountEntity {
         return status == AccountStatus.LOCKED;
     }
 
-    public boolean isInactive() {
-        return status == AccountStatus.INACTIVE;
-    }
-
     public boolean requiresEmailVerification() {
         return password != null && emailVerifiedAt == null;
     }

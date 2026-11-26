@@ -128,4 +128,35 @@ class QuestionModerationServiceImplTest {
                 .extracting("errorCode").isEqualTo(ErrorCode.QUE_001);
         verify(randomPool, never()).evictAll();
     }
+
+    @ParameterizedTest
+    @EnumSource(value = QuestionStatus.class, names = {"PENDING", "REJECTED"})
+    void withdraw_ownerOfPendingOrRejected_deletesForGood(QuestionStatus current) {
+        Question q = QuestionServiceImplTest.question("q1", current, "owner");
+        when(support.findActive("q1")).thenReturn(q);
+
+        moderationService.withdraw("q1", "owner");
+
+        verify(questionRepository).delete(q);
+    }
+
+    @Test
+    void withdraw_notOwner_throwsQue403AndKeepsIt() {
+        when(support.findActive("q1")).thenReturn(rejected);
+
+        assertThatThrownBy(() -> moderationService.withdraw("q1", "someone-else"))
+                .isInstanceOfSatisfying(BaseException.class, e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.QUE_403));
+        verify(questionRepository, never()).delete(any(Question.class));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = QuestionStatus.class, names = {"APPROVED", "ARCHIVED"})
+    void withdraw_approvedOrArchived_throwsQue012AndKeepsIt(QuestionStatus current) {
+        Question q = QuestionServiceImplTest.question("q1", current, "owner");
+        when(support.findActive("q1")).thenReturn(q);
+
+        assertThatThrownBy(() -> moderationService.withdraw("q1", "owner"))
+                .isInstanceOfSatisfying(BaseException.class, e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.QUE_012));
+        verify(questionRepository, never()).delete(any(Question.class));
+    }
 }

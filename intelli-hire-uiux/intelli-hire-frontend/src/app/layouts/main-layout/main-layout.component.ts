@@ -4,11 +4,14 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { AdminQuestionService } from '../../core/services/admin-question.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { AccountAvatarComponent } from '../../shared/components/account-avatar/account-avatar.component';
 
 interface WorkspaceLink {
   label: string;
   path: string;
   icon: string;
+  permission?: string;
+  superAdminOnly?: boolean;
 }
 
 const USER_NAVIGATION: { title: string; links: WorkspaceLink[] }[] = [
@@ -38,8 +41,11 @@ const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
   {
     title: 'Quản trị',
     links: [
-      { label: 'Tài khoản', path: '/admin/accounts', icon: 'group' },
-      { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' }
+      { label: 'Tổng quan', path: '/admin', icon: 'space_dashboard' },
+      { label: 'Tài khoản', path: '/admin/accounts', icon: 'group', permission: 'admin:accounts:read' },
+      { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' },
+      { label: 'Báo cáo', path: '/admin/reports', icon: 'bar_chart' },
+      { label: 'Vai trò & quyền', path: '/admin/roles', icon: 'admin_panel_settings', permission: 'admin:roles:read', superAdminOnly: true }
     ]
   }
 ];
@@ -47,7 +53,7 @@ const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, AccountAvatarComponent],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss'
 })
@@ -70,16 +76,25 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   ) {}
 
   get homePath(): string {
-    return this.auth.isAdmin ? '/admin/accounts' : '/home';
+    return this.auth.isAdmin ? '/admin' : '/home';
   }
 
   get navigation() {
-    return this.auth.isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION;
+    if (!this.auth.isAdmin) return USER_NAVIGATION;
+    return ADMIN_NAVIGATION.map(group => ({
+      ...group,
+      links: group.links.filter(link =>
+        (!link.superAdminOnly || this.auth.isSuperAdmin)
+        && (!link.permission || this.auth.hasPermission(link.permission)))
+    }));
   }
 
   get activeLink(): WorkspaceLink | undefined {
     const path = this.router.url.split(/[?#]/, 1)[0];
-    const url = this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions' : path;
+    const url = this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions'
+      // Users reach the create / submit pages from "Câu hỏi đã gửi", not from the bank.
+      : path === '/questions/create' || path === '/questions/submit' ? '/questions/submitted'
+      : path;
     return this.navigation.flatMap(group => group.links).reverse().find(
       link => url === link.path || url.startsWith(link.path + '/')
     );

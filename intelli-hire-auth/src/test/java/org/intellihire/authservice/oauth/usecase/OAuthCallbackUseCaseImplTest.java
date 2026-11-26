@@ -4,7 +4,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.intellihire.authservice.auth.domain.AccountInactiveException;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
 import org.intellihire.authservice.auth.token.JwtTokenService;
@@ -155,8 +154,8 @@ class OAuthCallbackUseCaseImplTest {
     }
 
     @Test
-    @DisplayName("Should link provider to existing account if email already matches")
-    void shouldLinkToExistingAccountWhenEmailMatches() {
+    @DisplayName("Requires an explicit link when the email matches an existing account")
+    void shouldRequireExplicitLinkWhenEmailMatches() {
         AccountEntity existingAccount = new AccountEntity();
         existingAccount.setId(88L);
         existingAccount.setEmail("existing@gmail.com");
@@ -170,17 +169,10 @@ class OAuthCallbackUseCaseImplTest {
         );
         when(linkRepository.findByProviderIdAndProviderUserId(1L, "sub-888")).thenReturn(Optional.empty());
         when(accountRepository.findByEmail("existing@gmail.com")).thenReturn(Optional.of(existingAccount));
-        when(authRepository.findRolesByAccountId(88L)).thenReturn(List.of("ROLE_USER"));
-        when(jwtTokenService.issueTokenPair(eq(88L), any(), any(), any(), any())).thenReturn(
-                new JwtTokenBundle("access-tok", "refresh-tok", "token-id", 900L, 604800L)
-        );
-
-        LoginUseCase.LoginResponse response = useCase.execute(
-                new OAuthCallbackCommand("google", "code", "state", "Edge", "127.0.0.1")
-        );
-
-        assertThat(response.accountId()).isEqualTo(88L);
-        verify(linkRepository).save(any(AccountOAuthLinkEntity.class));
+        assertThatThrownBy(() -> useCase.execute(
+                new OAuthCallbackCommand("google", "code", "state", "Edge", "127.0.0.1")))
+                .isInstanceOf(org.intellihire.authservice.oauth.domain.OAuthEmailAlreadyRegisteredException.class);
+        verify(linkRepository, never()).save(any(AccountOAuthLinkEntity.class));
     }
 
     @Test

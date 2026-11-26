@@ -11,6 +11,7 @@ import org.intellihire.authservice.rbac.domain.PermissionEntity;
 import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -24,6 +25,7 @@ public class AdminPermissionController {
     private final AdminListPermissionsUseCase adminListPermissionsUseCase;
 
     @GetMapping
+    @PreAuthorize("@adminAuthorization.canManage('admin:permissions:read')")
     @Operation(summary = "List permissions", description = "Returns a paginated list of all permissions")
     public ResponseEntity<ApiResponse<Page<PermissionResponseDTO>>> listPermissions(
             @RequestParam(defaultValue = "0") int page,

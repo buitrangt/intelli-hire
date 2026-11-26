@@ -4,7 +4,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountNotFoundException;
 import org.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
-import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
 import org.intellihire.authservice.shared.exception.BaseException;
 import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.junit.jupiter.api.DisplayName;
@@ -87,7 +86,7 @@ class ChangePasswordUseCaseImplTest {
     }
 
     @Test
-    @DisplayName("Should throw InvalidCredentialsException when current password is wrong")
+    @DisplayName("Should return a validation error when the current password is wrong")
     void changePassword_wrongCurrentPassword() {
         Long accountId = 1L;
         AccountEntity account = new AccountEntity();
@@ -100,7 +99,10 @@ class ChangePasswordUseCaseImplTest {
         ChangePasswordCommand command = new ChangePasswordCommand(accountId, "WrongPass123!", "New123!", "New123!");
 
         assertThatThrownBy(() -> changePasswordUseCase.execute(command))
-                .isInstanceOf(InvalidCredentialsException.class);
+                .isInstanceOfSatisfying(BaseException.class, error -> {
+                    assertThat(error.getErrorCode()).isEqualTo(ErrorCode.INCORRECT_CURRENT_PASSWORD);
+                    assertThat(error.getErrorCode().getHttpStatus().value()).isEqualTo(400);
+                });
 
         verify(accountRepository, never()).save(any());
     }

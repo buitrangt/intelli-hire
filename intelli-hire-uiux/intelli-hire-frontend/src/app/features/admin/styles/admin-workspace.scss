@@ -1,0 +1,91 @@
+.admin-workspace {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: clamp(16px, 4vw, 32px);
+}
+
+.admin-header, .admin-actions, .admin-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.admin-header h1, .admin-header h2 {
+  margin: 0;
+}
+
+.admin-subtitle {
+  color: var(--text-secondary);
+  margin: 6px 0 0;
+}
+
+.admin-table {
+  overflow-x: auto;
+}
+
+.admin-table table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.admin-table th, .admin-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table a, .admin-metric a {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.admin-pagination {
+  justify-content: flex-end;
+  margin: 16px 0;
+}
+
+.admin-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-metrics {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.admin-metric {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+
+.admin-metric strong {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .admin-table th, .admin-table td {
+    padding: 10px 12px;
+  }
+}

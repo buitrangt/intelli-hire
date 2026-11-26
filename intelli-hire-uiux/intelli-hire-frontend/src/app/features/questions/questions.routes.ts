@@ -20,6 +20,12 @@ export const QUESTION_ROUTES: Routes = [
         .then(m => m.QuestionCreateComponent)
   },
   {
+    path: 'submit',
+    loadComponent: () =>
+      import('./pages/submit-questions/submit-questions.component')
+        .then(m => m.SubmitQuestionsComponent)
+  },
+  {
     path: 'topics',
     loadComponent: () =>
       import('./pages/topic-management/topic-management.component')

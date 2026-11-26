@@ -6,6 +6,7 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountNotFoundException;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
+import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
 import org.intellihire.authservice.auth.token.JwtTokenService;
@@ -64,9 +65,8 @@ public class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
         AccountEntity account = accountRepository.findById(claims.accountId())
                 .orElseThrow(AccountNotFoundException::new);
 
-        // Check account is active
-        if (!account.isActive()) {
-            throw new BaseException(ErrorCode.ACCOUNT_INACTIVE) {};
+        if (account.isLocked()) {
+            throw new AccountLockedException(account.getLockedReason());
         }
         if (account.requiresEmailVerification()) {
             throw new BaseException(ErrorCode.EMAIL_NOT_VERIFIED) {};

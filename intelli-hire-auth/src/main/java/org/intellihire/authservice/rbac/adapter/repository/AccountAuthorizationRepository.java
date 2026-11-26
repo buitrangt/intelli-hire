@@ -52,6 +52,10 @@ public class AccountAuthorizationRepository {
         return jdbcTemplate.queryForList(FIND_PERMISSIONS_BY_ACCOUNT_ID, params, String.class);
     }
 
+    public boolean hasPermission(Long accountId, String permission) {
+        return findPermissionsByAccountId(accountId).contains(permission);
+    }
+
     public void assignDefaultRole(Long accountId) {
         MapSqlParameterSource params = new MapSqlParameterSource("accountId", accountId);
         jdbcTemplate.update(ASSIGN_DEFAULT_ROLE, params);

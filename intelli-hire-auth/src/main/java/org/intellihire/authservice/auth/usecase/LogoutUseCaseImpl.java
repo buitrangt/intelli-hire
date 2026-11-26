@@ -11,7 +11,6 @@ import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Slf4j
@@ -43,20 +42,5 @@ public class LogoutUseCaseImpl implements LogoutUseCase {
             // Token might be invalid or already revoked - that's fine for logout
             log.debug("Logout with invalid token: {}", e.getMessage());
         }
-    }
-
-    @Override
-    @Transactional
-    public void logoutAll(Long accountId) {
-        log.debug("Processing logout all for account: {}", accountId);
-
-        int revokedCount = refreshTokenRepository.revokeAllByAccountId(
-                accountId,
-                LocalDateTime.now(),
-                "logout_all"
-        );
-
-        sessionActivityService.delete(accountId);
-        log.info("Revoked {} refresh tokens for account: {}", revokedCount, accountId);
     }
 }

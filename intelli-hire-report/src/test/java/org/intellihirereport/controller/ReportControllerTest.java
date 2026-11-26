@@ -9,6 +9,8 @@ import org.intellihirereport.service.ReportService;
 import org.intellihirereport.service.UserProgressService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -231,18 +233,20 @@ class ReportControllerTest {
                 .andExpect(jsonPath("$.data.roadmap_json.focus").value("Algorithms"));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"USER", "USER,NOT_ADMIN", "SUPER_ADMIN_ASSISTANT", "ROLE_ADMIN"})
     @DisplayName("GET /v1/reports/admin/all - forbidden when not admin")
-    void getAllReports_forbidden() throws Exception {
+    void getAllReports_forbidden(String roles) throws Exception {
         mockMvc.perform(get("/v1/reports/admin/all")
-                        .header("X-User-Role", "USER"))
+                        .header("X-User-Role", roles))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error_code").value("RPT_005"));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"ADMIN", "SUPER_ADMIN", "USER, SUPER_ADMIN", "USER,ADMIN"})
     @DisplayName("GET /v1/reports/admin/all - success when admin role provided")
-    void getAllReports_adminSuccess() throws Exception {
+    void getAllReports_adminSuccess(String roles) throws Exception {
         PageResponse<ReportSummaryResponse> page = PageResponse.<ReportSummaryResponse>builder()
                 .content(List.of(ReportSummaryResponse.builder().id("rpt-admin").build()))
                 .page(0)
@@ -254,8 +258,18 @@ class ReportControllerTest {
         when(reportService.getAllReports(any(Pageable.class))).thenReturn(page);
 
         mockMvc.perform(get("/v1/reports/admin/all")
-                        .header("X-User-Role", "ROLE_ADMIN"))
+                        .header("X-User-Role", roles))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[0].id").value("rpt-admin"));
+    }
+
+    @Test
+    void getAdminReport_requiresAdministrator() throws Exception {
+        when(reportService.getById("rpt-admin")).thenReturn(ReportResponse.builder().id("rpt-admin").build());
+        mockMvc.perform(get("/v1/reports/admin/rpt-admin").header("X-User-Role", "USER,SUPER_ADMIN"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value("rpt-admin"));
+        mockMvc.perform(get("/v1/reports/admin/rpt-admin").header("X-User-Role", "USER"))
+                .andExpect(status().isForbidden());
     }
 }

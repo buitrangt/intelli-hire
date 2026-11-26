@@ -59,24 +59,4 @@ class LogoutUseCaseImplTest {
 
         verify(sessionActivityService).delete(1L);
     }
-
-    @Test
-    void logoutAll_revokesAllTokens() {
-        when(refreshTokenRepository.revokeAllByAccountId(eq(1L), any(), eq("logout_all")))
-                .thenReturn(3);
-
-        logoutUseCase.logoutAll(1L);
-
-        verify(refreshTokenRepository).revokeAllByAccountId(eq(1L), any(), eq("logout_all"));
-    }
-
-    @Test
-    void logoutAll_deletesRedisSession() {
-        when(refreshTokenRepository.revokeAllByAccountId(eq(1L), any(), eq("logout_all")))
-                .thenReturn(3);
-
-        logoutUseCase.logoutAll(1L);
-
-        verify(sessionActivityService).delete(1L);
-    }
 }

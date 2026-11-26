@@ -7,6 +7,7 @@ import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.domain.InvalidCredentialsException;
+import org.intellihire.authservice.auth.domain.PasswordLoginTemporarilyLockedException;
 import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
 import org.intellihire.authservice.auth.token.JwtTokenService;
@@ -37,7 +38,7 @@ public class LoginUseCaseImpl implements LoginUseCase {
     private final SessionActivityService sessionActivityService;
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = {InvalidCredentialsException.class, PasswordLoginTemporarilyLockedException.class})
     public LoginResponse execute(LoginCommand command) {
         log.debug("Processing login for identifier: {}", command.identifier());
 
@@ -52,14 +53,27 @@ public class LoginUseCaseImpl implements LoginUseCase {
             throw new AccountLockedException(account.getLockedReason());
         }
 
-        if (account.isInactive()) {
-            log.warn("Login attempt on inactive account: {}", account.getId());
-            throw new BaseException(ErrorCode.ACCOUNT_INACTIVE) {};
+        if (account.getPassword() == null) {
+            throw new InvalidCredentialsException();
         }
 
-        // Validate password
-        if (account.getPassword() == null || !passwordEncoder.matches(command.password(), account.getPassword())) {
-            handleFailedLogin(account);
+        int maxFailedAttempts = passwordProperties.getMaxFailedAttempts();
+        if (account.getFailedLoginAttempts() != null && account.getFailedLoginAttempts() >= maxFailedAttempts) {
+            LocalDateTime lastFailure = account.getLastFailedLoginAt();
+            if (lastFailure != null && LocalDateTime.now().isBefore(
+                    lastFailure.plusMinutes(passwordProperties.getLockDurationMinutes()))) {
+                throw new PasswordLoginTemporarilyLockedException();
+            }
+            account.resetFailedLoginAttempts();
+        }
+
+        if (!passwordEncoder.matches(command.password(), account.getPassword())) {
+            account.incrementFailedLoginAttempts();
+            accountRepository.save(account);
+            if (account.getFailedLoginAttempts() >= maxFailedAttempts) {
+                log.warn("Password login temporarily locked for account: {}", account.getId());
+                throw new PasswordLoginTemporarilyLockedException();
+            }
             throw new InvalidCredentialsException();
         }
 
@@ -102,17 +116,6 @@ public class LoginUseCaseImpl implements LoginUseCase {
                 account.getUsername(),
                 roles
         );
-    }
-
-    private void handleFailedLogin(AccountEntity account) {
-        account.incrementFailedLoginAttempts();
-
-        if (account.getFailedLoginAttempts() >= passwordProperties.getMaxFailedAttempts()) {
-            account.lock("Đăng nhập sai quá nhiều lần");
-            log.warn("Account locked due to failed attempts: {}", account.getId());
-        }
-
-        accountRepository.save(account);
     }
 
     private void saveRefreshToken(Long accountId, JwtTokenBundle tokenBundle, String ipAddress, String userAgent) {

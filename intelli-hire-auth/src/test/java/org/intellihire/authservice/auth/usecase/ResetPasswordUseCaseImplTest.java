@@ -74,6 +74,26 @@ class ResetPasswordUseCaseImplTest {
     }
 
     @Test
+    void firstPasswordVerifiesTheEmailUsedToDeliverTheResetToken() {
+        PasswordResetTokenEntity token = new PasswordResetTokenEntity();
+        token.setAccountId(1L);
+        AccountEntity account = new AccountEntity();
+        account.setId(1L);
+        account.setEmail("oauth@example.com");
+
+        when(passwordResetTokenRepository.findValidToken(eq(tokenHash), any(LocalDateTime.class)))
+                .thenReturn(Optional.of(token));
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
+        when(passwordEncoder.encode("NewPassword1")).thenReturn("newEncoded");
+
+        resetPasswordUseCase.execute(new ResetPasswordCommand(rawToken, "NewPassword1"));
+
+        verify(accountRepository).markEmailVerified(eq(1L), eq("oauth@example.com"), any(LocalDateTime.class));
+        assertThat(token.isUsed()).isTrue();
+        assertThat(account.getPassword()).isEqualTo("newEncoded");
+    }
+
+    @Test
     void execute_invalidToken_throwsException() {
         when(passwordResetTokenRepository.findValidToken(eq(tokenHash), any(LocalDateTime.class)))
                 .thenReturn(Optional.empty());

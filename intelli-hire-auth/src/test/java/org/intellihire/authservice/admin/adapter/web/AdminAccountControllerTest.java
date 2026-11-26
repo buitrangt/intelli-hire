@@ -3,6 +3,7 @@ package org.intellihire.authservice.admin.adapter.web;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.admin.adapter.web.dto.*;
+import org.intellihire.authservice.admin.AdminAuthorization;
 import org.intellihire.authservice.admin.usecase.*;
 import org.intellihire.authservice.admin.usecase.command.*;
 import org.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
@@ -29,6 +30,9 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AdminAccountControllerTest {
+
+    @Mock
+    private AdminAuthorization authorization;
 
     @Mock
     private AdminListAccountsUseCase adminListAccountsUseCase;
@@ -100,13 +104,13 @@ class AdminAccountControllerTest {
     void updateAccountStatus_success() {
         AccountEntity account = new AccountEntity();
         account.setId(2L);
-        account.setStatus(AccountStatus.INACTIVE);
+        account.setStatus(AccountStatus.LOCKED);
 
         when(adminUpdateAccountStatusUseCase.execute(any(UpdateAccountStatusCommand.class)))
                 .thenReturn(account);
 
         UpdateAccountStatusRequestDTO request = new UpdateAccountStatusRequestDTO();
-        request.setStatus(AccountStatus.INACTIVE);
+        request.setStatus(AccountStatus.LOCKED);
         request.setReason("Violation of rules");
 
         ResponseEntity<ApiResponse<AccountResponseDTO>> response =
@@ -114,7 +118,7 @@ class AdminAccountControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getData().getStatus()).isEqualTo(AccountStatus.INACTIVE);
+        assertThat(response.getBody().getData().getStatus()).isEqualTo(AccountStatus.LOCKED);
     }
 
     @Test

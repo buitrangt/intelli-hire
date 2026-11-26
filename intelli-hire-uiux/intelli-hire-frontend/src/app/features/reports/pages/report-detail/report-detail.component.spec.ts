@@ -31,7 +31,7 @@ describe('ReportDetailComponent (the detailed grade of each question)', () => {
       imports: [ReportDetailComponent],
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'r1' }) } } }
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'r1' }), data: {} } } }
       ]
     });
     fixture = TestBed.createComponent(ReportDetailComponent);

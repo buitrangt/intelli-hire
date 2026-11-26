@@ -55,7 +55,7 @@
         </svg>
         Sửa CV
       </button>
-      <button class="action-chip reprocess-chip" (click)="reprocess()"
+      <button *ngIf="resume.status !== ResumeStatus.NO_FILE" class="action-chip reprocess-chip" (click)="reprocess()"
         [disabled]="isParsing || reprocessing">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           [style.animation]="reprocessing ? 'spin 1s linear infinite' : 'none'">

@@ -1,6 +1,7 @@
 package org.intellihireresume.repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.intellihireresume.entity.ResumeParseJob;
@@ -13,6 +14,8 @@ import org.springframework.data.repository.query.Param;
 public interface ResumeParseJobRepository extends JpaRepository<ResumeParseJob, String> {
 
     Optional<ResumeParseJob> findByResumeId(String resumeId);
+
+    List<ResumeParseJob> findByResumeIdIn(Collection<String> resumeIds);
 
     /**
      * Moves the job QUEUED -> RUNNING in one UPDATE. Returns 1 for the worker that won and 0 for

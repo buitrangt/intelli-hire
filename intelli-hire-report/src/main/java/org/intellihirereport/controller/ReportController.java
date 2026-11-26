@@ -15,8 +15,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.TreeMap;
 
 @Slf4j
@@ -25,6 +28,8 @@ import java.util.TreeMap;
 @RequiredArgsConstructor
 @Validated
 public class ReportController {
+
+    private static final Set<String> ADMIN_ROLES = Set.of("ADMIN", "SUPER_ADMIN");
 
     private final ReportService reportService;
     private final UserProgressService userProgressService;
@@ -128,14 +133,28 @@ public class ReportController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt,desc") String sort) {
         log.info("Admin getting all reports, role: {}", userRole);
-
-        if (!"ROLE_ADMIN".equalsIgnoreCase(userRole) && !"ADMIN".equalsIgnoreCase(userRole)) {
-            throw new ForbiddenException(ErrorCode.RPT_005);
-        }
+        requireAdministrator(userRole);
 
         Pageable pageable = PaginationUtils.buildPageable(
                 page, size, sort, PaginationUtils.REPORT_SORTABLE_FIELDS);
         PageResponse<ReportSummaryResponse> response = reportService.getAllReports(pageable);
         return ResponseEntity.ok(BaseResponse.success(response));
+    }
+
+    @GetMapping("/admin/{id}")
+    public ResponseEntity<BaseResponse<ReportResponse>> getAdminReport(
+            @PathVariable String id, @RequestHeader(value = "X-User-Role", defaultValue = "") String userRole) {
+        requireAdministrator(userRole);
+        return ResponseEntity.ok(BaseResponse.success(reportService.getById(id)));
+    }
+
+    private void requireAdministrator(String userRole) {
+        boolean administrator = Arrays.stream(userRole.split(","))
+                .map(role -> role.trim().toUpperCase(Locale.ROOT))
+                .anyMatch(ADMIN_ROLES::contains);
+        if (!administrator) {
+            throw new ForbiddenException(ErrorCode.RPT_005);
+        }
+
     }
 }

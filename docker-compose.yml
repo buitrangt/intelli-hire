@@ -103,6 +103,9 @@ services:
       JAVA_TOOL_OPTIONS: -Deureka.client.service-url.defaultZone=http://eureka:8761/eureka
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
       DB_SCHEMA: auth
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
     depends_on: &svc-deps
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
