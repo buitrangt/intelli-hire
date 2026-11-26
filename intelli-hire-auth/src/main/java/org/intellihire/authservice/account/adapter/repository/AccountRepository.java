@@ -22,6 +22,10 @@ public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
     @Query("SELECT a FROM AccountEntity a WHERE a.email = :email")
     Optional<AccountEntity> findByEmailForUpdate(@Param("email") String email);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM AccountEntity a WHERE a.id = :id")
+    Optional<AccountEntity> findByIdForUpdate(@Param("id") Long id);
+
     @Modifying
     @Query("UPDATE AccountEntity a SET a.emailVerifiedAt = :verifiedAt " +
             "WHERE a.id = :accountId AND a.email = :email AND a.emailVerifiedAt IS NULL")
@@ -36,6 +40,7 @@ public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
 
     boolean existsByUsername(String username);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM AccountEntity a WHERE (a.email = :identifier OR a.username = :identifier)")
     Optional<AccountEntity> findByEmailOrUsername(@Param("identifier") String identifier);
 

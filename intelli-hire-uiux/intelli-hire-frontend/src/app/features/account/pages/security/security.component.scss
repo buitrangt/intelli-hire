@@ -79,6 +79,8 @@
 
 .form-actions { display: flex; justify-content: flex-end; }
 
+.provider-row button { min-height: 44px; }
+
 .provider-list { display: flex; flex-direction: column; gap: 12px; }
 
 .provider-row {

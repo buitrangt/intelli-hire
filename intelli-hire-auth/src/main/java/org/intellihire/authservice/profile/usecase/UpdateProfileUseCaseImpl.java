@@ -22,7 +22,7 @@ public class UpdateProfileUseCaseImpl implements UpdateProfileUseCase {
     public UserProfileEntity execute(UpdateProfileCommand command) {
         log.debug("Updating profile for accountId: {}", command.accountId());
 
-        UserProfileEntity profile = userProfileRepository.findByAccountId(command.accountId())
+        UserProfileEntity profile = userProfileRepository.findByAccountIdForUpdate(command.accountId())
                 .orElseGet(() -> {
                     log.info("Profile not found for accountId: {}, creating lazy profile", command.accountId());
                     UserProfileEntity newProfile = new UserProfileEntity();

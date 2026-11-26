@@ -35,12 +35,14 @@ public enum ErrorCode {
     USERNAME_ALREADY_EXISTS(HttpStatus.CONFLICT, "AUTH_1102", "Tên đăng nhập đã được sử dụng"),
     WEAK_PASSWORD(HttpStatus.BAD_REQUEST, "AUTH_1103", "Mật khẩu không đáp ứng yêu cầu bảo mật"),
 
-    // Password reset errors (1200-1299)
+    // Password errors (1200-1299)
     PASSWORD_RESET_TOKEN_EXPIRED(HttpStatus.BAD_REQUEST, "AUTH_1201", "Token đặt lại mật khẩu đã hết hạn"),
     PASSWORD_RESET_TOKEN_INVALID(HttpStatus.BAD_REQUEST, "AUTH_1202", "Token đặt lại mật khẩu không hợp lệ"),
     PASSWORD_RESET_TOKEN_USED(HttpStatus.BAD_REQUEST, "AUTH_1203", "Token đặt lại mật khẩu đã được sử dụng"),
     PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "AUTH_1204", "Mật khẩu mới và mật khẩu xác nhận không khớp"),
     SAME_PASSWORD(HttpStatus.BAD_REQUEST, "AUTH_1205", "Mật khẩu mới phải khác với mật khẩu hiện tại"),
+    INCORRECT_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "AUTH_1206", "Mật khẩu hiện tại không đúng."),
+    PASSWORD_LOGIN_TEMPORARILY_LOCKED(HttpStatus.TOO_MANY_REQUESTS, "AUTH_1207", "Bạn đã nhập sai mật khẩu quá nhiều lần. Vui lòng thử lại sau."),
 
     // Email verification errors (1300-1399)
     EMAIL_VERIFICATION_TOKEN_EXPIRED(HttpStatus.BAD_REQUEST, "AUTH_1301", "Token xác thực email đã hết hạn"),
@@ -60,10 +62,16 @@ public enum ErrorCode {
     // OAuth errors (4000-4099)
     OAUTH_PROVIDER_NOT_FOUND(HttpStatus.NOT_FOUND, "OAUTH_4001", "Không tìm thấy nhà cung cấp OAuth"),
     OAUTH_PROVIDER_DISABLED(HttpStatus.BAD_REQUEST, "OAUTH_4002", "Nhà cung cấp OAuth đã bị vô hiệu hóa"),
-    OAUTH_LINK_ALREADY_EXISTS(HttpStatus.CONFLICT, "OAUTH_4003", "Nhà cung cấp OAuth đã được liên kết với tài khoản này"),
+    OAUTH_LINK_ALREADY_EXISTS(HttpStatus.CONFLICT, "OAUTH_4003", "Tài khoản IntelliHire của bạn đã liên kết với nhà cung cấp này."),
     OAUTH_LINK_NOT_FOUND(HttpStatus.NOT_FOUND, "OAUTH_4004", "Không tìm thấy liên kết OAuth"),
     OAUTH_CALLBACK_ERROR(HttpStatus.BAD_REQUEST, "OAUTH_4005", "Lỗi callback OAuth"),
-    OAUTH_EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "OAUTH_4006", "Email từ nhà cung cấp OAuth đã được đăng ký"),
+    OAUTH_EMAIL_ALREADY_REGISTERED(HttpStatus.CONFLICT, "OAUTH_4006", "Email đã có tài khoản. Hãy đăng nhập bằng phương thức hiện tại và liên kết trong mục Bảo mật."),
+    OAUTH_INVALID_STATE(HttpStatus.BAD_REQUEST, "OAUTH_4007", "Yêu cầu xác thực đã hết hạn hoặc không hợp lệ. Vui lòng thử lại."),
+    OAUTH_LAST_LOGIN_METHOD(HttpStatus.CONFLICT, "OAUTH_4008", "Hãy đặt mật khẩu hoặc liên kết phương thức đăng nhập khác trước khi gỡ liên kết."),
+    OAUTH_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT(HttpStatus.CONFLICT, "OAUTH_4009", "Tài khoản bạn vừa chọn đã được liên kết với một tài khoản IntelliHire khác."),
+    AVATAR_INVALID_IMAGE(HttpStatus.BAD_REQUEST, "ACCOUNT_2010", "Ảnh phải là JPEG hoặc PNG hợp lệ, tối đa 2 MB và 4096 × 4096 pixel."),
+    AVATAR_STORAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "ACCOUNT_2011", "Không thể truy cập kho ảnh. Vui lòng thử lại."),
+    AVATAR_NOT_FOUND(HttpStatus.NOT_FOUND, "ACCOUNT_2012", "Chưa có ảnh đại diện tải lên."),
 
     // Rate limiting (5000-5099)
     RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "RATE_5001", "Quá nhiều yêu cầu. Vui lòng thử lại sau");

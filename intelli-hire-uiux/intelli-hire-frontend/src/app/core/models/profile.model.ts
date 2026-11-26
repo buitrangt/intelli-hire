@@ -7,6 +7,7 @@ export interface Profile {
   last_name: string | null;
   full_name: string | null;
   avatar_url: string | null;
+  has_uploaded_avatar: boolean;
   phone: string | null;
   address: string | null;
   birth_of_date: string | null;
@@ -19,11 +20,17 @@ export interface UpdateProfileRequest {
   first_name?: string | null;
   middle_name?: string | null;
   last_name?: string | null;
-  avatar_url?: string | null;
   phone?: string | null;
   address?: string | null;
   birth_of_date?: string | null;
   gender?: string | null;
   github_url?: string | null;
   linked_in_url?: string | null;
+}
+
+
+export interface PasswordStatus {
+  has_password: boolean;
+  can_sign_in_with_password: boolean;
+  email: string;
 }

@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-oauth-callback',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './oauth-callback.component.html',
   styleUrl: './oauth-callback.component.scss'
 })
@@ -20,16 +20,30 @@ export class OAuthCallbackComponent implements OnInit {
     const state = this.route.snapshot.queryParamMap.get('state');
     const provider = this.route.snapshot.paramMap.get('provider');
 
-    if (!code || !state || !provider) { this.error = 'Thiếu tham số trả về từ OAuth.'; return; }
+    const transaction = this.auth.takeOAuthTransaction(provider, state);
+    if (!transaction) {
+      this.error = 'Phiên xác thực không còn hợp lệ. Vui lòng bắt đầu lại.';
+      return;
+    }
 
-    const storedState = localStorage.getItem('oauth_state');
-    localStorage.removeItem('oauth_state');
+    const linking = transaction.mode === 'link';
+    if (!code) {
+      const message = 'Bạn đã hủy xác thực hoặc nhà cung cấp từ chối yêu cầu.';
+      if (linking) this.auth.finishOAuthLink(message, false);
+      else this.error = message;
+      return;
+    }
 
-    if (state !== storedState) { this.error = 'Trạng thái OAuth không khớp, có thể là tấn công CSRF.'; return; }
-
-    this.auth.handleOAuthCallback(provider, code, state).subscribe({
-      next: () => this.router.navigate(['/resumes']),
-      error: err => { this.error = err?.error?.message ?? 'Xác thực OAuth thất bại.'; }
+    this.auth.handleOAuthCallback(transaction, code).subscribe({
+      next: () => {
+        if (linking) this.auth.finishOAuthLink('Đã liên kết phương thức đăng nhập.', true);
+        else void this.router.navigate(['/resumes'], { replaceUrl: true });
+      },
+      error: err => {
+        const message = err?.error?.message ?? 'Xác thực OAuth thất bại.';
+        if (linking) this.auth.finishOAuthLink(message, false);
+        else this.error = message;
+      }
     });
   }
 }

@@ -17,4 +17,7 @@ public class OAuthCallbackRequestDTO {
 
     @NotBlank(message = "State là bắt buộc")
     private String state;
+
+    @NotBlank(message = "Mã xác nhận phiên OAuth là bắt buộc")
+    private String verifier;
 }

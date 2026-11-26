@@ -69,16 +69,6 @@
   font: 600 17px var(--font-body);
 }
 
-.avatar {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--cyan-glow);
-  color: var(--brand-bright);
-}
-
 .account-name {
   max-width: 120px;
   overflow: hidden;
