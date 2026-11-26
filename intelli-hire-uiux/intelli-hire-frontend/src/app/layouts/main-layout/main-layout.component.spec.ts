@@ -13,13 +13,9 @@ describe('MainLayoutComponent active sidebar link', () => {
     return layout.activeLink?.label;
   }
 
-  it('shows the question catalog in the admin menu', () => {
-    expect(activeLabel('/questions/overview', true)).toBe('Danh mục câu hỏi');
-  });
-
-  for (const page of ['topics', 'tags', 'difficulties', 'articles', 'random-lab', 'bulk-import']) {
-    it(`keeps "Danh mục câu hỏi" lit on the admin ${page} tool`, () => {
-      expect(activeLabel(`/questions/${page}`, true)).toBe('Danh mục câu hỏi');
+  for (const page of ['overview', 'topics', 'tags', 'difficulties', 'articles', 'bulk-import']) {
+    it(`keeps "Câu hỏi" lit on the admin catalog page ${page} (reached from its "Danh mục" button)`, () => {
+      expect(activeLabel(`/questions/${page}`, true)).toBe('Câu hỏi');
     });
   }
 

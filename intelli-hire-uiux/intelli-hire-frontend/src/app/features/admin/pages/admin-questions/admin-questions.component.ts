@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EMPTY, Subscription, interval } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -19,7 +19,7 @@ const POLL_INTERVAL_MS = 10_000;
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [ViLabelPipe, CommonModule, FormsModule, MatDialogModule, LoadingSpinnerComponent],
+  imports: [ViLabelPipe, CommonModule, FormsModule, RouterLink, MatDialogModule, LoadingSpinnerComponent],
   templateUrl: './admin-questions.component.html',
   styleUrl: './admin-questions.component.scss'
 })

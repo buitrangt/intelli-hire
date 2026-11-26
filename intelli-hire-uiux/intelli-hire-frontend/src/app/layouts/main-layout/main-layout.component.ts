@@ -37,10 +37,6 @@ const USER_NAVIGATION: { title: string; links: WorkspaceLink[] }[] = [
   }
 ];
 
-/** Question-catalog tools an admin reaches from "Danh mục câu hỏi" (/questions/overview). */
-const ADMIN_CATALOG_PAGES = ['/questions/overview', '/questions/topics', '/questions/tags', '/questions/difficulties',
-  '/questions/articles', '/questions/random-lab', '/questions/bulk-import'];
-
 const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
   {
     title: 'Quản trị',
@@ -48,7 +44,6 @@ const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
       { label: 'Tổng quan', path: '/admin', icon: 'space_dashboard' },
       { label: 'Tài khoản', path: '/admin/accounts', icon: 'group', permission: 'admin:accounts:read' },
       { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' },
-      { label: 'Danh mục câu hỏi', path: '/questions/overview', icon: 'category' },
       { label: 'Báo cáo', path: '/admin/reports', icon: 'bar_chart' },
       { label: 'Vai trò & quyền', path: '/admin/roles', icon: 'admin_panel_settings', permission: 'admin:roles:read', superAdminOnly: true }
     ]
@@ -96,8 +91,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   get activeLink(): WorkspaceLink | undefined {
     const path = this.router.url.split(/[?#]/, 1)[0];
-    const url = this.auth.isAdmin && ADMIN_CATALOG_PAGES.includes(path) ? '/questions/overview'
-      : this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions'
+    const url = this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions'
       // Users reach the create page from "Câu hỏi đã gửi", not from the bank.
       : path === '/questions/create' ? '/questions/submitted'
       : path;

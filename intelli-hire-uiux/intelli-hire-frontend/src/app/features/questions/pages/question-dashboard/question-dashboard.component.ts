@@ -1,224 +1,52 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
-import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-import {
-  PageResponse,
-  QuestionResponse,
-  StudyArticleResponse
-} from '../../../../core/models/question.model';
-import { QuestionBankService } from '../../services/question-bank.service';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import { ActionCard, formatDateTime, formatQuestionType } from '../../questions.utils';
 
-interface DashboardMetrics {
-  active_questions: number;
-  inactive_questions: number;
-  topics: number;
-  tags: number;
-  difficulties: number;
-  study_articles: number;
+interface CatalogEntry {
+  key: 'topics' | 'tags' | 'difficulties' | 'articles' | 'import';
+  label: string;
+  hint: string;
+  route: string;
+  unit?: string;
 }
 
-interface ActivityItem {
-  title: string;
-  detail: string;
-  timestamp: string;
-  tone: 'accent' | 'success' | 'warning';
-}
-
+/** Admin "Danh mục": one row per catalog the question bank is built on, with its size and a link to manage it. */
 @Component({
   selector: 'app-question-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, LoadingSpinnerComponent],
+  imports: [CommonModule, RouterLink],
   templateUrl: './question-dashboard.component.html',
   styleUrl: './question-dashboard.component.scss'
 })
 export class QuestionDashboardComponent implements OnInit {
-  loading = false;
+  readonly entries: CatalogEntry[] = [
+    { key: 'topics', label: 'Chủ đề', unit: 'chủ đề', hint: 'Dọn, đổi tên hoặc tắt chủ đề người dùng gõ vào.', route: '/questions/topics' },
+    { key: 'tags', label: 'Thẻ', unit: 'thẻ', hint: 'Nhãn dùng để lọc câu hỏi.', route: '/questions/tags' },
+    { key: 'difficulties', label: 'Mức độ khó', unit: 'mức', hint: 'Các mức độ khó chọn khi tạo câu hỏi.', route: '/questions/difficulties' },
+    { key: 'articles', label: 'Bài học', unit: 'bài', hint: 'Tài liệu gợi ý khi luyện tập theo chủ đề.', route: '/questions/articles' },
+    { key: 'import', label: 'Nhập hàng loạt', hint: 'Thêm nhiều câu hỏi từ file một lần.', route: '/questions/bulk-import' }
+  ];
 
-  metrics: DashboardMetrics = {
-    active_questions: 0,
-    inactive_questions: 0,
-    topics: 0,
-    tags: 0,
-    difficulties: 0,
-    study_articles: 0
-  };
-
-  catalogCards: ActionCard[] = [];
-  toolsCards: ActionCard[] = [];
-  activityItems: ActivityItem[] = [];
-  latestQuestions: QuestionResponse[] = [];
-  latestArticles: StudyArticleResponse[] = [];
+  /** null = still loading or the count could not be read. */
+  counts: Partial<Record<CatalogEntry['key'], number | null>> = {};
 
   constructor(
-    private questionBankService: QuestionBankService,
     private taxonomyService: QuestionTaxonomyService,
     private studyArticleService: QuestionStudyArticleService
   ) {}
 
   ngOnInit(): void {
-    this.loadDashboard();
-  }
-
-  formatDate(value: string): string {
-    return formatDateTime(value);
-  }
-
-  formatType(value: string): string {
-    return formatQuestionType(value);
-  }
-
-  private loadDashboard(): void {
-    this.loading = true;
+    const count = <T>(source: Observable<T>, size: (value: T) => number) =>
+      source.pipe(map(size), catchError(() => of(null)));
 
     forkJoin({
-      // /search only returns active questions and has no sort param (always newest first).
-      activePage: this.questionBankService.search({ page: 0, size: 1 }).pipe(
-        catchError(() => of(this.emptyPage<QuestionResponse>()))
-      ),
-      latestQuestions: this.questionBankService.search({ page: 0, size: 4 }).pipe(
-        catchError(() => of(this.emptyPage<QuestionResponse>()))
-      ),
-      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
-      tags: this.taxonomyService.getTags().pipe(catchError(() => of([]))),
-      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
-      articles: this.studyArticleService.getAll({ page: 0, size: 4 }).pipe(
-        catchError(() => of(this.emptyPage<StudyArticleResponse>()))
-      )
-    }).subscribe({
-      next: result => {
-        this.metrics = {
-          active_questions: result.activePage.totalElements,
-          // The question API exposes no count of inactive (soft-deleted) questions.
-          inactive_questions: 0,
-          topics: result.topics.length,
-          tags: result.tags.length,
-          difficulties: result.difficulties.length,
-          study_articles: result.articles.totalElements
-        };
-
-        this.latestQuestions = result.latestQuestions.content;
-        this.latestArticles = result.articles.content;
-        this.catalogCards = this.buildCatalogCards();
-        this.toolsCards = this.buildToolsCards();
-        this.activityItems = this.buildActivityItems();
-        this.loading = false;
-      },
-      error: () => {
-        this.catalogCards = this.buildCatalogCards();
-        this.toolsCards = this.buildToolsCards();
-        this.activityItems = [];
-        this.loading = false;
-      }
-    });
-  }
-
-  private buildCatalogCards(): ActionCard[] {
-    const totalQuestions = this.metrics.active_questions + this.metrics.inactive_questions;
-
-    return [
-      {
-        title: 'Ngân hàng câu hỏi',
-        value: `${totalQuestions.toLocaleString()} câu hỏi`,
-        subtitle: `${this.metrics.active_questions.toLocaleString()} hoạt động / ${this.metrics.inactive_questions.toLocaleString()} ngừng hoạt động`,
-        detail: 'Tìm kiếm, lọc và chọn lọc ngân hàng câu hỏi phỏng vấn.',
-        cta: 'Mở',
-        route: '/questions'
-      },
-      {
-        title: 'Chủ đề',
-        value: `${this.metrics.topics.toLocaleString()} chủ đề`,
-        subtitle: 'Cấu trúc dạng cây',
-        detail: 'Quản lý phân loại cha con dùng chung cho luyện tập và báo cáo.',
-        cta: 'Quản lý',
-        route: '/questions/topics'
-      },
-      {
-        title: 'Thẻ',
-        value: `${this.metrics.tags.toLocaleString()} thẻ`,
-        subtitle: 'Nhãn dùng lại được',
-        detail: 'Quản lý bộ lọc liên chủ đề dùng cho tìm kiếm và tạo câu hỏi ngẫu nhiên.',
-        cta: 'Quản lý',
-        route: '/questions/tags'
-      },
-      {
-        title: 'Mức độ khó',
-        value: `${this.metrics.difficulties.toLocaleString()} mức`,
-        subtitle: 'Tính điểm theo trọng số',
-        detail: 'Giữ tên, trọng số và mô tả độ khó thống nhất với danh mục.',
-        cta: 'Quản lý',
-        route: '/questions/difficulties'
-      },
-      {
-        title: 'Bài học',
-        value: `${this.metrics.study_articles.toLocaleString()} tài liệu`,
-        subtitle: 'Theo chủ đề và độ khó',
-        detail: 'Chọn lọc tài liệu học dùng cho phần chuẩn bị và ôn tập sau phiên.',
-        cta: 'Mở',
-        route: '/questions/articles'
-      }
-    ];
-  }
-
-  private buildToolsCards(): ActionCard[] {
-    return [
-      {
-        title: 'Tạo câu hỏi ngẫu nhiên',
-        value: 'Phòng phỏng vấn thử',
-        subtitle: 'Kiểm tra ngân hàng và bộ lọc',
-        detail: 'Kiểm tra chất lượng chọn ngẫu nhiên, bộ nhớ đệm và các tổ hợp phân loại trước khi phát hành.',
-        cta: 'Mở phòng thử',
-        route: '/questions/random-lab'
-      },
-      {
-        title: 'Nhập hàng loạt',
-        value: 'Nhập lô JSON',
-        subtitle: 'Tối đa 100 câu hỏi',
-        detail: 'Dán dữ liệu hàng loạt, kiểm tra cấu trúc và xem lỗi từng dòng ngay tại đây.',
-        cta: 'Mở trang nhập',
-        route: '/questions/bulk-import'
-      }
-    ];
-  }
-
-  private buildActivityItems(): ActivityItem[] {
-    const questionItems = this.latestQuestions.slice(0, 3).map(question => ({
-      title: `Câu hỏi ${formatQuestionType(question.questionType)} vừa cập nhật`,
-      detail: question.questionText,
-      timestamp: question.lastUpdatedAt ?? question.createdAt,
-      tone: 'accent' as const
-    }));
-
-    const articleItem = this.latestArticles[0]
-      ? [{
-          title: 'Có bài học mới',
-          detail: `${this.latestArticles[0].title} • ${this.latestArticles[0].topic_name}`,
-          timestamp: new Date().toISOString(),
-          tone: 'success' as const
-        }]
-      : [];
-
-    const coverageItem = [{
-      title: 'Tổng quan danh mục',
-      detail: `${this.metrics.topics} chủ đề • ${this.metrics.tags} thẻ • ${this.metrics.difficulties} mức độ khó`,
-      timestamp: new Date().toISOString(),
-      tone: 'warning' as const
-    }];
-
-    return [...questionItems, ...articleItem, ...coverageItem].slice(0, 5);
-  }
-
-  private emptyPage<T>(): PageResponse<T> {
-    return {
-      content: [],
-      page: 0,
-      size: 0,
-      totalElements: 0,
-      totalPages: 0
-    };
+      topics: count(this.taxonomyService.getTopics(), list => list.length),
+      tags: count(this.taxonomyService.getTags(), list => list.length),
+      difficulties: count(this.taxonomyService.getDifficulties(), list => list.length),
+      articles: count(this.studyArticleService.getAll({ page: 0, size: 1 }), page => page.totalElements)
+    }).subscribe(counts => (this.counts = counts));
   }
 }
