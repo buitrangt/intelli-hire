@@ -7,6 +7,12 @@ import org.intellihirequestion.dto.response.TopicTreeNode;
 
 public interface TopicService {
 
+    /**
+     * Id of the active topic with this name (case-insensitive, trimmed); a new root topic when there is none,
+     * so users can type a topic instead of picking from the list.
+     */
+    String resolveIdByName(String name);
+
     /** Active topics; cached as topics:all. */
     List<TopicResponse> list();
 

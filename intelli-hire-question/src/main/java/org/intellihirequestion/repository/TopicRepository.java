@@ -12,4 +12,6 @@ public interface TopicRepository extends JpaRepository<Topic, String> {
     Optional<Topic> findByIdAndActiveTrue(String id);
 
     boolean existsByIdAndActiveTrue(String id);
+
+    Optional<Topic> findFirstByNameIgnoreCaseAndActiveTrue(String name);
 }

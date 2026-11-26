@@ -15,6 +15,10 @@ public class ResubmitQuestionRequest {
     @Size(max = 36)
     private String topicId;
 
+    /** A typed topic; wins over topicId when both are given. */
+    @Size(max = 150)
+    private String topicName;
+
     @Size(max = 36)
     private String difficultyId;
 

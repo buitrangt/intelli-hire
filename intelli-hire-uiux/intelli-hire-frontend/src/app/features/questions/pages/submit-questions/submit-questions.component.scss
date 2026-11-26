@@ -2,17 +2,21 @@
 
 @include qs.base-page;
 
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.section-card {
+.composer {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-accent);
+}
+
+.composer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .section-title { margin: 0; }
 }
 
 .defaults-grid {
@@ -27,37 +31,17 @@ form {
   gap: 0.375rem;
 }
 
-.tag-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tag-chip {
-  border: 1px solid var(--border-bright);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-secondary);
-  padding: 0.3rem 0.8rem;
-  cursor: pointer;
-
-  &.selected {
-    border-color: var(--cyan);
-    color: var(--cyan);
-    background: color-mix(in srgb, var(--cyan) 8%, transparent);
-  }
-}
-
 .list-header,
 .paste-actions,
-.wizard-actions {
+.composer-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-.paste-actions { justify-content: flex-end; }
+.paste-actions,
+.composer-actions { justify-content: flex-end; }
 
 .paste-box {
   display: flex;

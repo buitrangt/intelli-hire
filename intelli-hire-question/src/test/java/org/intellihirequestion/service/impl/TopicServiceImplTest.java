@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -116,5 +117,33 @@ class TopicServiceImplTest {
 
         assertThat(topic.isActive()).isFalse();
         verify(topicRepository).save(topic);
+    }
+
+    @Test
+    void resolveIdByName_existingTopicInAnyCase_isReused() {
+        Topic java = Topic.builder().name("Java").build();
+        java.setId("java-id");
+        when(topicRepository.findFirstByNameIgnoreCaseAndActiveTrue("java")).thenReturn(Optional.of(java));
+
+        assertThat(topicService.resolveIdByName("  java ")).isEqualTo("java-id");
+        verify(topicRepository, never()).save(any());
+    }
+
+    @Test
+    void resolveIdByName_newName_createsARootTopicWithCleanedName() {
+        when(topicRepository.findFirstByNameIgnoreCaseAndActiveTrue("Spring Data JPA")).thenReturn(Optional.empty());
+        when(topicRepository.save(any())).thenAnswer(i -> {
+            Topic t = i.getArgument(0);
+            t.setId("new-id");
+            return t;
+        });
+
+        assertThat(topicService.resolveIdByName(" Spring \t Data\n  JPA ")).isEqualTo("new-id");
+
+        ArgumentCaptor<Topic> saved = ArgumentCaptor.forClass(Topic.class);
+        verify(topicRepository).save(saved.capture());
+        assertThat(saved.getValue().getName()).isEqualTo("Spring Data JPA");
+        assertThat(saved.getValue().getParentId()).isNull();
+        assertThat(saved.getValue().isActive()).isTrue();
     }
 }

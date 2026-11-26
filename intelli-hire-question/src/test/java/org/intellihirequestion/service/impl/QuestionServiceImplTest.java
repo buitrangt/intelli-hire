@@ -25,6 +25,7 @@ import org.intellihirequestion.mapper.QuestionMapper;
 import org.intellihirequestion.repository.QuestionRepository;
 import org.intellihirequestion.repository.RubricRepository;
 import org.intellihirequestion.specification.QuestionFilter;
+import org.intellihirequestion.service.TopicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,12 +46,13 @@ class QuestionServiceImplTest {
     @Mock RubricRepository rubricRepository;
     @Mock QuestionSupport support;
     @Mock RandomQuestionPool randomPool;
+    @Mock TopicService topicService;
     QuestionServiceImpl questionService;
 
     @BeforeEach
     void setUp() {
         questionService = new QuestionServiceImpl(questionRepository, rubricRepository, support,
-                Mappers.getMapper(QuestionMapper.class), randomPool);
+                Mappers.getMapper(QuestionMapper.class), randomPool, topicService);
     }
 
     static Question question(String id, QuestionStatus status, String ownerId) {
@@ -179,5 +181,21 @@ class QuestionServiceImplTest {
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent()).extracting(QuestionResponse::getId).containsExactly("q1");
+    }
+
+    @Test
+    void create_withTypedTopic_usesTheResolvedTopicNotTheId() {
+        QuestionRequest request = request();
+        request.setTopicId(null);
+        request.setTopicName("  React  ");
+        when(topicService.resolveIdByName("  React  ")).thenReturn("react-id");
+        when(questionRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        questionService.create(request, "u1", "Alice");
+
+        ArgumentCaptor<Question> saved = ArgumentCaptor.forClass(Question.class);
+        verify(questionRepository).save(saved.capture());
+        assertThat(saved.getValue().getTopicId()).isEqualTo("react-id");
+        verify(support).validateReferences(eq("react-id"), any(), any());
     }
 }

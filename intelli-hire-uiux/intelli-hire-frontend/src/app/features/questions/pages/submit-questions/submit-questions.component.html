@@ -1,108 +1,80 @@
-<div class="page-container page-container--narrow">
-  <a class="back-btn" routerLink="/questions/submitted">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-    Quay lại Câu hỏi đã gửi
-  </a>
+<form class="composer card" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
+  <div class="composer-header">
+    <h2 class="section-title">Gửi câu hỏi mới</h2>
+    <p class="field-hint">Soạn một danh sách, gửi một lần. Mỗi câu được quản trị viên duyệt riêng.</p>
+  </div>
 
-  <div class="page-header">
-    <div class="page-title-group">
-      <div class="page-title">
-        <span class="ai-dot"></span>
-        <h1>Gửi câu hỏi</h1>
-      </div>
-      <p class="page-subtitle">Soạn một danh sách câu hỏi, gửi một lần. Mỗi câu được quản trị viên duyệt riêng.</p>
+  <datalist id="topic-suggestions">
+    <option *ngFor="let t of topicOptions" [value]="t.name"></option>
+  </datalist>
+
+  <div class="defaults-grid" [formGroup]="defaults">
+    <div class="field-group">
+      <label class="field-label" for="default-topic">Chủ đề *</label>
+      <input id="default-topic" class="field-input" formControlName="topicName" list="topic-suggestions"
+             maxlength="150" placeholder="Ví dụ: Java, React, Docker..." autocomplete="off" />
+      <span class="field-error" *ngIf="defaults.get('topicName')?.touched && defaults.get('topicName')?.invalid">Nhập chủ đề.</span>
+      <span class="field-hint">Chọn gợi ý hoặc gõ chủ đề mới.</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="default-difficulty">Độ khó *</label>
+      <select id="default-difficulty" class="field-input" formControlName="difficultyId">
+        <option value="">Chọn độ khó</option>
+        <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
+      </select>
+      <span class="field-error" *ngIf="defaults.get('difficultyId')?.touched && defaults.get('difficultyId')?.invalid">Chọn độ khó.</span>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="default-type">Loại *</label>
+      <select id="default-type" class="field-input" formControlName="questionType">
+        <option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</option>
+      </select>
     </div>
   </div>
 
-  <app-loading-spinner [isLoading]="loading" />
+  <div class="list-header">
+    <span class="field-label">Câu hỏi ({{ filledRows.length }}/{{ maxRows }})</span>
+    <button type="button" class="btn-ghost" (click)="pasteOpen = !pasteOpen">Dán nhiều câu</button>
+  </div>
 
-  <form *ngIf="!loading" (ngSubmit)="submit()">
-    <section class="card section-card" [formGroup]="defaults">
-      <h2 class="section-title">Áp dụng cho cả danh sách</h2>
-      <div class="defaults-grid">
-        <div class="field-group">
-          <label class="field-label" for="default-topic">Chủ đề *</label>
-          <select id="default-topic" class="field-input" formControlName="topicId">
-            <option value="">Chọn chủ đề</option>
-            <option *ngFor="let t of topicOptions" [value]="t.id">{{ t.label }}</option>
-          </select>
-          <span class="field-error" *ngIf="defaults.get('topicId')?.touched && defaults.get('topicId')?.invalid">Vui lòng chọn chủ đề.</span>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="default-difficulty">Độ khó *</label>
-          <select id="default-difficulty" class="field-input" formControlName="difficultyId">
-            <option value="">Chọn độ khó</option>
+  <div class="paste-box" *ngIf="pasteOpen">
+    <label class="field-label" for="paste-many">Mỗi dòng là một câu hỏi</label>
+    <textarea id="paste-many" class="field-input" rows="5" [formControl]="pasteControl"
+              placeholder="Synchronized trong Java hoạt động thế nào?&#10;So sánh HashMap và ConcurrentHashMap."></textarea>
+    <div class="paste-actions">
+      <button type="button" class="btn-ghost" (click)="pasteOpen = false">Huỷ</button>
+      <button type="button" class="btn-primary" (click)="addPasted()">Thêm vào danh sách</button>
+    </div>
+  </div>
+
+  <ol class="question-rows">
+    <li class="question-row" *ngFor="let row of rows.controls; let i = index" [formGroup]="row">
+      <span class="row-index">{{ i + 1 }}</span>
+      <div class="row-body">
+        <textarea class="field-input" rows="2" formControlName="questionText"
+                  [attr.aria-label]="'Câu hỏi ' + (i + 1)" placeholder="Nhập câu hỏi"></textarea>
+        <span class="field-error" *ngIf="row.get('questionText')?.hasError('maxlength')">Tối đa 5 000 ký tự.</span>
+        <div class="row-overrides">
+          <input class="field-input" formControlName="topicName" list="topic-suggestions" maxlength="150" autocomplete="off"
+                 placeholder="Chủ đề: theo mặc định" [attr.aria-label]="'Chủ đề câu ' + (i + 1)" />
+          <select class="field-input" formControlName="difficultyId" [attr.aria-label]="'Độ khó câu ' + (i + 1)">
+            <option value="">Độ khó: theo mặc định</option>
             <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
           </select>
-          <span class="field-error" *ngIf="defaults.get('difficultyId')?.touched && defaults.get('difficultyId')?.invalid">Vui lòng chọn độ khó.</span>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="default-type">Loại *</label>
-          <select id="default-type" class="field-input" formControlName="questionType">
-            <option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</option>
-          </select>
         </div>
       </div>
+      <button type="button" class="row-remove" (click)="removeRow(i)" [attr.aria-label]="'Xoá câu ' + (i + 1)">×</button>
+    </li>
+  </ol>
 
-      <div class="field-group" *ngIf="tags.length > 0">
-        <span class="field-label">Thẻ</span>
-        <div class="tag-chips" role="group" aria-label="Thẻ">
-          <button type="button" class="tag-chip" *ngFor="let tag of tags"
-                  [class.selected]="hasTag(tag.id)" [attr.aria-pressed]="hasTag(tag.id)" (click)="toggleTag(tag.id)">
-            {{ tag.name }}
-          </button>
-        </div>
-      </div>
-    </section>
+  <button type="button" class="btn-ghost add-row" (click)="addRow()" [disabled]="!canAddRow">+ Thêm câu</button>
 
-    <section class="card section-card">
-      <div class="list-header">
-        <h2 class="section-title">Câu hỏi ({{ filledRows.length }}/{{ maxRows }})</h2>
-        <button type="button" class="btn-ghost" (click)="pasteOpen = !pasteOpen">Dán nhiều câu</button>
-      </div>
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
 
-      <div class="paste-box" *ngIf="pasteOpen">
-        <label class="field-label" for="paste-many">Mỗi dòng là một câu hỏi</label>
-        <textarea id="paste-many" class="field-input" rows="6" [formControl]="pasteControl"
-                  placeholder="Synchronized trong Java hoạt động thế nào?&#10;So sánh HashMap và ConcurrentHashMap."></textarea>
-        <div class="paste-actions">
-          <button type="button" class="btn-ghost" (click)="pasteOpen = false">Huỷ</button>
-          <button type="button" class="btn-primary" (click)="addPasted()">Thêm vào danh sách</button>
-        </div>
-      </div>
-
-      <ol class="question-rows">
-        <li class="question-row" *ngFor="let row of rows.controls; let i = index" [formGroup]="row">
-          <span class="row-index">{{ i + 1 }}</span>
-          <div class="row-body">
-            <textarea class="field-input" rows="2" formControlName="questionText"
-                      [attr.aria-label]="'Câu hỏi ' + (i + 1)" placeholder="Nhập câu hỏi"></textarea>
-            <span class="field-error" *ngIf="row.get('questionText')?.hasError('maxlength')">Tối đa 5 000 ký tự.</span>
-            <div class="row-overrides">
-              <select class="field-input" formControlName="topicId" [attr.aria-label]="'Chủ đề câu ' + (i + 1)">
-                <option value="">Chủ đề: theo mặc định</option>
-                <option *ngFor="let t of topicOptions" [value]="t.id">{{ t.label }}</option>
-              </select>
-              <select class="field-input" formControlName="difficultyId" [attr.aria-label]="'Độ khó câu ' + (i + 1)">
-                <option value="">Độ khó: theo mặc định</option>
-                <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" class="row-remove" (click)="removeRow(i)" [attr.aria-label]="'Xoá câu ' + (i + 1)">×</button>
-        </li>
-      </ol>
-
-      <button type="button" class="btn-ghost add-row" (click)="addRow()" [disabled]="!canAddRow">+ Thêm câu</button>
-    </section>
-
-    <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
-
-    <div class="wizard-actions">
-      <a class="btn-ghost" routerLink="/questions/submitted">Huỷ</a>
-      <button class="btn-primary" type="submit" [disabled]="saving || filledRows.length === 0">
-        {{ saving ? 'Đang gửi...' : 'Gửi ' + filledRows.length + ' câu' }}
-      </button>
-    </div>
-  </form>
-</div>
+  <div class="composer-actions">
+    <button type="button" class="btn-ghost" (click)="cancel()">Huỷ</button>
+    <button class="btn-primary" type="submit" [disabled]="saving || filledRows.length === 0">
+      {{ saving ? 'Đang gửi...' : 'Gửi ' + filledRows.length + ' câu' }}
+    </button>
+  </div>
+</form>

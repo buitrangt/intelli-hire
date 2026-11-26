@@ -10,9 +10,13 @@
     </div>
 
     <div class="header-actions">
-      <a class="btn-primary" routerLink="/questions/submit">Gửi câu hỏi</a>
+      <button type="button" class="btn-primary" (click)="openComposer()" *ngIf="!composing">Gửi câu hỏi</button>
     </div>
   </div>
+
+  <app-submit-questions *ngIf="composing" (submitted)="onSubmitted($event)" (cancelled)="composing = false" />
+
+  <div class="notice-banner" role="status" *ngIf="notice">{{ notice }}</div>
 
   <div class="status-tabs" role="group" aria-label="Trạng thái duyệt">
     <button *ngFor="let tab of statusTabs" type="button" class="status-tab"
@@ -52,9 +56,11 @@
             <textarea class="field-input" rows="4" formControlName="questionText" aria-label="Nội dung câu hỏi"></textarea>
             <span class="field-error" *ngIf="editForm.get('questionText')?.touched && editForm.get('questionText')?.invalid">Nhập nội dung (tối đa 5 000 ký tự).</span>
             <div class="edit-grid">
-              <select class="field-input" formControlName="topicId" aria-label="Chủ đề">
-                <option *ngFor="let t of topicOptions" [value]="t.id">{{ t.label }}</option>
-              </select>
+              <input class="field-input" formControlName="topicName" aria-label="Chủ đề" list="edit-topic-suggestions"
+                     maxlength="150" autocomplete="off" placeholder="Chủ đề" />
+              <datalist id="edit-topic-suggestions">
+                <option *ngFor="let t of topicOptions" [value]="t.name"></option>
+              </datalist>
               <select class="field-input" formControlName="difficultyId" aria-label="Độ khó">
                 <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
               </select>

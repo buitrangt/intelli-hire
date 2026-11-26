@@ -11,6 +11,7 @@ import org.intellihirequestion.exception.BaseException;
 import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.repository.QuestionRepository;
 import org.intellihirequestion.service.QuestionModerationService;
+import org.intellihirequestion.service.TopicService;
 import org.intellihirequestion.specification.QuestionFilter;
 import org.intellihirequestion.specification.QuestionSpecifications;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +25,7 @@ public class QuestionModerationServiceImpl implements QuestionModerationService 
     private final QuestionRepository questionRepository;
     private final QuestionSupport support;
     private final RandomQuestionPool randomPool;
+    private final TopicService topicService;
 
     @Override
     @Transactional(readOnly = true)
@@ -92,9 +94,12 @@ public class QuestionModerationServiceImpl implements QuestionModerationService 
     }
 
     private void applyChanges(Question question, ResubmitQuestionRequest changes) {
-        support.validateReferences(changes.getTopicId(), changes.getDifficultyId(), changes.getTagIds());
-        if (changes.getTopicId() != null) {
-            question.setTopicId(changes.getTopicId());
+        String topicId = changes.getTopicName() != null && !changes.getTopicName().isBlank()
+                ? topicService.resolveIdByName(changes.getTopicName())
+                : changes.getTopicId();
+        support.validateReferences(topicId, changes.getDifficultyId(), changes.getTagIds());
+        if (topicId != null) {
+            question.setTopicId(topicId);
         }
         if (changes.getDifficultyId() != null) {
             question.setDifficultyId(changes.getDifficultyId());

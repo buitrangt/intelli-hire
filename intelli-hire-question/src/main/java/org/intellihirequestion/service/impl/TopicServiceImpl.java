@@ -71,6 +71,16 @@ public class TopicServiceImpl implements TopicService {
     @Override
     @Transactional
     @CacheEvict(cacheNames = CacheNames.TOPICS, allEntries = true)
+    public String resolveIdByName(String name) {
+        String clean = name.strip().replaceAll("\\s+", " ");
+        return topicRepository.findFirstByNameIgnoreCaseAndActiveTrue(clean)
+                .map(Topic::getId)
+                .orElseGet(() -> topicRepository.save(Topic.builder().name(clean).build()).getId());
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = CacheNames.TOPICS, allEntries = true)
     public TopicResponse create(TopicRequest request) {
         String parentId = blankToNull(request.getParentId());
         if (parentId != null) {

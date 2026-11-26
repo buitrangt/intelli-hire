@@ -94,7 +94,10 @@ export type QuestionDetail = QuestionResponse;
 
 /** Body of POST / PUT /v1/questions: question-service reads camelCase and ignores anything else. */
 export interface QuestionRequest {
-  topicId: string;
+  /** An existing topic; or leave it out and send topicName. */
+  topicId?: string;
+  /** A typed topic: the service reuses the topic with that name (any case) or creates it. */
+  topicName?: string;
   difficultyId: string;
   questionText: string;
   questionType: QuestionType;

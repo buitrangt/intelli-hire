@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, Subscription, interval } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { DifficultyLevelResponse, QuestionModerationStatus, QuestionResponse, QuestionType } from '../../../../core/models/question.model';
@@ -9,6 +9,7 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
+import { SubmitQuestionsComponent } from '../submit-questions/submit-questions.component';
 import { QUESTION_TYPE_OPTIONS, TopicOption, buildTopicNameMap, flattenTopicTree } from '../../questions.utils';
 
 const POLL_INTERVAL_MS = 10_000;
@@ -22,7 +23,7 @@ const LEGACY_WITHDRAWN_PREFIX = 'withdrawn_questions_';
 @Component({
   selector: 'app-submitted-questions',
   standalone: true,
-  imports: [ViLabelPipe, CommonModule, RouterLink, ReactiveFormsModule, LoadingSpinnerComponent],
+  imports: [ViLabelPipe, CommonModule, ReactiveFormsModule, LoadingSpinnerComponent, SubmitQuestionsComponent],
   templateUrl: './submitted-questions.component.html',
   styleUrl: './submitted-questions.component.scss'
 })
@@ -44,6 +45,9 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
   size = 20;
   statusFilter: QuestionModerationStatus | '' = '';
   actionError = '';
+  notice = '';
+  /** The composer is part of this page: writing questions never leaves the user's own list. */
+  composing = false;
 
   topicNames = new Map<string, string>();
   topicOptions: TopicOption[] = [];
@@ -57,7 +61,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
 
   readonly editForm = this.fb.group({
     questionText: ['', [Validators.required, Validators.maxLength(5000)]],
-    topicId: ['', Validators.required],
+    topicName: ['', [Validators.required, Validators.maxLength(150)]],
     difficultyId: ['', Validators.required],
     questionType: [QuestionType.TECHNICAL as QuestionType, Validators.required]
   });
@@ -84,6 +88,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
       next: list => { this.difficulties = list; },
       error: () => {}
     });
+    this.composing = this.route.snapshot.queryParamMap.has('compose');
     const status = this.route.snapshot.queryParamMap.get('status');
     if (this.statusTabs.some(tab => tab.value === status)) {
       this.statusFilter = status as QuestionModerationStatus;
@@ -116,6 +121,17 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
     });
   }
 
+  openComposer(): void {
+    this.notice = '';
+    this.composing = true;
+  }
+
+  onSubmitted(count: number): void {
+    this.composing = false;
+    this.notice = `Đã gửi ${count} câu hỏi, đang chờ quản trị viên duyệt.`;
+    this.setStatus('PENDING');
+  }
+
   viewDetail(id: string): void {
     this.router.navigate(['/questions', id]);
   }
@@ -126,7 +142,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
     this.editingId = q.id;
     this.editForm.reset({
       questionText: q.questionText,
-      topicId: q.topicId,
+      topicName: this.topicNames.get(q.topicId) ?? '',
       difficultyId: q.difficultyId,
       questionType: q.questionType
     });
@@ -145,7 +161,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
     this.busyId = q.id;
     this.submissionService.resubmit(q.id, {
       questionText: v.questionText?.trim(),
-      topicId: v.topicId ?? undefined,
+      topicName: v.topicName?.trim() || undefined,
       difficultyId: v.difficultyId ?? undefined,
       questionType: v.questionType ?? undefined
     }).subscribe({

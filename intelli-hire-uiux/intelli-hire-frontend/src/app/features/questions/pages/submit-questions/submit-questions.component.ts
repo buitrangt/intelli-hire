@@ -1,36 +1,38 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import { DifficultyLevelResponse, QuestionRequest, QuestionType, TagResponse } from '../../../../core/models/question.model';
+import { DifficultyLevelResponse, QuestionRequest, QuestionType } from '../../../../core/models/question.model';
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
-import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { MAX_SUBMISSION_SIZE, QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { QUESTION_TYPE_OPTIONS, TopicOption, flattenTopicTree } from '../../questions.utils';
 
 const MAX_TEXT = 5000;
+const MAX_TOPIC = 150;
 
 /**
- * A user sends a list of questions in one go: shared defaults (topic, difficulty, type, tags) on top,
- * one row per question below, each row may override topic / difficulty. Pasting text adds one row per line.
+ * Composer shown inside "Câu hỏi đã gửi": a list of questions sent in one go. Topic is typed (existing topics
+ * are suggested; a new name creates the topic), difficulty and type are shared defaults, a row may override
+ * topic / difficulty. Pasting text adds one row per line.
  */
 @Component({
   selector: 'app-submit-questions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, LoadingSpinnerComponent, ViLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, ViLabelPipe],
   templateUrl: './submit-questions.component.html',
   styleUrl: './submit-questions.component.scss'
 })
 export class SubmitQuestionsComponent implements OnInit {
+  /** How many questions were created; the list should refresh. */
+  @Output() readonly submitted = new EventEmitter<number>();
+  @Output() readonly cancelled = new EventEmitter<void>();
+
   readonly maxRows = MAX_SUBMISSION_SIZE;
   readonly questionTypes = QUESTION_TYPE_OPTIONS;
 
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
-  tags: TagResponse[] = [];
-  loading = false;
   saving = false;
   error = '';
   pasteOpen = false;
@@ -41,31 +43,25 @@ export class SubmitQuestionsComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private router: Router,
     private submissionService: QuestionSubmissionService,
     private taxonomyService: QuestionTaxonomyService
   ) {
     this.defaults = this.fb.group({
-      topicId: ['', Validators.required],
+      topicName: ['', [Validators.required, Validators.maxLength(MAX_TOPIC)]],
       difficultyId: ['', Validators.required],
-      questionType: [QuestionType.TECHNICAL, Validators.required],
-      tagIds: [[] as string[]]
+      questionType: [QuestionType.TECHNICAL, Validators.required]
     });
     this.rows = this.fb.array<FormGroup>([this.newRow()]);
     this.pasteControl = this.fb.control('');
   }
 
   ngOnInit(): void {
-    this.loading = true;
     forkJoin({
       topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
-      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
-      tags: this.taxonomyService.getTags().pipe(catchError(() => of([])))
+      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     }).subscribe(result => {
       this.topicOptions = flattenTopicTree(result.topicTree);
       this.difficulties = result.difficulties;
-      this.tags = result.tags;
-      this.loading = false;
     });
   }
 
@@ -104,15 +100,6 @@ export class SubmitQuestionsComponent implements OnInit {
     this.pasteOpen = false;
   }
 
-  toggleTag(id: string): void {
-    const current: string[] = this.defaults.value.tagIds ?? [];
-    this.defaults.patchValue({ tagIds: current.includes(id) ? current.filter(t => t !== id) : [...current, id] });
-  }
-
-  hasTag(id: string): boolean {
-    return (this.defaults.value.tagIds ?? []).includes(id);
-  }
-
   /** Rows the user actually filled in; a blank row is ignored rather than rejected. */
   get filledRows(): FormGroup[] {
     return this.rows.controls.filter(row => row.value.questionText?.trim());
@@ -130,7 +117,11 @@ export class SubmitQuestionsComponent implements OnInit {
 
     this.saving = true;
     this.submissionService.submitMany(filled.map(row => this.toRequest(row))).subscribe({
-      next: () => this.router.navigate(['/questions/submitted'], { queryParams: { status: 'PENDING' } }),
+      next: created => {
+        this.saving = false;
+        this.reset();
+        this.submitted.emit(created.length);
+      },
       error: err => {
         this.saving = false;
         this.error = err?.error?.message ?? 'Gửi thất bại, chưa câu nào được lưu. Vui lòng thử lại.';
@@ -138,14 +129,25 @@ export class SubmitQuestionsComponent implements OnInit {
     });
   }
 
+  cancel(): void {
+    this.reset();
+    this.cancelled.emit();
+  }
+
+  private reset(): void {
+    this.error = '';
+    this.rows.clear();
+    this.rows.push(this.newRow());
+  }
+
   private toRequest(row: FormGroup): QuestionRequest {
     const d = this.defaults.value;
     return {
-      topicId: row.value.topicId || d.topicId,
+      topicName: (row.value.topicName?.trim() || d.topicName).trim(),
       difficultyId: row.value.difficultyId || d.difficultyId,
       questionText: row.value.questionText.trim(),
       questionType: d.questionType,
-      tagIds: d.tagIds ?? []
+      tagIds: []
     };
   }
 
@@ -153,7 +155,7 @@ export class SubmitQuestionsComponent implements OnInit {
   private newRow(text = ''): FormGroup {
     return this.fb.group({
       questionText: [text, Validators.maxLength(MAX_TEXT)],
-      topicId: [''],
+      topicName: ['', Validators.maxLength(MAX_TOPIC)],
       difficultyId: ['']
     });
   }

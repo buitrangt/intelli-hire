@@ -92,8 +92,8 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   get activeLink(): WorkspaceLink | undefined {
     const path = this.router.url.split(/[?#]/, 1)[0];
     const url = this.auth.isAdmin && path.startsWith('/questions/') ? '/admin/questions'
-      // Users reach the create / submit pages from "Câu hỏi đã gửi", not from the bank.
-      : path === '/questions/create' || path === '/questions/submit' ? '/questions/submitted'
+      // Users reach the create page from "Câu hỏi đã gửi", not from the bank.
+      : path === '/questions/create' ? '/questions/submitted'
       : path;
     return this.navigation.flatMap(group => group.links).reverse().find(
       link => url === link.path || url.startsWith(link.path + '/')

@@ -190,3 +190,12 @@
 
   span { flex: 1 1 auto; }
 }
+
+.notice-banner {
+  color: var(--cyan);
+  border: 1px solid var(--border-accent);
+  background: color-mix(in srgb, var(--cyan) 6%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.875rem;
+  margin-bottom: 1rem;
+}

@@ -14,6 +14,7 @@ import org.intellihirequestion.mapper.QuestionMapper;
 import org.intellihirequestion.repository.QuestionRepository;
 import org.intellihirequestion.repository.RubricRepository;
 import org.intellihirequestion.service.QuestionService;
+import org.intellihirequestion.service.TopicService;
 import org.intellihirequestion.specification.QuestionFilter;
 import org.intellihirequestion.specification.QuestionSpecifications;
 import org.intellihirequestion.utils.SecurityUtils;
@@ -30,13 +31,15 @@ public class QuestionServiceImpl implements QuestionService {
     private final QuestionSupport support;
     private final QuestionMapper questionMapper;
     private final RandomQuestionPool randomPool;
+    private final TopicService topicService;
 
     @Override
     @Transactional
     public QuestionResponse create(QuestionRequest request, String userId, String userName) {
-        support.validateReferences(request.getTopicId(), request.getDifficultyId(), request.getTagIds());
+        String topicId = topicIdOf(request);
+        support.validateReferences(topicId, request.getDifficultyId(), request.getTagIds());
         Question question = questionRepository.save(Question.builder()
-                .topicId(request.getTopicId())
+                .topicId(topicId)
                 .difficultyId(request.getDifficultyId())
                 .questionText(request.getQuestionText().strip())
                 .questionType(request.getQuestionType())
@@ -76,8 +79,9 @@ public class QuestionServiceImpl implements QuestionService {
     @Transactional
     public QuestionResponse update(String id, QuestionRequest request) {
         Question question = support.findActive(id);
-        support.validateReferences(request.getTopicId(), request.getDifficultyId(), request.getTagIds());
-        question.setTopicId(request.getTopicId());
+        String topicId = topicIdOf(request);
+        support.validateReferences(topicId, request.getDifficultyId(), request.getTagIds());
+        question.setTopicId(topicId);
         question.setDifficultyId(request.getDifficultyId());
         question.setQuestionText(request.getQuestionText().strip());
         question.setQuestionType(request.getQuestionType());
@@ -125,5 +129,12 @@ public class QuestionServiceImpl implements QuestionService {
                 .active(true)
                 .build();
         return questionRepository.count(QuestionSpecifications.matching(filter));
+    }
+
+    /** The picked topic, or the one the user typed (found by name or created). */
+    private String topicIdOf(QuestionRequest request) {
+        return request.getTopicName() != null && !request.getTopicName().isBlank()
+                ? topicService.resolveIdByName(request.getTopicName())
+                : request.getTopicId();
     }
 }
