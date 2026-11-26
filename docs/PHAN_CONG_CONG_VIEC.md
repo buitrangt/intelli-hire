@@ -57,15 +57,15 @@
 ### Sprint 1 (tuần 2–3) – Auth lõi (Chuẩn `intel-hire-full`)
 - [x] Entity `Account`, `UserProfile`, `Role`, `Permission`, `AccountRole`, `RolePermission` + Flyway migrations `V001` → `V006`, `V012` seed data
 - [x] Register + xác thực email (`EmailVerificationToken`, `V009`, `EmailService`)
-- [x] Login → access + refresh token (`RefreshToken`, `V007`, `JwtTokenService`, SecureTokenGenerator), refresh, logout, session management
+- [x] Login → access + refresh token (`RefreshToken`, `V007`, `JwtTokenService`, SecureTokenGenerator), refresh, logout
 - [x] Quên mật khẩu & Đặt lại mật khẩu (`PasswordResetToken`, `V008`, `ForgotPasswordUseCase`, `ResetPasswordUseCase`)
 - [x] Security Filter Chain 4 lớp, `JwtAuthenticationToken`, `JwtAuthenticationFilter`, Rate limiting filter & Redis Session Activity
-- [x] Web Controllers: `AuthController` (8 endpoints), `SessionController` (2 endpoints)
+- [x] Web Controller `AuthController`
 - [ ] FE: login, register, interceptor gắn token + auto refresh, `AuthGuard` / `RoleGuard`
 
 ### Sprint 2 (tuần 4–5) – Hoàn thiện auth & Quản trị
 - [x] `UserProfile`: xem/sửa hồ sơ (`/v1/profiles/me`)
-- [x] Đổi mật khẩu, xóa tài khoản (`/v1/accounts/me`)
+- [x] Đổi mật khẩu (`/v1/accounts/me/change-password`)
 - [x] Admin API: CRUD account / role / permission, gán role (`/v1/admin/**`)
 - [ ] FE: forgot / reset, account settings, màn admin
 

@@ -644,13 +644,13 @@ class ReportControllerIntegrationTest {
     class AdminGetAll {
 
         @Test
-        @DisplayName("Should get all reports with ROLE_ADMIN")
-        void adminGetAll_withRoleAdmin() throws Exception {
+        @DisplayName("Should get all reports with ADMIN")
+        void adminGetAll_withAdminRole() throws Exception {
             createReportAndGetId("session-admin-1", 1L);
             createReportAndGetId("session-admin-2", 2L);
 
             mockMvc.perform(get("/v1/reports/admin/all")
-                            .header("X-User-Role", "ROLE_ADMIN")
+                            .header("X-User-Role", "ADMIN")
                             .param("page", "0")
                             .param("size", "10"))
                     .andExpect(status().isOk())

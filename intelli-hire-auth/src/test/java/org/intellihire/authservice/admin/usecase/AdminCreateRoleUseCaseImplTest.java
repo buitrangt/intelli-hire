@@ -13,6 +13,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Set;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,13 +26,15 @@ class AdminCreateRoleUseCaseImplTest {
     @Mock
     private RoleRepository roleRepository;
 
+    @Mock
+    private AdminRolePermissionsUseCase rolePermissions;
+
     @InjectMocks
     private AdminCreateRoleUseCaseImpl adminCreateRoleUseCase;
 
     @Test
-    @DisplayName("Should create role successfully with uppercased name")
+    @DisplayName("Should create a role and grant its selected permissions")
     void execute_success() {
-        when(roleRepository.existsByName("interviewer")).thenReturn(false);
         when(roleRepository.save(any(RoleEntity.class))).thenAnswer(invocation -> {
             RoleEntity role = invocation.getArgument(0);
             role.setId(10L);
@@ -38,7 +42,7 @@ class AdminCreateRoleUseCaseImplTest {
         });
 
         RoleEntity saved = adminCreateRoleUseCase.execute(
-                new CreateRoleCommand("interviewer", "Conduct interviews"));
+                new CreateRoleCommand("interviewer", "Conduct interviews", Set.of(1L, 2L)));
 
         ArgumentCaptor<RoleEntity> captor = ArgumentCaptor.forClass(RoleEntity.class);
         verify(roleRepository).save(captor.capture());
@@ -49,6 +53,7 @@ class AdminCreateRoleUseCaseImplTest {
         assertThat(toSave.getIsSystem()).isFalse();
         assertThat(toSave.getIsActive()).isTrue();
         assertThat(saved.getId()).isEqualTo(10L);
+        verify(rolePermissions).update(10L, Set.of(1L, 2L));
     }
 
     @Test
@@ -56,7 +61,7 @@ class AdminCreateRoleUseCaseImplTest {
     void execute_nameAlreadyExists() {
         when(roleRepository.existsByName("ADMIN")).thenReturn(true);
 
-        assertThatThrownBy(() -> adminCreateRoleUseCase.execute(new CreateRoleCommand("ADMIN", null)))
+        assertThatThrownBy(() -> adminCreateRoleUseCase.execute(new CreateRoleCommand(" admin ", null, Set.of())))
                 .isInstanceOf(BaseException.class)
                 .satisfies(ex -> assertThat(((BaseException) ex).getErrorCode())
                         .isEqualTo(ErrorCode.VALIDATION_ERROR));

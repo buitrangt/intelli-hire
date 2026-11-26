@@ -21,7 +21,7 @@ flowchart LR
         end
         subgraph ACC[Tài khoản]
             UC4((Sửa hồ sơ, đổi mật khẩu))
-            UC5((Quản lý phiên đăng nhập))
+            UC5((Đăng xuất))
         end
         subgraph RES[Hồ sơ CV]
             UC6((CRUD CV và các mục))
@@ -63,7 +63,7 @@ flowchart LR
 |---|:-:|:-:|:-:|---|
 | Đăng ký, xác thực email, quên mật khẩu | ✔ | | | auth |
 | Đăng nhập (mật khẩu / OAuth) | ✔ | | | auth |
-| Sửa hồ sơ, đổi mật khẩu, quản lý phiên | | ✔ | ✔ | auth |
+| Sửa hồ sơ, đổi mật khẩu, đăng xuất | | ✔ | ✔ | auth |
 | Quản lý account, role, permission | | | ✔ | auth |
 | CRUD CV, upload, parse, review | | ✔ | | resume |
 | Gửi câu hỏi, gửi lại khi bị từ chối | | ✔ | | question |
@@ -81,8 +81,8 @@ flowchart LR
 | Tác nhân | Khách |
 | Tiền điều kiện | Tài khoản tồn tại, trạng thái `ACTIVE` |
 | Luồng chính | 1. Nhập email/username + mật khẩu → 2. Auth so khớp BCrypt → 3. Reset bộ đếm sai, ghi `last_login_at` → 4. Sinh access token + refresh token (`jti`), lưu `refresh_tokens` kèm IP, User-Agent → 5. Tạo key Redis `session:activity:{accountId}` (TTL 30') → 6. Trả token; FE lưu và chuyển trang |
-| Luồng thay thế | 2a. Sai mật khẩu → tăng `failed_login_attempts`; đạt ngưỡng → `LOCKED` · 1a. Tài khoản `LOCKED/INACTIVE` → từ chối · 1b. Vượt rate limit → 429 + `Retry-After` |
-| Hậu điều kiện | Phiên mới xuất hiện ở `GET /v1/auth/sessions` |
+| Luồng thay thế | 2a. Sai mật khẩu → tăng `failed_login_attempts`; đạt ngưỡng → chặn tạm thời đăng nhập bằng mật khẩu · 1a. Tài khoản `LOCKED` → từ chối · 1b. Vượt rate limit → 429 + `Retry-After` |
+| Hậu điều kiện | Người dùng nhận access token và refresh token để truy cập hệ thống |
 
 ### UC-02 Quên mật khẩu
 

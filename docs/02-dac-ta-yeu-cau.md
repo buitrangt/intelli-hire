@@ -22,12 +22,11 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 |---|---|---|
 | FR-AUTH-01 | Đăng ký tài khoản; gửi link xác thực email (hiệu lực 24h) | Must |
 | FR-AUTH-02 | Đăng nhập bằng email hoặc username; nhận access + refresh token | Must |
-| FR-AUTH-03 | Làm mới token (rotation), đăng xuất một phiên / tất cả phiên | Must |
+| FR-AUTH-03 | Làm mới token (rotation), đăng xuất | Must |
 | FR-AUTH-04 | Quên mật khẩu: gửi link đặt lại (hiệu lực 1h), đặt lại mật khẩu | Must |
 | FR-AUTH-05 | Khóa tài khoản sau N lần đăng nhập sai liên tiếp | Must |
 | FR-AUTH-06 | Đăng nhập / đăng ký bằng Google, GitHub; liên kết và hủy liên kết | Should |
-| FR-AUTH-07 | Xem/sửa hồ sơ cá nhân; đổi mật khẩu; xóa tài khoản | Must |
-| FR-AUTH-08 | Xem danh sách phiên đăng nhập, thu hồi từng phiên | Should |
+| FR-AUTH-07 | Xem và sửa hồ sơ cá nhân, đổi mật khẩu | Must |
 | FR-AUTH-09 | Admin: danh sách account, khóa/mở khóa, gán/bỏ role | Must |
 | FR-AUTH-10 | Admin: CRUD role, xem permission | Must |
 | FR-AUTH-11 | Tự đăng xuất khi không hoạt động 30 phút | Should |

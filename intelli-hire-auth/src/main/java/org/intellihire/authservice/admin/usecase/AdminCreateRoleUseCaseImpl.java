@@ -10,29 +10,36 @@ import org.intellihire.authservice.shared.exception.ErrorCode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AdminCreateRoleUseCaseImpl implements AdminCreateRoleUseCase {
 
     private final RoleRepository roleRepository;
+    private final AdminRolePermissionsUseCase rolePermissions;
 
     @Override
     @Transactional
     public RoleEntity execute(CreateRoleCommand command) {
         log.debug("Admin creating role: {}", command.name());
 
-        if (roleRepository.existsByName(command.name())) {
+        String name = command.name().strip().toUpperCase(Locale.ROOT);
+        if (roleRepository.existsByName(name)) {
             throw new RoleNameAlreadyExistsException();
         }
 
         RoleEntity role = new RoleEntity();
-        role.setName(command.name().toUpperCase());
+        role.setName(name);
         role.setDescription(command.description());
         role.setIsSystem(false);
         role.setIsActive(true);
 
         RoleEntity saved = roleRepository.save(role);
+        if (!command.permissionIds().isEmpty()) {
+            rolePermissions.update(saved.getId(), command.permissionIds());
+        }
 
         log.info("Admin created role: {}", saved.getId());
 

@@ -22,6 +22,11 @@ export class ReportDetailComponent implements OnInit {
   report: ReportResponse | null = null;
   loading = false;
   regenerating = false;
+  error = '';
+
+  get adminReport(): boolean {
+    return this.route.snapshot.data['adminReport'] === true;
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -33,21 +38,22 @@ export class ReportDetailComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) return;
     this.loading = true;
-    this.reportService.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const request = this.adminReport ? this.reportService.getAdminReport(id) : this.reportService.getById(id);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => { this.report = r; this.loading = false; },
       error: () => {
         this.loading = false;
-        this.snackBar.open('Không tải được báo cáo', 'Đóng', { duration: 4000 });
+        this.error = 'Không tải được báo cáo.';
       }
     });
   }
 
   back(): void {
-    this.router.navigate(['/reports', 'history']);
+    this.router.navigate(this.adminReport ? ['/admin', 'reports'] : ['/reports', 'history']);
   }
 
   regenerateRoadmap(): void {
-    if (!this.report) return;
+    if (!this.report || this.adminReport) return;
     this.regenerating = true;
     this.reportService.regenerateRoadmap(this.report.id, this.report.roadmap_json)
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

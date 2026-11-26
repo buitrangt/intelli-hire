@@ -120,7 +120,6 @@ public class SecurityConfig {
                         .requestMatchers("/v1/accounts/me/**").authenticated()
                         .requestMatchers("/v1/profiles/me/**").authenticated()
                         .requestMatchers("/v1/auth/logout").authenticated()
-                        .requestMatchers("/v1/auth/sessions/**").authenticated()
                         .requestMatchers("/v1/oauth/me/**").authenticated()
                         .requestMatchers("/v1/oauth/*/link").authenticated()
                         .requestMatchers("/v1/oauth/*/unlink").authenticated()

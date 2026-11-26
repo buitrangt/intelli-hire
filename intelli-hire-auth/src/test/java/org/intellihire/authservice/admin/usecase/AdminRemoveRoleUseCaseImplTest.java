@@ -1,5 +1,6 @@
 package org.intellihire.authservice.admin.usecase;
 
+import org.intellihire.authservice.admin.AdminAuthorization;
 import org.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
 import org.intellihire.authservice.rbac.domain.RoleNotFoundException;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +18,9 @@ class AdminRemoveRoleUseCaseImplTest {
 
     @Mock
     private AccountRoleRepository accountRoleRepository;
+
+    @Mock
+    private AdminAuthorization authorization;
 
     @InjectMocks
     private AdminRemoveRoleUseCaseImpl adminRemoveRoleUseCase;

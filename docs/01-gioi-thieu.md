@@ -35,7 +35,7 @@ Bộ tài liệu mô tả phân tích và thiết kế hệ thống IntelliHire 
 
 | Nhóm chức năng | Mô tả ngắn | Service |
 |---|---|---|
-| Tài khoản & bảo mật | Đăng ký, xác thực email, đăng nhập (mật khẩu, Google, GitHub), quên mật khẩu, quản lý phiên đăng nhập, RBAC | auth |
+| Tài khoản & bảo mật | Đăng ký, xác thực email, đăng nhập (mật khẩu, Google, GitHub), quên mật khẩu, đăng xuất, RBAC | auth |
 | Quản lý CV | CRUD resume, upload PDF/DOCX ≤ 5MB, parse bất đồng bộ bằng AI, skill profile, AI review CV | resume |
 | Ngân hàng câu hỏi | Câu hỏi technical / behavioral / coding, rubric, topic, tag, độ khó, kiểm duyệt, sinh câu hỏi bằng AI | question |
 | Phỏng vấn | Tạo phiên (1–20 câu), hỏi–đáp thời gian thực, kết thúc thủ công hoặc tự động | interviews |

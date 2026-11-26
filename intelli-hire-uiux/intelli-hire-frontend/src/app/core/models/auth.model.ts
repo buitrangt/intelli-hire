@@ -51,4 +51,5 @@ export interface AuthUser {
   email: string;
   username: string;
   roles: string[];
+  permissions?: string[];
 }

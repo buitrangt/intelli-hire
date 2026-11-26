@@ -3,6 +3,7 @@ package org.intellihire.authservice.admin.usecase;
 import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
+import org.intellihire.authservice.admin.AdminAuthorization;
 import org.intellihire.authservice.admin.usecase.command.ListAccountsCommand;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,14 +40,16 @@ class AdminListAccountsUseCaseImplTest {
         account.setEmail("user@example.com");
 
         Page<AccountEntity> page = new PageImpl<>(List.of(account));
-        when(accountRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(accountRepository.findAdminAccounts(eq(true), eq(AdminAuthorization.ADMIN_ROLES),
+                eq(AccountStatus.ACTIVE), eq("user"), any(Pageable.class))).thenReturn(page);
 
-        ListAccountsCommand command = new ListAccountsCommand(0, 10, AccountStatus.ACTIVE, "user");
+        ListAccountsCommand command = new ListAccountsCommand(0, 10, AccountStatus.ACTIVE, "user", true);
         Page<AccountEntity> result = adminListAccountsUseCase.execute(command);
 
         assertThat(result).isNotNull();
         assertThat(result.getContent()).hasSize(1);
         assertThat(result.getContent().get(0).getEmail()).isEqualTo("user@example.com");
-        verify(accountRepository).findAll(any(Pageable.class));
+        verify(accountRepository).findAdminAccounts(eq(true), eq(AdminAuthorization.ADMIN_ROLES),
+                eq(AccountStatus.ACTIVE), eq("user"), any(Pageable.class));
     }
 }

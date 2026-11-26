@@ -7,6 +7,7 @@
       </div>
       <p class="page-subtitle">Tìm tài khoản theo email hoặc tên đăng nhập và xem trạng thái truy cập.</p>
     </div>
+    <button type="button" class="btn-primary" *ngIf="canCreate" (click)="createAccount()">Thêm tài khoản</button>
   </div>
 
   <form class="card filter-bar" (ngSubmit)="onSearch()">
@@ -19,8 +20,7 @@
       <select id="account-status" class="field-select" name="status" [(ngModel)]="statusFilter" (change)="onSearch()">
         <option value="">Tất cả trạng thái</option>
         <option value="ACTIVE">Đang hoạt động</option>
-        <option value="INACTIVE">Ngừng hoạt động</option>
-        <option value="LOCKED">Đã khoá</option>
+        <option value="LOCKED">Đã khóa</option>
       </select>
     </div>
     <button class="btn-ghost" type="submit">Tìm kiếm</button>
@@ -51,20 +51,16 @@
           <td class="date-cell">{{ formatDate(a.last_login_at) }}</td>
           <td class="date-cell">{{ formatDate(a.created_at) }}</td>
           <td class="actions-cell" (click)="$event.stopPropagation()">
-            <ng-container *ngIf="!a.is_super_admin; else protectedCell">
-              <button type="button" class="action-btn" (click)="updateStatus(a, 'ACTIVE')"
-                      *ngIf="a.status !== 'ACTIVE'" [disabled]="updatingAccounts.has(a.id)"
-                      [attr.aria-label]="(a.status === 'LOCKED' ? 'Mở khoá ' : 'Kích hoạt ') + a.username">
-                <span class="material-icons" aria-hidden="true">lock_open</span>
-              </button>
-              <button type="button" class="action-btn lock-btn" (click)="updateStatus(a, 'LOCKED')"
-                      *ngIf="a.status !== 'LOCKED'" [disabled]="updatingAccounts.has(a.id)"
-                      [attr.aria-label]="'Khoá ' + a.username">
-                <span class="material-icons" aria-hidden="true">lock_outline</span>
+            <ng-container *ngIf="canUpdateStatus; else unavailable">
+              <button type="button" class="action-btn" (click)="updateStatus(a)"
+                      [class.lock-btn]="a.status === 'ACTIVE'" [disabled]="updatingAccounts.has(a.id)"
+                      [attr.aria-label]="statusActions[a.status].label + ' ' + a.username">
+                <span class="material-icons" aria-hidden="true">{{ statusActions[a.status].icon }}</span>
+                {{ statusActions[a.status].label }}
               </button>
             </ng-container>
-            <ng-template #protectedCell>
-              <span class="super-admin-lock" title="Super Admin: được bảo vệ">⚑</span>
+            <ng-template #unavailable>
+              <span class="action-unavailable">—</span>
             </ng-template>
           </td>
         </tr>

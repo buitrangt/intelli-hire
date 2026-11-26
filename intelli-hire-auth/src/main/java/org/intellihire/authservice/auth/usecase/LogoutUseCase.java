@@ -4,6 +4,4 @@ import org.intellihire.authservice.auth.usecase.command.LogoutCommand;
 
 public interface LogoutUseCase {
     void execute(LogoutCommand command);
-
-    void logoutAll(Long accountId);
 }

@@ -3,7 +3,6 @@ package org.intellihire.authservice.auth.adapter.web;
 import org.intellihire.authservice.auth.adapter.web.dto.*;
 import org.intellihire.authservice.auth.usecase.*;
 import org.intellihire.authservice.auth.usecase.command.*;
-import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -150,16 +149,5 @@ class AuthControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         verify(logoutUseCase).execute(any(LogoutCommand.class));
-    }
-
-    @Test
-    void logoutAll_success() {
-        JwtAuthenticationToken authentication = mock(JwtAuthenticationToken.class);
-        when(authentication.getAccountId()).thenReturn(1L);
-
-        ResponseEntity<ApiResponse<Void>> response = authController.logoutAll(authentication);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        verify(logoutUseCase).logoutAll(1L);
     }
 }

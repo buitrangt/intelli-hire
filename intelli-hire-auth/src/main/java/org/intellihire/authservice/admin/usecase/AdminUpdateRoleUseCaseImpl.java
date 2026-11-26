@@ -6,6 +6,7 @@ import org.intellihire.authservice.admin.usecase.command.UpdateRoleCommand;
 import org.intellihire.authservice.rbac.adapter.repository.RoleRepository;
 import org.intellihire.authservice.rbac.domain.RoleEntity;
 import org.intellihire.authservice.rbac.domain.RoleNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,9 @@ public class AdminUpdateRoleUseCaseImpl implements AdminUpdateRoleUseCase {
 
         RoleEntity role = roleRepository.findById(command.roleId())
                 .orElseThrow(RoleNotFoundException::new);
+        if (role.isSystemRole()) {
+            throw new AccessDeniedException("Không có quyền chỉnh sửa vai trò hệ thống");
+        }
 
         if (command.name() != null) {
             role.setName(command.name().toUpperCase());

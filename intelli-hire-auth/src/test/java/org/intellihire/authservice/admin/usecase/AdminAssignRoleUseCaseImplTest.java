@@ -1,6 +1,7 @@
 package org.intellihire.authservice.admin.usecase;
 
 import org.intellihire.authservice.account.adapter.repository.AccountRepository;
+import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountNotFoundException;
 import org.intellihire.authservice.admin.usecase.command.AssignRoleCommand;
 import org.intellihire.authservice.rbac.adapter.repository.AccountRoleRepository;
@@ -17,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,7 +46,7 @@ class AdminAssignRoleUseCaseImplTest {
         Long roleId = 2L;
         LocalDateTime expiresAt = LocalDateTime.now().plusDays(30);
 
-        when(accountRepository.existsById(accountId)).thenReturn(true);
+        when(accountRepository.findByIdForUpdate(accountId)).thenReturn(Optional.of(new AccountEntity()));
         when(roleRepository.existsById(roleId)).thenReturn(true);
         when(accountRoleRepository.existsByAccountIdAndRoleId(accountId, roleId)).thenReturn(false);
 
@@ -63,7 +65,7 @@ class AdminAssignRoleUseCaseImplTest {
     @Test
     @DisplayName("Should throw AccountNotFoundException when account does not exist")
     void execute_accountNotFound() {
-        when(accountRepository.existsById(999L)).thenReturn(false);
+        when(accountRepository.findByIdForUpdate(999L)).thenReturn(Optional.empty());
 
         AssignRoleCommand command = new AssignRoleCommand(999L, 2L, null);
 
@@ -74,7 +76,7 @@ class AdminAssignRoleUseCaseImplTest {
     @Test
     @DisplayName("Should throw RoleNotFoundException when role does not exist")
     void execute_roleNotFound() {
-        when(accountRepository.existsById(1L)).thenReturn(true);
+        when(accountRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(new AccountEntity()));
         when(roleRepository.existsById(888L)).thenReturn(false);
 
         AssignRoleCommand command = new AssignRoleCommand(1L, 888L, null);
@@ -86,7 +88,7 @@ class AdminAssignRoleUseCaseImplTest {
     @Test
     @DisplayName("Should throw RoleAlreadyAssignedException when role is already assigned")
     void execute_alreadyAssigned() {
-        when(accountRepository.existsById(1L)).thenReturn(true);
+        when(accountRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(new AccountEntity()));
         when(roleRepository.existsById(2L)).thenReturn(true);
         when(accountRoleRepository.existsByAccountIdAndRoleId(1L, 2L)).thenReturn(true);
 
