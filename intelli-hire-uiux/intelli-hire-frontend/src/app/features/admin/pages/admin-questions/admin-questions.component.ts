@@ -9,7 +9,8 @@ import { AdminQuestionService, AdminQuestionSearchParams } from '../../../../cor
 import { QuestionModerationStatus, QuestionResponse, QuestionType } from '../../../../core/models/question.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { RejectDialogComponent } from '../../../../shared/components/reject-dialog/reject-dialog.component';
-
+
+
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { QuestionTaxonomyService } from '../../../questions/services/question-taxonomy.service';
 import { buildTopicNameMap } from '../../../questions/questions.utils';
@@ -32,6 +33,9 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   size = 20;
   actionError = '';
   topicNames = new Map<string, string>();
+  difficultyNames = new Map<string, string>();
+  /** The row whose full question is open for review; null = all collapsed. */
+  expandedId: string | null = null;
 
   statusFilter: QuestionModerationStatus | '' = '';
   keywordFilter = '';
@@ -64,6 +68,10 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.taxonomyService.getTopicTree().subscribe({
       next: tree => { this.topicNames = buildTopicNameMap(tree); },
+      error: () => {}
+    });
+    this.taxonomyService.getDifficulties().subscribe({
+      next: list => { this.difficultyNames = new Map(list.map(d => [d.id, d.name])); },
       error: () => {}
     });
     this.load();
@@ -154,6 +162,14 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
       },
       error: err => { this.actionError = err?.error?.message ?? 'Thao tác thất bại. Vui lòng thử lại.'; }
     });
+  }
+
+  toggleDetail(question: QuestionResponse): void {
+    this.expandedId = this.expandedId === question.id ? null : question.id;
+  }
+
+  tagList(question: QuestionResponse): string {
+    return question.tags?.map(tag => tag.name).join(', ') || '—';
   }
 
   navigateToCreate(): void {
