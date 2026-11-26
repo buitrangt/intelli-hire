@@ -188,5 +188,36 @@ class GradingControllerIntegrationTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.content").isArray());
         }
+
+        @Test
+        void adminGetAll_superAdmin_returns200() throws Exception {
+            mockMvc.perform(get("/v1/gradings/admin/all")
+                            .header("X-User-Role", "SUPER_ADMIN"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        void adminGetAll_adminAmongSeveralRoles_returns200() throws Exception {
+            // the gateway joins all the roles of the user with commas
+            mockMvc.perform(get("/v1/gradings/admin/all")
+                            .header("X-User-Role", "USER, SUPER_ADMIN"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        void adminGetAll_plainUser_returns403WithGrd005() throws Exception {
+            mockMvc.perform(get("/v1/gradings/admin/all")
+                            .header("X-User-Role", "USER"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.error_code").value("GRD_005"));
+        }
+
+        @Test
+        void adminGetAll_lookAlikeRole_returns403() throws Exception {
+            mockMvc.perform(get("/v1/gradings/admin/all")
+                            .header("X-User-Role", "NOT_ADMIN"))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.error_code").value("GRD_005"));
+        }
     }
 }
