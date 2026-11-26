@@ -8,6 +8,7 @@ import org.intellihiregrading.exception.ErrorCode;
 import org.intellihiregrading.exception.ForbiddenException;
 import org.intellihiregrading.service.GradingService;
 import org.intellihiregrading.utils.PaginationUtils;
+import org.intellihiregrading.utils.SecurityUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -73,7 +74,7 @@ public class GradingController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "createdAt,desc") String sort) {
         log.info("Admin getting all gradings, role: {}", userRole);
-        if (!"ROLE_ADMIN".equalsIgnoreCase(userRole) && !"ADMIN".equalsIgnoreCase(userRole)) {
+        if (!SecurityUtils.isAdmin(userRole)) {
             throw new ForbiddenException(ErrorCode.GRD_005);
         }
         Pageable pageable = PaginationUtils.buildPageable(
