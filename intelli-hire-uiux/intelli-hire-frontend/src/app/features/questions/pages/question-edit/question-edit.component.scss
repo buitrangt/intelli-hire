@@ -107,13 +107,6 @@
   width: 100%;
 }
 
-.quick-tag-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: end;
-}
-
 ::ng-deep {
   .field-select {
     .mat-mdc-select-trigger {
@@ -175,8 +168,3 @@
   }
 }
 
-@media (max-width: 768px) {
-  .quick-tag-row {
-    grid-template-columns: 1fr;
-  }
-}
