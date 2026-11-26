@@ -28,6 +28,9 @@ import org.intellihirequestion.service.RubricService;
 import org.intellihirequestion.specification.QuestionFilter;
 import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.intellihirequestion.utils.Pages;
+import org.intellihirequestion.entity.enums.QuestionStatus;
+import org.intellihirequestion.exception.BaseException;
+import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.utils.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -67,7 +70,10 @@ public class QuestionController {
         return BaseResponse.ok(questionService.create(request, userId, userName));
     }
 
-    @Operation(summary = "Import up to 100 questions at once, all-or-nothing (ADMIN); each enters as PENDING")
+    /** A user may send this many questions in one submission; an admin import may send up to 100. */
+    static final int MAX_USER_BULK = 20;
+
+    @Operation(summary = "Submit several questions at once, all-or-nothing (users up to 20, admins up to 100); each enters as PENDING")
     @PostMapping("/bulk")
     @ResponseStatus(HttpStatus.CREATED)
     public BaseResponse<List<QuestionResponse>> bulk(
@@ -75,7 +81,9 @@ public class QuestionController {
             @RequestHeader(value = MdcLoggingFilter.USER_NAME_HEADER, required = false) String userName,
             @RequestHeader(value = ROLE, required = false) String role,
             @Valid @RequestBody BulkQuestionRequest request) {
-        SecurityUtils.requireAdmin(role);
+        if (!SecurityUtils.isAdmin(role) && request.getQuestions().size() > MAX_USER_BULK) {
+            throw new BaseException(ErrorCode.QUE_013);
+        }
         return BaseResponse.ok(questionService.bulkCreate(request.getQuestions(), userId, userName));
     }
 
@@ -134,9 +142,18 @@ public class QuestionController {
     @GetMapping("/submitted")
     public BaseResponse<PageResponse<QuestionResponse>> submitted(
             @RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+            @RequestParam(required = false) QuestionStatus status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return BaseResponse.ok(moderationService.listSubmitted(userId, Pages.newestFirst(page, size)));
+        return BaseResponse.ok(moderationService.listSubmitted(userId, status, Pages.newestFirst(page, size)));
+    }
+
+    @Operation(summary = "Owner withdraws a PENDING or REJECTED question; it is deleted for good")
+    @DeleteMapping("/{id}/submission")
+    public BaseResponse<Void> withdraw(@RequestHeader(MdcLoggingFilter.USER_ID_HEADER) String userId,
+                                       @PathVariable String id) {
+        moderationService.withdraw(id, userId);
+        return BaseResponse.ok(null);
     }
 
     @Operation(summary = "Owner resubmits a REJECTED question (back to PENDING), optionally with fixes")

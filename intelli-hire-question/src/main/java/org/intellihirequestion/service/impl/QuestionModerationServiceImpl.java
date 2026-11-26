@@ -27,8 +27,8 @@ public class QuestionModerationServiceImpl implements QuestionModerationService 
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<QuestionResponse> listSubmitted(String userId, Pageable pageable) {
-        QuestionFilter filter = QuestionFilter.builder().submittedById(userId).active(true).build();
+    public PageResponse<QuestionResponse> listSubmitted(String userId, QuestionStatus status, Pageable pageable) {
+        QuestionFilter filter = QuestionFilter.builder().submittedById(userId).status(status).active(true).build();
         return PageResponse.from(questionRepository.findAll(QuestionSpecifications.matching(filter), pageable),
                 support::toResponses);
     }
@@ -50,6 +50,20 @@ public class QuestionModerationServiceImpl implements QuestionModerationService 
         question.setRejectionReason(null);
         questionRepository.save(question);
         return support.toResponse(question);
+    }
+
+    @Override
+    @Transactional
+    public void withdraw(String id, String userId) {
+        Question question = support.findActive(id);
+        if (userId == null || !userId.equals(question.getSubmittedById())) {
+            throw new BaseException(ErrorCode.QUE_403);
+        }
+        if (question.getStatus() != QuestionStatus.PENDING && question.getStatus() != QuestionStatus.REJECTED) {
+            throw new BaseException(ErrorCode.QUE_012);
+        }
+        // Never APPROVED, so never in the random pool or an interview; rubric and tags go by ON DELETE CASCADE.
+        questionRepository.delete(question);
     }
 
     @Override

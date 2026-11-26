@@ -1,62 +1,42 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { AuthService } from '../../../core/services/auth.service';
-import { PageResponse, QuestionResponse } from '../../../core/models/question.model';
+import {
+  PageResponse,
+  QuestionModerationStatus,
+  QuestionRequest,
+  QuestionResponse
+} from '../../../core/models/question.model';
 
-const STORAGE_KEY_PREFIX = 'withdrawn_questions_';
+/** A user sends at most this many questions in one submission (question-service QuestionController.MAX_USER_BULK). */
+export const MAX_SUBMISSION_SIZE = 20;
 
+/** Fields a user may change when resubmitting a rejected question; anything left out stays as it was. */
+export type ResubmitChanges = Partial<QuestionRequest>;
+
+/** The caller's own questions: submit a list, follow moderation, fix and resubmit, withdraw. */
 @Injectable({ providedIn: 'root' })
 export class QuestionSubmissionService {
-  constructor(private api: ApiService, private auth: AuthService) {}
+  private readonly path = '/v1/questions';
 
-  getSubmitted(page = 0, size = 20): Observable<PageResponse<QuestionResponse>> {
-    return this.api.get<PageResponse<QuestionResponse>>('/v1/questions/submitted', {
-      page,
-      size
-    });
+  constructor(private api: ApiService) {}
+
+  getSubmitted(page = 0, size = 20, status?: QuestionModerationStatus): Observable<PageResponse<QuestionResponse>> {
+    return this.api.get<PageResponse<QuestionResponse>>(`${this.path}/submitted`, { page, size, status });
   }
 
-  resubmit(id: string): Observable<QuestionResponse> {
-    return this.api.patch<QuestionResponse>(`/v1/questions/${id}/moderation-status`, {
-      status: 'PENDING'
-    });
+  /** All-or-nothing: either every question is created as PENDING or none is. */
+  submitMany(questions: QuestionRequest[]): Observable<QuestionResponse[]> {
+    return this.api.post<QuestionResponse[]>(`${this.path}/bulk`, { questions });
   }
 
+  /** REJECTED -> PENDING with the fixes applied in the same call. */
+  resubmit(id: string, changes: ResubmitChanges = {}): Observable<QuestionResponse> {
+    return this.api.patch<QuestionResponse>(`${this.path}/${id}/moderation-status`, changes);
+  }
+
+  /** Deletes a PENDING or REJECTED question for good. */
   withdraw(id: string): Observable<void> {
-    return this.api.delete<void>(`/v1/questions/${id}`);
-  }
-
-  markWithdrawn(id: string): void {
-    const ids = this.loadWithdrawnIds();
-    ids.add(id);
-    this.saveWithdrawnIds(ids);
-  }
-
-  isWithdrawn(id: string): boolean {
-    return this.loadWithdrawnIds().has(id);
-  }
-
-  private storageKey(): string {
-    const accountId = this.auth.currentUser?.accountId ?? 'anonymous';
-    return `${STORAGE_KEY_PREFIX}${accountId}`;
-  }
-
-  private loadWithdrawnIds(): Set<string> {
-    try {
-      const raw = localStorage.getItem(this.storageKey());
-      const arr: string[] = raw ? JSON.parse(raw) : [];
-      return new Set(arr);
-    } catch {
-      return new Set();
-    }
-  }
-
-  private saveWithdrawnIds(ids: Set<string>): void {
-    try {
-      localStorage.setItem(this.storageKey(), JSON.stringify([...ids]));
-    } catch {
-      // localStorage không khả dụng — bỏ qua
-    }
+    return this.api.delete<void>(`${this.path}/${id}/submission`);
   }
 }

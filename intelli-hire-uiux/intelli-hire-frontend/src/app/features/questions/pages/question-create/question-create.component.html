@@ -158,7 +158,7 @@
         </button>
       </div>
 
-      <div class="toggle-row">
+      <div class="toggle-row" *ngIf="isAdminCreate">
         <mat-checkbox formControlName="is_active">Hoạt động trong ngân hàng câu hỏi</mat-checkbox>
         <p class="field-hint">Câu hỏi ngừng hoạt động sẽ không xuất hiện trong các luồng sử dụng câu hỏi.</p>
       </div>

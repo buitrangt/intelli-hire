@@ -29,6 +29,8 @@ public enum ErrorCode {
     QUE_011("A topic cannot be its own parent or descendant", HttpStatus.BAD_REQUEST),
     QUE_403("Permission denied", HttpStatus.FORBIDDEN),
     QUE_409("Only a REJECTED question can be resubmitted", HttpStatus.CONFLICT),
+    QUE_012("Only a PENDING or REJECTED question can be withdrawn", HttpStatus.CONFLICT),
+    QUE_013("Too many questions in one submission", HttpStatus.BAD_REQUEST),
 
     // AI question generation
     QUE_020("AI provider is not configured (missing API key)", HttpStatus.SERVICE_UNAVAILABLE),
