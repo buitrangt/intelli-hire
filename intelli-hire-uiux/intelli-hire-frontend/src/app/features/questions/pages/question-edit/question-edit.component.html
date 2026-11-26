@@ -75,14 +75,11 @@
                 <path d="M10 18h4"></path>
               </svg>
             </span>
-            <mat-select
-              id="edit-question-topic"
-              class="field-input field-select"
-              formControlName="topic_id"
-              panelClass="question-select-panel">
-              <mat-option value="">Chọn chủ đề</mat-option>
-              <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.label }}</mat-option>
-            </mat-select>
+            <input id="edit-question-topic" class="field-input" formControlName="topic_name" list="edit-question-topic-suggestions"
+                   maxlength="150" autocomplete="off" placeholder="Gõ chủ đề, ví dụ: Java, React, Docker..." />
+            <datalist id="edit-question-topic-suggestions">
+              <option *ngFor="let topic of topicOptions" [value]="topic.name"></option>
+            </datalist>
           </div>
         </div>
 
@@ -127,62 +124,6 @@
           </div>
         </div>
 
-        <mat-checkbox formControlName="is_active">Hoạt động trong ngân hàng câu hỏi</mat-checkbox>
-        <p class="field-hint">Chọn ngừng hoạt động khi câu hỏi cần giữ lại trong lịch sử quản trị nhưng không còn được chọn để sử dụng.</p>
-      </section>
-
-      <section class="card section-card">
-        <div class="section-header">
-          <div class="section-header-left">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2">
-              <path d="M20.59 13.41L11 3.83a2 2 0 0 0-1.41-.59H4a2 2 0 0 0-2 2v5.59a2 2 0 0 0 .59 1.41L12.17 22a2 2 0 0 0 2.83 0l5.59-5.59a2 2 0 0 0 0-2.83z"></path>
-              <line x1="7" y1="7" x2="7.01" y2="7"></line>
-            </svg>
-            <h2 class="section-title">Thẻ</h2>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="edit-question-tags">Chọn thẻ</label>
-          <div class="input-wrap">
-            <span class="field-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M20.59 13.41L11 3.83a2 2 0 0 0-1.41-.59H4a2 2 0 0 0-2 2v5.59a2 2 0 0 0 .59 1.41L12.17 22a2 2 0 0 0 2.83 0l5.59-5.59a2 2 0 0 0 0-2.83z"></path>
-                <line x1="7" y1="7" x2="7.01" y2="7"></line>
-              </svg>
-            </span>
-            <mat-select
-              id="edit-question-tags"
-              class="field-input field-select field-select-multiple"
-              formControlName="tag_ids"
-              multiple
-              panelClass="question-select-panel question-select-panel--multiple">
-              <mat-option *ngFor="let tag of tags" [value]="tag.id">{{ tag.name }}</mat-option>
-            </mat-select>
-          </div>
-        </div>
-
-        <div class="chip-list" *ngIf="selectedTags().length">
-          <span class="chip chip-accent" *ngFor="let tag of selectedTags()">{{ tag.name }}</span>
-        </div>
-
-        <div class="quick-tag-row">
-          <div class="field-group">
-            <label class="field-label" for="edit-quick-tag">Tạo nhanh thẻ</label>
-            <div class="input-wrap">
-              <span class="field-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 5v14"></path>
-                  <path d="M5 12h14"></path>
-                </svg>
-              </span>
-              <input id="edit-quick-tag" class="field-input" [formControl]="quickTagControl" placeholder="distributed-systems" />
-            </div>
-          </div>
-          <button class="btn-ghost" type="button" (click)="createTag()">
-            {{ creatingTag ? 'Đang tạo...' : 'Tạo thẻ' }}
-          </button>
-        </div>
       </section>
 
     </div><!-- /side-stack -->

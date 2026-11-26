@@ -3,14 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import {
   DifficultyLevelResponse,
   QuestionRequest,
-  QuestionType,
-  TagResponse
+  QuestionType
 } from '../../../../core/models/question.model';
 import { QuestionBankService } from '../../services/question-bank.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
@@ -30,7 +28,6 @@ import {
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    MatCheckboxModule,
     MatSelectModule,
     LoadingSpinnerComponent
   ],
@@ -45,13 +42,10 @@ export class QuestionCreateComponent implements OnInit {
 
   loading = false;
   saving = false;
-  creatingTag = false;
   successMessage = '';
 
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
-  tags: TagResponse[] = [];
-  selectedTagList: TagResponse[] = [];
 
   get isAdminCreate(): boolean {
     return this.authService.isAdmin;
@@ -66,15 +60,13 @@ export class QuestionCreateComponent implements OnInit {
     return this.isAdminCreate ? 'Quay lại Quản lý câu hỏi' : 'Quay lại Câu hỏi đã gửi';
   }
 
-  readonly quickTagControl = this.fb.control('', [Validators.required, Validators.maxLength(100)]);
 
   readonly form = this.fb.group({
     question_text: ['', [Validators.required, Validators.maxLength(5000)]],
-    topic_id: ['', [Validators.required]],
+    topic_name: ['', [Validators.required, Validators.maxLength(150)]],
     difficulty_id: ['', [Validators.required]],
     question_type: [QuestionType.TECHNICAL, [Validators.required]],
-    tag_ids: [[] as string[]],
-    is_active: [true]
+    tag_ids: [[] as string[]]
   });
 
   constructor(
@@ -87,43 +79,15 @@ export class QuestionCreateComponent implements OnInit {
   ngOnInit(): void {
     this.loadOptions();
     this.patchDraftFromNavigation();
-    this.form.controls.tag_ids.valueChanges.subscribe(ids => {
-      const selected = ids ?? [];
-      this.selectedTagList = this.tags.filter(tag => selected.includes(tag.id));
-    });
   }
 
   formatType(value: string): string {
     return formatQuestionType(value);
   }
 
-  createTag(): void {
-    if (this.quickTagControl.invalid || this.creatingTag) {
-      this.quickTagControl.markAsTouched();
-      return;
-    }
-
-    this.creatingTag = true;
-
-    this.taxonomyService.createTag({ name: this.quickTagControl.value ?? '' }).subscribe({
-      next: tag => {
-        this.tags = [...this.tags, tag].sort((a, b) => a.name.localeCompare(b.name));
-        this.form.patchValue({
-          tag_ids: [...(this.form.value.tag_ids ?? []), tag.id]
-        });
-        this.quickTagControl.reset('');
-        this.creatingTag = false;
-      },
-      error: () => {
-        this.creatingTag = false;
-      }
-    });
-  }
-
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.quickTagControl.markAsTouched();
       return;
     }
 
@@ -161,13 +125,12 @@ export class QuestionCreateComponent implements OnInit {
 
     forkJoin({
       topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
-      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
-      tags: this.taxonomyService.getTags().pipe(catchError(() => of([])))
+      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     }).subscribe({
       next: result => {
         this.topicOptions = flattenTopicTree(result.topicTree);
+        this.fillDraftTopicName();
         this.difficulties = result.difficulties;
-        this.tags = result.tags;
         this.loading = false;
       },
       error: () => {
@@ -176,14 +139,25 @@ export class QuestionCreateComponent implements OnInit {
     });
   }
 
+  /** A draft (e.g. an AI-generated question) carries a topic id; show its name once the topics are loaded. */
+  private draftTopicId: string | null = null;
+
+  private fillDraftTopicName(): void {
+    const name = this.topicOptions.find(topic => topic.id === this.draftTopicId)?.name;
+    if (name && !this.form.value.topic_name) {
+      this.form.patchValue({ topic_name: name });
+    }
+  }
+
   private patchDraftFromNavigation(): void {
     const draft = window.history.state?.draft as Partial<QuestionRequest> | undefined;
     if (!draft) {
       return;
     }
+    this.draftTopicId = draft.topicId ?? null;
 
     this.form.patchValue({
-      topic_id: draft.topicId ?? '',
+      topic_name: draft.topicName ?? '',
       difficulty_id: draft.difficultyId ?? '',
       question_text: draft.questionText ?? '',
       question_type: draft.questionType ?? QuestionType.TECHNICAL,
@@ -193,7 +167,7 @@ export class QuestionCreateComponent implements OnInit {
 
   private buildQuestionPayload(): QuestionRequest {
     return {
-      topicId: this.form.value.topic_id ?? '',
+      topicName: (this.form.value.topic_name ?? '').trim(),
       difficultyId: this.form.value.difficulty_id ?? '',
       questionText: this.form.value.question_text ?? '',
       questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,

@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import {
@@ -30,7 +29,6 @@ import {
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
-    MatCheckboxModule,
     MatSelectModule,
     LoadingSpinnerComponent
   ],
@@ -45,22 +43,18 @@ export class QuestionEditComponent implements OnInit {
   questionId = '';
   loading = false;
   saving = false;
-  creatingTag = false;
   rubricExists = false;
 
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
-  tags: TagResponse[] = [];
 
-  readonly quickTagControl = this.fb.control('', [Validators.required, Validators.maxLength(100)]);
 
   readonly form = this.fb.group({
     question_text: ['', [Validators.required, Validators.maxLength(5000)]],
-    topic_id: ['', [Validators.required]],
+    topic_name: ['', [Validators.required, Validators.maxLength(150)]],
     difficulty_id: ['', [Validators.required]],
     question_type: [QuestionType.TECHNICAL, [Validators.required]],
     tag_ids: [[] as string[]],
-    is_active: [true],
     criteria: [''],
     keywords: [''],
     example_answer: [''],
@@ -90,33 +84,6 @@ export class QuestionEditComponent implements OnInit {
     return formatQuestionType(value);
   }
 
-  selectedTags(): TagResponse[] {
-    const selectedIds = this.form.value.tag_ids ?? [];
-    return this.tags.filter(tag => selectedIds.includes(tag.id));
-  }
-
-  createTag(): void {
-    if (this.quickTagControl.invalid || this.creatingTag) {
-      this.quickTagControl.markAsTouched();
-      return;
-    }
-
-    this.creatingTag = true;
-    this.taxonomyService.createTag({ name: this.quickTagControl.value ?? '' }).subscribe({
-      next: tag => {
-        this.tags = [...this.tags, tag].sort((a, b) => a.name.localeCompare(b.name));
-        this.form.patchValue({
-          tag_ids: [...(this.form.value.tag_ids ?? []), tag.id]
-        });
-        this.quickTagControl.reset('');
-        this.creatingTag = false;
-      },
-      error: () => {
-        this.creatingTag = false;
-      }
-    });
-  }
-
   submit(): void {
     if (this.form.invalid || !this.questionId) {
       this.form.markAllAsTouched();
@@ -126,7 +93,7 @@ export class QuestionEditComponent implements OnInit {
     this.saving = true;
 
     this.questionBankService.update(this.questionId, {
-      topicId: this.form.value.topic_id ?? '',
+      topicName: (this.form.value.topic_name ?? '').trim(),
       difficultyId: this.form.value.difficulty_id ?? '',
       questionText: this.form.value.question_text ?? '',
       questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,
@@ -163,7 +130,6 @@ export class QuestionEditComponent implements OnInit {
     forkJoin({
       topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
-      tags: this.taxonomyService.getTags().pipe(catchError(() => of([]))),
       question: this.questionBankService.getById(this.questionId),
       rubric: this.questionBankService.getRubric(this.questionId).pipe(catchError(() => of(null)))
     }).subscribe({
@@ -176,7 +142,6 @@ export class QuestionEditComponent implements OnInit {
 
         this.topicOptions = flattenTopicTree(result.topicTree);
         this.difficulties = result.difficulties;
-        this.tags = result.tags;
         this.patchForm(result.question, result.rubric);
         this.loading = false;
       },
@@ -191,11 +156,10 @@ export class QuestionEditComponent implements OnInit {
     this.rubricExists = !!rubric;
     this.form.patchValue({
       question_text: question.questionText,
-      topic_id: question.topicId,
+      topic_name: this.topicOptions.find(topic => topic.id === question.topicId)?.name ?? '',
       difficulty_id: question.difficultyId,
       question_type: question.questionType,
       tag_ids: (question.tags ?? []).map((tag: TagResponse) => tag.id),
-      is_active: question.active,
       criteria: rubric?.criteria ?? '',
       keywords: rubric?.keywords?.join('\n') ?? '',
       example_answer: rubric?.exampleAnswer ?? '',

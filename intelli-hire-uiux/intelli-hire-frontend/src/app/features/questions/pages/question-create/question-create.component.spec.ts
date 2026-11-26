@@ -25,7 +25,6 @@ describe('QuestionCreateComponent', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/topics/tree').flush({ success: true, data: [] });
     http.expectOne('/api/v1/difficulties').flush({ success: true, data: [] });
-    http.expectOne('/api/v1/tags').flush({ success: true, data: [] });
     fixture.detectChanges();
   }
 
@@ -45,19 +44,12 @@ describe('QuestionCreateComponent', () => {
       expect(getComputedStyle(control).outlineStyle).withContext(selector).toBe('none');
       expect(getComputedStyle(control.parentElement!).outlineStyle).withContext(selector).toBe('solid');
     }
-
-    const topic = page.querySelector<HTMLElement>('#question-topic')!;
-    topic.querySelector<HTMLElement>('.mat-mdc-select-trigger')!.click();
-    fixture.detectChanges();
-    expect(topic.getAttribute('aria-expanded')).toBe('true');
-    expect(getComputedStyle(topic.parentElement!).outlineStyle).toBe('solid');
-    expect(getComputedStyle(topic).boxShadow).toBe('none');
   });
 
   it('sends the question in the camelCase the question service validates (not snake_case)', () => {
     setup(false);
     component.form.patchValue({
-      question_text: 'Phân biệt interface và abstract class?', topic_id: 't1', difficulty_id: 'd1',
+      question_text: 'Phân biệt interface và abstract class?', topic_name: '  Java  ', difficulty_id: 'd1',
       question_type: 'technical' as never, tag_ids: ['g1']
     });
 
@@ -65,19 +57,26 @@ describe('QuestionCreateComponent', () => {
 
     const req = http.expectOne({ url: '/api/v1/questions', method: 'POST' });
     expect(req.request.body).toEqual({
-      topicId: 't1', difficultyId: 'd1', questionText: 'Phân biệt interface và abstract class?',
+      topicName: 'Java', difficultyId: 'd1', questionText: 'Phân biệt interface và abstract class?',
       questionType: 'technical', tagIds: ['g1']
     });
     req.flush({ success: true, data: { id: 'q1' } });
   });
 
-  it('shows the quick-tag box to an admin', () => {
+  it('lets the topic be typed, with existing topics as suggestions', () => {
     setup(true);
-    expect(fixture.nativeElement.querySelector('#quick-tag')).not.toBeNull();
+    const topic: HTMLInputElement = fixture.nativeElement.querySelector('#question-topic');
+    expect(topic.tagName).toBe('INPUT');
+    expect(topic.getAttribute('list')).toBe('question-topic-suggestions');
   });
 
-  it('hides the quick-tag box from a non-admin, who may not create tags', () => {
-    setup(false);
-    expect(fixture.nativeElement.querySelector('#quick-tag')).toBeNull();
-  });
+  for (const isAdmin of [true, false]) {
+    it(`has no tag picker, quick-tag box or dead "active in bank" checkbox (admin=${isAdmin})`, () => {
+      setup(isAdmin);
+      const page: HTMLElement = fixture.nativeElement;
+      expect(page.querySelector('#question-tags')).toBeNull();
+      expect(page.querySelector('#quick-tag')).toBeNull();
+      expect(page.querySelector('mat-checkbox')).toBeNull();
+    });
+  }
 });
