@@ -211,6 +211,11 @@ export class InterviewRoomComponent implements OnInit, OnDestroy {
     this.wsService.nextQuestion(this.sessionId, this.feedback.question_id, this.userId);
   }
 
+  /** The interview is in English: the feedback stage speaks English too. */
+  get isEnglish(): boolean {
+    return (this.feedback?.evaluation?.language ?? this.session?.language) === 'en';
+  }
+
   /** The answer just graded was the last question of the session. */
   get isLastQuestion(): boolean {
     return (this.feedback?.question_order ?? 0) >= (this.feedback?.total_questions ?? Number.MAX_SAFE_INTEGER);

@@ -563,6 +563,23 @@ class GradingServiceImplTest {
         }
 
         @Test
+        void theEvaluationRecordsTheLanguageItIsWrittenIn() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId(anyString(), anyString())).thenReturn(Optional.empty());
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(6.0).feedback("Close.").model("m")
+                    .evaluation(AnswerEvaluation.builder().headline("On track").build()).build());
+            when(resultRepository.save(any(GradingResult.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            GradeAnswerRequest english = answer("q1");
+            english.setLanguage("en");
+            assertEquals("en", gradingService.gradeAnswer(english).getEvaluation().getLanguage());
+
+            GradeAnswerRequest vietnamese = answer("q2");
+            assertEquals("vi", gradingService.gradeAnswer(vietnamese).getEvaluation().getLanguage());
+        }
+
+        @Test
         void sameQuestionTwice_returnsTheStoredGradeWithoutCallingTheLlmAgain() {
             when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
             GradingResult stored = GradingResult.builder().gradingSessionId("gs-1").questionId("q1")

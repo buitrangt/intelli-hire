@@ -61,13 +61,17 @@
           [evaluation]="feedback.evaluation ?? null" />
       } @else {
         <div class="feedback-body">
-          <p class="feedback-text">Chưa chấm được câu này. Hệ thống sẽ chấm lại khi bạn kết thúc phiên.</p>
+          <p class="feedback-text">{{ isEnglish
+            ? 'This answer could not be graded now. It will be graded again when the session ends.'
+            : 'Chưa chấm được câu này. Hệ thống sẽ chấm lại khi bạn kết thúc phiên.' }}</p>
         </div>
       }
       <p class="field-error" role="alert" *ngIf="answerError">{{ answerError }}</p>
       <div class="form-actions">
         <button type="button" class="btn-primary" (click)="goNext()" [disabled]="advancing || endingSession">
-          {{ advancing ? 'Đang chuyển…' : (isLastQuestion ? 'Xem kết quả' : 'Câu tiếp theo') }}
+          {{ advancing ? (isEnglish ? 'Loading…' : 'Đang chuyển…')
+            : isLastQuestion ? (isEnglish ? 'See results' : 'Xem kết quả')
+            : (isEnglish ? 'Next question' : 'Câu tiếp theo') }}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
             <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
           </svg>

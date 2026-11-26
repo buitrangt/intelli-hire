@@ -35,6 +35,14 @@ class AnswerEvaluationTest {
     }
 
     @Test
+    void normalized_keepsTheLanguage_butItAloneIsNotContent() {
+        AnswerEvaluation withLanguage = full();
+        withLanguage.setLanguage(" en ");
+        assertEquals("en", withLanguage.normalized().getLanguage());
+        assertNull(AnswerEvaluation.builder().language("en").build().normalized());
+    }
+
+    @Test
     void normalized_nothingUsable_isNull() {
         assertNull(new AnswerEvaluation().normalized());
         assertNull(AnswerEvaluation.builder().headline(" ").improvements(List.of(" ")).tips(List.of())

@@ -320,6 +320,11 @@ public class GradingServiceImpl implements GradingService {
 
         double clampedScore = Math.max(0, Math.min(llmResult.getScore(), answer.getMaxScore()));
 
+        // The screen labels around the evaluation follow the language it is written in.
+        if (llmResult.getEvaluation() != null) {
+            llmResult.getEvaluation().setLanguage(answer.isEnglish() ? "en" : "vi");
+        }
+
         return GradingResult.builder()
                 .gradingSessionId(sessionId)
                 .questionId(answer.getQuestionId())

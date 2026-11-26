@@ -28,4 +28,10 @@ public class AnswerRequest {
 
     /** "en" or "vi": the language of the feedback; null means Vietnamese. */
     private String language;
+
+    /** The feedback is written in English ("en" / "english", any case); anything else is Vietnamese. */
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public boolean isEnglish() {
+        return language != null && (language.equalsIgnoreCase("en") || language.equalsIgnoreCase("english"));
+    }
 }

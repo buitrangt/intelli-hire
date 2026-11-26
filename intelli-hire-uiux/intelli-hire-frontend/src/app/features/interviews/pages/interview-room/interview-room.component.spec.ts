@@ -118,6 +118,29 @@ describe('InterviewRoomComponent (grade each answer, then the next question)', (
       .toEqual(['Trả lời trực tiếp', 'Giải thích', 'Ví dụ']);
   });
 
+  it('speaks English around the card when the interview is in English', () => {
+    question$.next(msg({
+      type: 'FEEDBACK', score: 6, max_score: 10, feedback: 'Close.',
+      evaluation: { language: 'en', headline: 'On track', improvements: ['Add an example'] }
+    }));
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.feedback-card .btn-primary')?.textContent).toContain('Next question');
+    expect(el.querySelector('.block-label')?.textContent).toContain('Areas for improvement');
+    expect(el.textContent).not.toContain('Câu tiếp theo');
+  });
+
+  it('says in English that an answer could not be graded when the interview is in English', () => {
+    component.session = { language: 'en' } as never;
+    question$.next(msg({ type: 'FEEDBACK', grading_failed: true }));
+    fixture.detectChanges();
+
+    expect(text()).toContain('could not be graded now');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.feedback-card .btn-primary')?.textContent)
+      .toContain('Next question');
+  });
+
   it('shows tips for an answer too weak to coach', () => {
     question$.next(msg({
       type: 'FEEDBACK', score: 0, max_score: 10, feedback: 'Bạn chưa trả lời nội dung câu hỏi.',

@@ -59,6 +59,33 @@ describe('AnswerResultComponent', () => {
     expect(Array.from(details.querySelectorAll('dt')).map(dt => dt.textContent?.trim())).toEqual(['Trả lời trực tiếp', 'Ví dụ']);
   });
 
+  it('uses English labels all over the card when the evaluation is in English', () => {
+    render({
+      score: 3, feedback: 'Your answer has no technical content.',
+      evaluation: {
+        language: 'en',
+        headline: 'Not an answer',
+        criteria: { structure: 0, specificity: 0, delivery: 0 },
+        improvements: ['Explain a concurrency control mechanism'],
+        tips: ['Mention database locking'],
+        sample: { direct: 'Use an atomic update.', reasoning: 'It avoids races.', example: 'UPDATE with a condition.', fit: 'Prevents overselling.' }
+      }
+    });
+
+    expect(el.querySelector('.score-label')?.textContent).toBe('score');
+    expect(el.querySelector('.level-chip')?.textContent?.trim()).toBe('Needs work');
+    expect(Array.from(el.querySelectorAll('.criteria-label')).map(e => e.textContent?.trim()))
+      .toEqual(['Structure', 'Specificity', 'Delivery']);
+    expect(Array.from(el.querySelectorAll('.block-label')).map(e => e.textContent?.trim()))
+      .toEqual(['Areas for improvement', 'Feedback']);
+    expect(el.querySelector('.tips-label')?.textContent).toBe('For more useful feedback');
+    expect(el.querySelector('details.sample-answer summary')?.textContent).toBe('Show sample answer');
+    expect(Array.from(el.querySelectorAll('.sample-parts dt')).map(e => e.textContent?.trim()))
+      .toEqual(['Direct answer', 'Reasoning', 'Example', 'Fit for the role']);
+    // nothing of the Vietnamese frame is left
+    expect(el.textContent).not.toMatch(/Cần cải thiện|Nhận xét|Cấu trúc|điểm|Xem câu trả lời mẫu/);
+  });
+
   it('is only the score and the comment for an answer graded before the evaluation existed', () => {
     render({ score: 6, feedback: 'Khá ổn.' });
 

@@ -98,7 +98,7 @@ public class PromptBuilder {
             """;
 
     public String build(AnswerRequest answer, String topic) {
-        String template = isEnglish(answer.getLanguage()) ? GRADING_PROMPT_TEMPLATE_EN : GRADING_PROMPT_TEMPLATE;
+        String template = answer.isEnglish() ? GRADING_PROMPT_TEMPLATE_EN : GRADING_PROMPT_TEMPLATE;
         return String.format(
                 template,
                 topic != null ? topic : "General",
@@ -107,10 +107,5 @@ public class PromptBuilder {
                 answer.getAnswerText() != null ? answer.getAnswerText() : "(no answer provided)",
                 answer.getMaxScore()
         );
-    }
-
-    /** "en" / "english" (any case): the interview was held in English. Anything else is Vietnamese. */
-    private static boolean isEnglish(String language) {
-        return language != null && (language.equalsIgnoreCase("en") || language.equalsIgnoreCase("english"));
     }
 }

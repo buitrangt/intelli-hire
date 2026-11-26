@@ -40,6 +40,8 @@ export interface AnswerDto {
 }
 
 export interface InterviewSessionDetail extends InterviewSession {
+  /** "en" | "vi"; absent on older sessions (Vietnamese). */
+  language?: string | null;
   questions: QuestionLogDto[];
   answers: AnswerDto[];
 }
@@ -73,6 +75,8 @@ export type WsMessageType = 'QUESTION' | 'FEEDBACK' | 'SESSION_END' | 'ERROR';
 
 /** What the candidate sees for one answer besides the score (all parts optional: older answers have none). */
 export interface AnswerEvaluation {
+  /** Language the evaluation is written in ("en" | "vi"); the labels around it follow it. */
+  language?: string | null;
   /** 2-5 words, e.g. "Đúng hướng, còn thiếu". */
   headline?: string | null;
   /** Sub-scores, each 0-10. */

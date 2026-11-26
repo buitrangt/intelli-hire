@@ -27,6 +27,8 @@ public class AnswerEvaluation {
     private static final int MAX_IMPROVEMENTS = 3;
     private static final int MAX_TIPS = 2;
 
+    /** Language the evaluation is written in: "en" or "vi". Set by the grading service, not by the model. */
+    private String language;
     /** 2-5 words, e.g. "Đúng hướng, còn thiếu". */
     private String headline;
     private Criteria criteria;
@@ -80,6 +82,7 @@ public class AnswerEvaluation {
     /** Trimmed, capped and clamped; null when the model sent nothing usable. */
     public AnswerEvaluation normalized() {
         AnswerEvaluation out = AnswerEvaluation.builder()
+                .language(hasText(language) ? language.trim() : null)
                 .headline(hasText(headline) ? headline.trim() : null)
                 .criteria(criteria == null ? null : Criteria.builder()
                         .structure(clamp(criteria.structure))
