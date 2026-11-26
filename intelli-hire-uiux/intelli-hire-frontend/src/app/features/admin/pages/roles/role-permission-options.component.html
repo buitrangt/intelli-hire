@@ -1,0 +1,23 @@
+@if (assignableIds().length) {
+  <div class="permission-actions">
+    <button type="button" class="btn-ghost" (click)="setAllSelected(true)"
+            [disabled]="disabled() || selectedIds().size === assignableIds().length">Chọn tất cả</button>
+    <button type="button" class="btn-ghost" (click)="setAllSelected(false)"
+            [disabled]="disabled() || selectedIds().size === 0">Bỏ chọn tất cả</button>
+  </div>
+}
+@for (group of groups(); track group.category) {
+  <fieldset class="permission-group">
+    <legend>{{ group.label }}</legend>
+    @for (permission of group.permissions; track permission.id) {
+      <label class="permission-option">
+        <input #option type="checkbox" [checked]="isSelected(permission)"
+               [disabled]="disabled() || !permission.assignable"
+               (change)="setSelected(permission, option.checked)" />
+        <span>{{ permission.name }}</span>
+      </label>
+    }
+  </fieldset>
+} @empty {
+  <p>Chưa có quyền nào có thể gán.</p>
+}

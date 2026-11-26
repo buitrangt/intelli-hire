@@ -69,20 +69,6 @@
 .detail-value { font-size: 18px; color: var(--text-primary); }
 .detail-value.mono { font-family: var(--font-body); }
 
-.protected-notice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  background: color-mix(in srgb, var(--warning) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
-  border-radius: var(--radius-sm);
-  color: var(--warning);
-  font-family: var(--font-body);
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-
 .role-list { display: flex; flex-direction: column; gap: 8px; }
 
 .role-row {
@@ -125,4 +111,10 @@
   cursor: pointer;
   transition: all 0.2s;
   &:hover { background: color-mix(in srgb, var(--cyan) 12%, transparent); box-shadow: var(--glow-subtle); }
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }

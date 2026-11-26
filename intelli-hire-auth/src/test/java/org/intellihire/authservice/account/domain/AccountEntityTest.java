@@ -19,7 +19,6 @@ class AccountEntityTest {
         assertThat(account.getStatus()).isEqualTo(AccountStatus.ACTIVE);
         assertThat(account.isActive()).isTrue();
         assertThat(account.isLocked()).isFalse();
-        assertThat(account.isInactive()).isFalse();
         assertThat(account.getFailedLoginAttempts()).isZero();
     }
 

@@ -1,11 +1,8 @@
 package org.intellihire.authservice.account.adapter.web;
 
 import org.intellihire.authservice.account.adapter.web.dto.ChangePasswordRequestDTO;
-import org.intellihire.authservice.account.adapter.web.dto.DeleteAccountRequestDTO;
 import org.intellihire.authservice.account.usecase.ChangePasswordUseCase;
-import org.intellihire.authservice.account.usecase.DeleteAccountUseCase;
 import org.intellihire.authservice.account.usecase.command.ChangePasswordCommand;
-import org.intellihire.authservice.account.usecase.command.DeleteAccountCommand;
 import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,9 +22,6 @@ class AccountControllerTest {
 
     @Mock
     private ChangePasswordUseCase changePasswordUseCase;
-
-    @Mock
-    private DeleteAccountUseCase deleteAccountUseCase;
 
     @InjectMocks
     private AccountController accountController;
@@ -55,26 +49,5 @@ class AccountControllerTest {
         assertThat(captured.currentPassword()).isEqualTo("OldPass123!");
         assertThat(captured.newPassword()).isEqualTo("NewPass123!");
         assertThat(captured.confirmPassword()).isEqualTo("NewPass123!");
-    }
-
-    @Test
-    @DisplayName("Should invoke DeleteAccountUseCase and return 204 No Content")
-    void deleteMyAccount_success() {
-        JwtAuthenticationToken auth = mock(JwtAuthenticationToken.class);
-        when(auth.getAccountId()).thenReturn(2L);
-
-        DeleteAccountRequestDTO requestDTO = new DeleteAccountRequestDTO();
-        requestDTO.setPassword("MySecretPassword123!");
-
-        ResponseEntity<Void> response = accountController.deleteMyAccount(auth, requestDTO);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-
-        ArgumentCaptor<DeleteAccountCommand> captor = ArgumentCaptor.forClass(DeleteAccountCommand.class);
-        verify(deleteAccountUseCase).execute(captor.capture());
-
-        DeleteAccountCommand captured = captor.getValue();
-        assertThat(captured.accountId()).isEqualTo(2L);
-        assertThat(captured.password()).isEqualTo("MySecretPassword123!");
     }
 }

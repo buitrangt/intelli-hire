@@ -1,8 +1,13 @@
 package org.intellihire.authservice.admin.adapter.web.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+
+import java.util.Set;
 
 @Data
 public class CreateRoleRequestDTO {
@@ -13,4 +18,9 @@ public class CreateRoleRequestDTO {
 
     @Size(max = 255, message = "Mô tả không được vượt quá 255 ký tự")
     private String description;
+
+    @JsonProperty("permission_ids")
+    @NotNull
+    @Size(max = 200)
+    private Set<@NotNull @Positive Long> permissionIds = Set.of();
 }

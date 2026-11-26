@@ -5,8 +5,10 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"/>
     </svg>
-    Quay lại Lịch sử
+    {{ adminReport ? 'Quay lại Báo cáo' : 'Quay lại Lịch sử' }}
   </button>
+
+  <p class="error-banner" *ngIf="error" role="alert">{{ error }}</p>
 
   <div *ngIf="report && !loading">
 
@@ -124,7 +126,7 @@
           <polygon points="3 11 22 2 13 21 11 13 3 11"/>
         </svg>
         <span class="section-title">Lộ trình cải thiện</span>
-        <button class="btn-regen" (click)="regenerateRoadmap()" [disabled]="regenerating">
+        <button class="btn-regen" *ngIf="!adminReport" (click)="regenerateRoadmap()" [disabled]="regenerating">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>

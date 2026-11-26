@@ -1,0 +1,127 @@
+<div class="admin-workspace">
+  <header class="admin-header">
+    <div>
+      <h1>Vai trò &amp; quyền</h1>
+      <p class="admin-subtitle">Chọn quyền cho từng vai trò từ danh mục quyền của hệ thống.</p>
+    </div>
+    @if (auth.hasPermission('admin:roles:create')) {
+      <button type="button" class="btn-primary" (click)="openEditor()" [disabled]="saving">Thêm vai trò</button>
+    }
+  </header>
+
+  @if (roleError) {
+    <p class="error-banner" role="alert">{{ roleError }}</p>
+  }
+  @if (permissionSuccess) { <p class="success-banner" role="status">{{ permissionSuccess }}</p> }
+  @if (creating || editing) {
+    <form class="card admin-form" #form="ngForm" (ngSubmit)="save(form)" [attr.aria-busy]="saving">
+      <h2>{{ editing ? 'Sửa vai trò' : 'Thêm vai trò' }}</h2>
+      <label class="field-label" for="admin-role-name">Tên vai trò</label>
+      <input id="admin-role-name" class="field-input" name="name" [(ngModel)]="name" required maxlength="50" />
+      <label class="field-label" for="admin-role-description">Mô tả</label>
+      <textarea id="admin-role-description" class="field-input" name="description" rows="2"
+                [(ngModel)]="description" maxlength="255"></textarea>
+      @if (editing) {
+        <label><input type="checkbox" name="active" [(ngModel)]="active" /> Đang hoạt động</label>
+      } @else {
+        <section aria-labelledby="new-role-permission-heading" [attr.aria-busy]="loadingCreationPermissions">
+          <h3 id="new-role-permission-heading">Quyền của vai trò (tùy chọn)</h3>
+          @if (loadingCreationPermissions) { <p role="status">Đang tải quyền…</p> }
+          @if (creationPermissionError) {
+            <p class="error-banner" role="alert">{{ creationPermissionError }}</p>
+            <button type="button" class="btn-ghost" (click)="loadCreationPermissions()">Thử lại</button>
+          }
+          @if (creationPermissions; as permissions) {
+            <p class="admin-subtitle">Các quyền quản trị cũng cần vai trò phù hợp. Thao tác quản lý vai trò và thêm, sửa, xóa tài khoản yêu cầu SUPER_ADMIN.</p>
+            <app-role-permission-options [permissions]="permissions" [selectedIds]="creationPermissionIds"
+                                         [disabled]="saving || !auth.hasPermission('admin:roles:update')"
+                                         (selectionChange)="creationPermissionIds = $event" />
+          }
+        </section>
+      }
+      <div class="admin-actions">
+        <button type="submit" class="btn-primary" [disabled]="saving || (creating && !creationPermissions)">{{ saving ? 'Đang lưu…' : 'Lưu vai trò' }}</button>
+        <button type="button" class="btn-ghost" (click)="closeEditor()" [disabled]="saving">Hủy</button>
+      </div>
+    </form>
+  }
+
+  <section aria-labelledby="roles-heading" [attr.aria-busy]="loadingRoles">
+    <h2 id="roles-heading">Vai trò</h2>
+    @if (loadingRoles) { <p role="status">Đang tải vai trò…</p> }
+    @if (roles; as page) {
+      <div class="card admin-table" role="region" aria-label="Danh sách vai trò" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Tên</th><th scope="col">Mô tả</th><th scope="col">Loại</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+          <tbody>
+            @for (role of page.content; track role.id) {
+              <tr>
+                <td><strong>{{ role.name }}</strong></td>
+                <td>{{ role.description || '—' }}</td>
+                <td>{{ role.is_system ? 'Hệ thống' : 'Tùy chỉnh' }}</td>
+                <td>{{ role.is_active ? 'Hoạt động' : 'Ngừng hoạt động' }}</td>
+                <td>
+                  <div class="admin-actions">
+                    @if (auth.hasPermission('admin:permissions:read')) {
+                      <button type="button" class="btn-ghost" (click)="openPermissions(role)"
+                              [attr.aria-label]="'Quyền của ' + role.name">Quyền</button>
+                    }
+                    @if (!role.is_system) {
+                      @if (auth.hasPermission('admin:roles:update')) {
+                        <button type="button" class="btn-ghost" (click)="openEditor(role)" [disabled]="saving"
+                                [attr.aria-label]="'Sửa vai trò ' + role.name">Sửa</button>
+                      }
+                      @if (auth.hasPermission('admin:roles:delete')) {
+                        <button type="button" class="btn-danger" (click)="delete(role)" [disabled]="saving"
+                                [attr.aria-label]="'Xóa vai trò ' + role.name">Xóa</button>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">Chưa có vai trò.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (page.totalPages > 1) {
+        <nav class="admin-pagination" aria-label="Phân trang vai trò">
+          <button type="button" class="btn-ghost" (click)="loadRoles(page.number - 1)" [disabled]="loadingRoles || page.number === 0">Trước</button>
+          <span>Trang {{ page.number + 1 }} / {{ page.totalPages }}</span>
+          <button type="button" class="btn-ghost" (click)="loadRoles(page.number + 1)" [disabled]="loadingRoles || page.number + 1 >= page.totalPages">Sau</button>
+        </nav>
+      }
+    }
+  </section>
+
+  @if (auth.hasPermission('admin:permissions:read')) {
+    <section aria-labelledby="permissions-heading" [attr.aria-busy]="loadingPermissions">
+      <h2 id="permissions-heading">Danh mục quyền</h2>
+      @if (permissionError) { <p class="error-banner" role="alert">{{ permissionError }}</p> }
+      @if (loadingPermissions) { <p role="status">Đang tải danh mục quyền…</p> }
+      @if (permissions; as page) {
+        <div class="card admin-table" role="region" aria-label="Danh mục quyền" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Quyền</th><th scope="col">Trạng thái</th></tr></thead>
+            <tbody>
+              @for (permission of page.content; track permission.id) {
+                <tr><td>{{ permission.name }}</td>
+                    <td>{{ permission.is_active ? 'Hoạt động' : 'Ngừng hoạt động' }}</td></tr>
+              } @empty {
+                <tr><td colspan="2">Chưa có quyền.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (page.totalPages > 1) {
+          <nav class="admin-pagination" aria-label="Phân trang danh mục quyền">
+            <button type="button" class="btn-ghost" (click)="loadPermissions(page.number - 1)" [disabled]="loadingPermissions || page.number === 0">Trước</button>
+            <span>Trang {{ page.number + 1 }} / {{ page.totalPages }}</span>
+            <button type="button" class="btn-ghost" (click)="loadPermissions(page.number + 1)" [disabled]="loadingPermissions || page.number + 1 >= page.totalPages">Sau</button>
+          </nav>
+        }
+      }
+    </section>
+  }
+</div>

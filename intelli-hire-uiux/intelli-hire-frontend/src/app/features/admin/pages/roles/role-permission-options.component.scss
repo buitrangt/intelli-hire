@@ -1,0 +1,32 @@
+.permission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.permission-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin: 14px 0;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+.permission-group legend {
+  font-weight: 650;
+  padding: 0 6px;
+}
+
+.permission-option {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.permission-option input {
+  flex: 0 0 auto;
+  height: 18px;
+  width: 18px;
+}

@@ -14,30 +14,30 @@ INSERT INTO roles (name, is_system, is_active) VALUES
 
 -- Category: self (user's own resources)
 INSERT INTO permissions (code, name, category) VALUES
-    ('accounts:read:self',   'Read own account',   'self'),
-    ('accounts:update:self', 'Update own account', 'self'),
-    ('profiles:read:self',   'Read own profile',   'self'),
-    ('profiles:update:self', 'Update own profile', 'self');
+    ('accounts:read:self',   'Xem tài khoản của mình',       'self'),
+    ('accounts:update:self', 'Cập nhật tài khoản của mình',  'self'),
+    ('profiles:read:self',   'Xem hồ sơ của mình',           'self'),
+    ('profiles:update:self', 'Cập nhật hồ sơ của mình',      'self');
 
 -- Category: admin:accounts
 INSERT INTO permissions (code, name, category) VALUES
-    ('admin:accounts:read',   'Read accounts',   'admin:accounts'),
-    ('admin:accounts:create', 'Create accounts', 'admin:accounts'),
-    ('admin:accounts:update', 'Update accounts', 'admin:accounts'),
-    ('admin:accounts:delete', 'Delete accounts', 'admin:accounts'),
-    ('admin:accounts:lock',   'Lock accounts',   'admin:accounts');
+    ('admin:accounts:read',   'Xem tài khoản',              'admin:accounts'),
+    ('admin:accounts:create', 'Tạo tài khoản',              'admin:accounts'),
+    ('admin:accounts:update', 'Cập nhật tài khoản',          'admin:accounts'),
+    ('admin:accounts:delete', 'Xóa tài khoản',               'admin:accounts'),
+    ('admin:accounts:lock',   'Khóa và mở khóa tài khoản',   'admin:accounts');
 
 -- Category: admin:roles
 INSERT INTO permissions (code, name, category) VALUES
-    ('admin:roles:read',   'Read roles',   'admin:roles'),
-    ('admin:roles:create', 'Create roles', 'admin:roles'),
-    ('admin:roles:update', 'Update roles', 'admin:roles'),
-    ('admin:roles:delete', 'Delete roles', 'admin:roles'),
-    ('admin:roles:assign', 'Assign roles', 'admin:roles');
+    ('admin:roles:read',   'Xem vai trò',          'admin:roles'),
+    ('admin:roles:create', 'Tạo vai trò',          'admin:roles'),
+    ('admin:roles:update', 'Cập nhật vai trò',      'admin:roles'),
+    ('admin:roles:delete', 'Xóa vai trò',           'admin:roles'),
+    ('admin:roles:assign', 'Gán và gỡ vai trò',     'admin:roles');
 
 -- Category: admin:permissions
 INSERT INTO permissions (code, name, category) VALUES
-    ('admin:permissions:read', 'Read permissions', 'admin:permissions');
+    ('admin:permissions:read', 'Xem danh mục quyền', 'admin:permissions');
 
 -- =============================================================================
 -- 3. Assign permissions to roles

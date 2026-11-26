@@ -37,6 +37,11 @@ export class AuthService {
   get refreshToken(): string | null { return AuthService.read(REFRESH_TOKEN_KEY); }
   get sessionVersion(): number { return this.sessionRevision; }
   get isAdmin(): boolean { return this.currentUser?.roles.some(r => r === 'ROLE_ADMIN' || r === 'ROLE_SUPER_ADMIN' || r === 'ADMIN' || r === 'SUPER_ADMIN') ?? false; }
+  get isSuperAdmin(): boolean { return this.currentUser?.roles.some(r => r === 'ROLE_SUPER_ADMIN' || r === 'SUPER_ADMIN') ?? false; }
+
+  hasPermission(permission: string): boolean {
+    return this.currentUser?.permissions?.includes(permission) ?? false;
+  }
 
   /**
    * `remember` true keeps the session across browser restarts (localStorage);
@@ -171,8 +176,15 @@ export class AuthService {
     const keepAcrossRestarts = remember ?? !sessionStorage.getItem(REFRESH_TOKEN_KEY);
     const target = keepAcrossRestarts ? localStorage : sessionStorage;
     const other = keepAcrossRestarts ? sessionStorage : localStorage;
-    const roles = this.extractRoles(res.access_token, res.roles);
-    const user: AuthUser = { accountId: res.account_id, email: res.email, username: res.username, roles };
+    const claims = this.readAccessTokenClaims(res.access_token);
+    const roles = claims.roles ?? claims.authorities;
+    const user: AuthUser = {
+      accountId: res.account_id,
+      email: res.email,
+      username: res.username,
+      roles: roles?.length ? roles : (res.roles ?? []),
+      permissions: claims.permissions ?? []
+    };
     other.removeItem(ACCESS_TOKEN_KEY);
     other.removeItem(REFRESH_TOKEN_KEY);
     other.removeItem(AUTH_USER_KEY);
@@ -182,13 +194,11 @@ export class AuthService {
     this.currentUserSubject.next(user);
   }
 
-  private extractRoles(token: string, fallback: string[]): string[] {
+  private readAccessTokenClaims(token: string): { roles?: string[]; authorities?: string[]; permissions?: string[] } {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      const fromToken: string[] = payload['roles'] ?? payload['authorities'] ?? [];
-      return fromToken.length > 0 ? fromToken : (fallback ?? []);
+      return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
     } catch {
-      return fallback ?? [];
+      return {};
     }
   }
 
@@ -208,7 +218,11 @@ export class AuthService {
   private loadUser(): AuthUser | null {
     try {
       const raw = AuthService.read(AUTH_USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const user: AuthUser = JSON.parse(raw);
+      const token = AuthService.read(ACCESS_TOKEN_KEY);
+      if (token) user.permissions = this.readAccessTokenClaims(token).permissions ?? [];
+      return user;
     } catch { return null; }
   }
 }

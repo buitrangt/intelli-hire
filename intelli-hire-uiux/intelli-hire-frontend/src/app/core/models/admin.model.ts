@@ -1,5 +1,5 @@
 // src/app/core/models/admin.model.ts
-export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'LOCKED';
+export type AccountStatus = 'ACTIVE' | 'LOCKED';
 
 export interface AdminAccount {
   id: number;
@@ -29,6 +29,39 @@ export interface AdminRole {
   is_system: boolean;
   is_active: boolean;
   created_at: string;
+}
+
+export interface AdminPermission {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  category: string;
+  is_active: boolean;
+}
+
+export interface RolePermissionChoice {
+  id: number;
+  code: string;
+  name: string;
+  category: string;
+  selected: boolean;
+  assignable: boolean;
+}
+
+export interface RolePermissionSelection {
+  editable: boolean;
+  permissions: RolePermissionChoice[];
+}
+
+export interface AccountIdentity {
+  email: string;
+  username: string;
+}
+
+export interface CreateAdminAccount extends AccountIdentity {
+  password: string;
+  confirmPassword: string;
 }
 
 export interface PageResponse<T> {

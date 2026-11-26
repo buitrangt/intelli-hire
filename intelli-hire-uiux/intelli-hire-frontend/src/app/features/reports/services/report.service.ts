@@ -44,6 +44,14 @@ export class ReportService {
     return this.api.get<ReportResponse>(`${this.basePath}/${id}`);
   }
 
+  getAdminReports(page = 0, size = 20): Observable<ReportPageResponse<ReportSummary>> {
+    return this.api.get<ReportPageResponse<ReportSummary>>(`${this.basePath}/admin/all`, { page, size });
+  }
+
+  getAdminReport(id: string): Observable<ReportResponse> {
+    return this.api.get<ReportResponse>(`${this.basePath}/admin/${encodeURIComponent(id)}`);
+  }
+
   getBySessionId(sessionId: string): Observable<ReportResponse> {
     return this.api.get<ReportResponse>(`${this.basePath}/session/${sessionId}`);
   }

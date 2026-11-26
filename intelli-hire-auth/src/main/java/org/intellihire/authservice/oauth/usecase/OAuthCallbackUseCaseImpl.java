@@ -6,7 +6,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.intellihire.authservice.auth.domain.AccountInactiveException;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
@@ -226,10 +225,6 @@ public class OAuthCallbackUseCaseImpl implements OAuthCallbackUseCase {
         if (account.isLocked()) {
             log.warn("Login attempt for locked account: {}", account.getId());
             throw new AccountLockedException();
-        }
-        if (account.isInactive()) {
-            log.warn("Login attempt for inactive account: {}", account.getId());
-            throw new AccountInactiveException();
         }
     }
 

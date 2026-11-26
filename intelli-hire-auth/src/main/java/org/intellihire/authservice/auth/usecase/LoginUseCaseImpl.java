@@ -53,11 +53,6 @@ public class LoginUseCaseImpl implements LoginUseCase {
             throw new AccountLockedException(account.getLockedReason());
         }
 
-        if (account.isInactive()) {
-            log.warn("Login attempt on inactive account: {}", account.getId());
-            throw new BaseException(ErrorCode.ACCOUNT_INACTIVE) {};
-        }
-
         if (account.getPassword() == null) {
             throw new InvalidCredentialsException();
         }

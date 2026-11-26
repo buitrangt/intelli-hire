@@ -4,7 +4,6 @@ import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.account.domain.AccountEntity;
 import org.intellihire.authservice.account.domain.AccountStatus;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.intellihire.authservice.auth.domain.AccountInactiveException;
 import org.intellihire.authservice.auth.domain.AccountLockedException;
 import org.intellihire.authservice.auth.token.JwtTokenBundle;
 import org.intellihire.authservice.auth.token.JwtTokenService;

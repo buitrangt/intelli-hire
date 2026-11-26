@@ -10,6 +10,8 @@ interface WorkspaceLink {
   label: string;
   path: string;
   icon: string;
+  permission?: string;
+  superAdminOnly?: boolean;
 }
 
 const USER_NAVIGATION: { title: string; links: WorkspaceLink[] }[] = [
@@ -39,8 +41,11 @@ const ADMIN_NAVIGATION: typeof USER_NAVIGATION = [
   {
     title: 'Quản trị',
     links: [
-      { label: 'Tài khoản', path: '/admin/accounts', icon: 'group' },
-      { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' }
+      { label: 'Tổng quan', path: '/admin', icon: 'space_dashboard' },
+      { label: 'Tài khoản', path: '/admin/accounts', icon: 'group', permission: 'admin:accounts:read' },
+      { label: 'Câu hỏi', path: '/admin/questions', icon: 'fact_check' },
+      { label: 'Báo cáo', path: '/admin/reports', icon: 'bar_chart' },
+      { label: 'Vai trò & quyền', path: '/admin/roles', icon: 'admin_panel_settings', permission: 'admin:roles:read', superAdminOnly: true }
     ]
   }
 ];
@@ -71,11 +76,17 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   ) {}
 
   get homePath(): string {
-    return this.auth.isAdmin ? '/admin/accounts' : '/home';
+    return this.auth.isAdmin ? '/admin' : '/home';
   }
 
   get navigation() {
-    return this.auth.isAdmin ? ADMIN_NAVIGATION : USER_NAVIGATION;
+    if (!this.auth.isAdmin) return USER_NAVIGATION;
+    return ADMIN_NAVIGATION.map(group => ({
+      ...group,
+      links: group.links.filter(link =>
+        (!link.superAdminOnly || this.auth.isSuperAdmin)
+        && (!link.permission || this.auth.hasPermission(link.permission)))
+    }));
   }
 
   get activeLink(): WorkspaceLink | undefined {

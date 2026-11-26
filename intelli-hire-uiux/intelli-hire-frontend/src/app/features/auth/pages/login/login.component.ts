@@ -46,7 +46,7 @@ export class LoginComponent implements OnInit {
   }
 
   private get homeRoute(): string {
-    return this.auth.isAdmin ? '/admin/accounts' : '/home';
+    return this.auth.isAdmin ? '/admin' : '/home';
   }
 
   loginWithOAuth(provider: string): void {

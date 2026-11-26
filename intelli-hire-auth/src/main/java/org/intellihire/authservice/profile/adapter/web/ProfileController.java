@@ -21,6 +21,7 @@ import org.intellihire.authservice.profile.usecase.UpdateProfileUseCase;
 import org.intellihire.authservice.shared.config.JwtAuthenticationToken;
 import org.intellihire.authservice.shared.dto.ApiResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,6 +40,7 @@ public class ProfileController {
     private final ProfileAvatarService avatarService;
 
     @PostMapping(path = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("@accountAuthorizationRepository.hasPermission(principal.accountId, 'profiles:update:self')")
     public ResponseEntity<ApiResponse<Void>> uploadAvatar(
             @AuthenticationPrincipal JwtAuthenticationToken authentication,
             @RequestPart("file") MultipartFile file
@@ -52,12 +54,14 @@ public class ProfileController {
     }
 
     @GetMapping(value = "/me/avatar", produces = MediaType.IMAGE_PNG_VALUE)
+    @PreAuthorize("@accountAuthorizationRepository.hasPermission(principal.accountId, 'profiles:read:self')")
     public ResponseEntity<byte[]> getAvatar(@AuthenticationPrincipal JwtAuthenticationToken authentication) {
         return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).cacheControl(CacheControl.noStore())
                 .body(avatarService.get(authentication.getAccountId()));
     }
 
     @GetMapping("/me")
+    @PreAuthorize("@accountAuthorizationRepository.hasPermission(principal.accountId, 'profiles:read:self')")
     @Operation(summary = "Get current user profile", description = "Retrieves the profile of the authenticated user")
     public ResponseEntity<ApiResponse<ProfileResponseDTO>> getMyProfile(
             @AuthenticationPrincipal JwtAuthenticationToken authentication
@@ -68,6 +72,7 @@ public class ProfileController {
     }
 
     @PutMapping("/me")
+    @PreAuthorize("@accountAuthorizationRepository.hasPermission(principal.accountId, 'profiles:update:self')")
     @Operation(summary = "Update current user profile", description = "Updates profile details for the authenticated user")
     public ResponseEntity<ApiResponse<ProfileResponseDTO>> updateMyProfile(
             @AuthenticationPrincipal JwtAuthenticationToken authentication,

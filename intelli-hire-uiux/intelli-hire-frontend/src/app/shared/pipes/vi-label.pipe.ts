@@ -14,7 +14,7 @@ const VI_LABELS: Record<string, string> = {
   // account
   ACTIVE: 'Đang hoạt động',
   INACTIVE: 'Ngừng hoạt động',
-  LOCKED: 'Đã khoá',
+  LOCKED: 'Đã khóa',
   DELETED: 'Đã xoá',
   // moderation / question
   PENDING: 'Chờ duyệt',

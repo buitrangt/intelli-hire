@@ -1,0 +1,19 @@
+<div class="admin-workspace">
+  <header class="admin-header"><h1>Tổng quan quản trị</h1></header>
+  <div class="admin-metrics">
+    @for (metric of metrics; track metric.link) {
+      @let value = metric.value | async;
+      <article class="card admin-metric">
+        <span>{{ metric.label }}</span>
+        @if (value === 'error') {
+          <span role="status">Không tải được số liệu.</span>
+        } @else if (value === null) {
+          <span role="status">Đang tải…</span>
+        } @else {
+          <strong>{{ value | number }}</strong>
+        }
+        <a [routerLink]="metric.link">{{ metric.action }}</a>
+      </article>
+    }
+  </div>
+</div>

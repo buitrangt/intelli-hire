@@ -7,6 +7,8 @@
 
 .page-header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 28px;
@@ -46,7 +48,7 @@
 
 .table-card {
   padding: 0;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .ih-table {
@@ -86,23 +88,34 @@
   white-space: nowrap;
 }
 
-.actions-cell {
-  display: flex;
-  gap: 8px;
+.actions-cell, .action-unavailable {
+  white-space: nowrap;
+}
+
+.action-unavailable {
+  font-size: 14px;
 }
 
 .action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 17px;
-  height: 28px;
-  min-width: 28px;
-  padding: 0 8px;
-  transition: all 0.2s;
-  &:hover { border-color: var(--cyan); color: var(--cyan); }
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 10px;
+  transition: border-color 0.2s, color 0.2s;
+
+  .material-icons { font-size: 19px; }
+  &:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  &:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  &:disabled { opacity: 0.55; cursor: default; }
+  &.lock-btn:hover:not(:disabled) { border-color: var(--warning); color: var(--warning); }
 }
 
 .empty-state {
@@ -138,13 +151,3 @@
 }
 
 .page-info { font-family: var(--font-body); font-size: 14px; color: var(--text-secondary); }
-
-.lock-btn:hover { color: var(--warning) !important; border-color: var(--warning) !important; }
-
-.super-admin-lock {
-  font-size: 18px;
-  color: var(--text-tertiary);
-  opacity: 0.5;
-  cursor: default;
-  user-select: none;
-}

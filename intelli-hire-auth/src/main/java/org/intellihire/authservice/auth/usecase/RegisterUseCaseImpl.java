@@ -43,6 +43,16 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
     @Override
     @Transactional
     public RegisterResponse execute(RegisterCommand command) {
+        return register(command, false);
+    }
+
+    @Override
+    @Transactional
+    public RegisterResponse provision(RegisterCommand command) {
+        return register(command, true);
+    }
+
+    private RegisterResponse register(RegisterCommand command, boolean allowEmailRetry) {
         log.debug("Processing registration for email: {}", command.email());
 
         // Validate password match
@@ -83,7 +93,11 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
         accountAuthorizationRepository.assignDefaultRole(savedAccount.getId());
         log.debug("Default role assigned to account: {}", savedAccount.getId());
 
-        sendVerification(savedAccount, LocalDateTime.now());
+        if (allowEmailRetry) {
+            trySendVerification(savedAccount, LocalDateTime.now());
+        } else {
+            sendVerification(savedAccount, LocalDateTime.now());
+        }
 
         return new RegisterResponse(
                 savedAccount.getId(),
@@ -109,6 +123,10 @@ public class RegisterUseCaseImpl implements RegisterUseCase {
             return;
         }
 
+        trySendVerification(account, now);
+    }
+
+    private void trySendVerification(AccountEntity account, LocalDateTime now) {
         try {
             sendVerification(account, now);
         } catch (MailException exception) {
