@@ -2,16 +2,21 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, retry, timer } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ReportService } from '../../services/report.service';
+import { GradingService } from '../../../interviews/services/grading.service';
+import { GradingResultResponse } from '../../../../core/models/grading.model';
+import { AnswerResultComponent } from '../../../../shared/components/answer-result/answer-result.component';
 import { ReportResponse, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
-
+
+
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-report-detail',
   standalone: true,
-  imports: [ViLabelPipe, CommonModule, LoadingSpinnerComponent, MatSnackBarModule],
+  imports: [ViLabelPipe, CommonModule, LoadingSpinnerComponent, MatSnackBarModule, AnswerResultComponent],
   templateUrl: './report-detail.component.html',
   styleUrl: './report-detail.component.scss'
 })
@@ -23,6 +28,8 @@ export class ReportDetailComponent implements OnInit {
   loading = false;
   regenerating = false;
   error = '';
+  /** The detailed grade of each answer (sub-scores, improvements, model answer), by question id. */
+  gradeByQuestion = new Map<string, GradingResultResponse>();
 
   get adminReport(): boolean {
     return this.route.snapshot.data['adminReport'] === true;
@@ -31,21 +38,42 @@ export class ReportDetailComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private reportService: ReportService
+    private reportService: ReportService,
+    private gradingService: GradingService
   ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (!id) return;
+    const sessionId = this.route.snapshot.paramMap.get('sessionId');
+    if (!id && !sessionId) return;
     this.loading = true;
-    const request = this.adminReport ? this.reportService.getAdminReport(id) : this.reportService.getById(id);
+    // By session: the report is built asynchronously after grading, so retry briefly until it exists.
+    const request = sessionId
+      ? this.reportService.getBySessionId(sessionId).pipe(retry({ count: 8, delay: () => timer(2000) }))
+      : this.adminReport ? this.reportService.getAdminReport(id!) : this.reportService.getById(id!);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: r => { this.report = r; this.loading = false; },
+      next: r => { this.report = r; this.loading = false; this.loadGrades(r.session_id); },
       error: () => {
         this.loading = false;
         this.error = 'Không tải được báo cáo.';
       }
     });
+  }
+
+  /** The report keeps only a short comment per question; the detailed grade lives in the grading service. */
+  private loadGrades(sessionId: string): void {
+    this.gradingService.getBySessionId(sessionId).pipe(
+      catchError(() => of(null)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(grading => {
+      this.gradeByQuestion = new Map((grading?.results ?? []).map(result => [result.question_id, result]));
+    });
+  }
+
+  /** The detailed grade of a question when it has more than a comment (older answers do not). */
+  detailedGrade(questionId: string): GradingResultResponse | null {
+    const grade = this.gradeByQuestion.get(questionId);
+    return grade && (grade.evaluation || grade.sample_answer) ? grade : null;
   }
 
   back(): void {

@@ -54,6 +54,8 @@ public class GradingMapper {
                 .score(result.getScore())
                 .maxScore(result.getMaxScore())
                 .feedback(result.getFeedback())
+                .sampleAnswer(result.getSampleAnswer())
+                .evaluation(AnswerEvaluation.fromJson(result.getEvaluation()))
                 .modelUsed(result.getModelUsed())
                 .latencyMs(result.getLatencyMs())
                 .createdAt(result.getCreatedAt())

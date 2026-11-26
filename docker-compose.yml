@@ -140,6 +140,7 @@ services:
       DB_USER: ${DB_USERNAME:-postgres}
       DB_PASS: ${DB_PASSWORD:-postgres}
       QUESTION_SERVICE_URL: http://question:8081
+      GRADING_SERVICE_URL: http://grading:8084
     depends_on:
       <<: *svc-deps
       kafka-init: { condition: service_completed_successfully }

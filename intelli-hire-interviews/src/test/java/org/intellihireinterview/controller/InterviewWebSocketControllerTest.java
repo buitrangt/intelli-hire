@@ -1,12 +1,17 @@
 package org.intellihireinterview.controller;
 
+import org.intellihireinterview.client.GradingClient;
+import org.intellihireinterview.client.GradingClient.AnswerFeedback;
 import org.intellihireinterview.dto.AnswerMessage;
+import org.intellihireinterview.dto.NextMessage;
 import org.intellihireinterview.dto.QuestionMessage;
 import org.intellihireinterview.entity.InterviewSession;
 import org.intellihireinterview.entity.QuestionLog;
 import org.intellihireinterview.entity.enums.SessionStatus;
 import org.intellihireinterview.repository.QuestionLogRepository;
 import org.intellihireinterview.service.AnswerService;
+import org.intellihireinterview.service.InterviewSessionService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -14,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -23,86 +29,173 @@ import static org.mockito.Mockito.*;
 class InterviewWebSocketControllerTest {
 
     @Mock AnswerService answerService;
+    @Mock InterviewSessionService sessionService;
     @Mock QuestionLogRepository questionLogRepo;
     @Mock SimpMessagingTemplate messagingTemplate;
-    @InjectMocks InterviewWebSocketController controller;
+    @Mock GradingClient gradingClient;
+
+    InterviewWebSocketController controller;
+
+    InterviewSession session = InterviewSession.builder().id(1L).userId("1").status(SessionStatus.ACTIVE).topic("Java").build();
+    QuestionLog q1 = QuestionLog.builder().questionId("q-001").questionText("Q1").questionOrder(1).session(session).build();
+    QuestionLog q2 = QuestionLog.builder().questionId("q-002").questionText("Q2").questionOrder(2).session(session).build();
+
+    @BeforeEach
+    void setUp() {
+        // grade on the calling thread so the tests can look at what was sent
+        controller = new InterviewWebSocketController(answerService, sessionService, questionLogRepo,
+            messagingTemplate, gradingClient, Runnable::run);
+    }
+
+    private QuestionMessage lastSent() {
+        ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
+        ArgumentCaptor<String> dest = ArgumentCaptor.forClass(String.class);
+        verify(messagingTemplate).convertAndSend(dest.capture(), payload.capture());
+        assertThat(dest.getValue()).isEqualTo("/topic/interview/1");
+        return (QuestionMessage) payload.getValue();
+    }
+
+    private AnswerMessage answer(String questionId) {
+        var msg = new AnswerMessage();
+        msg.setQuestionId(questionId);
+        msg.setAnswerText("My answer");
+        return msg;
+    }
+
+    private NextMessage next(String questionId) {
+        var msg = new NextMessage();
+        msg.setQuestionId(questionId);
+        return msg;
+    }
+
+    // ---- answer -> FEEDBACK -------------------------------------------------
 
     @Test
-    void handleAnswer_sendsNextQuestion() {
-        var session = InterviewSession.builder().id(1L).userId("1").status(SessionStatus.ACTIVE).topic("Java").build();
-        var q1 = QuestionLog.builder().questionId("q-001").questionText("Q1").questionOrder(1).session(session).build();
-        var q2 = QuestionLog.builder().questionId("q-002").questionText("Q2").questionOrder(2).session(session).build();
-
+    void handleAnswer_sendsTheGradeInsteadOfTheNextQuestion() {
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
-        doNothing().when(answerService).submitAnswer(anyLong(), anyString(), any());
+        when(sessionService.getSession(1L, "1")).thenReturn(session);
+        when(gradingClient.gradeAnswer("1", 1L, "Java", null, 2, "q-001", "Q1", "My answer"))
+            .thenReturn(Optional.of(new AnswerFeedback(7.0, 10.0, "Đúng ý chính, thiếu GC.", "JVM chạy bytecode.",
+                java.util.Map.of("headline", "Đúng hướng, còn thiếu"))));
 
-        var msg = new AnswerMessage();
-        msg.setQuestionId("q-001");
-        msg.setAnswerText("My answer");
+        controller.handleAnswer(1L, answer("q-001"), "1");
 
-        controller.handleAnswer(1L, msg, "1");
-
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        ArgumentCaptor<String> destCaptor = ArgumentCaptor.forClass(String.class);
-        verify(messagingTemplate).convertAndSend(destCaptor.capture(), payloadCaptor.capture());
-
-        assertThat(destCaptor.getValue()).isEqualTo("/topic/interview/1");
-        QuestionMessage sent = (QuestionMessage) payloadCaptor.getValue();
-        assertThat(sent.getType()).isEqualTo("QUESTION");
-        assertThat(sent.getQuestionId()).isEqualTo("q-002");
+        var sent = lastSent();
+        assertThat(sent.getType()).isEqualTo("FEEDBACK");
+        assertThat(sent.getQuestionId()).isEqualTo("q-001");
+        assertThat(sent.getQuestionOrder()).isEqualTo(1);
+        assertThat(sent.getTotalQuestions()).isEqualTo(2);
+        assertThat(sent.getScore()).isEqualTo(7.0);
+        assertThat(sent.getMaxScore()).isEqualTo(10.0);
+        assertThat(sent.getFeedback()).isEqualTo("Đúng ý chính, thiếu GC.");
+        assertThat(sent.getSampleAnswer()).isEqualTo("JVM chạy bytecode.");
+        assertThat(sent.getEvaluation()).containsEntry("headline", "Đúng hướng, còn thiếu");
+        assertThat(sent.getGradingFailed()).isNull();
+        verify(sessionService, never()).endSession(anyLong(), anyString());
     }
 
     @Test
-    void handleAnswer_lastQuestion_sendsSessionEnd() {
-        var session = InterviewSession.builder().id(1L).userId("1").status(SessionStatus.ACTIVE).topic("Java").build();
-        var q1 = QuestionLog.builder().questionId("q-001").questionText("Q1").questionOrder(1).session(session).build();
+    void handleAnswer_gradesInTheLanguageOfTheInterview() {
+        var english = InterviewSession.builder().id(1L).userId("1").status(SessionStatus.ACTIVE)
+            .topic("Java").language("en").build();
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
+        when(sessionService.getSession(1L, "1")).thenReturn(english);
+        when(gradingClient.gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "My answer"))
+            .thenReturn(Optional.of(new AnswerFeedback(7.0, 10.0, "Good.", null, null)));
 
-        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1));
-        doNothing().when(answerService).submitAnswer(anyLong(), anyString(), any());
+        controller.handleAnswer(1L, answer("q-001"), "1");
 
-        var msg = new AnswerMessage();
-        msg.setQuestionId("q-001");
-        msg.setAnswerText("My answer");
+        assertThat(lastSent().getFeedback()).isEqualTo("Good.");
+        verify(gradingClient).gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "My answer");
+    }
 
-        controller.handleAnswer(1L, msg, "1");
+    @Test
+    void handleAnswer_gradingUnavailable_stillAnswersWithAFailedFeedback() {
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
+        when(sessionService.getSession(1L, "1")).thenReturn(session);
+        when(gradingClient.gradeAnswer(any(), any(), any(), any(), anyInt(), any(), any(), any())).thenReturn(Optional.empty());
 
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(messagingTemplate).convertAndSend(any(), payloadCaptor.capture());
-        QuestionMessage sent = (QuestionMessage) payloadCaptor.getValue();
-        assertThat(sent.getType()).isEqualTo("SESSION_END");
+        controller.handleAnswer(1L, answer("q-001"), "1");
+
+        var sent = lastSent();
+        assertThat(sent.getType()).isEqualTo("FEEDBACK");
+        assertThat(sent.getGradingFailed()).isTrue();
+        assertThat(sent.getScore()).isNull();
+    }
+
+    @Test
+    void handleAnswer_saveFails_sendsError_andDoesNotGrade() {
+        doThrow(new IllegalStateException("duplicate")).when(answerService).submitAnswer(anyLong(), anyString(), any());
+
+        controller.handleAnswer(1L, answer("q-001"), "1");
+
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
+        verifyNoInteractions(gradingClient);
     }
 
     @Test
     void handleAnswer_missingUserId_sendsError() {
-        var msg = new AnswerMessage();
-        msg.setQuestionId("q-010");
-        msg.setAnswerText("My answer");
+        controller.handleAnswer(1L, answer("q-010"), null);
 
-        controller.handleAnswer(1L, msg, null);
-
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(messagingTemplate).convertAndSend(any(), payloadCaptor.capture());
-        QuestionMessage sent = (QuestionMessage) payloadCaptor.getValue();
-        assertThat(sent.getType()).isEqualTo("ERROR");
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
         verifyNoInteractions(answerService);
+        verifyNoInteractions(gradingClient);
+    }
+
+    // ---- next -> QUESTION | SESSION_END -----------------------------------
+
+    @Test
+    void handleNext_sendsTheFollowingQuestion() {
+        when(sessionService.getSession(1L, "1")).thenReturn(session);
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
+
+        controller.handleNext(1L, next("q-001"), "1");
+
+        var sent = lastSent();
+        assertThat(sent.getType()).isEqualTo("QUESTION");
+        assertThat(sent.getQuestionId()).isEqualTo("q-002");
+        assertThat(sent.getQuestionOrder()).isEqualTo(2);
+        verify(sessionService, never()).endSession(anyLong(), anyString());
     }
 
     @Test
-    void handleStart_sendsFirstQuestion() {
-        var session = InterviewSession.builder().id(1L).build();
-        var q1 = QuestionLog.builder().questionId("q-001").questionText("What is JVM?").questionOrder(1).session(session).build();
-        var q2 = QuestionLog.builder().questionId("q-002").questionText("What is GC?").questionOrder(2).session(session).build();
+    void handleNext_afterTheLastQuestion_endsTheSession() {
+        when(sessionService.getSession(1L, "1")).thenReturn(session);
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1));
 
+        controller.handleNext(1L, next("q-001"), "1");
+
+        assertThat(lastSent().getType()).isEqualTo("SESSION_END");
+        verify(sessionService).endSession(1L, "1");
+    }
+
+    @Test
+    void handleNext_notThisUsersSession_sendsError() {
+        when(sessionService.getSession(1L, "9")).thenThrow(new RuntimeException("not found"));
+
+        controller.handleNext(1L, next("q-001"), "9");
+
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
+        verify(sessionService, never()).endSession(anyLong(), anyString());
+    }
+
+    @Test
+    void handleNext_missingUserId_sendsError() {
+        controller.handleNext(1L, next("q-001"), null);
+
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
+        verifyNoInteractions(sessionService);
+    }
+
+    // ---- start -------------------------------------------------------------
+
+    @Test
+    void handleStart_sendsFirstQuestion() {
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
 
         controller.handleStart(1L, "42");
 
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        ArgumentCaptor<String> destCaptor = ArgumentCaptor.forClass(String.class);
-        verify(messagingTemplate).convertAndSend(destCaptor.capture(), payloadCaptor.capture());
-
-        assertThat(destCaptor.getValue()).isEqualTo("/topic/interview/1");
-        QuestionMessage sent = (QuestionMessage) payloadCaptor.getValue();
+        var sent = lastSent();
         assertThat(sent.getType()).isEqualTo("QUESTION");
         assertThat(sent.getQuestionId()).isEqualTo("q-001");
         assertThat(sent.getQuestionOrder()).isEqualTo(1);
@@ -113,9 +206,7 @@ class InterviewWebSocketControllerTest {
     void handleStart_sendsError_whenUserIdMissing() {
         controller.handleStart(1L, null);
 
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(messagingTemplate).convertAndSend(any(), payloadCaptor.capture());
-        assertThat(((QuestionMessage) payloadCaptor.getValue()).getType()).isEqualTo("ERROR");
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
     }
 
     @Test
@@ -124,8 +215,6 @@ class InterviewWebSocketControllerTest {
 
         controller.handleStart(1L, "42");
 
-        ArgumentCaptor<Object> payloadCaptor = ArgumentCaptor.forClass(Object.class);
-        verify(messagingTemplate).convertAndSend(any(), payloadCaptor.capture());
-        assertThat(((QuestionMessage) payloadCaptor.getValue()).getType()).isEqualTo("SESSION_END");
+        assertThat(lastSent().getType()).isEqualTo("SESSION_END");
     }
 }

@@ -63,6 +63,33 @@ class QuestionServiceClientTest {
     }
 
     @Test
+    void getRandomQuestions_sendsTopicDifficultyAndTypeFilters() throws Exception {
+        mockServer.enqueue(new MockResponse()
+            .setBody(objectMapper.writeValueAsString(Map.of("success", true, "data", List.of())))
+            .addHeader("Content-Type", "application/json"));
+
+        client.getRandomQuestions("topic-java", "diff-mid", "behavioral", 3);
+
+        var request = mockServer.takeRequest();
+        assertThat(request.getRequestUrl().queryParameter("topic_id")).isEqualTo("topic-java");
+        assertThat(request.getRequestUrl().queryParameter("difficulty_id")).isEqualTo("diff-mid");
+        assertThat(request.getRequestUrl().queryParameter("type")).isEqualTo("behavioral");
+        assertThat(request.getRequestUrl().queryParameter("count")).isEqualTo("3");
+    }
+
+    @Test
+    void getRandomQuestions_omitsBlankFilters() throws Exception {
+        mockServer.enqueue(new MockResponse()
+            .setBody(objectMapper.writeValueAsString(Map.of("success", true, "data", List.of())))
+            .addHeader("Content-Type", "application/json"));
+
+        client.getRandomQuestions(null, "", "  ", 5);
+
+        var request = mockServer.takeRequest();
+        assertThat(request.getRequestUrl().queryParameterNames()).containsExactly("count");
+    }
+
+    @Test
     void getRandomQuestions_returnsEmptyListOn503() {
         mockServer.enqueue(new MockResponse().setResponseCode(503));
 

@@ -1,0 +1,60 @@
+<div class="result-head">
+  <div class="feedback-score" [ngClass]="'tone-' + tone">
+    <span class="score-num">{{ score | number:'1.0-1' }}</span><span class="score-max">/{{ maxScore ?? 10 | number:'1.0-1' }}</span>
+    <span class="score-label">{{ labels.points }}</span>
+  </div>
+  <span class="level-chip" [ngClass]="'tone-' + tone">{{ levelLabel }}</span>
+</div>
+
+@if (criteriaRows.length) {
+  <ul class="criteria" [attr.aria-label]="labels.subScores">
+    @for (row of criteriaRows; track row.label) {
+      <li>
+        <span class="criteria-label">{{ row.label }}</span>
+        <span class="criteria-bar" aria-hidden="true"><i [style.width.%]="barWidth(row.value)"></i></span>
+        <b class="criteria-value">{{ row.value | number:'1.0-0' }}<small>/10</small></b>
+      </li>
+    }
+  </ul>
+}
+
+@if (evaluation?.improvements?.length) {
+  <section class="block">
+    <h3 class="block-label">{{ labels.improvements }}</h3>
+    <ul class="improve-list">
+      @for (item of evaluation?.improvements ?? []; track $index) { <li>{{ item }}</li> }
+    </ul>
+  </section>
+}
+
+@if (feedback || evaluation?.headline) {
+  <section class="block">
+    <h3 class="block-label">{{ labels.feedback }}</h3>
+    <p class="feedback-text">
+      @if (evaluation?.headline) { <strong class="headline">{{ evaluation!.headline }}.</strong> }
+      {{ feedback }}
+    </p>
+    @if (evaluation?.tips?.length) {
+      <p class="tips-label">{{ labels.tips }}</p>
+      <ul class="improve-list">
+        @for (tip of evaluation?.tips ?? []; track $index) { <li>{{ tip }}</li> }
+      </ul>
+    }
+  </section>
+}
+
+@if (hasSample) {
+  <details class="sample-answer">
+    <summary>{{ labels.sample }}</summary>
+    @if (sampleParts.length) {
+      <dl class="sample-parts">
+        @for (part of sampleParts; track part.label) {
+          <dt>{{ part.label }}</dt>
+          <dd>{{ part.text }}</dd>
+        }
+      </dl>
+    } @else {
+      <p>{{ sampleAnswer }}</p>
+    }
+  </details>
+}

@@ -31,6 +31,13 @@ public class GradingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(BaseResponse.success(response));
     }
 
+    @PostMapping("/answer")
+    public ResponseEntity<BaseResponse<GradingResultResponse>> gradeAnswer(
+            @Valid @RequestBody GradeAnswerRequest request) {
+        log.info("Grading one answer: sessionId={}, questionId={}", request.getSessionId(), request.getQuestionId());
+        return ResponseEntity.ok(BaseResponse.success(gradingService.gradeAnswer(request)));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BaseResponse<GradingResponse>> getById(@PathVariable String id) {
         log.info("Getting grading by id: {}", id);

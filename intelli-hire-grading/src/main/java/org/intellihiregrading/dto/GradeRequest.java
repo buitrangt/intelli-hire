@@ -22,6 +22,9 @@ public class GradeRequest {
 
     private String topic;
 
+    /** "en" or "vi": the language of the feedback; null means Vietnamese. */
+    private String language;
+
     @NotEmpty(message = "Answers must not be empty")
     @jakarta.validation.constraints.Size(max = 50, message = "Maximum 50 answers per request")
     @Valid

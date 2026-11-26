@@ -21,8 +21,6 @@ export const INTERVIEW_ROUTES: Routes = [
   },
   {
     path: ':id/detail',
-    loadComponent: () =>
-      import('./pages/interview-detail/interview-detail.component')
-        .then(m => m.InterviewDetailComponent)
+    redirectTo: '/reports/session/:id'
   }
 ];

@@ -71,6 +71,7 @@ public class SessionCompletedConsumer {
                 .sessionId(String.valueOf(event.getSessionId()))
                 .userId(event.getUserId())
                 .topic(event.getTopic())
+                .language(detail.getLanguage())
                 .answers(answers)
                 .build();
 

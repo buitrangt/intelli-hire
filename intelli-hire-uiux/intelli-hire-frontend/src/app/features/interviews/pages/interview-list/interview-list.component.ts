@@ -8,7 +8,8 @@ import { InterviewService } from '../../services/interview.service';
 import { InterviewSession, SessionStatus } from '../../../../core/models/interview.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-
+
+
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-interview-list',
@@ -69,7 +70,7 @@ export class InterviewListComponent implements OnInit {
     if (session.status === SessionStatus.CREATED || session.status === SessionStatus.ACTIVE) {
       this.router.navigate(['/interviews', session.id, 'room']);
     } else {
-      this.router.navigate(['/interviews', session.id, 'detail']);
+      this.router.navigate(['/reports', 'session', session.id]);
     }
   }
 

@@ -38,6 +38,13 @@ public class GradingResult extends BaseEntity {
     @Column(name = "feedback", columnDefinition = "TEXT")
     private String feedback;
 
+    @Column(name = "sample_answer", columnDefinition = "TEXT")
+    private String sampleAnswer;
+
+    /** {@link org.intellihiregrading.dto.AnswerEvaluation} as JSON. */
+    @Column(name = "evaluation", columnDefinition = "TEXT")
+    private String evaluation;
+
     @Column(name = "prompt_used", columnDefinition = "TEXT")
     private String promptUsed;
 

@@ -11,6 +11,12 @@ public class CreateSessionRequest {
 
     private String difficulty;
 
+    /** Bank source: id of a topic from the Question Service; the picked questions belong to it. Optional. */
+    private String topicId;
+
+    /** Bank source: id of a difficulty level from the Question Service. Optional. */
+    private String difficultyId;
+
     @Min(1) @Max(20)
     private Integer questionCount = 5;
 

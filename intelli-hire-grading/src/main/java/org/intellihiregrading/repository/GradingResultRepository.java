@@ -7,11 +7,14 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface GradingResultRepository extends JpaRepository<GradingResult, String> {
 
     List<GradingResult> findByGradingSessionId(String gradingSessionId);
+
+    Optional<GradingResult> findFirstByGradingSessionIdAndQuestionId(String gradingSessionId, String questionId);
 
     @Modifying
     @Transactional

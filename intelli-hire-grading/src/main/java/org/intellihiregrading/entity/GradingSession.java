@@ -34,6 +34,11 @@ public class GradingSession extends BaseEntity {
     @Builder.Default
     private Integer gradedCount = 0;
 
+    /** Graded answer by answer while the interview ran; the end-of-session event then only completes it. */
+    @Column(name = "incremental", nullable = false)
+    @Builder.Default
+    private boolean incremental = false;
+
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 }

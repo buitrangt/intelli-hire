@@ -37,8 +37,13 @@ public class QuestionServiceClient {
     private final WebClient questionWebClient;
     private final ObjectMapper objectMapper;
 
-    @SuppressWarnings("unchecked")
     public List<QuestionDto> getRandomQuestions(String topicId, String difficultyId, int count) {
+        return getRandomQuestions(topicId, difficultyId, null, count);
+    }
+
+    /** {@code type} is a Question Service question type (technical, behavioral, coding); null/blank means any. */
+    @SuppressWarnings("unchecked")
+    public List<QuestionDto> getRandomQuestions(String topicId, String difficultyId, String type, int count) {
         try {
             Map<String, Object> response = questionWebClient.get()
                 .uri(uriBuilder -> {
@@ -50,6 +55,9 @@ public class QuestionServiceClient {
                     }
                     if (difficultyId != null && !difficultyId.isBlank()) {
                         builder = builder.queryParam("difficulty_id", difficultyId);
+                    }
+                    if (type != null && !type.isBlank()) {
+                        builder = builder.queryParam("type", type);
                     }
                     return builder.build();
                 })

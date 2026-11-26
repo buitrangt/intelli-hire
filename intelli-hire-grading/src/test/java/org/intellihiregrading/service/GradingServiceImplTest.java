@@ -7,6 +7,7 @@ import org.intellihiregrading.entity.GradingSession;
 import org.intellihiregrading.entity.enums.GradingStatus;
 import org.intellihiregrading.exception.BadRequestException;
 import org.intellihiregrading.exception.DuplicateException;
+import org.intellihiregrading.exception.LlmUnavailableException;
 import org.intellihiregrading.exception.NotFoundException;
 import org.intellihiregrading.kafka.GradingCompletedProducer;
 import org.springframework.cache.CacheManager;
@@ -74,6 +75,10 @@ class GradingServiceImplTest {
             consumer.accept(null);
             return null;
         }).when(transactionTemplate).executeWithoutResult(any());
+
+        // By default no session is being graded answer by answer, so grade() takes the normal one-batch path.
+        lenient().when(sessionRepository.findBySessionIdAndStatus(anyString(), eq(GradingStatus.PROCESSING)))
+                .thenReturn(Optional.empty());
 
         gradingService = new GradingServiceImpl(
                 sessionRepository,
@@ -495,6 +500,183 @@ class GradingServiceImplTest {
 
             assertEquals("FAILED", response.getStatus());
             assertEquals(0.0, response.getTotalScore());
+        }
+    }
+
+    @Nested
+    class GradeAnswerMethod {
+
+        private GradeAnswerRequest answer(String questionId) {
+            return GradeAnswerRequest.builder()
+                    .sessionId("sess-1").userId("7").topic("Java").totalQuestions(3)
+                    .questionId(questionId).questionText("What is JVM?").answerText("Máy ảo Java")
+                    .build();
+        }
+
+        private GradingSession live(GradingStatus status) {
+            GradingSession s = GradingSession.builder()
+                    .sessionId("sess-1").userId("7").topic("Java").totalQuestions(3)
+                    .status(status).incremental(true).build();
+            s.setId("gs-1");
+            return s;
+        }
+
+        @Test
+        void firstAnswer_createsAnIncrementalSessionAndStoresTheGrade() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.empty());
+            when(sessionRepository.saveAndFlush(any(GradingSession.class))).thenAnswer(inv -> {
+                GradingSession s = inv.getArgument(0);
+                s.setId("gs-1");
+                return s;
+            });
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId("gs-1", "q1")).thenReturn(Optional.empty());
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(7.0).feedback("Đúng ý chính, thiếu GC.").sampleAnswer("JVM chạy bytecode.").model("m").build());
+            when(resultRepository.save(any(GradingResult.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            GradingResultResponse response = gradingService.gradeAnswer(answer("q1"));
+
+            assertEquals(7.0, response.getScore());
+            assertEquals("Đúng ý chính, thiếu GC.", response.getFeedback());
+            assertEquals("JVM chạy bytecode.", response.getSampleAnswer());
+            ArgumentCaptor<GradingSession> created = ArgumentCaptor.forClass(GradingSession.class);
+            verify(sessionRepository).saveAndFlush(created.capture());
+            assertTrue(created.getValue().isIncremental());
+            assertEquals(3, created.getValue().getTotalQuestions());
+        }
+
+        @Test
+        void gradesInTheLanguageOfTheInterview() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId("gs-1", "q1")).thenReturn(Optional.empty());
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(6.0).feedback("You are close.").model("m").build());
+            when(resultRepository.save(any(GradingResult.class))).thenAnswer(inv -> inv.getArgument(0));
+            GradeAnswerRequest request = answer("q1");
+            request.setLanguage("en");
+
+            gradingService.gradeAnswer(request);
+
+            ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+            verify(llmService).grade(prompt.capture());
+            assertTrue(prompt.getValue().contains("natural English"));
+        }
+
+        @Test
+        void theEvaluationRecordsTheLanguageItIsWrittenIn() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId(anyString(), anyString())).thenReturn(Optional.empty());
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(6.0).feedback("Close.").model("m")
+                    .evaluation(AnswerEvaluation.builder().headline("On track").build()).build());
+            when(resultRepository.save(any(GradingResult.class))).thenAnswer(inv -> inv.getArgument(0));
+
+            GradeAnswerRequest english = answer("q1");
+            english.setLanguage("en");
+            assertEquals("en", gradingService.gradeAnswer(english).getEvaluation().getLanguage());
+
+            GradeAnswerRequest vietnamese = answer("q2");
+            assertEquals("vi", gradingService.gradeAnswer(vietnamese).getEvaluation().getLanguage());
+        }
+
+        @Test
+        void sameQuestionTwice_returnsTheStoredGradeWithoutCallingTheLlmAgain() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            GradingResult stored = GradingResult.builder().gradingSessionId("gs-1").questionId("q1")
+                    .score(6.0).maxScore(10.0).feedback("ok").sampleAnswer("mẫu").build();
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId("gs-1", "q1")).thenReturn(Optional.of(stored));
+
+            GradingResultResponse response = gradingService.gradeAnswer(answer("q1"));
+
+            assertEquals(6.0, response.getScore());
+            verifyNoInteractions(llmService);
+            verify(resultRepository, never()).save(any());
+        }
+
+        @Test
+        void llmFailure_storesNothingAndSignalsUnavailable() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            when(resultRepository.findFirstByGradingSessionIdAndQuestionId("gs-1", "q2")).thenReturn(Optional.empty());
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(0.0).feedback("Unable to grade: timeout").model("m").build());
+
+            assertThrows(LlmUnavailableException.class, () -> gradingService.gradeAnswer(answer("q2")));
+
+            verify(resultRepository, never()).save(any());
+        }
+
+        @Test
+        void anotherUsersSession_isNotFound() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.PROCESSING)));
+            GradeAnswerRequest request = answer("q1");
+            request.setUserId("someone-else");
+
+            assertThrows(NotFoundException.class, () -> gradingService.gradeAnswer(request));
+            verifyNoInteractions(llmService);
+        }
+
+        @Test
+        void finishedSession_rejectsMoreAnswers() {
+            when(sessionRepository.findBySessionId("sess-1")).thenReturn(Optional.of(live(GradingStatus.COMPLETED)));
+
+            assertThrows(DuplicateException.class, () -> gradingService.gradeAnswer(answer("q1")));
+            verifyNoInteractions(llmService);
+        }
+    }
+
+    @Nested
+    class CompleteIncrementalGrading {
+
+        @Test
+        void endOfSession_reusesStoredGradesAndOnlyGradesTheMissingAnswer() {
+            GradingSession session = GradingSession.builder()
+                    .sessionId("sess-1").userId("7").topic("Java").totalQuestions(3)
+                    .status(GradingStatus.PROCESSING).incremental(true).build();
+            session.setId("gs-1");
+            when(sessionRepository.findBySessionIdAndStatus("sess-1", GradingStatus.PROCESSING))
+                    .thenReturn(Optional.of(session));
+            GradingResult q1 = GradingResult.builder().gradingSessionId("gs-1").questionId("q1")
+                    .score(8.0).maxScore(10.0).feedback("tốt").build();
+            when(resultRepository.findByGradingSessionId("gs-1")).thenReturn(List.of(q1));
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(5.0).feedback("tạm").sampleAnswer("mẫu").model("m").build());
+
+            GradeRequest request = GradeRequest.builder().sessionId("sess-1").userId("7").topic("Java")
+                    .answers(List.of(
+                            AnswerRequest.builder().questionId("q1").questionText("Q1").answerText("A1").build(),
+                            AnswerRequest.builder().questionId("q2").questionText("Q2").answerText("A2").build()))
+                    .build();
+
+            GradingResponse response = gradingService.grade(request);
+
+            verify(llmService, times(1)).grade(anyString()); // only q2
+            assertEquals("COMPLETED", response.getStatus());
+            assertEquals(2, response.getResults().size());
+            assertEquals(13.0, response.getTotalScore());
+            assertEquals(2, session.getTotalQuestions());
+            verify(gradingCompletedProducer).publish(eq(session), anyList());
+            verify(sessionRepository, never()).saveAndFlush(any());
+        }
+
+        @Test
+        void allAnswersAlreadyGraded_noLlmCallAtAll() {
+            GradingSession session = GradingSession.builder()
+                    .sessionId("sess-1").userId("7").status(GradingStatus.PROCESSING).incremental(true).build();
+            session.setId("gs-1");
+            when(sessionRepository.findBySessionIdAndStatus("sess-1", GradingStatus.PROCESSING))
+                    .thenReturn(Optional.of(session));
+            when(resultRepository.findByGradingSessionId("gs-1")).thenReturn(List.of(
+                    GradingResult.builder().gradingSessionId("gs-1").questionId("q1").score(9.0).maxScore(10.0).feedback("tốt").build()));
+
+            GradeRequest request = GradeRequest.builder().sessionId("sess-1").userId("7").topic("Java")
+                    .answers(List.of(AnswerRequest.builder().questionId("q1").questionText("Q1").answerText("A1").build()))
+                    .build();
+
+            GradingResponse response = gradingService.grade(request);
+
+            verifyNoInteractions(llmService);
+            assertEquals("COMPLETED", response.getStatus());
+            assertEquals(9.0, response.getTotalScore());
         }
     }
 }

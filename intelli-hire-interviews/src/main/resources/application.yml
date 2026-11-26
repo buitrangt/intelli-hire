@@ -40,6 +40,9 @@ spring:
 question-service:
   base-url: ${QUESTION_SERVICE_URL:http://localhost:8081}
 
+grading-service:
+  base-url: ${GRADING_SERVICE_URL:http://localhost:8084}
+
 kafka:
   topics:
     answers-submitted: answers_submitted

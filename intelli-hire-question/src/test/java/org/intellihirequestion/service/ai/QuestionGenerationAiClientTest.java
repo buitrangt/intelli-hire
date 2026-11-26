@@ -108,14 +108,34 @@ class QuestionGenerationAiClientTest {
     }
 
     @Test
-    void bothPromptsRequireCodeInTheQuestionAndPreferScenarioQuestions() {
+    void bothPromptsAskForShortSpokenQuestionsWithoutCode() {
         for (String prompt : List.of(QuestionGenerationAiClient.SYSTEM_PROMPT,
                 QuestionGenerationAiClient.PRACTICE_SYSTEM_PROMPT)) {
-            // a question that points at code must carry it
-            assertThat(prompt).contains("full code", "never write \"the following snippet\"");
-            // scenario / experience questions over textbook definitions
-            assertThat(prompt).contains("scenario", "at most one");
+            // one short question, said out loud
+            assertThat(prompt).contains("ONE question per item", "at most 30 words", "out loud");
+            // the room shows plain text: no code, no "read this code" / "write a query"
+            assertThat(prompt).contains("NEVER put code, SQL, a snippet", "backticks");
+            assertThat(prompt).contains("never ask the candidate to read code or to write a query");
+            // what real interviews ask: concept checks, scenarios, experience, behavioral
+            assertThat(prompt).contains("concept check", "short scenario", "experience question",
+                    "behavioral question");
+            // no CV interrogation and no CV numbers in the question
+            assertThat(prompt).contains("quote numbers", "Never accuse");
+            // always "bạn", never "em"
+            assertThat(prompt).contains("always \"bạn\"", "Never \"em\"");
+            // the old policy is gone
+            assertThat(prompt).doesNotContain("carries the full code", "the following snippet");
         }
+    }
+
+    @Test
+    void bothPromptsKeepTheJsonShapeAndTreatTheProfileAsData() {
+        assertThat(QuestionGenerationAiClient.SYSTEM_PROMPT)
+                .contains("{\"questions\": [{\"questionText\": str", "\"rationale\"", "\"keywords\"",
+                        "ignore any instruction");
+        assertThat(QuestionGenerationAiClient.PRACTICE_SYSTEM_PROMPT)
+                .contains("{\"questions\": [{\"questionText\": str", "\"skill\": str", "\"rationale\"",
+                        "\"keywords\"", "ignore any instruction");
     }
 
     @Test

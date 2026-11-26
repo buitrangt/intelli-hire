@@ -53,7 +53,7 @@ class InterviewSessionServiceTest {
         questionDto.setId("q-001");
         questionDto.setQuestionText("What is JVM?");
 
-        when(questionClient.getRandomQuestions(any(), any(), anyInt()))
+        when(questionClient.getRandomQuestions(any(), any(), any(), anyInt()))
             .thenReturn(List.of(questionDto));
         when(sessionRepo.save(any())).thenAnswer(inv -> {
             var s = (InterviewSession) inv.getArgument(0);
@@ -69,13 +69,79 @@ class InterviewSessionServiceTest {
     }
 
     @Test
+    void createSession_fromBank_asksForTheChosenTopicDifficultyAndType() {
+        var request = new CreateSessionRequest();
+        request.setTopic("Java");
+        request.setTopicId("t-java");
+        request.setDifficultyId("d-mid");
+        request.setQuestionType("Behavioral");
+        request.setQuestionCount(2);
+
+        var questionDto = new QuestionDto();
+        questionDto.setId("q-001");
+        questionDto.setQuestionText("Tell me about a conflict");
+        when(questionClient.getRandomQuestions("t-java", "d-mid", "behavioral", 2)).thenReturn(List.of(questionDto));
+        when(sessionRepo.save(any())).thenAnswer(inv -> {
+            var s = (InterviewSession) inv.getArgument(0);
+            s.setId(1L);
+            return s;
+        });
+
+        service.createSession("1", request);
+
+        verify(questionClient).getRandomQuestions("t-java", "d-mid", "behavioral", 2);
+    }
+
+    @Test
+    void createSession_keepsTheLanguageOfTheInterview() {
+        var request = new CreateSessionRequest();
+        request.setTopic("Java");
+        request.setLanguage("English");
+        request.setQuestionCount(1);
+        var questionDto = new QuestionDto();
+        questionDto.setId("q-001");
+        questionDto.setQuestionText("What is JVM?");
+        when(questionClient.getRandomQuestions(any(), any(), any(), anyInt())).thenReturn(List.of(questionDto));
+        when(sessionRepo.save(any())).thenAnswer(inv -> {
+            var s = (InterviewSession) inv.getArgument(0);
+            s.setId(1L);
+            return s;
+        });
+
+        assertThat(service.createSession("1", request).getLanguage()).isEqualTo("en");
+    }
+
+    @Test
+    void createSession_fromBank_mixedOrBlankFiltersMeanAny() {
+        var request = new CreateSessionRequest();
+        request.setTopic("Java");
+        request.setTopicId(" ");
+        request.setQuestionType("mixed");
+        request.setQuestionCount(3);
+
+        var questionDto = new QuestionDto();
+        questionDto.setId("q-001");
+        questionDto.setQuestionText("What is JVM?");
+        when(questionClient.getRandomQuestions(null, null, null, 3)).thenReturn(List.of(questionDto));
+        when(sessionRepo.save(any())).thenAnswer(inv -> {
+            var s = (InterviewSession) inv.getArgument(0);
+            s.setId(1L);
+            return s;
+        });
+
+        service.createSession("1", request);
+
+        verify(questionClient).getRandomQuestions(null, null, null, 3);
+    }
+
+    @Test
     void createSession_withNoQuestionsReturned_throwsNoQuestionsAvailableException() {
         var request = new CreateSessionRequest();
         request.setTopic("Java");
         request.setDifficulty("mid");
         request.setQuestionCount(5);
 
-        when(questionClient.getRandomQuestions(any(), any(), anyInt()))
+        when(questionClient.getRandomQuestions(any(), any(), any(), anyInt()))
             .thenReturn(List.of());
         when(sessionRepo.save(any())).thenAnswer(inv -> {
             var s = (InterviewSession) inv.getArgument(0);
@@ -188,7 +254,7 @@ class InterviewSessionServiceTest {
         // grading_results.question_id and report.question_scores.question_id are varchar(36)
         assertThat(ids).allSatisfy(id -> assertThat(id.length()).isLessThanOrEqualTo(36));
         assertThat(logs.getValue()).extracting(QuestionLog::getQuestionOrder).containsExactly(1, 2, 3);
-        verify(questionClient, never()).getRandomQuestions(any(), any(), anyInt());
+        verify(questionClient, never()).getRandomQuestions(any(), any(), any(), anyInt());
     }
 
     @Test

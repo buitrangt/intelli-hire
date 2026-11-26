@@ -1,0 +1,70 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ReportDetailComponent } from './report-detail.component';
+
+describe('ReportDetailComponent (the detailed grade of each question)', () => {
+  let fixture: ComponentFixture<ReportDetailComponent>;
+  let http: HttpTestingController;
+
+  const report = {
+    id: 'r1', session_id: '7', user_id: 5, topic: 'Java', total_score: 11, max_score: 20, summary: '', roadmap_json: null,
+    total_questions: 2, status: 'COMPLETED', skill_scores: [], created_at: '', last_updated_at: '',
+    question_scores: [
+      { id: 'a', question_id: 'q1', question_text: 'JVM là gì?', answer_text: 'Máy ảo', score: 7, max_score: 10, feedback: 'Đúng ý chính.', skill_name: '', created_at: '' },
+      { id: 'b', question_id: 'q2', question_text: 'GC là gì?', answer_text: 'Thu gom rác', score: 4, max_score: 10, feedback: 'Cũ: thiếu ý.', skill_name: '', created_at: '' }
+    ]
+  };
+  const grading = {
+    id: 'g1', session_id: '7', user_id: '5', topic: 'Java', status: 'COMPLETED', total_questions: 2, total_score: 11, max_score: 20, created_at: '',
+    results: [
+      { question_id: 'q1', question_text: 'JVM là gì?', answer_text: 'Máy ảo', skill_name: '', score: 7, max_score: 10, feedback: 'Đúng ý chính.',
+        evaluation: { headline: 'Đúng hướng', criteria: { structure: 7, specificity: 6, delivery: 8 }, improvements: ['Nêu rõ cơ chế'], tips: [], sample: { direct: 'JVM chạy bytecode.' } } },
+      { question_id: 'q2', question_text: 'GC là gì?', answer_text: 'Thu gom rác', skill_name: '', score: 4, max_score: 10, feedback: 'Cũ: thiếu ý.' }
+    ]
+  };
+
+  const setup = (answerGrading: () => void) => {
+    TestBed.configureTestingModule({
+      imports: [ReportDetailComponent],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'r1' }), data: {} } } }
+      ]
+    });
+    fixture = TestBed.createComponent(ReportDetailComponent);
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne(r => r.url.endsWith('/v1/reports/r1')).flush({ success: true, data: report });
+    answerGrading();
+    fixture.detectChanges();
+  };
+
+  afterEach(() => http.verify());
+
+  it('shows the result card for a question that has a detailed grade, and the plain comment for one that has not', () => {
+    setup(() => http.expectOne(r => r.url.endsWith('/v1/gradings/session/7')).flush({ success: true, data: grading }));
+
+    const el = fixture.nativeElement as HTMLElement;
+    const cards = el.querySelectorAll('app-answer-result');
+    expect(cards.length).toBe(1);
+    expect(cards[0].querySelector('.level-chip')?.textContent?.trim()).toBe('Tốt');
+    expect(cards[0].querySelectorAll('.criteria li').length).toBe(3);
+    expect(cards[0].querySelector('.improve-list li')?.textContent).toContain('Nêu rõ cơ chế');
+    // the question without an evaluation keeps the old comment block
+    expect(el.querySelector('.q-feedback .feedback-text')?.textContent).toContain('Cũ: thiếu ý.');
+    // the user's own answers stay
+    expect(el.textContent).toContain('Máy ảo');
+  });
+
+  it('keeps the plain comments when the detailed grades cannot be loaded', () => {
+    setup(() => http.expectOne(r => r.url.endsWith('/v1/gradings/session/7'))
+      .flush({ success: false }, { status: 502, statusText: 'Bad Gateway' }));
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('app-answer-result').length).toBe(0);
+    expect(el.querySelectorAll('.q-feedback').length).toBe(2);
+  });
+});

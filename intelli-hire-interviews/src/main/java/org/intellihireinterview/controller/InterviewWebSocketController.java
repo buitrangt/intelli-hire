@@ -1,31 +1,58 @@
 package org.intellihireinterview.controller;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.intellihireinterview.client.GradingClient;
 import org.intellihireinterview.dto.AnswerMessage;
+import org.intellihireinterview.dto.NextMessage;
 import org.intellihireinterview.dto.QuestionMessage;
 import org.intellihireinterview.dto.SubmitAnswerRequest;
+import org.intellihireinterview.entity.InterviewSession;
+import org.intellihireinterview.entity.QuestionLog;
 import org.intellihireinterview.repository.QuestionLogRepository;
 import org.intellihireinterview.service.AnswerService;
 import org.intellihireinterview.service.InterviewSessionService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.handler.annotation.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
+import java.util.List;
+import java.util.concurrent.Executor;
+
+/**
+ * The interview room's socket. One question at a time:
+ * start -> QUESTION, answer -> FEEDBACK (the grade of that answer), next -> QUESTION or SESSION_END.
+ * Everything is sent to /topic/interview/{sessionId}.
+ */
 @Slf4j
 @Controller
-@RequiredArgsConstructor
 public class InterviewWebSocketController {
 
     private final AnswerService answerService;
     private final InterviewSessionService sessionService;
     private final QuestionLogRepository questionLogRepo;
     private final SimpMessagingTemplate messagingTemplate;
+    private final GradingClient gradingClient;
+    private final Executor feedbackExecutor;
+
+    public InterviewWebSocketController(AnswerService answerService,
+                                        InterviewSessionService sessionService,
+                                        QuestionLogRepository questionLogRepo,
+                                        SimpMessagingTemplate messagingTemplate,
+                                        GradingClient gradingClient,
+                                        @Qualifier("feedbackExecutor") Executor feedbackExecutor) {
+        this.answerService = answerService;
+        this.sessionService = sessionService;
+        this.questionLogRepo = questionLogRepo;
+        this.messagingTemplate = messagingTemplate;
+        this.gradingClient = gradingClient;
+        this.feedbackExecutor = feedbackExecutor;
+    }
 
     /**
      * Client sends to: /app/interview/{sessionId}/answer
-     * Service saves answer, publishes Kafka event, then broadcasts next question.
-     * Next question sent to: /topic/interview/{sessionId}
+     * The answer is saved, then graded right away (off this thread: the LLM takes seconds) and the
+     * grade is sent back as a FEEDBACK message. The next question only comes when the client asks for it.
      */
     @MessageMapping("/interview/{sessionId}/answer")
     public void handleAnswer(@DestinationVariable Long sessionId,
@@ -33,8 +60,7 @@ public class InterviewWebSocketController {
                              @Header(value = "X-User-Id", required = false) String userIdHeader) {
         if (userIdHeader == null || userIdHeader.isBlank()) {
             log.warn("Rejected WebSocket answer for session {} — missing X-User-Id header", sessionId);
-            messagingTemplate.convertAndSend("/topic/interview/" + sessionId,
-                QuestionMessage.builder().type("ERROR").build());
+            sendError(sessionId);
             return;
         }
 
@@ -46,14 +72,71 @@ public class InterviewWebSocketController {
             answerService.submitAnswer(sessionId, userIdHeader, request);
         } catch (Exception e) {
             log.warn("Error submitting answer for session {}: {}", sessionId, e.getMessage());
-            messagingTemplate.convertAndSend("/topic/interview/" + sessionId,
-                QuestionMessage.builder().type("ERROR").build());
+            sendError(sessionId);
+            return;
+        }
+
+        var logs = questionLogRepo.findBySessionIdOrderByQuestionOrder(sessionId);
+        var current = logs.stream()
+            .filter(ql -> ql.getQuestionId().equals(answerMessage.getQuestionId()))
+            .findFirst();
+        var session = sessionOf(sessionId, userIdHeader);
+        String topic = session == null ? null : session.getTopic();
+        String language = session == null ? null : session.getLanguage();
+
+        feedbackExecutor.execute(() -> sendFeedback(sessionId, userIdHeader, topic, language, logs.size(),
+            current.orElse(null), answerMessage));
+    }
+
+    private void sendFeedback(Long sessionId, String userId, String topic, String language, int total,
+                              QuestionLog question, AnswerMessage answer) {
+        var base = QuestionMessage.builder()
+            .type("FEEDBACK")
+            .questionId(answer.getQuestionId())
+            .questionText(question != null ? question.getQuestionText() : null)
+            .questionOrder(question != null ? question.getQuestionOrder() : null)
+            .totalQuestions(total);
+        try {
+            var graded = gradingClient.gradeAnswer(userId, sessionId, topic, language, total, answer.getQuestionId(),
+                question != null ? question.getQuestionText() : "", answer.getAnswerText());
+            if (graded.isPresent()) {
+                var g = graded.get();
+                base.score(g.score()).maxScore(g.maxScore()).feedback(g.feedback()).sampleAnswer(g.sampleAnswer())
+                    .evaluation(g.evaluation());
+            } else {
+                base.gradingFailed(true);
+            }
+        } catch (Exception e) {
+            log.warn("Feedback for session {} question {} failed: {}", sessionId, answer.getQuestionId(), e.getMessage());
+            base.gradingFailed(true);
+        }
+        messagingTemplate.convertAndSend(topic(sessionId), base.build());
+    }
+
+    /**
+     * Client sends to: /app/interview/{sessionId}/next once it has shown the feedback of {@code questionId}.
+     * Sends the following question, or ends the session after the last one.
+     */
+    @MessageMapping("/interview/{sessionId}/next")
+    public void handleNext(@DestinationVariable Long sessionId,
+                           @Payload NextMessage next,
+                           @Header(value = "X-User-Id", required = false) String userIdHeader) {
+        if (userIdHeader == null || userIdHeader.isBlank()) {
+            log.warn("Rejected WebSocket next for session {} — missing X-User-Id header", sessionId);
+            sendError(sessionId);
+            return;
+        }
+        try {
+            sessionService.getSession(sessionId, userIdHeader); // the session must be this user's
+        } catch (Exception e) {
+            log.warn("Rejected WebSocket next for session {}: {}", sessionId, e.getMessage());
+            sendError(sessionId);
             return;
         }
 
         var logs = questionLogRepo.findBySessionIdOrderByQuestionOrder(sessionId);
         int nextOrder = logs.stream()
-            .filter(ql -> ql.getQuestionId().equals(answerMessage.getQuestionId()))
+            .filter(ql -> ql.getQuestionId().equals(next.getQuestionId()))
             .findFirst()
             .map(ql -> ql.getQuestionOrder() + 1)
             .orElse(Integer.MAX_VALUE);
@@ -64,14 +147,7 @@ public class InterviewWebSocketController {
 
         QuestionMessage message;
         if (nextQuestion.isPresent()) {
-            var ql = nextQuestion.get();
-            message = QuestionMessage.builder()
-                .type("QUESTION")
-                .questionId(ql.getQuestionId())
-                .questionText(ql.getQuestionText())
-                .questionOrder(ql.getQuestionOrder())
-                .totalQuestions(logs.size())
-                .build();
+            message = questionMessage(nextQuestion.get(), logs);
         } else {
             try {
                 sessionService.endSession(sessionId, userIdHeader);
@@ -84,7 +160,7 @@ public class InterviewWebSocketController {
                 .build();
         }
 
-        messagingTemplate.convertAndSend("/topic/interview/" + sessionId, message);
+        messagingTemplate.convertAndSend(topic(sessionId), message);
     }
 
     /**
@@ -96,26 +172,44 @@ public class InterviewWebSocketController {
                             @Header(value = "X-User-Id", required = false) String userIdHeader) {
         if (userIdHeader == null || userIdHeader.isBlank()) {
             log.warn("Rejected WebSocket start for session {} — missing X-User-Id header", sessionId);
-            messagingTemplate.convertAndSend("/topic/interview/" + sessionId,
-                QuestionMessage.builder().type("ERROR").build());
+            sendError(sessionId);
             return;
         }
 
         var logs = questionLogRepo.findBySessionIdOrderByQuestionOrder(sessionId);
         if (logs.isEmpty()) {
-            messagingTemplate.convertAndSend("/topic/interview/" + sessionId,
+            messagingTemplate.convertAndSend(topic(sessionId),
                 QuestionMessage.builder().type("SESSION_END").totalQuestions(0).build());
             return;
         }
 
-        var first = logs.get(0);
-        messagingTemplate.convertAndSend("/topic/interview/" + sessionId,
-            QuestionMessage.builder()
-                .type("QUESTION")
-                .questionId(first.getQuestionId())
-                .questionText(first.getQuestionText())
-                .questionOrder(first.getQuestionOrder())
-                .totalQuestions(logs.size())
-                .build());
+        messagingTemplate.convertAndSend(topic(sessionId), questionMessage(logs.get(0), logs));
+    }
+
+    private static QuestionMessage questionMessage(QuestionLog ql, List<QuestionLog> logs) {
+        return QuestionMessage.builder()
+            .type("QUESTION")
+            .questionId(ql.getQuestionId())
+            .questionText(ql.getQuestionText())
+            .questionOrder(ql.getQuestionOrder())
+            .totalQuestions(logs.size())
+            .build();
+    }
+
+    /** The user's session, or null when it cannot be read (the answer is then graded with defaults). */
+    private InterviewSession sessionOf(Long sessionId, String userId) {
+        try {
+            return sessionService.getSession(sessionId, userId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void sendError(Long sessionId) {
+        messagingTemplate.convertAndSend(topic(sessionId), QuestionMessage.builder().type("ERROR").build());
+    }
+
+    private static String topic(Long sessionId) {
+        return "/topic/interview/" + sessionId;
     }
 }
