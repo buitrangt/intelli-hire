@@ -28,6 +28,7 @@ import { ResumeStatus } from '../../../../core/models/resume.model';
       border-radius: 50%;
       background: currentColor;
     }
+    .no_file   { background: var(--bg-muted); color: var(--text-secondary); border: 1px dashed var(--border-bright); }
     .uploaded  { background: var(--chip-blue-bg); color: var(--chip-blue-ink); }
     .parsing   { background: var(--chip-blue-bg); color: var(--chip-blue-ink); }
     .completed { background: var(--chip-green-bg); color: var(--chip-green-ink); }
@@ -44,6 +45,7 @@ export class ResumeStatusBadgeComponent {
 
   get label(): string {
     const map: Record<ResumeStatus, string> = {
+      [ResumeStatus.NO_FILE]: 'Chưa có tệp',
       [ResumeStatus.UPLOADED]: 'Đã tải lên',
       [ResumeStatus.PARSING]: 'Đang phân tích…',
       [ResumeStatus.COMPLETED]: 'Hoàn thành',

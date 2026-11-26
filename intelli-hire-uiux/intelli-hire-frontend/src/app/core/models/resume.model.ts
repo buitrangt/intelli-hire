@@ -1,4 +1,6 @@
+/** Derived by the resume service from the CV's file and parse job on every read. */
 export enum ResumeStatus {
+  NO_FILE = 'NO_FILE',
   UPLOADED = 'UPLOADED',
   PARSING = 'PARSING',
   COMPLETED = 'COMPLETED',
