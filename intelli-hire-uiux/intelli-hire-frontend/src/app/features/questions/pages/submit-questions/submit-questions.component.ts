@@ -2,32 +2,23 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
-import { DifficultyLevelResponse, QuestionRequest, QuestionType } from '../../../../core/models/question.model';
+import { DifficultyLevelResponse, QuestionRequest } from '../../../../core/models/question.model';
+import { MatSelectModule } from '@angular/material/select';
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { MAX_SUBMISSION_SIZE, QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { QUESTION_TYPE_OPTIONS, TopicOption, toTopicOptions } from '../../questions.utils';
 
 const MAX_TEXT = 5000;
-const MAX_TOPIC = 150;
-/** Topic / difficulty / type of the last question sent, so the next composer starts from them. */
-export const LAST_DEFAULTS_KEY = 'ih.question-composer.defaults';
-
-interface RowMeta {
-  topicName: string;
-  difficultyId: string;
-  questionType: QuestionType;
-}
 
 /**
- * Composer shown inside "Câu hỏi đã gửi": a list of questions sent in one go. Every question has its own
- * topic (typed; existing topics are suggested, a new name creates the topic), difficulty and type.
- * A new row starts with the topic / difficulty / type of the row above it.
+ * Composer shown inside "Câu hỏi đã gửi": a list of questions sent in one go. Every question picks its own
+ * topic, difficulty and type from dropdowns (topics are created by admins); every new row starts empty.
  */
 @Component({
   selector: 'app-submit-questions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ViLabelPipe],
+  imports: [CommonModule, ReactiveFormsModule, MatSelectModule, ViLabelPipe],
   templateUrl: './submit-questions.component.html',
   styleUrl: './submit-questions.component.scss'
 })
@@ -53,7 +44,7 @@ export class SubmitQuestionsComponent implements OnInit {
     private submissionService: QuestionSubmissionService,
     private taxonomyService: QuestionTaxonomyService
   ) {
-    this.rows = this.fb.array<FormGroup>([this.newRow(this.readLastMeta())]);
+    this.rows = this.fb.array<FormGroup>([this.newRow()]);
     this.form = this.fb.group({ rows: this.rows });
   }
 
@@ -64,13 +55,6 @@ export class SubmitQuestionsComponent implements OnInit {
     }).subscribe(result => {
       this.topicOptions = toTopicOptions(result.topics);
       this.difficulties = result.difficulties;
-      // A remembered difficulty that no longer exists must be picked again.
-      for (const row of this.rows.controls) {
-        const id = row.value.difficultyId;
-        if (id && !this.difficulties.some(d => d.id === id)) {
-          row.patchValue({ difficultyId: '' });
-        }
-      }
     });
   }
 
@@ -78,19 +62,16 @@ export class SubmitQuestionsComponent implements OnInit {
     return this.rows.length < this.maxRows;
   }
 
-  /** A new row copies topic / difficulty / type from the last row; each can then be changed. */
   addRow(): void {
     if (this.canAddRow) {
-      const last = this.rows.at(this.rows.length - 1)?.value;
-      this.rows.push(this.newRow(last ? this.metaOf(last) : {}));
+      this.rows.push(this.newRow());
     }
   }
 
   removeRow(index: number): void {
-    const removed = this.metaOf(this.rows.at(index).value);
     this.rows.removeAt(index);
     if (this.rows.length === 0) {
-      this.rows.push(this.newRow(removed));
+      this.rows.push(this.newRow());
     }
   }
 
@@ -117,9 +98,7 @@ export class SubmitQuestionsComponent implements OnInit {
     this.submissionService.submitMany(filled.map(row => this.toRequest(row))).subscribe({
       next: created => {
         this.saving = false;
-        const last = this.metaOf(filled[filled.length - 1].value);
-        this.rememberMeta(last);
-        this.reset(last);
+        this.reset();
         this.submitted.emit(created.length);
       },
       error: err => {
@@ -130,57 +109,32 @@ export class SubmitQuestionsComponent implements OnInit {
   }
 
   cancel(): void {
-    this.reset(this.readLastMeta());
+    this.reset();
     this.cancelled.emit();
   }
 
-  private reset(meta: Partial<RowMeta>): void {
+  private reset(): void {
     this.error = '';
     this.rows.clear();
-    this.rows.push(this.newRow(meta));
+    this.rows.push(this.newRow());
   }
 
   private toRequest(row: FormGroup): QuestionRequest {
     const v = row.value;
     return {
-      topicName: v.topicName.trim(),
+      topicId: v.topicId,
       difficultyId: v.difficultyId,
       questionText: v.questionText.trim(),
       questionType: v.questionType
     };
   }
 
-  private metaOf(value: Partial<RowMeta>): Partial<RowMeta> {
-    return { topicName: value.topicName ?? '', difficultyId: value.difficultyId ?? '', questionType: value.questionType };
-  }
-
-  private newRow(meta: Partial<RowMeta> = {}): FormGroup {
+  private newRow(): FormGroup {
     return this.fb.group({
       questionText: ['', Validators.maxLength(MAX_TEXT)],
-      topicName: [meta.topicName ?? '', [Validators.required, Validators.maxLength(MAX_TOPIC)]],
-      difficultyId: [meta.difficultyId ?? '', Validators.required],
-      questionType: [meta.questionType ?? QuestionType.TECHNICAL, Validators.required]
+      topicId: ['', Validators.required],
+      difficultyId: ['', Validators.required],
+      questionType: ['', Validators.required]
     });
-  }
-
-  private rememberMeta(meta: Partial<RowMeta>): void {
-    try {
-      localStorage.setItem(LAST_DEFAULTS_KEY, JSON.stringify({ ...meta, topicName: meta.topicName?.trim() }));
-    } catch {
-      // Storage unavailable (private mode / quota): the next composer just starts empty.
-    }
-  }
-
-  private readLastMeta(): Partial<RowMeta> {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LAST_DEFAULTS_KEY) ?? '{}');
-      return {
-        ...(typeof saved.topicName === 'string' ? { topicName: saved.topicName } : {}),
-        ...(typeof saved.difficultyId === 'string' ? { difficultyId: saved.difficultyId } : {}),
-        ...(Object.values(QuestionType).includes(saved.questionType) ? { questionType: saved.questionType } : {})
-      };
-    } catch {
-      return {};
-    }
   }
 }

@@ -740,3 +740,19 @@ mat-form-field {
 table thead tr, .mat-mdc-header-row {
   background: var(--bg-muted);
 }
+
+/* Dropdown used by every question page (bank filters, composer): one look everywhere. */
+.question-select {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--muted-control-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  font: 400 18px var(--font-body);
+
+  &.mat-focused {
+    border-color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+  }
+}
