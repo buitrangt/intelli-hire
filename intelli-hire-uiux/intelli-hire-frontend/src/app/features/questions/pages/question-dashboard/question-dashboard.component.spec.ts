@@ -31,7 +31,7 @@ describe('QuestionDashboardComponent (admin "Danh mục")', () => {
     const page = render();
     const rows = Array.from(page.querySelectorAll('.catalog-row')).map(row => row.querySelector('.catalog-name')!.textContent!.trim());
 
-    expect(rows).toEqual(['Chủ đề', 'Thẻ', 'Mức độ khó', 'Bài học', 'Nhập hàng loạt']);
+    expect(rows).toEqual(['Chủ đề', 'Thẻ', 'Mức độ khó', 'Bài học']);
     expect(page.textContent).not.toContain('Hoạt động gần đây');
   });
 

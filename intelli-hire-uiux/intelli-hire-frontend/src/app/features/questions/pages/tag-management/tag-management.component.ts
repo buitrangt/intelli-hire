@@ -10,6 +10,7 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { TagResponse } from '../../../../core/models/question.model';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
+import { apiErrorMessage } from '../../questions.utils';
 
 @Component({
   selector: 'app-tag-management',
@@ -31,6 +32,7 @@ export class TagManagementComponent implements OnInit {
 
   loading = false;
   saving = false;
+  error = '';
   selectedTag: TagResponse | null = null;
   tags: TagResponse[] = [];
 
@@ -65,6 +67,7 @@ export class TagManagementComponent implements OnInit {
     }
 
     this.saving = true;
+    this.error = '';
     const request = { name: this.form.value.name ?? '' };
     const operation = this.selectedTag
       ? this.taxonomyService.updateTag(this.selectedTag.id, request)
@@ -75,8 +78,9 @@ export class TagManagementComponent implements OnInit {
         this.selectedTag = tag;
         this.loadTags();
       },
-      error: () => {
+      error: err => {
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể lưu thẻ. Vui lòng thử lại.');
       }
     });
   }
@@ -95,6 +99,7 @@ export class TagManagementComponent implements OnInit {
       }
 
       this.loading = true;
+      this.error = '';
       this.taxonomyService.deleteTag(tag.id).subscribe({
         next: () => {
           if (this.selectedTag?.id === tag.id) {
@@ -102,8 +107,9 @@ export class TagManagementComponent implements OnInit {
           }
           this.loadTags();
         },
-        error: () => {
+        error: err => {
           this.loading = false;
+          this.error = apiErrorMessage(err, 'Không thể xoá thẻ. Vui lòng thử lại.');
         }
       });
     });

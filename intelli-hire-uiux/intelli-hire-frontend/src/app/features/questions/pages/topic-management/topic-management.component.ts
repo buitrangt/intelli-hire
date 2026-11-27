@@ -2,22 +2,14 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { TopicResponse } from '../../../../core/models/question.model';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import { TopicOption, flattenTopicTree, formatDateTime } from '../../questions.utils';
-
-interface TopicListItem extends TopicResponse {
-  depth: number;
-  label: string;
-}
+import { apiErrorMessage } from '../../questions.utils';
 
 @Component({
   selector: 'app-topic-management',
@@ -27,10 +19,8 @@ interface TopicListItem extends TopicResponse {
     ReactiveFormsModule,
     RouterLink,
     MatDialogModule,
-    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
     LoadingSpinnerComponent
   ],
   templateUrl: './topic-management.component.html',
@@ -43,16 +33,15 @@ export class TopicManagementComponent implements OnInit {
   saving = false;
   selectedTopicId: string | null = null;
 
+  error = '';
+
+  /** Flat (no parent/child), sorted by name. */
   topics: TopicResponse[] = [];
-  topicOptions: TopicOption[] = [];
-  topicList: TopicListItem[] = [];
 
   readonly form = this.fb.group({
-    name: ['', [Validators.required, Validators.maxLength(255)]],
-    description: ['', [Validators.maxLength(1000)]],
-    parent_id: [''],
-    order: [0, [Validators.required]],
-    is_active: [true]
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    description: ['', [Validators.maxLength(5000)]],
+    order: [0, [Validators.required, Validators.min(0)]]
   });
 
   constructor(
@@ -66,18 +55,10 @@ export class TopicManagementComponent implements OnInit {
   }
 
   get activeCount(): number {
-    return this.topics.filter(topic => topic.is_active).length;
+    return this.topics.filter(topic => topic.active).length;
   }
 
-  get rootCount(): number {
-    return this.topics.filter(topic => !topic.parent_id).length;
-  }
-
-  formatDate(value: string): string {
-    return formatDateTime(value);
-  }
-
-  isSelected(topic: TopicListItem): boolean {
+  isSelected(topic: TopicResponse): boolean {
     return this.selectedTopicId === topic.id;
   }
 
@@ -86,20 +67,16 @@ export class TopicManagementComponent implements OnInit {
     this.form.reset({
       name: '',
       description: '',
-      parent_id: '',
-      order: 0,
-      is_active: true
+      order: 0
     });
   }
 
-  selectTopic(topic: TopicListItem): void {
+  selectTopic(topic: TopicResponse): void {
     this.selectedTopicId = topic.id;
     this.form.patchValue({
       name: topic.name,
       description: topic.description ?? '',
-      parent_id: topic.parent_id ?? '',
-      order: topic.order ?? 0,
-      is_active: topic.is_active
+      order: topic.order ?? 0
     });
   }
 
@@ -110,13 +87,12 @@ export class TopicManagementComponent implements OnInit {
     }
 
     this.saving = true;
+    this.error = '';
 
     const request = {
       name: this.form.value.name ?? '',
       description: this.form.value.description ?? '',
-      parent_id: this.form.value.parent_id || null,
-      order: Number(this.form.value.order ?? 0),
-      is_active: this.form.value.is_active ?? true
+      order: Number(this.form.value.order ?? 0)
     };
 
     const operation = this.selectedTopicId
@@ -128,13 +104,14 @@ export class TopicManagementComponent implements OnInit {
         this.selectedTopicId = topic.id;
         this.loadTopics();
       },
-      error: () => {
+      error: err => {
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể lưu chủ đề. Vui lòng thử lại.');
       }
     });
   }
 
-  deleteTopic(topic: TopicListItem, event?: Event): void {
+  deleteTopic(topic: TopicResponse, event?: Event): void {
     event?.stopPropagation();
 
     this.dialog.open(ConfirmDialogComponent, {
@@ -148,6 +125,7 @@ export class TopicManagementComponent implements OnInit {
       }
 
       this.loading = true;
+      this.error = '';
       this.taxonomyService.deleteTopic(topic.id).subscribe({
         next: () => {
           if (this.selectedTopicId === topic.id) {
@@ -155,8 +133,9 @@ export class TopicManagementComponent implements OnInit {
           }
           this.loadTopics();
         },
-        error: () => {
+        error: err => {
           this.loading = false;
+          this.error = apiErrorMessage(err, 'Không thể xoá chủ đề. Vui lòng thử lại.');
         }
       });
     });
@@ -177,32 +156,16 @@ export class TopicManagementComponent implements OnInit {
   private loadTopics(): void {
     this.loading = true;
 
-    forkJoin({
-      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
-      topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([])))
-    }).subscribe({
-      next: result => {
-        this.topics = result.topics.sort((a, b) => a.name.localeCompare(b.name));
-        this.topicOptions = flattenTopicTree(result.topicTree);
-        this.topicList = this.topicOptions
-          .map(option => {
-            const topic = this.topics.find(item => item.id === option.id);
-            return topic
-              ? {
-                  ...topic,
-                  depth: option.depth,
-                  label: option.label
-                }
-              : null;
-          })
-          .filter((item): item is TopicListItem => item !== null);
-
+    this.taxonomyService.getTopics().subscribe({
+      next: topics => {
+        this.topics = [...topics].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
         this.saving = false;
         this.loading = false;
       },
-      error: () => {
+      error: err => {
         this.saving = false;
         this.loading = false;
+        this.error = apiErrorMessage(err, 'Không thể tải danh sách chủ đề.');
       }
     });
   }

@@ -2,15 +2,11 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  BulkImportRequest,
-  BulkImportResponse,
   PageResponse,
   QuestionDetail,
   QuestionRequest,
   QuestionResponse,
   QuestionSearchParams,
-  RandomQuestionRequest,
-  RandomQuestionResponse,
   RubricRequest,
   RubricResponse
 } from '../../../core/models/question.model';
@@ -63,21 +59,5 @@ export class QuestionBankService {
 
   updateRubric(id: string, request: RubricRequest): Observable<RubricResponse> {
     return this.api.put<RubricResponse>(`${this.path}/${id}/rubric`, request);
-  }
-
-  /** GET /v1/questions/random: query params `topic_id`, `difficulty_id`, `tags` (not camelCase). */
-  getRandomQuestions(request: RandomQuestionRequest): Observable<RandomQuestionResponse[]> {
-    return this.api.get<RandomQuestionResponse[]>(`${this.path}/random`, {
-      topic_id: request.topic_id,
-      difficulty_id: request.difficulty_id,
-      type: request.type,
-      tags: request.tag_ids,
-      count: request.count,
-      excludeIds: request.exclude_ids
-    });
-  }
-
-  bulkImport(request: BulkImportRequest): Observable<BulkImportResponse> {
-    return this.api.post<BulkImportResponse>(`${this.path}/bulk`, request);
   }
 }

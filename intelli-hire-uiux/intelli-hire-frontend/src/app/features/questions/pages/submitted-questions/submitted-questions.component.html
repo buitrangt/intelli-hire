@@ -27,9 +27,13 @@
   </div>
 
   <div class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</div>
+  <div class="error-banner load-error" role="alert" *ngIf="!loading && loadError">
+    {{ loadError }}
+    <button type="button" class="btn-ghost" (click)="load()">Thử lại</button>
+  </div>
 
   <section class="card section-card">
-    <div class="submissions-list" *ngIf="!loading">
+    <div class="submissions-list" *ngIf="!loading && !loadError">
       <ng-container *ngIf="questions.length > 0; else emptyState">
         <div class="submission-card" *ngFor="let q of questions">
 
@@ -45,7 +49,7 @@
 
           <div class="card-header">
             <span class="status-badge" [attr.data-status]="q.status">{{ q.status | viLabel }}</span>
-            <span class="card-meta">{{ topicNames.get(q.topicId) ?? '—' }} · {{ q.questionType | viLabel }} · {{ q.createdAt | date:'dd MMM yyyy' }}</span>
+            <span class="card-meta">{{ topicName(q) }} · {{ q.questionType | viLabel }} · {{ q.createdAt | date:'dd MMM yyyy' }}</span>
           </div>
 
           <!-- Read mode -->

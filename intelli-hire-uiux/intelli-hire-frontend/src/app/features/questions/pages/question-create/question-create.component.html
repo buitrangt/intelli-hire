@@ -23,6 +23,8 @@
     {{ successMessage }}
   </div>
 
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+
   <form class="wizard-step" [formGroup]="form" (ngSubmit)="submit()">
 
     <section class="card section-card">

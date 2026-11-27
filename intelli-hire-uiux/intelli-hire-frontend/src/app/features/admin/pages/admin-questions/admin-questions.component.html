@@ -44,12 +44,16 @@
 
   <!-- Action Error -->
   <div class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</div>
+  <div class="error-banner load-error" role="alert" *ngIf="!loading && loadError">
+    {{ loadError }}
+    <button type="button" class="btn-ghost" (click)="load()">Thử lại</button>
+  </div>
 
   <!-- Loading -->
   <app-loading-spinner [isLoading]="loading" />
 
   <!-- Table -->
-  <div class="card table-card" *ngIf="!loading" role="region" tabindex="0" aria-label="Danh sách câu hỏi cần quản lý">
+  <div class="card table-card" *ngIf="!loading && !loadError" role="region" tabindex="0" aria-label="Danh sách câu hỏi cần quản lý">
     <table class="questions-table" *ngIf="questions.length > 0; else emptyState">
       <thead>
         <tr>
@@ -76,7 +80,7 @@
               {{ truncate(q.questionText) }}
             </button>
           </td>
-          <td class="mono-cell">{{ topicNames.get(q.topicId) ?? '—' }}</td>
+          <td class="mono-cell">{{ topicName(q) }}</td>
           <td class="mono-cell">{{ q.questionType | viLabel }}</td>
           <td class="mono-cell">{{ q.submittedBy ?? '—' }}</td>
           <td class="mono-cell">{{ q.createdAt | date:'dd MMM yyyy' }}</td>
@@ -84,7 +88,7 @@
             <button class="action-btn view" (click)="toggleDetail(q)">{{ expandedId === q.id ? 'Thu gọn' : 'Xem' }}</button>
             <button *ngIf="q.status === 'PENDING'" class="action-btn approve" (click)="approve(q)">Duyệt</button>
             <button *ngIf="q.status === 'PENDING'" class="action-btn reject" (click)="openRejectDialog(q)">Từ chối</button>
-            <button *ngIf="q.status === 'APPROVED' || q.status === 'REJECTED'" class="action-btn archive" (click)="archive(q)">Lưu trữ</button>
+            <button *ngIf="q.status === 'APPROVED'" class="action-btn archive" (click)="archive(q)">Lưu trữ</button>
             <button *ngIf="q.status === 'ARCHIVED'" class="action-btn restore" (click)="restore(q)">Khôi phục</button>
           </td>
         </tr>
@@ -93,7 +97,7 @@
             <div class="question-detail">
               <p class="detail-text">{{ q.questionText }}</p>
               <dl class="detail-meta">
-                <div><dt>Chủ đề</dt><dd>{{ topicNames.get(q.topicId) ?? '—' }}</dd></div>
+                <div><dt>Chủ đề</dt><dd>{{ topicName(q) }}</dd></div>
                 <div><dt>Độ khó</dt><dd>{{ difficultyNames.get(q.difficultyId) ?? '—' }}</dd></div>
                 <div><dt>Loại</dt><dd>{{ q.questionType | viLabel }}</dd></div>
                 <div><dt>Thẻ</dt><dd>{{ tagList(q) }}</dd></div>

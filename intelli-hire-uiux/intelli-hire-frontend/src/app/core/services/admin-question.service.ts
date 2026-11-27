@@ -15,7 +15,7 @@ export interface AdminQuestionSearchParams {
   topicId?: string;
   type?: string;
   keyword?: string;
-  submittedBy?: string;
+  submittedById?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,7 +34,7 @@ export class AdminQuestionService {
       topicId: params.topicId,
       type: params.type,
       keyword: params.keyword,
-      submittedBy: params.submittedBy
+      submittedById: params.submittedById
     });
   }
 
@@ -45,7 +45,7 @@ export class AdminQuestionService {
   ): Observable<QuestionResponse> {
     return this.api.patch<QuestionResponse>(`${this.path}/${id}/moderation-status`, {
       status,
-      ...(rejectionReason ? { rejection_reason: rejectionReason } : {})
+      ...(rejectionReason ? { rejectionReason } : {})
     });
   }
 

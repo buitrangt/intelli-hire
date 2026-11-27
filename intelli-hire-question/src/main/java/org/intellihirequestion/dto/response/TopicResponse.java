@@ -16,6 +16,7 @@ public class TopicResponse implements Serializable {
     private String id;
     private String name;
     private String description;
+    /** Always null: topics are flat. Kept so cached (JDK-serialized) topics:all entries still deserialize. */
     private String parentId;
     private int order;
     private boolean active;

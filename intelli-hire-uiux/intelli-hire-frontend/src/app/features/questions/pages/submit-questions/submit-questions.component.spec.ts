@@ -17,7 +17,7 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
       providers: [
         {
           provide: QuestionTaxonomyService,
-          useValue: { getTopicTree: () => of([]), getDifficulties: () => of([]) }
+          useValue: { getTopics: () => of([]), getDifficulties: () => of([]) }
         },
         {
           provide: QuestionSubmissionService,

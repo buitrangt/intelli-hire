@@ -15,10 +15,6 @@ public class TopicRequest {
     @Size(max = 5000)
     private String description;
 
-    /** Null = root topic. */
-    @Size(max = 36)
-    private String parentId;
-
     @Min(0)
     private Integer order;
 }

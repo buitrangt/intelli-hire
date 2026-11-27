@@ -28,31 +28,21 @@ export interface TagRequest {
   name: string;
 }
 
+/** GET /v1/topics: active topics only, flat (no parent/child). */
 export interface TopicResponse {
   id: string;
   name: string;
   description: string | null;
-  parent_id: string | null;
   order: number;
-  is_active: boolean;
-  created_at: string;
-  last_updated_at: string;
-}
-
-export interface TopicTreeResponse {
-  id: string;
-  name: string;
-  description: string | null;
-  order: number;
-  children: TopicTreeResponse[];
+  active: boolean;
+  /** Never sent by the API (it sends `active`); still read by interview-create. */
+  is_active?: boolean;
 }
 
 export interface TopicRequest {
   name: string;
   description: string;
-  parent_id: string | null;
   order: number;
-  is_active: boolean;
 }
 
 export interface DifficultyLevelResponse {
@@ -69,12 +59,13 @@ export interface DifficultyLevelRequest {
 }
 
 /**
- * The API returns ids only for topic and difficulty (no names): resolve names from
- * GET /v1/topics/tree and GET /v1/difficulties. Null fields are omitted from the JSON.
+ * The API returns the topic name but only the difficulty id: resolve difficulty names from
+ * GET /v1/difficulties. Null fields are omitted from the JSON.
  */
 export interface QuestionResponse {
   id: string;
   topicId: string;
+  topicName?: string;
   difficultyId: string;
   questionText: string;
   questionType: QuestionType;
@@ -130,33 +121,31 @@ export interface RubricResponse {
 export interface RubricRequest {
   criteria: string;
   keywords: string[];
-  example_answer: string;
-  common_mistakes: string[];
+  exampleAnswer: string;
+  commonMistakes: string[];
   hints: string[];
-  max_score: number;
+  maxScore: number;
 }
 
+/** Ids only (no names): resolve them from the loaded topics and difficulties. */
 export interface StudyArticleResponse {
   id: string;
-  topic_id: string;
-  topic_name: string;
-  difficulty_id: string;
-  difficulty_name: string;
+  topicId: string;
+  difficultyId?: string;
   title: string;
   url: string;
-  description: string;
-  source: string;
-  is_active: boolean;
+  source?: string;
+  createdAt?: string;
+  lastUpdatedAt?: string;
 }
 
 export interface StudyArticleRequest {
-  topic_id: string;
-  difficulty_id: string;
+  topicId: string;
+  /** Optional. */
+  difficultyId?: string;
   title: string;
   url: string;
-  description: string;
-  source: string;
-  is_active: boolean;
+  source?: string;
 }
 
 export interface StudyArticleSearchParams {
@@ -164,38 +153,4 @@ export interface StudyArticleSearchParams {
   difficultyId?: string;
   page?: number;
   size?: number;
-}
-
-/** Item of GET /v1/questions/random: snake_case on purpose (interview-service contract), no tags. */
-export interface RandomQuestionResponse {
-  id: string;
-  question_text: string;
-  question_type: QuestionType;
-  topic_id?: string;
-  difficulty_id?: string;
-}
-
-export interface RandomQuestionRequest {
-  topic_id?: string;
-  difficulty_id?: string;
-  type?: QuestionType | '';
-  tag_ids?: string[];
-  count: number;
-  exclude_ids?: string[];
-}
-
-export interface BulkImportRequest {
-  questions: QuestionRequest[];
-}
-
-export interface BulkImportError {
-  index: number;
-  error: string;
-}
-
-export interface BulkImportResponse {
-  total: number;
-  created: number;
-  failed: number;
-  errors: BulkImportError[];
 }

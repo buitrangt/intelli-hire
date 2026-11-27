@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import org.intellihirequestion.entity.QuestionTag;
 import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.entity.Topic;
 import org.intellihirequestion.entity.enums.QuestionStatus;
 import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.mapper.CatalogMapper;
@@ -95,5 +96,18 @@ class QuestionSupportTest {
 
         assertThat(responses.get(0).getTags()).extracting("id").containsExactlyInAnyOrder("a", "b");
         assertThat(responses.get(1).getTags()).isEmpty();
+    }
+
+    @Test
+    void toResponses_carriesTheTopicName_soClientsNeedNoTopicLookup() {
+        var q1 = QuestionServiceImplTest.question("q1", QuestionStatus.APPROVED, "u");
+        Topic java = Topic.builder().name("Java").build();
+        java.setId("t");
+        when(topicRepository.findAllById(anyCollection())).thenReturn(List.of(java));
+
+        var responses = support.toResponses(List.of(q1));
+
+        assertThat(responses.get(0).getTopicId()).isEqualTo("t");
+        assertThat(responses.get(0).getTopicName()).isEqualTo("Java");
     }
 }

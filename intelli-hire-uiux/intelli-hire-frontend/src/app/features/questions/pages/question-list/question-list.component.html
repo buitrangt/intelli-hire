@@ -46,7 +46,7 @@
             panelClass="filter-select-panel">
             <mat-option value="">Tất cả chủ đề</mat-option>
             @for (topic of topicOptions(); track topic.id) {
-              <mat-option [value]="topic.id">{{ topic.label }}</mat-option>
+              <mat-option [value]="topic.id">{{ topic.name }}</mat-option>
             }
           </mat-select>
         </div>

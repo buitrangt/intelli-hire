@@ -13,7 +13,7 @@ import { RejectDialogComponent } from '../../../../shared/components/reject-dial
 
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { QuestionTaxonomyService } from '../../../questions/services/question-taxonomy.service';
-import { buildTopicNameMap } from '../../../questions/questions.utils';
+import { apiErrorMessage, buildTopicNameMap } from '../../../questions/questions.utils';
 const POLL_INTERVAL_MS = 10_000;
 
 @Component({
@@ -32,6 +32,8 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   page = 0;
   size = 20;
   actionError = '';
+  /** The list could not be loaded: shown instead of the "no questions" state. */
+  loadError = '';
   topicNames = new Map<string, string>();
   difficultyNames = new Map<string, string>();
   /** The row whose full question is open for review; null = all collapsed. */
@@ -66,8 +68,8 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.taxonomyService.getTopicTree().subscribe({
-      next: tree => { this.topicNames = buildTopicNameMap(tree); },
+    this.taxonomyService.getTopics().subscribe({
+      next: topics => { this.topicNames = buildTopicNameMap(topics); },
       error: () => {}
     });
     this.taxonomyService.getDifficulties().subscribe({
@@ -84,6 +86,7 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
   load(): void {
     this.stopPolling();
     this.loading = true;
+    this.loadError = '';
     this.adminQuestionService.listAll(this.buildParams()).subscribe({
       next: res => {
         this.questions = res.content;
@@ -91,8 +94,16 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.managePoll();
       },
-      error: () => { this.loading = false; }
+      error: err => {
+        this.loading = false;
+        this.loadError = apiErrorMessage(err, 'Không thể tải danh sách câu hỏi. Vui lòng thử lại.');
+      }
     });
+  }
+
+  /** The response carries the topic name; the loaded topic list is the fallback. */
+  topicName(question: QuestionResponse): string {
+    return question.topicName ?? this.topicNames.get(question.topicId) ?? '—';
   }
 
   setStatus(status: QuestionModerationStatus | ''): void {

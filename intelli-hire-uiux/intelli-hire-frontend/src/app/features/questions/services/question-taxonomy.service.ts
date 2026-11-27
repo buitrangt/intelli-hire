@@ -9,8 +9,7 @@ import {
   TagRequest,
   TagResponse,
   TopicRequest,
-  TopicResponse,
-  TopicTreeResponse
+  TopicResponse
 } from '../../../core/models/question.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,10 +18,6 @@ export class QuestionTaxonomyService {
 
   getTopics(): Observable<TopicResponse[]> {
     return this.api.get<TopicResponse[]>('/v1/topics');
-  }
-
-  getTopicTree(): Observable<TopicTreeResponse[]> {
-    return this.api.get<TopicTreeResponse[]>('/v1/topics/tree');
   }
 
   createTopic(request: TopicRequest): Observable<TopicResponse> {

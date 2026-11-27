@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** One node of GET /v1/topics/tree; cached in Redis (topics:tree). */
+/** One node of GET /v1/topics/tree (topics are flat, so children is always empty); cached in Redis (topics:tree). */
 @Data
 @Builder
 @NoArgsConstructor

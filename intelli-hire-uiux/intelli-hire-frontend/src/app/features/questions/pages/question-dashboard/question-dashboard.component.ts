@@ -6,11 +6,11 @@ import { QuestionStudyArticleService } from '../../services/question-study-artic
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 
 interface CatalogEntry {
-  key: 'topics' | 'tags' | 'difficulties' | 'articles' | 'import';
+  key: 'topics' | 'tags' | 'difficulties' | 'articles';
   label: string;
   hint: string;
   route: string;
-  unit?: string;
+  unit: string;
 }
 
 /** Admin "Danh mục": one row per catalog the question bank is built on, with its size and a link to manage it. */
@@ -26,8 +26,7 @@ export class QuestionDashboardComponent implements OnInit {
     { key: 'topics', label: 'Chủ đề', unit: 'chủ đề', hint: 'Dọn, đổi tên hoặc tắt chủ đề người dùng gõ vào.', route: '/questions/topics' },
     { key: 'tags', label: 'Thẻ', unit: 'thẻ', hint: 'Nhãn dùng để lọc câu hỏi.', route: '/questions/tags' },
     { key: 'difficulties', label: 'Mức độ khó', unit: 'mức', hint: 'Các mức độ khó chọn khi tạo câu hỏi.', route: '/questions/difficulties' },
-    { key: 'articles', label: 'Bài học', unit: 'bài', hint: 'Tài liệu gợi ý khi luyện tập theo chủ đề.', route: '/questions/articles' },
-    { key: 'import', label: 'Nhập hàng loạt', hint: 'Thêm nhiều câu hỏi từ file một lần.', route: '/questions/bulk-import' }
+    { key: 'articles', label: 'Bài học', unit: 'bài', hint: 'Tài liệu gợi ý khi luyện tập theo chủ đề.', route: '/questions/articles' }
   ];
 
   /** null = still loading or the count could not be read. */

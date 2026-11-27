@@ -142,3 +142,18 @@ a.chip {
     grid-template-columns: 1fr;
   }
 }
+
+.delete-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+
+  p { margin: 0; color: var(--text-primary); }
+}
+
+.delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

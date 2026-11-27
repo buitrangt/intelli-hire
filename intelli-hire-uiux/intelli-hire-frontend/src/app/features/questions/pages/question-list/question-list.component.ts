@@ -16,7 +16,7 @@ import {
 } from '../../../../core/models/question.model';
 import { QuestionBankService } from '../../services/question-bank.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import { QUESTION_TYPE_OPTIONS, TopicOption, flattenTopicTree, getTopicName } from '../../questions.utils';
+import { QUESTION_TYPE_OPTIONS, TopicOption, getTopicName, toTopicOptions } from '../../questions.utils';
 
 const STATUS_CLASS: Record<QuestionModerationStatus, string> = {
   APPROVED: 'success',
@@ -138,13 +138,13 @@ export class QuestionListComponent implements OnInit {
   /** Filter options only; a failed catalog call leaves that filter empty but the list still loads. */
   private loadCatalog(): void {
     forkJoin({
-      topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
+      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
       tags: this.taxonomyService.getTags().pipe(catchError(() => of([])))
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(result => {
-        this.topicOptions.set(flattenTopicTree(result.topicTree));
+        this.topicOptions.set(toTopicOptions(result.topics));
         this.difficulties.set(result.difficulties);
         this.tags.set(result.tags);
       });

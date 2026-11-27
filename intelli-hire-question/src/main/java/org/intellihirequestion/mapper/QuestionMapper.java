@@ -14,6 +14,7 @@ import org.mapstruct.Mapping;
 public interface QuestionMapper {
 
     @Mapping(target = "tags", source = "tags")
+    @Mapping(target = "topicName", ignore = true)
     QuestionResponse toResponse(Question question, List<TagResponse> tags);
 
     RubricResponse toResponse(Rubric rubric);

@@ -10,6 +10,7 @@ import { LoadingSpinnerComponent } from '../../../../shared/components/loading-s
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { DifficultyLevelResponse } from '../../../../core/models/question.model';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
+import { apiErrorMessage } from '../../questions.utils';
 
 @Component({
   selector: 'app-difficulty-management',
@@ -31,12 +32,13 @@ export class DifficultyManagementComponent implements OnInit {
 
   loading = false;
   saving = false;
+  error = '';
   selectedDifficulty: DifficultyLevelResponse | null = null;
   difficulties: DifficultyLevelResponse[] = [];
 
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(50)]],
-    weight: [10, [Validators.required, Validators.min(1), Validators.max(100)]],
+    weight: [10, [Validators.required, Validators.min(1), Validators.max(10)]],
     description: ['', [Validators.maxLength(255)]]
   });
 
@@ -79,6 +81,7 @@ export class DifficultyManagementComponent implements OnInit {
     }
 
     this.saving = true;
+    this.error = '';
     const request = {
       name: this.form.value.name ?? '',
       weight: Number(this.form.value.weight ?? 10),
@@ -93,8 +96,9 @@ export class DifficultyManagementComponent implements OnInit {
         this.selectedDifficulty = difficulty;
         this.loadDifficulties();
       },
-      error: () => {
+      error: err => {
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể lưu mức độ khó. Vui lòng thử lại.');
       }
     });
   }
@@ -113,6 +117,7 @@ export class DifficultyManagementComponent implements OnInit {
       }
 
       this.loading = true;
+      this.error = '';
       this.taxonomyService.deleteDifficulty(difficulty.id).subscribe({
         next: () => {
           if (this.selectedDifficulty?.id === difficulty.id) {
@@ -120,8 +125,9 @@ export class DifficultyManagementComponent implements OnInit {
           }
           this.loadDifficulties();
         },
-        error: () => {
+        error: err => {
           this.loading = false;
+          this.error = apiErrorMessage(err, 'Không thể xoá mức độ khó. Vui lòng thử lại.');
         }
       });
     });

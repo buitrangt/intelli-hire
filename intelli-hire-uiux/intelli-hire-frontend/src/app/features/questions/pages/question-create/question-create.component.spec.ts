@@ -23,7 +23,7 @@ describe('QuestionCreateComponent', () => {
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
-    http.expectOne('/api/v1/topics/tree').flush({ success: true, data: [] });
+    http.expectOne('/api/v1/topics').flush({ success: true, data: [] });
     http.expectOne('/api/v1/difficulties').flush({ success: true, data: [] });
     fixture.detectChanges();
   }
@@ -61,6 +61,39 @@ describe('QuestionCreateComponent', () => {
       questionType: 'technical', tagIds: ['g1']
     });
     req.flush({ success: true, data: { id: 'q1' } });
+  });
+
+  it('an admin whose approval step fails is told the question was created but not approved', () => {
+    setup(true);
+    component.form.patchValue({
+      question_text: 'Q?', topic_name: 'Java', difficulty_id: 'd1', question_type: 'technical' as never
+    });
+
+    component.submit();
+    http.expectOne({ url: '/api/v1/questions', method: 'POST' }).flush({ success: true, data: { id: 'q1' } });
+    http.expectOne('/api/v1/admin/questions/q1/moderation-status')
+      .flush({ success: false, message: 'Máy chủ lỗi' }, { status: 500, statusText: 'Server Error' });
+    http.match(() => true).forEach(req => req.flush({ success: true, data: { content: [], totalElements: 0 } }));
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    expect(component.successMessage).toBe('');
+    expect(page.querySelector('.error-banner')?.textContent).toContain('Đã tạo câu hỏi nhưng chưa duyệt được');
+    expect(page.textContent).not.toContain('Đã tạo và duyệt câu hỏi.');
+  });
+
+  it('shows the backend message when the question cannot be saved', () => {
+    setup(false);
+    component.form.patchValue({
+      question_text: 'Q?', topic_name: 'Java', difficulty_id: 'd1', question_type: 'technical' as never
+    });
+
+    component.submit();
+    http.expectOne({ url: '/api/v1/questions', method: 'POST' })
+      .flush({ success: false, message: 'Độ khó không tồn tại' }, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.error-banner')?.textContent).toContain('Độ khó không tồn tại');
   });
 
   it('lets the topic be typed, with existing topics as suggestions', () => {

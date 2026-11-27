@@ -52,15 +52,4 @@ describe('QuestionBankService (question-service contract)', () => {
       .flush({ success: false, code: 'QUE_006' }, { status: 404, statusText: 'Not Found' });
     expect(status).toBe(404);
   });
-
-  it('getRandomQuestions uses the snake_case query params of /random', () => {
-    service.getRandomQuestions({ count: 3, topic_id: 't1', difficulty_id: 'd1', tag_ids: ['x'] }).subscribe();
-
-    const req = httpMock.expectOne(r => r.url === '/api/v1/questions/random');
-    expect(req.request.params.get('topic_id')).toBe('t1');
-    expect(req.request.params.get('difficulty_id')).toBe('d1');
-    expect(req.request.params.getAll('tags')).toEqual(['x']);
-    expect(req.request.params.get('count')).toBe('3');
-    req.flush({ success: true, data: [] });
-  });
 });

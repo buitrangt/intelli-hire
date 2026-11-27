@@ -1,9 +1,9 @@
 <div class="page-container page-container--reading">
-  <a class="back-btn" routerLink="/questions">
+  <a class="back-btn" [routerLink]="backPath">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    Quay lại Ngân hàng câu hỏi
+    {{ backLabel }}
   </a>
 
   <div class="page-header">
@@ -16,7 +16,28 @@
         Xem nội dung, phân loại và thang chấm điểm dùng để đánh giá câu trả lời cho câu hỏi này.
       </p>
     </div>
+    @if (isAdmin && state() === 'ready') {
+      <div class="header-actions">
+        <a class="btn-ghost admin-edit" [routerLink]="['/questions', question()?.id, 'edit']">Sửa</a>
+        <button class="btn-danger admin-delete" type="button" (click)="askDelete()" [disabled]="deleting()">Xoá</button>
+      </div>
+    }
   </div>
+
+  @if (confirmingDelete()) {
+    <div class="card delete-confirm" role="alertdialog" aria-label="Xác nhận xoá câu hỏi">
+      <p>Xoá câu hỏi này khỏi ngân hàng? Câu hỏi sẽ không còn dùng được khi tạo phỏng vấn.</p>
+      <div class="delete-confirm-actions">
+        <button class="btn-ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Huỷ</button>
+        <button class="btn-danger confirm-delete" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Đang xoá...' : 'Xoá câu hỏi' }}
+        </button>
+      </div>
+    </div>
+  }
+  @if (deleteError()) {
+    <div class="error-banner delete-error" role="alert">{{ deleteError() }}</div>
+  }
 
   @switch (state()) {
     @case ('not-found') {
@@ -24,7 +45,7 @@
         <div class="empty-panel compact">
           <h3>Không tìm thấy câu hỏi</h3>
           <p>Câu hỏi không tồn tại, đã bị xoá hoặc chưa được duyệt.</p>
-          <a class="text-action" routerLink="/questions">Quay lại Ngân hàng câu hỏi</a>
+          <a class="text-action" [routerLink]="backPath">{{ backLabel }}</a>
         </div>
       </section>
     }

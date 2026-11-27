@@ -2,15 +2,12 @@ import {
   QuestionResponse,
   QuestionType,
   TagResponse,
-  TopicResponse,
-  TopicTreeResponse
+  TopicResponse
 } from '../../core/models/question.model';
 
 export interface TopicOption {
   id: string;
   name: string;
-  label: string;
-  depth: number;
 }
 
 export interface ActionCard {
@@ -80,21 +77,17 @@ export function formatTagList(tags: TagResponse[]): string {
   return tags.length ? tags.map(tag => tag.name).join(', ') : 'Không có thẻ';
 }
 
-export function flattenTopicTree(
-  nodes: TopicTreeResponse[],
-  depth = 0
-): TopicOption[] {
-  return nodes.flatMap(node => {
-    const prefix = depth > 0 ? `${'  '.repeat(depth)}└ ` : '';
-    const current: TopicOption = {
-      id: node.id,
-      name: node.name,
-      label: `${prefix}${node.name}`,
-      depth
-    };
+/** Topics are flat (no parent/child): one option per topic, sorted by name. */
+export function toTopicOptions(topics: TopicResponse[]): TopicOption[] {
+  return topics
+    .map(topic => ({ id: topic.id, name: topic.name }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+}
 
-    return [current, ...flattenTopicTree(node.children ?? [], depth + 1)];
-  });
+/** The backend's `message` when it sent one (e.g. 409 "topic in use"), else the fallback. */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const message = (error as { error?: { message?: unknown } } | null)?.error?.message;
+  return typeof message === 'string' && message.trim() ? message : fallback;
 }
 
 export function buildTopicLookup(topics: TopicResponse[]): Map<string, TopicResponse> {
@@ -112,9 +105,9 @@ export function createQuestionDuplicationDraft(question: QuestionResponse) {
   };
 }
 
-/** id -> name for every node of GET /v1/topics/tree (question responses carry only `topicId`). */
-export function buildTopicNameMap(nodes: TopicTreeResponse[]): Map<string, string> {
-  return new Map(flattenTopicTree(nodes).map(topic => [topic.id, topic.name]));
+/** id -> name for every topic of GET /v1/topics. */
+export function buildTopicNameMap(topics: TopicResponse[]): Map<string, string> {
+  return new Map(topics.map(topic => [topic.id, topic.name]));
 }
 
 export function parseListInput(raw: string): string[] {
@@ -126,23 +119,4 @@ export function parseListInput(raw: string): string[] {
 
 export function getTopicName(topicId: string | null | undefined, topics: TopicOption[]): string {
   return topics.find(topic => topic.id === topicId)?.name ?? 'Chưa phân loại';
-}
-
-export function buildBulkImportSample(): string {
-  return JSON.stringify(
-    {
-      questions: [
-        {
-          topic_id: 'topic-uuid',
-          difficulty_id: 'difficulty-uuid',
-          question_text: 'Explain dependency injection in Spring Boot.',
-          question_type: 'technical',
-          tag_ids: ['tag-uuid-1', 'tag-uuid-2'],
-          is_active: true
-        }
-      ]
-    },
-    null,
-    2
-  );
 }

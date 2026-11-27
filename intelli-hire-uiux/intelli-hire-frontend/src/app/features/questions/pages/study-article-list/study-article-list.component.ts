@@ -4,19 +4,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {
   DifficultyLevelResponse,
+  StudyArticleRequest,
   StudyArticleResponse
 } from '../../../../core/models/question.model';
 import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import { TopicOption, flattenTopicTree } from '../../questions.utils';
-
-type ArticleActiveFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+import { TopicOption, apiErrorMessage, toTopicOptions } from '../../questions.utils';
 
 @Component({
   selector: 'app-study-article-list',
@@ -26,7 +24,6 @@ type ArticleActiveFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
     ReactiveFormsModule,
     RouterLink,
     MatDialogModule,
-    MatCheckboxModule,
     MatSelectModule,
     LoadingSpinnerComponent
   ],
@@ -38,27 +35,25 @@ export class StudyArticleListComponent implements OnInit {
 
   loading = false;
   saving = false;
+  error = '';
   selectedArticle: StudyArticleResponse | null = null;
 
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
   articles: StudyArticleResponse[] = [];
-  filteredArticles: StudyArticleResponse[] = [];
 
   readonly filterForm = this.fb.group({
     topicId: [''],
-    difficultyId: [''],
-    activeState: ['ALL' as ArticleActiveFilter]
+    difficultyId: ['']
   });
 
+  /** Mirrors StudyArticleRequest: topic, title and an http(s) URL are required; difficulty and source are optional. */
   readonly editorForm = this.fb.group({
-    topic_id: ['', [Validators.required]],
-    difficulty_id: ['', [Validators.required]],
+    topicId: ['', [Validators.required]],
+    difficultyId: [''],
     title: ['', [Validators.required, Validators.maxLength(255)]],
-    url: ['', [Validators.required, Validators.maxLength(500)]],
-    description: [''],
-    source: ['', [Validators.maxLength(100)]],
-    is_active: [true]
+    url: ['', [Validators.required, Validators.maxLength(1000), Validators.pattern(/^https?:\/\/\S+$/)]],
+    source: ['', [Validators.maxLength(100)]]
   });
 
   constructor(
@@ -73,37 +68,41 @@ export class StudyArticleListComponent implements OnInit {
     this.loadPage();
   }
 
-  get activeCount(): number {
-    return this.articles.filter(article => article.is_active).length;
-  }
-
   get uniqueSources(): number {
     return new Set(this.articles.map(article => article.source).filter(Boolean)).size;
+  }
+
+  /** The API returns ids only; names come from the topics and difficulties loaded with the page. */
+  topicName(article: StudyArticleResponse): string {
+    return this.topicOptions.find(topic => topic.id === article.topicId)?.name ?? '—';
+  }
+
+  difficultyName(article: StudyArticleResponse): string {
+    if (!article.difficultyId) {
+      return 'Mọi độ khó';
+    }
+    return this.difficulties.find(difficulty => difficulty.id === article.difficultyId)?.name ?? '—';
   }
 
   startCreate(): void {
     this.selectedArticle = null;
     this.editorForm.reset({
-      topic_id: this.filterForm.value.topicId ?? '',
-      difficulty_id: this.filterForm.value.difficultyId ?? '',
+      topicId: this.filterForm.value.topicId ?? '',
+      difficultyId: this.filterForm.value.difficultyId ?? '',
       title: '',
       url: '',
-      description: '',
-      source: '',
-      is_active: true
+      source: ''
     });
   }
 
   selectArticle(article: StudyArticleResponse): void {
     this.selectedArticle = article;
     this.editorForm.patchValue({
-      topic_id: article.topic_id,
-      difficulty_id: article.difficulty_id,
+      topicId: article.topicId,
+      difficultyId: article.difficultyId ?? '',
       title: article.title,
       url: article.url,
-      description: article.description ?? '',
-      source: article.source ?? '',
-      is_active: article.is_active
+      source: article.source ?? ''
     });
   }
 
@@ -114,8 +113,7 @@ export class StudyArticleListComponent implements OnInit {
   resetFilters(): void {
     this.filterForm.reset({
       topicId: '',
-      difficultyId: '',
-      activeState: 'ALL'
+      difficultyId: ''
     });
     this.loadArticles();
   }
@@ -127,14 +125,14 @@ export class StudyArticleListComponent implements OnInit {
     }
 
     this.saving = true;
-    const request = {
-      topic_id: this.editorForm.value.topic_id ?? '',
-      difficulty_id: this.editorForm.value.difficulty_id ?? '',
-      title: this.editorForm.value.title ?? '',
-      url: this.editorForm.value.url ?? '',
-      description: this.editorForm.value.description ?? '',
-      source: this.editorForm.value.source ?? '',
-      is_active: this.editorForm.value.is_active ?? true
+    this.error = '';
+    const value = this.editorForm.value;
+    const request: StudyArticleRequest = {
+      topicId: value.topicId ?? '',
+      difficultyId: value.difficultyId || undefined,
+      title: (value.title ?? '').trim(),
+      url: (value.url ?? '').trim(),
+      source: value.source?.trim() || undefined
     };
 
     const operation = this.selectedArticle
@@ -146,8 +144,9 @@ export class StudyArticleListComponent implements OnInit {
         this.selectedArticle = article;
         this.loadArticles();
       },
-      error: () => {
+      error: err => {
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể lưu bài học. Vui lòng thử lại.');
       }
     });
   }
@@ -166,6 +165,7 @@ export class StudyArticleListComponent implements OnInit {
       }
 
       this.loading = true;
+      this.error = '';
       this.studyArticleService.delete(article.id).subscribe({
         next: () => {
           if (this.selectedArticle?.id === article.id) {
@@ -173,8 +173,9 @@ export class StudyArticleListComponent implements OnInit {
           }
           this.loadArticles();
         },
-        error: () => {
+        error: err => {
           this.loading = false;
+          this.error = apiErrorMessage(err, 'Không thể xoá bài học. Vui lòng thử lại.');
         }
       });
     });
@@ -184,8 +185,7 @@ export class StudyArticleListComponent implements OnInit {
     const query = this.route.snapshot.queryParamMap;
     this.filterForm.patchValue({
       topicId: query.get('topicId') ?? '',
-      difficultyId: query.get('difficultyId') ?? '',
-      activeState: 'ALL'
+      difficultyId: query.get('difficultyId') ?? ''
     });
   }
 
@@ -193,11 +193,11 @@ export class StudyArticleListComponent implements OnInit {
     this.loading = true;
 
     forkJoin({
-      topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
+      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     }).subscribe({
       next: result => {
-        this.topicOptions = flattenTopicTree(result.topicTree);
+        this.topicOptions = toTopicOptions(result.topics);
         this.difficulties = result.difficulties;
         this.startCreate();
         this.loadArticles();
@@ -216,37 +216,18 @@ export class StudyArticleListComponent implements OnInit {
       difficultyId: this.filterForm.value.difficultyId ?? '',
       page: 0,
       size: 100
-    }).pipe(catchError(() => of({
-      content: [],
-      page: 0,
-      size: 0,
-      totalElements: 0,
-      totalPages: 0
-    }))).subscribe({
+    }).subscribe({
       next: page => {
         this.articles = page.content;
-        this.filteredArticles = this.applyActiveStateFilter(page.content);
         this.loading = false;
         this.saving = false;
       },
-      error: () => {
+      error: err => {
+        this.articles = [];
         this.loading = false;
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể tải danh sách bài học.');
       }
     });
-  }
-
-  private applyActiveStateFilter(items: StudyArticleResponse[]): StudyArticleResponse[] {
-    const activeState = this.filterForm.value.activeState ?? 'ALL';
-
-    if (activeState === 'ACTIVE') {
-      return items.filter(item => item.is_active);
-    }
-
-    if (activeState === 'INACTIVE') {
-      return items.filter(item => !item.is_active);
-    }
-
-    return items;
   }
 }

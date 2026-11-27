@@ -6,7 +6,7 @@ import { DifficultyLevelResponse, QuestionRequest, QuestionType } from '../../..
 import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { MAX_SUBMISSION_SIZE, QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
-import { QUESTION_TYPE_OPTIONS, TopicOption, flattenTopicTree } from '../../questions.utils';
+import { QUESTION_TYPE_OPTIONS, TopicOption, toTopicOptions } from '../../questions.utils';
 
 const MAX_TEXT = 5000;
 const MAX_TOPIC = 150;
@@ -53,10 +53,10 @@ export class SubmitQuestionsComponent implements OnInit {
 
   ngOnInit(): void {
     forkJoin({
-      topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
+      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     }).subscribe(result => {
-      this.topicOptions = flattenTopicTree(result.topicTree);
+      this.topicOptions = toTopicOptions(result.topics);
       this.difficulties = result.difficulties;
     });
   }

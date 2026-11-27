@@ -13,7 +13,7 @@ describe('MainLayoutComponent active sidebar link', () => {
     return layout.activeLink?.label;
   }
 
-  for (const page of ['overview', 'topics', 'tags', 'difficulties', 'articles', 'bulk-import']) {
+  for (const page of ['overview', 'topics', 'tags', 'difficulties', 'articles']) {
     it(`keeps "Câu hỏi" lit on the admin catalog page ${page} (reached from its "Danh mục" button)`, () => {
       expect(activeLabel(`/questions/${page}`, true)).toBe('Câu hỏi');
     });
@@ -24,7 +24,7 @@ describe('MainLayoutComponent active sidebar link', () => {
     expect(activeLabel('/questions/q1', true)).toBe('Câu hỏi');
   });
 
-  it('keeps "Câu hỏi đã gửi" lit for a user on the create page', () => {
-    expect(activeLabel('/questions/create', false)).toBe('Câu hỏi đã gửi');
+  it('keeps "Câu hỏi đã gửi" lit for a user on their own submissions', () => {
+    expect(activeLabel('/questions/submitted', false)).toBe('Câu hỏi đã gửi');
   });
 });

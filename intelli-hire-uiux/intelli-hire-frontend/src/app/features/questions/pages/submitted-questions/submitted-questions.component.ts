@@ -10,7 +10,7 @@ import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { SubmitQuestionsComponent } from '../submit-questions/submit-questions.component';
-import { QUESTION_TYPE_OPTIONS, TopicOption, buildTopicNameMap, flattenTopicTree } from '../../questions.utils';
+import { QUESTION_TYPE_OPTIONS, TopicOption, apiErrorMessage, buildTopicNameMap, toTopicOptions } from '../../questions.utils';
 
 const POLL_INTERVAL_MS = 10_000;
 /** Key prefix of the old browser-only "withdrawn" list, removed once now that withdrawing really deletes. */
@@ -45,6 +45,8 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
   size = 20;
   statusFilter: QuestionModerationStatus | '' = '';
   actionError = '';
+  /** The list could not be loaded: shown instead of the "no questions" state. */
+  loadError = '';
   notice = '';
   /** The composer is part of this page: writing questions never leaves the user's own list. */
   composing = false;
@@ -77,13 +79,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.dropLegacyWithdrawnKeys();
-    this.taxonomyService.getTopicTree().subscribe({
-      next: tree => {
-        this.topicNames = buildTopicNameMap(tree);
-        this.topicOptions = flattenTopicTree(tree);
-      },
-      error: () => {}
-    });
+    this.loadTopics();
     this.taxonomyService.getDifficulties().subscribe({
       next: list => { this.difficulties = list; },
       error: () => {}
@@ -110,6 +106,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
   load(): void {
     this.stopPolling();
     this.loading = true;
+    this.loadError = '';
     this.fetch().subscribe({
       next: res => {
         this.questions = res.content;
@@ -117,8 +114,16 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.managePoll();
       },
-      error: () => { this.loading = false; }
+      error: err => {
+        this.loading = false;
+        this.loadError = apiErrorMessage(err, 'Không thể tải danh sách câu hỏi đã gửi. Vui lòng thử lại.');
+      }
     });
+  }
+
+  /** The response carries the topic name; the loaded topic list is the fallback. */
+  topicName(question: QuestionResponse): string {
+    return question.topicName ?? this.topicNames.get(question.topicId) ?? '—';
   }
 
   openComposer(): void {
@@ -129,6 +134,8 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
   onSubmitted(count: number): void {
     this.composing = false;
     this.notice = `Đã gửi ${count} câu hỏi, đang chờ quản trị viên duyệt.`;
+    // Typed topics may be new: reload so their names show (and are suggested) right away.
+    this.loadTopics();
     this.setStatus('PENDING');
   }
 
@@ -142,7 +149,7 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
     this.editingId = q.id;
     this.editForm.reset({
       questionText: q.questionText,
-      topicName: this.topicNames.get(q.topicId) ?? '',
+      topicName: q.topicName ?? this.topicNames.get(q.topicId) ?? '',
       difficultyId: q.difficultyId,
       questionType: q.questionType
     });
@@ -203,6 +210,16 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
 
   nextPage(): void {
     if ((this.page + 1) * this.size < this.totalElements) { this.page++; this.load(); }
+  }
+
+  private loadTopics(): void {
+    this.taxonomyService.getTopics().subscribe({
+      next: topics => {
+        this.topicNames = buildTopicNameMap(topics);
+        this.topicOptions = toTopicOptions(topics);
+      },
+      error: () => {}
+    });
   }
 
   private fetch() {

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from '../../core/guards/admin.guard';
 
 export const QUESTION_ROUTES: Routes = [
   {
@@ -9,51 +10,45 @@ export const QUESTION_ROUTES: Routes = [
   },
   {
     path: 'overview',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/question-dashboard/question-dashboard.component')
         .then(m => m.QuestionDashboardComponent)
   },
   {
     path: 'create',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/question-create/question-create.component')
         .then(m => m.QuestionCreateComponent)
   },
   {
     path: 'topics',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/topic-management/topic-management.component')
         .then(m => m.TopicManagementComponent)
   },
   {
     path: 'tags',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/tag-management/tag-management.component')
         .then(m => m.TagManagementComponent)
   },
   {
     path: 'difficulties',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/difficulty-management/difficulty-management.component')
         .then(m => m.DifficultyManagementComponent)
   },
   {
     path: 'articles',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/study-article-list/study-article-list.component')
         .then(m => m.StudyArticleListComponent)
-  },
-  {
-    path: 'random-lab',
-    loadComponent: () =>
-      import('./pages/random-lab/random-lab.component')
-        .then(m => m.RandomLabComponent)
-  },
-  {
-    path: 'bulk-import',
-    loadComponent: () =>
-      import('./pages/bulk-import/bulk-import.component')
-        .then(m => m.BulkImportComponent)
   },
   {
     path: 'submitted',
@@ -63,6 +58,7 @@ export const QUESTION_ROUTES: Routes = [
   },
   {
     path: ':id/edit',
+    canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/question-edit/question-edit.component')
         .then(m => m.QuestionEditComponent)

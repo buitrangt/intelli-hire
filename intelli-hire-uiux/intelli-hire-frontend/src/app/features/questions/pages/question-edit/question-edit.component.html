@@ -24,6 +24,8 @@
     </div>
   </div>
 
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+
   <form class="content-grid" [formGroup]="form" (ngSubmit)="submit()" *ngIf="!loading">
 
     <!-- ── Col 1 · Core Information ────────────────────────── -->

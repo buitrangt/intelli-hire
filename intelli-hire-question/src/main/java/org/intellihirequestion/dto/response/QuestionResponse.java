@@ -13,6 +13,8 @@ public class QuestionResponse {
 
     private String id;
     private String topicId;
+    /** Name of the topic, even when the topic was deactivated later. */
+    private String topicName;
     private String difficultyId;
     private String questionText;
     private QuestionType questionType;

@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.intellihirequestion.dto.response.TagResponse;
 import org.intellihirequestion.entity.Question;
 import org.intellihirequestion.entity.QuestionTag;
 import org.intellihirequestion.entity.Tag;
+import org.intellihirequestion.entity.Topic;
 import org.intellihirequestion.exception.BaseException;
 import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.mapper.CatalogMapper;
@@ -68,7 +70,7 @@ public class QuestionSupport {
         return toResponses(List.of(question)).get(0);
     }
 
-    /** Loads the tags of all questions in two queries, whatever the page size. */
+    /** Loads the tags and topic names of all questions in three queries, whatever the page size. */
     public List<QuestionResponse> toResponses(List<Question> questions) {
         if (questions.isEmpty()) {
             return List.of();
@@ -82,8 +84,16 @@ public class QuestionSupport {
                 .filter(l -> tagsById.containsKey(l.getId().getTagId()))
                 .collect(Collectors.groupingBy(l -> l.getId().getQuestionId(),
                         Collectors.mapping(l -> tagsById.get(l.getId().getTagId()), Collectors.toList())));
+        Map<String, String> topicNames = topicRepository.findAllById(
+                        questions.stream().map(Question::getTopicId).filter(Objects::nonNull).collect(Collectors.toSet()))
+                .stream()
+                .collect(Collectors.toMap(Topic::getId, Topic::getName));
         return questions.stream()
-                .map(q -> questionMapper.toResponse(q, tagsByQuestion.getOrDefault(q.getId(), List.of())))
+                .map(q -> {
+                    QuestionResponse response = questionMapper.toResponse(q, tagsByQuestion.getOrDefault(q.getId(), List.of()));
+                    response.setTopicName(topicNames.get(q.getTopicId()));
+                    return response;
+                })
                 .toList();
     }
 

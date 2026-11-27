@@ -45,41 +45,28 @@ class TopicServiceImplTest {
         return topic;
     }
 
-    private static TopicRequest request(String parentId) {
+    private static TopicRequest request() {
         TopicRequest request = new TopicRequest();
         request.setName(" Java ");
-        request.setParentId(parentId);
         return request;
     }
 
     @Test
-    void tree_nestsChildren_andOrphansOfInactiveParentBecomeRoots() {
+    void tree_isFlat_everyTopicIsARootWithoutChildren_evenWithAStaleParentId() {
         when(topicRepository.findByActiveTrueOrderByOrderAscNameAsc()).thenReturn(List.of(
-                topic("root", null), topic("child", "root"), topic("grandchild", "child"), topic("orphan", "gone")));
+                topic("root", null), topic("child", "root"), topic("orphan", "gone")));
 
         List<TopicTreeNode> tree = topicService.tree();
 
-        assertThat(tree).extracting(TopicTreeNode::getId).containsExactly("root", "orphan");
-        assertThat(tree.get(0).getChildren()).extracting(TopicTreeNode::getId).containsExactly("child");
-        assertThat(tree.get(0).getChildren().get(0).getChildren()).extracting(TopicTreeNode::getId)
-                .containsExactly("grandchild");
-    }
-
-    @Test
-    void create_unknownParent_throwsQue002() {
-        when(topicRepository.findByIdAndActiveTrue("p")).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> topicService.create(request("p")))
-                .isInstanceOf(BaseException.class)
-                .extracting("errorCode").isEqualTo(ErrorCode.QUE_002);
-        verify(topicRepository, never()).save(any());
+        assertThat(tree).extracting(TopicTreeNode::getId).containsExactly("root", "child", "orphan");
+        assertThat(tree).allSatisfy(node -> assertThat(node.getChildren()).isEmpty());
     }
 
     @Test
     void create_trimsNameAndDefaultsOrder() {
         when(topicRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        var response = topicService.create(request(" "));
+        var response = topicService.create(request());
 
         assertThat(response.getName()).isEqualTo("Java");
         assertThat(response.getParentId()).isNull();
@@ -87,25 +74,14 @@ class TopicServiceImplTest {
     }
 
     @Test
-    void update_parentIsDescendant_throwsQue011() {
-        // a <- b <- c ; moving a under c would loop
-        when(topicRepository.findByIdAndActiveTrue("a")).thenReturn(Optional.of(topic("a", null)));
-        when(topicRepository.findByIdAndActiveTrue("c")).thenReturn(Optional.of(topic("c", "b")));
-        when(topicRepository.findById("c")).thenReturn(Optional.of(topic("c", "b")));
-        when(topicRepository.findById("b")).thenReturn(Optional.of(topic("b", "a")));
+    void update_renamesAndNeverSetsAParent() {
+        when(topicRepository.findByIdAndActiveTrue("a")).thenReturn(Optional.of(topic("a", "old-parent")));
+        when(topicRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        assertThatThrownBy(() -> topicService.update("a", request("c")))
-                .isInstanceOf(BaseException.class)
-                .extracting("errorCode").isEqualTo(ErrorCode.QUE_011);
-    }
+        var response = topicService.update("a", request());
 
-    @Test
-    void update_selfAsParent_throwsQue011() {
-        when(topicRepository.findByIdAndActiveTrue("a")).thenReturn(Optional.of(topic("a", null)));
-
-        assertThatThrownBy(() -> topicService.update("a", request("a")))
-                .isInstanceOf(BaseException.class)
-                .extracting("errorCode").isEqualTo(ErrorCode.QUE_011);
+        assertThat(response.getName()).isEqualTo("Java");
+        assertThat(response.getParentId()).isEqualTo("old-parent");
     }
 
     @Test

@@ -1,17 +1,19 @@
 <div class="page-container">
-  <button class="back-btn" routerLink="/questions">
+  <button class="back-btn" routerLink="/questions/overview">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    Quay lại
+    Quay lại Danh mục
   </button>
+
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
 
   <div class="page-header">
     <div class="page-title-group">
       <div class="page-title">
         <span class="ai-dot"></span>
         <h1>Bài học</h1>
-        <span class="count-badge">{{ filteredArticles.length }}</span>
+        <span class="count-badge">{{ articles.length }}</span>
       </div>
       <p class="page-subtitle">
         Sắp xếp tài liệu học theo chủ đề và độ khó để phần xem trước khi thiết lập và gợi ý sau phiên luôn nhất quán.
@@ -28,11 +30,6 @@
       <p class="metric-label">Tài liệu đã tải</p>
       <h2 class="metric-value">{{ articles.length }}</h2>
       <p class="metric-detail">Bài học khớp với chủ đề và độ khó đang lọc.</p>
-    </article>
-    <article class="card metric-card">
-      <p class="metric-label">Đang hoạt động</p>
-      <h2 class="metric-value">{{ activeCount }}</h2>
-      <p class="metric-detail">Tài liệu đang bật, sẵn sàng dùng cho gợi ý.</p>
     </article>
     <article class="card metric-card">
       <p class="metric-label">Nguồn</p>
@@ -55,7 +52,7 @@
           </span>
           <mat-select id="study-filter-topic" class="field-input field-select" [formControl]="filterForm.controls.topicId" panelClass="study-select-panel">
             <mat-option value="">Tất cả chủ đề</mat-option>
-            <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.label }}</mat-option>
+            <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.name }}</mat-option>
           </mat-select>
         </div>
       </div>
@@ -73,23 +70,6 @@
           <mat-select id="study-filter-difficulty" class="field-input field-select" [formControl]="filterForm.controls.difficultyId" panelClass="study-select-panel">
             <mat-option value="">Tất cả cấp độ</mat-option>
             <mat-option *ngFor="let difficulty of difficulties" [value]="difficulty.id">{{ difficulty.name }}</mat-option>
-          </mat-select>
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="study-filter-active">Trạng thái</label>
-        <div class="input-wrap">
-          <span class="field-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
-          </span>
-          <mat-select id="study-filter-active" class="field-input field-select" [formControl]="filterForm.controls.activeState" panelClass="study-select-panel">
-            <mat-option value="ALL">Tất cả</mat-option>
-            <mat-option value="ACTIVE">Đang hoạt động</mat-option>
-            <mat-option value="INACTIVE">Ngừng hoạt động</mat-option>
           </mat-select>
         </div>
       </div>
@@ -112,18 +92,13 @@
           </div>
         </div>
 
-        <div class="article-grid" *ngIf="filteredArticles.length; else emptyState">
-          <article class="stack-item article-card" *ngFor="let article of filteredArticles" [class.selected]="selectedArticle?.id === article.id" (click)="selectArticle(article)">
+        <div class="article-grid" *ngIf="articles.length; else emptyState">
+          <article class="stack-item article-card" *ngFor="let article of articles" [class.selected]="selectedArticle?.id === article.id" (click)="selectArticle(article)">
             <div class="article-top">
-              <span class="status-badge" [class.active]="article.is_active" [class.inactive]="!article.is_active">
-                <span class="dot" *ngIf="article.is_active"></span>
-                {{ article.is_active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
-              </span>
               <span class="table-secondary">{{ article.source || 'Không rõ nguồn' }}</span>
             </div>
             <h3>{{ article.title }}</h3>
-            <p class="article-taxonomy">{{ article.topic_name }} • {{ article.difficulty_name }}</p>
-            <p class="article-description">{{ article.description || 'Chưa có mô tả.' }}</p>
+            <p class="article-taxonomy">{{ topicName(article) }} • {{ difficultyName(article) }}</p>
             <div class="article-actions">
               <a class="text-action" [href]="article.url" target="_blank" rel="noreferrer">Mở bài học</a>
               <button class="text-action danger" type="button" (click)="deleteArticle(article, $event)">Xoá</button>
@@ -154,7 +129,7 @@
 
         <form [formGroup]="editorForm" class="stack-list">
           <div class="field-group">
-            <label class="field-label" for="study-editor-topic">Chủ đề</label>
+            <label class="field-label" for="study-editor-topic">Chủ đề *</label>
             <div class="input-wrap">
               <span class="field-icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -163,9 +138,9 @@
                   <path d="M10 18h4"></path>
                 </svg>
               </span>
-              <mat-select id="study-editor-topic" class="field-input field-select" formControlName="topic_id" panelClass="study-select-panel">
+              <mat-select id="study-editor-topic" class="field-input field-select" formControlName="topicId" panelClass="study-select-panel">
                 <mat-option value="">Chọn chủ đề</mat-option>
-                <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.label }}</mat-option>
+                <mat-option *ngFor="let topic of topicOptions" [value]="topic.id">{{ topic.name }}</mat-option>
               </mat-select>
             </div>
           </div>
@@ -180,15 +155,15 @@
                   <path d="m4 12 8 5 8-5"></path>
                 </svg>
               </span>
-              <mat-select id="study-editor-difficulty" class="field-input field-select" formControlName="difficulty_id" panelClass="study-select-panel">
-                <mat-option value="">Chọn độ khó</mat-option>
+              <mat-select id="study-editor-difficulty" class="field-input field-select" formControlName="difficultyId" panelClass="study-select-panel">
+                <mat-option value="">Mọi độ khó</mat-option>
                 <mat-option *ngFor="let difficulty of difficulties" [value]="difficulty.id">{{ difficulty.name }}</mat-option>
               </mat-select>
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="study-editor-title">Tiêu đề</label>
+            <label class="field-label" for="study-editor-title">Tiêu đề *</label>
             <div class="input-wrap">
               <span class="field-icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -197,12 +172,12 @@
                   <path d="M4 17h10"></path>
                 </svg>
               </span>
-              <input id="study-editor-title" class="field-input" formControlName="title" />
+              <input id="study-editor-title" class="field-input" formControlName="title" maxlength="255" />
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="study-editor-url">URL</label>
+            <label class="field-label" for="study-editor-url">URL *</label>
             <div class="input-wrap">
               <span class="field-icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -210,8 +185,9 @@
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                 </svg>
               </span>
-              <input id="study-editor-url" class="field-input" formControlName="url" />
+              <input id="study-editor-url" class="field-input" formControlName="url" maxlength="1000" placeholder="https://..." />
             </div>
+            <span class="field-error" *ngIf="editorForm.controls.url.touched && editorForm.controls.url.hasError('pattern')">URL phải bắt đầu bằng http:// hoặc https://.</span>
           </div>
 
           <div class="field-group">
@@ -226,23 +202,9 @@
                   <rect x="2" y="4" width="20" height="12" rx="2"></rect>
                 </svg>
               </span>
-              <input id="study-editor-source" class="field-input" formControlName="source" />
+              <input id="study-editor-source" class="field-input" formControlName="source" maxlength="100" />
             </div>
           </div>
-
-          <div class="field-group">
-            <label class="field-label" for="study-editor-description">Mô tả</label>
-            <div class="input-wrap textarea-wrap">
-              <span class="field-icon field-icon--top">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </span>
-              <textarea id="study-editor-description" class="field-input field-textarea" rows="4" formControlName="description"></textarea>
-            </div>
-          </div>
-
-          <mat-checkbox formControlName="is_active">Dùng làm tài liệu gợi ý</mat-checkbox>
 
           <div class="editor-actions">
             <button class="btn-ghost" type="button" (click)="startCreate()">Đặt lại</button>

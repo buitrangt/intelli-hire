@@ -17,8 +17,9 @@ import { AuthService } from '../../../../core/services/auth.service';
 import {
   QUESTION_TYPE_OPTIONS,
   TopicOption,
-  flattenTopicTree,
-  formatQuestionType
+  apiErrorMessage,
+  formatQuestionType,
+  toTopicOptions
 } from '../../questions.utils';
 
 @Component({
@@ -43,6 +44,7 @@ export class QuestionCreateComponent implements OnInit {
   loading = false;
   saving = false;
   successMessage = '';
+  error = '';
 
   topicOptions: TopicOption[] = [];
   difficulties: DifficultyLevelResponse[] = [];
@@ -92,30 +94,38 @@ export class QuestionCreateComponent implements OnInit {
     }
 
     this.saving = true;
+    this.error = '';
 
     const create$ = this.questionBankService.create(this.buildQuestionPayload());
     const withApproval$ = this.isAdminCreate
       ? create$.pipe(
           switchMap(question => this.adminQuestionService.patchModerationStatus(question.id, 'APPROVED').pipe(
-            map(() => question),
-            catchError(() => of(question))
+            map(() => ({ approved: true, approvalError: '' })),
+            catchError(err => of({ approved: false, approvalError: apiErrorMessage(err, 'Vui lòng duyệt lại trong Quản lý câu hỏi.') }))
           ))
         )
-      : create$;
+      : create$.pipe(map(() => ({ approved: false, approvalError: '' })));
 
     withApproval$.subscribe({
-      next: () => {
+      next: ({ approved, approvalError }) => {
         this.saving = false;
         if (this.isAdminCreate) {
-          this.successMessage = 'Đã tạo và duyệt câu hỏi.';
           this.adminQuestionService.refreshPendingCount();
+          if (!approved) {
+            // Created but still PENDING: say so (never "approved"), then go to the list where it can be approved.
+            this.error = `Đã tạo câu hỏi nhưng chưa duyệt được: ${approvalError}`;
+            setTimeout(() => this.router.navigateByUrl(this.returnPath), 3000);
+            return;
+          }
+          this.successMessage = 'Đã tạo và duyệt câu hỏi.';
         } else {
           this.successMessage = 'Đã gửi câu hỏi! Đang chờ quản trị viên duyệt.';
         }
         setTimeout(() => this.router.navigateByUrl(this.returnPath), 1500);
       },
-      error: () => {
+      error: err => {
         this.saving = false;
+        this.error = apiErrorMessage(err, 'Không thể tạo câu hỏi. Vui lòng thử lại.');
       }
     });
   }
@@ -124,11 +134,11 @@ export class QuestionCreateComponent implements OnInit {
     this.loading = true;
 
     forkJoin({
-      topicTree: this.taxonomyService.getTopicTree().pipe(catchError(() => of([]))),
+      topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
       difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     }).subscribe({
       next: result => {
-        this.topicOptions = flattenTopicTree(result.topicTree);
+        this.topicOptions = toTopicOptions(result.topics);
         this.fillDraftTopicName();
         this.difficulties = result.difficulties;
         this.loading = false;
