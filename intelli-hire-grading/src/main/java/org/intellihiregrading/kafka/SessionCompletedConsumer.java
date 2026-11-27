@@ -46,23 +46,23 @@ public class SessionCompletedConsumer {
         }
 
         // 2. Map questions by questionId for quick lookup
-        Map<String, String> questionTextMap = detail.getQuestions() != null
+        Map<String, InterviewSessionDetail.QuestionLogDto> questionsById = detail.getQuestions() != null
                 ? detail.getQuestions().stream()
                     .collect(Collectors.toMap(
                             InterviewSessionDetail.QuestionLogDto::getQuestionId,
-                            InterviewSessionDetail.QuestionLogDto::getQuestionText,
+                            question -> question,
                             (a, b) -> a))
                 : Map.of();
 
         // 3. Build GradeRequest from Interview data
         List<AnswerRequest> answers = new ArrayList<>();
         for (InterviewSessionDetail.AnswerDto answer : detail.getAnswers()) {
-            String questionText = questionTextMap.getOrDefault(answer.getQuestionId(), "");
+            var question = questionsById.get(answer.getQuestionId());
             answers.add(AnswerRequest.builder()
                     .questionId(answer.getQuestionId())
-                    .questionText(questionText)
+                    .questionText(question != null ? question.getQuestionText() : "")
                     .answerText(answer.getAnswerText())
-                    .skillName(null)
+                    .skillName(question != null ? question.getSkillName() : null)
                     .maxScore(10.0)
                     .build());
         }

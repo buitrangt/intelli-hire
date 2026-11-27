@@ -11,11 +11,13 @@ import java.util.List;
 import java.util.Random;
 import org.intellihirequestion.dto.response.RandomQuestionResponse;
 import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Topic;
 import org.intellihirequestion.entity.enums.QuestionStatus;
 import org.intellihirequestion.entity.enums.QuestionType;
 import org.intellihirequestion.exception.BaseException;
 import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.TopicRepository;
 import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,11 +32,12 @@ class RandomQuestionServiceImplTest {
 
     @Mock RandomQuestionPool pool;
     @Mock QuestionRepository questionRepository;
+    @Mock TopicRepository topicRepository;
     RandomQuestionServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new RandomQuestionServiceImpl(pool, questionRepository, new Random(42));
+        service = new RandomQuestionServiceImpl(pool, questionRepository, topicRepository, new Random(42));
     }
 
     private static Question q(String id, QuestionStatus status) {
@@ -58,11 +61,15 @@ class RandomQuestionServiceImplTest {
     void pick_returnsCountDistinctQuestions_neverExcluded() {
         when(pool.approvedIds(FILTER)).thenReturn(List.of("a", "b", "c", "d", "e"));
         loadAllApprovedExcept();
+        var topic = Topic.builder().name("Java").build();
+        topic.setId("t");
+        when(topicRepository.findAllById(List.of("t"))).thenReturn(List.of(topic));
 
         List<RandomQuestionResponse> picked = service.pick(FILTER, 3, List.of("a", "b"));
 
         assertThat(picked).extracting(RandomQuestionResponse::getId).containsExactlyInAnyOrder("c", "d", "e");
         assertThat(picked.get(0).getQuestionText()).startsWith("text ");
+        assertThat(picked).extracting(RandomQuestionResponse::getTopicName).containsOnly("Java");
     }
 
     @Test

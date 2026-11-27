@@ -79,6 +79,7 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
                 .session(session)
                 .questionId(q.getId())
                 .questionText(q.getQuestionText())
+                .skillName(skillLabel(q.getTopicName()))
                 .questionOrder(counter.getAndIncrement())
                 .build());
         }
@@ -129,10 +130,12 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
         var counter = new AtomicInteger(1);
         var logs = new ArrayList<QuestionLog>();
         for (var q : questions) {
+            var skill = skillLabel(q.skill());
             logs.add(QuestionLog.builder()
                 .session(session)
                 .questionId(questionKey(q))
                 .questionText(q.questionText())
+                .skillName(skill != null ? skill : skillLabel(q.topicName()))
                 .questionOrder(counter.getAndIncrement())
                 .build());
         }
@@ -152,6 +155,12 @@ public class InterviewSessionServiceImpl implements InterviewSessionService {
     private static String questionKey(GeneratedQuestionDto q) {
         return q.questionId() != null && !q.questionId().isBlank() ? q.questionId()
             : "ai-" + UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private static String skillLabel(String value) {
+        var label = blankToNull(value);
+        return label != null && label.codePointCount(0, label.length()) <= 255 && label.indexOf(0) < 0
+            ? label : null;
     }
 
     private static String blankToNull(String value) {

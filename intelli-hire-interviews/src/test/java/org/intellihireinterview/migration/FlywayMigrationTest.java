@@ -54,6 +54,11 @@ class FlywayMigrationTest {
                 assertThat(rs.next()).isTrue();
                 assertThat(rs.getString("IS_NULLABLE")).isEqualTo("YES");
             }
+            try (var rs = conn.getMetaData().getColumns(null, "interviews", "question_logs", "skill_name")) {
+                assertThat(rs.next()).isTrue();
+                assertThat(rs.getString("IS_NULLABLE")).isEqualTo("YES");
+                assertThat(rs.getInt("COLUMN_SIZE")).isEqualTo(255);
+            }
         }
     }
 }

@@ -24,6 +24,9 @@ public class RandomQuestionResponse {
     @JsonProperty("topic_id")
     private String topicId;
 
+    @JsonProperty("topic_name")
+    private String topicName;
+
     @JsonProperty("difficulty_id")
     private String difficultyId;
 }

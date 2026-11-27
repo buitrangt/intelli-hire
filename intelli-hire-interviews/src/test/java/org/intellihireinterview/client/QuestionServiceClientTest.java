@@ -203,7 +203,8 @@ class QuestionServiceClientTest {
         var snakeClient = new QuestionServiceClient(
             WebClient.builder().baseUrl(mockServer.url("/").toString()).build(), snake);
         enqueueJson(200, Map.of("success", true, "data", List.of(
-            Map.of("questionText", "AI question", "questionId", "bank-9"))));
+            Map.of("questionText", "AI question", "questionId", "bank-9",
+                "skill", "Spring Boot", "topicName", "Java"))));
 
         var result = snakeClient.generateQuestions("u1", "r1", null, 1, null, null, null);
         mockServer.takeRequest();
@@ -211,6 +212,8 @@ class QuestionServiceClientTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).questionText()).isEqualTo("AI question");
         assertThat(result.get(0).questionId()).isEqualTo("bank-9");
+        assertThat(result.get(0).skill()).isEqualTo("Spring Boot");
+        assertThat(result.get(0).topicName()).isEqualTo("Java");
     }
 
     @Test

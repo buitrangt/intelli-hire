@@ -22,6 +22,9 @@ public class QuestionLog {
     @Column(name = "question_text", nullable = false, columnDefinition = "TEXT")
     private String questionText;
 
+    @Column(name = "skill_name", length = 255)
+    private String skillName;
+
     @Column(name = "question_order", nullable = false)
     private Integer questionOrder;
 

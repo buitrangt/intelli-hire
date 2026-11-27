@@ -52,6 +52,7 @@ class InterviewSessionServiceTest {
         var questionDto = new QuestionDto();
         questionDto.setId("q-001");
         questionDto.setQuestionText("What is JVM?");
+        questionDto.setTopicName("Java");
 
         when(questionClient.getRandomQuestions(any(), any(), any(), anyInt()))
             .thenReturn(List.of(questionDto));
@@ -65,7 +66,10 @@ class InterviewSessionServiceTest {
 
         assertThat(result.getTopic()).isEqualTo("Java");
         assertThat(result.getStatus()).isEqualTo(SessionStatus.ACTIVE);
-        verify(questionLogRepo, times(1)).saveAll(anyList());
+        verify(questionLogRepo).saveAll(argThat(logs -> {
+            var iterator = logs.iterator();
+            return iterator.hasNext() && "Java".equals(iterator.next().getSkillName());
+        }));
     }
 
     @Test
@@ -229,8 +233,9 @@ class InterviewSessionServiceTest {
     @Test
     void resumeSource_storesGeneratedQuestionsAndIds() {
         when(questionClient.generateQuestions(eq("1"), eq("r1"), eq("a1"), eq(3), any(), any(), any()))
-            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null), new GeneratedQuestionDto("Q2", "bank-2"),
-                new GeneratedQuestionDto("Q3", null)));
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null, " Spring Boot ", "Java"),
+                new GeneratedQuestionDto("Q2", "bank-2", " ", "PostgreSQL"),
+                new GeneratedQuestionDto("Q3", null, null, null)));
         when(sessionRepo.save(any())).thenAnswer(inv -> {
             var s = (InterviewSession) inv.getArgument(0);
             s.setId(1L);
@@ -246,6 +251,8 @@ class InterviewSessionServiceTest {
         ArgumentCaptor<List<QuestionLog>> logs = ArgumentCaptor.forClass(List.class);
         verify(questionLogRepo).saveAll(logs.capture());
         assertThat(logs.getValue()).extracting(QuestionLog::getQuestionText).containsExactly("Q1", "Q2", "Q3");
+        assertThat(logs.getValue()).extracting(QuestionLog::getSkillName)
+            .containsExactly("Spring Boot", "PostgreSQL", null);
         var ids = logs.getValue().stream().map(QuestionLog::getQuestionId).toList();
         // AI questions get a unique synthetic id (the room and answers key on it); bank fallback keeps its id
         assertThat(ids.get(0)).startsWith("ai-");
@@ -260,7 +267,7 @@ class InterviewSessionServiceTest {
     @Test
     void resumeSource_generatesBeforeOpeningATransaction() {
         when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
-            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null, null, null)));
         when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         service.createSession("1", resumeRequest("r1", null));
@@ -274,7 +281,7 @@ class InterviewSessionServiceTest {
     @Test
     void resumeSource_mapsFormValuesToQuestionServiceValues() {
         when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
-            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null, null, null)));
         when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         var request = resumeRequest("r1", null);
         request.setDifficultyName("Senior");
@@ -289,7 +296,7 @@ class InterviewSessionServiceTest {
     @Test
     void resumeSource_mixedTypeAndUnknownLanguageAreNotSent() {
         when(questionClient.generateQuestions(any(), any(), any(), anyInt(), any(), any(), any()))
-            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null)));
+            .thenReturn(List.of(new GeneratedQuestionDto("Q1", null, null, null)));
         when(sessionRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         var request = resumeRequest("r1", null);
         request.setLanguage("Klingon");

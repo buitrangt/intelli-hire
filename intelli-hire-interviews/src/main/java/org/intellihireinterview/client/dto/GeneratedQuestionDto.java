@@ -9,5 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GeneratedQuestionDto(@JsonProperty("questionText") String questionText,
-                                   @JsonProperty("questionId") String questionId) {
+                                   @JsonProperty("questionId") String questionId,
+                                   @JsonProperty("skill") String skill,
+                                   @JsonProperty("topicName") String topicName) {
 }

@@ -5,16 +5,19 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.intellihirequestion.dto.response.RandomQuestionResponse;
 import org.intellihirequestion.entity.Question;
+import org.intellihirequestion.entity.Topic;
 import org.intellihirequestion.entity.enums.QuestionStatus;
 import org.intellihirequestion.exception.BaseException;
 import org.intellihirequestion.exception.ErrorCode;
 import org.intellihirequestion.repository.QuestionRepository;
+import org.intellihirequestion.repository.TopicRepository;
 import org.intellihirequestion.service.RandomQuestionService;
 import org.intellihirequestion.specification.RandomQuestionFilter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,16 +30,20 @@ public class RandomQuestionServiceImpl implements RandomQuestionService {
 
     private final RandomQuestionPool pool;
     private final QuestionRepository questionRepository;
+    private final TopicRepository topicRepository;
     private final Random random;
 
     @Autowired
-    public RandomQuestionServiceImpl(RandomQuestionPool pool, QuestionRepository questionRepository) {
-        this(pool, questionRepository, new Random());
+    public RandomQuestionServiceImpl(RandomQuestionPool pool, QuestionRepository questionRepository,
+                                     TopicRepository topicRepository) {
+        this(pool, questionRepository, topicRepository, new Random());
     }
 
-    RandomQuestionServiceImpl(RandomQuestionPool pool, QuestionRepository questionRepository, Random random) {
+    RandomQuestionServiceImpl(RandomQuestionPool pool, QuestionRepository questionRepository,
+                              TopicRepository topicRepository, Random random) {
         this.pool = pool;
         this.questionRepository = questionRepository;
+        this.topicRepository = topicRepository;
         this.random = random;
     }
 
@@ -65,15 +72,20 @@ public class RandomQuestionServiceImpl implements RandomQuestionService {
         if (picked.size() < count) {
             throw new BaseException(ErrorCode.QUE_005);
         }
-        return picked.stream().map(RandomQuestionServiceImpl::toResponse).toList();
+        List<String> topicIds = picked.stream().map(Question::getTopicId)
+                .filter(Objects::nonNull).distinct().toList();
+        Map<String, String> topicNames = topicRepository.findAllById(topicIds).stream()
+                .collect(Collectors.toMap(Topic::getId, Topic::getName));
+        return picked.stream().map(question -> toResponse(question, topicNames.get(question.getTopicId()))).toList();
     }
 
-    private static RandomQuestionResponse toResponse(Question question) {
+    private static RandomQuestionResponse toResponse(Question question, String topicName) {
         return RandomQuestionResponse.builder()
                 .id(question.getId())
                 .questionText(question.getQuestionText())
                 .questionType(question.getQuestionType())
                 .topicId(question.getTopicId())
+                .topicName(topicName)
                 .difficultyId(question.getDifficultyId())
                 .build();
     }

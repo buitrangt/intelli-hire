@@ -20,6 +20,7 @@ public class SessionDetailResponse {
     public static class QuestionLogDto {
         private String questionId;
         private String questionText;
+        private String skillName;
         private Integer questionOrder;
     }
 
