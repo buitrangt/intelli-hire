@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { SubmitQuestionsComponent } from './submit-questions.component';
+import { LAST_DEFAULTS_KEY, SubmitQuestionsComponent } from './submit-questions.component';
 import { QuestionSubmissionService } from '../../services/question-submission.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { QuestionRequest } from '../../../../core/models/question.model';
@@ -12,12 +12,13 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
 
   beforeEach(async () => {
     sent = null;
+    localStorage.removeItem(LAST_DEFAULTS_KEY);
     await TestBed.configureTestingModule({
       imports: [SubmitQuestionsComponent],
       providers: [
         {
           provide: QuestionTaxonomyService,
-          useValue: { getTopics: () => of([]), getDifficulties: () => of([]) }
+          useValue: { getTopics: () => of([]), getDifficulties: () => of([{ id: 'easy', name: 'EASY' }]) }
         },
         {
           provide: QuestionSubmissionService,
@@ -96,6 +97,29 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     expect(sent?.map(q => q.questionText)).toEqual(['A?']);
     expect(event.defaultPrevented).toBeTrue();
   });
+
+  it('a new composer starts from the topic, difficulty and type last sent', () => {
+    component.defaults.patchValue({ topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
+    component.rows.at(0).patchValue({ questionText: 'A?' });
+    component.submit();
+
+    const next = TestBed.createComponent(SubmitQuestionsComponent);
+    next.detectChanges();
+
+    expect(next.componentInstance.defaults.value).toEqual({ topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
+  });
+
+  it('forgets a remembered difficulty that no longer exists', () => {
+    localStorage.setItem(LAST_DEFAULTS_KEY, JSON.stringify({ topicName: 'Java', difficultyId: 'gone' }));
+
+    const next = TestBed.createComponent(SubmitQuestionsComponent);
+    next.detectChanges();
+
+    expect(next.componentInstance.defaults.value.topicName).toBe('Java');
+    expect(next.componentInstance.defaults.value.difficultyId).toBe('');
+  });
+
+  afterEach(() => localStorage.removeItem(LAST_DEFAULTS_KEY));
 
   it('does not send without a topic and a difficulty', () => {
     component.rows.at(0).patchValue({ questionText: 'A?' });

@@ -10,6 +10,8 @@ import { QUESTION_TYPE_OPTIONS, TopicOption, toTopicOptions } from '../../questi
 
 const MAX_TEXT = 5000;
 const MAX_TOPIC = 150;
+/** Topic / difficulty / type of the last successful submission, so the next one starts from them. */
+export const LAST_DEFAULTS_KEY = 'ih.question-composer.defaults';
 
 /**
  * Composer shown inside "Câu hỏi đã gửi": a list of questions sent in one go. Topic is typed (existing topics
@@ -48,6 +50,7 @@ export class SubmitQuestionsComponent implements OnInit {
       difficultyId: ['', Validators.required],
       questionType: [QuestionType.TECHNICAL, Validators.required]
     });
+    this.defaults.patchValue(this.readLastDefaults());
     this.rows = this.fb.array<FormGroup>([this.newRow()]);
   }
 
@@ -58,6 +61,11 @@ export class SubmitQuestionsComponent implements OnInit {
     }).subscribe(result => {
       this.topicOptions = toTopicOptions(result.topics);
       this.difficulties = result.difficulties;
+      // A remembered difficulty that no longer exists must be picked again.
+      const remembered = this.defaults.value.difficultyId;
+      if (remembered && !this.difficulties.some(d => d.id === remembered)) {
+        this.defaults.patchValue({ difficultyId: '' });
+      }
     });
   }
 
@@ -97,6 +105,7 @@ export class SubmitQuestionsComponent implements OnInit {
     this.submissionService.submitMany(filled.map(row => this.toRequest(row))).subscribe({
       next: created => {
         this.saving = false;
+        this.rememberDefaults();
         this.reset();
         this.submitted.emit(created.length);
       },
@@ -105,6 +114,28 @@ export class SubmitQuestionsComponent implements OnInit {
         this.error = err?.error?.message ?? 'Gửi thất bại, chưa câu nào được lưu. Vui lòng thử lại.';
       }
     });
+  }
+
+  private rememberDefaults(): void {
+    const { topicName, difficultyId, questionType } = this.defaults.value;
+    try {
+      localStorage.setItem(LAST_DEFAULTS_KEY, JSON.stringify({ topicName: topicName.trim(), difficultyId, questionType }));
+    } catch {
+      // Storage unavailable (private mode / quota): the next composer just starts empty.
+    }
+  }
+
+  private readLastDefaults(): Partial<{ topicName: string; difficultyId: string; questionType: QuestionType }> {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_DEFAULTS_KEY) ?? '{}');
+      return {
+        ...(typeof saved.topicName === 'string' ? { topicName: saved.topicName } : {}),
+        ...(typeof saved.difficultyId === 'string' ? { difficultyId: saved.difficultyId } : {}),
+        ...(Object.values(QuestionType).includes(saved.questionType) ? { questionType: saved.questionType } : {})
+      };
+    } catch {
+      return {};
+    }
   }
 
   cancel(): void {
