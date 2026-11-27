@@ -44,7 +44,7 @@ class GradingClientTest {
         respond(Map.of("success", true, "data", Map.of(
             "score", 7.5, "max_score", 10.0, "feedback", "Đúng ý chính.", "sample_answer", "JVM chạy bytecode.")));
 
-        var result = client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "JVM là gì?", "Máy ảo");
+        var result = client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "JVM là gì?", "JVM", "Máy ảo");
 
         assertThat(result).isPresent();
         assertThat(result.get().score()).isEqualTo(7.5);
@@ -59,7 +59,7 @@ class GradingClientTest {
         assertThat(body).containsEntry("session_id", "9").containsEntry("user_id", "42")
             .containsEntry("topic", "Java").containsEntry("total_questions", 5)
             .containsEntry("question_id", "q-1").containsEntry("question_text", "JVM là gì?")
-            .containsEntry("answer_text", "Máy ảo");
+            .containsEntry("skill_name", "JVM").containsEntry("answer_text", "Máy ảo");
     }
 
     @Test
@@ -73,7 +73,7 @@ class GradingClientTest {
                 "tips", List.of(),
                 "sample", Map.of("direct", "JVM chạy bytecode.")))));
 
-        var result = client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A");
+        var result = client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A");
 
         assertThat(result).isPresent();
         var evaluation = result.get().evaluation();
@@ -85,18 +85,18 @@ class GradingClientTest {
     void gradeAnswer_withoutEvaluation_leavesItNull() throws Exception {
         respond(Map.of("success", true, "data", Map.of("score", 6, "max_score", 10, "feedback", "ok")));
 
-        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A").get().evaluation()).isNull();
+        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A").get().evaluation()).isNull();
     }
 
     @Test
     void gradeAnswer_sendsTheInterviewLanguage_onlyWhenThereIsOne() throws Exception {
         respond(Map.of("success", true, "data", Map.of("score", 6, "max_score", 10, "feedback", "ok")));
-        client.gradeAnswer("42", 9L, "Java", "en", 5, "q-1", "Q", "A");
+        client.gradeAnswer("42", 9L, "Java", "en", 5, "q-1", "Q", null, "A");
         var withLanguage = objectMapper.readValue(mockServer.takeRequest().getBody().readUtf8(), Map.class);
-        assertThat(withLanguage).containsEntry("language", "en");
+        assertThat(withLanguage).containsEntry("language", "en").doesNotContainKey("skill_name");
 
         respond(Map.of("success", true, "data", Map.of("score", 6, "max_score", 10, "feedback", "ok")));
-        client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A");
+        client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A");
         var without = objectMapper.readValue(mockServer.takeRequest().getBody().readUtf8(), Map.class);
         assertThat(without).doesNotContainKey("language");
     }
@@ -105,7 +105,7 @@ class GradingClientTest {
     void gradeAnswer_withoutSampleAnswer_leavesItNull() throws Exception {
         respond(Map.of("success", true, "data", Map.of("score", 3, "max_score", 10, "feedback", "Thiếu.")));
 
-        var result = client.gradeAnswer("42", 9L, null, null, 5, "q-1", "Q", "A");
+        var result = client.gradeAnswer("42", 9L, null, null, 5, "q-1", "Q", null, "A");
 
         assertThat(result).isPresent();
         assertThat(result.get().sampleAnswer()).isNull();
@@ -116,18 +116,18 @@ class GradingClientTest {
         mockServer.enqueue(new MockResponse().setResponseCode(502)
             .setBody("{\"success\":false}").addHeader("Content-Type", "application/json"));
 
-        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A")).isEmpty();
+        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A")).isEmpty();
     }
 
     @Test
     void gradeAnswer_unsuccessfulOrScorelessBody_isEmpty() throws Exception {
         respond(Map.of("success", false));
-        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A")).isEmpty();
+        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A")).isEmpty();
 
         respond(Map.of("success", true, "data", Map.of("feedback", "no score")));
-        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A")).isEmpty();
+        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A")).isEmpty();
 
         respond(Map.of("success", true, "data", List.of()));
-        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", "A")).isEmpty();
+        assertThat(client.gradeAnswer("42", 9L, "Java", null, 5, "q-1", "Q", null, "A")).isEmpty();
     }
 }

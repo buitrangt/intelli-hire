@@ -3,10 +3,12 @@ package org.intellihirereport.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.intellihirereport.dto.UserProgressResponse;
+import org.intellihirereport.entity.SkillScore;
 import org.intellihirereport.entity.UserProgress;
 import org.intellihirereport.exception.ErrorCode;
 import org.intellihirereport.exception.NotFoundException;
 import org.intellihirereport.mapper.ReportMapper;
+import org.intellihirereport.repository.SkillScoreRepository;
 import org.intellihirereport.repository.UserProgressRepository;
 import org.intellihirereport.service.UserProgressService;
 import org.springframework.cache.annotation.CacheEvict;
@@ -25,8 +27,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserProgressServiceImpl implements UserProgressService {
 
+    private static final int TREND_LIMIT = 50;
+
     private final UserProgressRepository userProgressRepository;
     private final ReportMapper reportMapper;
+    private final SkillScoreRepository skillScoreRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -81,8 +86,8 @@ public class UserProgressServiceImpl implements UserProgressService {
                     ? new ArrayList<>(progress.getScoreTrend())
                     : new ArrayList<>();
             trend.add(score);
-            if (trend.size() > 50) {
-                trend = new ArrayList<>(trend.subList(trend.size() - 50, trend.size()));
+            if (trend.size() > TREND_LIMIT) {
+                trend = new ArrayList<>(trend.subList(trend.size() - TREND_LIMIT, trend.size()));
             }
             progress.setScoreTrend(trend);
 
@@ -104,6 +109,28 @@ public class UserProgressServiceImpl implements UserProgressService {
             userProgressRepository.save(newProgress);
             log.debug("Created new progress for skill: {}", skillName);
         }
+    }
+
+    @Override
+    @Transactional
+    public void rebuildProgressExcludingReport(Long userId, String skillName, String reportId) {
+        // Use the same row lock as report creation before reading the remaining attempts.
+        Optional<UserProgress> existing = userProgressRepository.findByUserIdAndSkillNameForUpdate(userId, skillName);
+        List<Double> scores = skillScoreRepository.findRemainingAttempts(userId, skillName, reportId).stream()
+                .map(SkillScore::averagePerQuestion)
+                .toList();
+        if (scores.isEmpty()) {
+            existing.ifPresent(userProgressRepository::delete);
+            return;
+        }
+
+        UserProgress progress = existing.orElseGet(() -> UserProgress.builder()
+                .userId(userId).skillName(skillName).build());
+        progress.setTotalAttempts(scores.size());
+        progress.setLatestScore(scores.getLast());
+        progress.setAverageScore(scores.stream().mapToDouble(Double::doubleValue).average().orElseThrow());
+        progress.setScoreTrend(new ArrayList<>(scores.subList(Math.max(0, scores.size() - TREND_LIMIT), scores.size())));
+        userProgressRepository.save(progress);
     }
 
 }

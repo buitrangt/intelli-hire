@@ -102,7 +102,10 @@ class ReportControllerIntegrationTest {
     }
 
     private String createReportAndGetId(String sessionId, Long userId) throws Exception {
-        CreateReportRequest request = buildCreateRequest(sessionId, userId);
+        return createReportAndGetId(buildCreateRequest(sessionId, userId));
+    }
+
+    private String createReportAndGetId(CreateReportRequest request) throws Exception {
         MvcResult result = mockMvc.perform(post("/v1/reports")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -388,6 +391,53 @@ class ReportControllerIntegrationTest {
 
             // Verify deleted from DB
             assertEquals(0, reportRepository.count());
+            assertEquals(0, userProgressRepository.count());
+        }
+
+        @Test
+        void deleteRebuildsStatsAndProgressFromRemainingReports() throws Exception {
+            createReportAndGetId("remaining-report", 10L);
+            createReportAndGetId("another-users-report", 20L);
+            CreateReportRequest second = buildCreateRequest("second-report", 10L);
+            second.setQuestionScores(List.of(QuestionScoreRequest.builder().questionId("spring")
+                    .skillName("Spring").score(6.0).maxScore(10.0).build()));
+            createReportAndGetId(second);
+            CreateReportRequest latest = buildCreateRequest("latest-report", 10L);
+            latest.setQuestionScores(List.of(
+                    QuestionScoreRequest.builder().questionId("spring").skillName("Spring")
+                            .score(10.0).maxScore(10.0).build(),
+                    QuestionScoreRequest.builder().questionId("sql").skillName("SQL")
+                            .score(9.0).maxScore(10.0).build()));
+            createReportAndGetId(latest);
+
+            mockMvc.perform(get("/v1/reports/progress/{userId}/{skillName}", 10L, "Spring"))
+                    .andExpect(jsonPath("$.data.latest_score").value(10.0))
+                    .andExpect(jsonPath("$.data.total_attempts").value(3));
+
+            mockMvc.perform(delete("/v1/reports/session/{sessionId}", "latest-report"))
+                    .andExpect(status().isOk());
+
+            mockMvc.perform(get("/v1/reports/progress/{userId}/{skillName}", 10L, "Spring"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.total_attempts").value(2))
+                    .andExpect(jsonPath("$.data.latest_score").value(6.0))
+                    .andExpect(jsonPath("$.data.average_score").value(6.75))
+                    .andExpect(jsonPath("$.data.score_trend", hasSize(2)))
+                    .andExpect(jsonPath("$.data.score_trend[0]").value(7.5))
+                    .andExpect(jsonPath("$.data.score_trend[1]").value(6.0));
+            mockMvc.perform(get("/v1/reports/progress/{userId}/{skillName}", 10L, "SQL"))
+                    .andExpect(status().isNotFound());
+            mockMvc.perform(get("/v1/reports/stats/{userId}", 10L))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.total_sessions").value(2))
+                    .andExpect(jsonPath("$.data.average_score").value(70.0))
+                    .andExpect(jsonPath("$.data.weak_skills[0].skill_name").value("Spring"))
+                    .andExpect(jsonPath("$.data.weak_skills[0].average_score").value(6.75))
+                    .andExpect(jsonPath("$.data.top_skills", hasSize(2)));
+            mockMvc.perform(get("/v1/reports/progress/{userId}/{skillName}", 20L, "Spring"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.latest_score").value(7.5))
+                    .andExpect(jsonPath("$.data.total_attempts").value(1));
         }
 
         @Test

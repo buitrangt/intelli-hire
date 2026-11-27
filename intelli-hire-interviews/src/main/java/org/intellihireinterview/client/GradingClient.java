@@ -35,7 +35,7 @@ public class GradingClient {
     @SuppressWarnings("unchecked")
     public Optional<AnswerFeedback> gradeAnswer(String userId, Long sessionId, String topic, String language,
                                                 int totalQuestions, String questionId, String questionText,
-                                                String answerText) {
+                                                String skillName, String answerText) {
         var body = new LinkedHashMap<String, Object>();
         body.put("session_id", String.valueOf(sessionId));
         body.put("user_id", userId);
@@ -44,6 +44,7 @@ public class GradingClient {
         body.put("total_questions", totalQuestions);
         body.put("question_id", questionId);
         body.put("question_text", questionText);
+        if (skillName != null && !skillName.isBlank()) body.put("skill_name", skillName);
         body.put("answer_text", answerText);
 
         try {

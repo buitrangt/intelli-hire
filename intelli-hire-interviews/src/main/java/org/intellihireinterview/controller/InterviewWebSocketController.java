@@ -98,7 +98,8 @@ public class InterviewWebSocketController {
             .totalQuestions(total);
         try {
             var graded = gradingClient.gradeAnswer(userId, sessionId, topic, language, total, answer.getQuestionId(),
-                question != null ? question.getQuestionText() : "", answer.getAnswerText());
+                question != null ? question.getQuestionText() : "",
+                question != null ? question.getSkillName() : null, answer.getAnswerText());
             if (graded.isPresent()) {
                 var g = graded.get();
                 base.score(g.score()).maxScore(g.maxScore()).feedback(g.feedback()).sampleAnswer(g.sampleAnswer())

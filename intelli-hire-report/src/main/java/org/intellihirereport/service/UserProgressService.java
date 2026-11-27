@@ -11,4 +11,6 @@ public interface UserProgressService {
     UserProgressResponse getByUserIdAndSkillName(Long userId, String skillName);
 
     void updateProgress(Long userId, String skillName, Double score);
+
+    void rebuildProgressExcludingReport(Long userId, String skillName, String reportId);
 }

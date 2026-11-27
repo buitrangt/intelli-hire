@@ -26,6 +26,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executors;
@@ -643,8 +644,10 @@ class GradingServiceImplTest {
 
             GradeRequest request = GradeRequest.builder().sessionId("sess-1").userId("7").topic("Java")
                     .answers(List.of(
-                            AnswerRequest.builder().questionId("q1").questionText("Q1").answerText("A1").build(),
-                            AnswerRequest.builder().questionId("q2").questionText("Q2").answerText("A2").build()))
+                            AnswerRequest.builder().questionId("q1").questionText("Q1").answerText("A1")
+                                    .skillName("JVM").build(),
+                            AnswerRequest.builder().questionId("q2").questionText("Q2").answerText("A2")
+                                    .skillName("Spring").build()))
                     .build();
 
             GradingResponse response = gradingService.grade(request);
@@ -654,7 +657,13 @@ class GradingServiceImplTest {
             assertEquals(2, response.getResults().size());
             assertEquals(13.0, response.getTotalScore());
             assertEquals(2, session.getTotalQuestions());
-            verify(gradingCompletedProducer).publish(eq(session), anyList());
+            verify(resultRepository).saveAll(argThat(results -> {
+                var saved = new ArrayList<GradingResult>();
+                results.forEach(saved::add);
+                return saved.contains(q1) && "JVM".equals(q1.getSkillName());
+            }));
+            verify(gradingCompletedProducer).publish(eq(session), argThat(results ->
+                    "JVM".equals(results.get(0).getSkillName()) && "Spring".equals(results.get(1).getSkillName())));
             verify(sessionRepository, never()).saveAndFlush(any());
         }
 

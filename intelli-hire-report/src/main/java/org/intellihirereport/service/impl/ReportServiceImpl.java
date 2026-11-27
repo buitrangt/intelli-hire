@@ -90,17 +90,10 @@ public class ReportServiceImpl implements ReportService {
         report.setMaxScore(maxScore);
         report = reportRepository.save(report);
 
-        // Update user progress for each skill
-        for (SkillScore skillScore : skillScores) {
-            double avgSkillScore = skillScore.getQuestionCount() > 0
-                    ? skillScore.getScore() / skillScore.getQuestionCount()
-                    : 0;
-            userProgressService.updateProgress(
-                    request.getUserId(),
-                    skillScore.getSkillName(),
-                    avgSkillScore
-            );
-        }
+        // Acquire progress row locks in the same order as report deletion.
+        skillScores.stream().sorted(Comparator.comparing(SkillScore::getSkillName))
+                .forEach(skill -> userProgressService.updateProgress(
+                        request.getUserId(), skill.getSkillName(), skill.averagePerQuestion()));
 
         log.info("Report created successfully for sessionId: {}, reportId: {}",
                 request.getSessionId(), reportId);
@@ -266,6 +259,13 @@ public class ReportServiceImpl implements ReportService {
 
         InterviewReport report = reportRepository.findBySessionId(sessionId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.RPT_001));
+
+        skillScoreRepository.findByReportId(report.getId()).stream()
+                .map(SkillScore::getSkillName)
+                .distinct()
+                .sorted()
+                .forEach(skill -> userProgressService.rebuildProgressExcludingReport(
+                        report.getUserId(), skill, report.getId()));
 
         // Cascade delete handled by DB foreign key ON DELETE CASCADE
         reportRepository.delete(report);

@@ -37,7 +37,8 @@ class InterviewWebSocketControllerTest {
     InterviewWebSocketController controller;
 
     InterviewSession session = InterviewSession.builder().id(1L).userId("1").status(SessionStatus.ACTIVE).topic("Java").build();
-    QuestionLog q1 = QuestionLog.builder().questionId("q-001").questionText("Q1").questionOrder(1).session(session).build();
+    QuestionLog q1 = QuestionLog.builder().questionId("q-001").questionText("Q1").skillName("JVM")
+        .questionOrder(1).session(session).build();
     QuestionLog q2 = QuestionLog.builder().questionId("q-002").questionText("Q2").questionOrder(2).session(session).build();
 
     @BeforeEach
@@ -74,7 +75,7 @@ class InterviewWebSocketControllerTest {
     void handleAnswer_sendsTheGradeInsteadOfTheNextQuestion() {
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
         when(sessionService.getSession(1L, "1")).thenReturn(session);
-        when(gradingClient.gradeAnswer("1", 1L, "Java", null, 2, "q-001", "Q1", "My answer"))
+        when(gradingClient.gradeAnswer("1", 1L, "Java", null, 2, "q-001", "Q1", "JVM", "My answer"))
             .thenReturn(Optional.of(new AnswerFeedback(7.0, 10.0, "Đúng ý chính, thiếu GC.", "JVM chạy bytecode.",
                 java.util.Map.of("headline", "Đúng hướng, còn thiếu"))));
 
@@ -100,20 +101,21 @@ class InterviewWebSocketControllerTest {
             .topic("Java").language("en").build();
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
         when(sessionService.getSession(1L, "1")).thenReturn(english);
-        when(gradingClient.gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "My answer"))
+        when(gradingClient.gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "JVM", "My answer"))
             .thenReturn(Optional.of(new AnswerFeedback(7.0, 10.0, "Good.", null, null)));
 
         controller.handleAnswer(1L, answer("q-001"), "1");
 
         assertThat(lastSent().getFeedback()).isEqualTo("Good.");
-        verify(gradingClient).gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "My answer");
+        verify(gradingClient).gradeAnswer("1", 1L, "Java", "en", 2, "q-001", "Q1", "JVM", "My answer");
     }
 
     @Test
     void handleAnswer_gradingUnavailable_stillAnswersWithAFailedFeedback() {
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
         when(sessionService.getSession(1L, "1")).thenReturn(session);
-        when(gradingClient.gradeAnswer(any(), any(), any(), any(), anyInt(), any(), any(), any())).thenReturn(Optional.empty());
+        when(gradingClient.gradeAnswer(any(), any(), any(), any(), anyInt(), any(), any(), any(), any()))
+            .thenReturn(Optional.empty());
 
         controller.handleAnswer(1L, answer("q-001"), "1");
 

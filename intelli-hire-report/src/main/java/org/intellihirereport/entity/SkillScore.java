@@ -29,4 +29,8 @@ public class SkillScore extends BaseEntity {
 
     @Column(name = "feedback", columnDefinition = "TEXT")
     private String feedback;
+
+    public double averagePerQuestion() {
+        return score != null && questionCount != null && questionCount > 0 ? score / questionCount : 0.0;
+    }
 }

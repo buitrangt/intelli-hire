@@ -26,6 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -237,7 +238,19 @@ public class GradingServiceImpl implements GradingService {
             boolean allFailed = !results.isEmpty() && results.stream().allMatch(this::isUngraded);
             List<GradingResult> all = results;
             transactionTemplate.executeWithoutResult(status -> {
-                resultRepository.saveAll(added);
+                Map<String, String> skillsByQuestion = request.getAnswers().stream()
+                        .filter(answer -> answer.getSkillName() != null && !answer.getSkillName().isBlank())
+                        .collect(Collectors.toMap(AnswerRequest::getQuestionId, AnswerRequest::getSkillName,
+                                (first, second) -> first));
+                List<GradingResult> toSave = new ArrayList<>(added);
+                for (GradingResult result : graded) {
+                    String skillName = skillsByQuestion.get(result.getQuestionId());
+                    if (skillName != null && (result.getSkillName() == null || result.getSkillName().isBlank())) {
+                        result.setSkillName(skillName);
+                        toSave.add(result);
+                    }
+                }
+                resultRepository.saveAll(toSave);
                 session.setTotalQuestions(request.getAnswers().size());
                 session.setGradedCount(all.size());
                 session.setStatus(allFailed ? GradingStatus.FAILED : GradingStatus.COMPLETED);
