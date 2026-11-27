@@ -41,33 +41,30 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     expect(el.querySelector('input#default-topic[list="topic-suggestions"]')).not.toBeNull();
   });
 
-  it('turns each pasted line into a row, filling the empty row first', () => {
-    component.pasteControl.setValue('First?\n\n  Second?  \nThird?');
-    component.addPasted();
-
-    expect(component.rows.controls.map(r => r.value.questionText)).toEqual(['First?', 'Second?', 'Third?']);
+  it('has no paste box and no per-question topic or difficulty', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).not.toContain('Dán nhiều câu');
+    expect(el.querySelectorAll('.question-row input, .question-row select').length).toBe(0);
   });
 
-  it('stops at the submission limit and says so', () => {
-    component.pasteControl.setValue(Array.from({ length: component.maxRows + 3 }, (_, i) => `Q${i}?`).join('\n'));
-    component.addPasted();
+  it('stops adding rows at the submission limit', () => {
+    for (let i = 0; i < component.maxRows + 3; i++) component.addRow();
 
     expect(component.rows.length).toBe(component.maxRows);
-    expect(component.error).toContain(String(component.maxRows));
+    expect(component.canAddRow).toBeFalse();
   });
 
-  it('sends typed topic names, no tags, the default unless a row overrides it', () => {
+  it('sends every question with the shared topic name and difficulty, no tags', () => {
     component.defaults.patchValue({ topicName: '  Java ', difficultyId: 'easy' });
     component.rows.at(0).patchValue({ questionText: 'A?' });
     component.addRow('B?');
-    component.rows.at(1).patchValue({ topicName: 'Docker', difficultyId: 'hard' });
     component.addRow('   ');
 
     component.submit();
 
     expect(sent?.map(q => [q.questionText, q.topicName, q.difficultyId, q.tagIds.length])).toEqual([
       ['A?', 'Java', 'easy', 0],
-      ['B?', 'Docker', 'hard', 0]
+      ['B?', 'Java', 'easy', 0]
     ]);
     expect(sent?.every(q => q.topicId === undefined)).toBeTrue();
   });

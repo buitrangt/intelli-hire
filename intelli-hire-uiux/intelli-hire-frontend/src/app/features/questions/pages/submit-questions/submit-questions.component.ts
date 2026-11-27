@@ -13,8 +13,7 @@ const MAX_TOPIC = 150;
 
 /**
  * Composer shown inside "Câu hỏi đã gửi": a list of questions sent in one go. Topic is typed (existing topics
- * are suggested; a new name creates the topic), difficulty and type are shared defaults, a row may override
- * topic / difficulty. Pasting text adds one row per line.
+ * are suggested; a new name creates the topic); topic, difficulty and type apply to every question in the list.
  */
 @Component({
   selector: 'app-submit-questions',
@@ -35,11 +34,9 @@ export class SubmitQuestionsComponent implements OnInit {
   difficulties: DifficultyLevelResponse[] = [];
   saving = false;
   error = '';
-  pasteOpen = false;
 
   readonly defaults: FormGroup;
   readonly rows: FormArray<FormGroup>;
-  readonly pasteControl;
 
   constructor(
     private fb: FormBuilder,
@@ -52,7 +49,6 @@ export class SubmitQuestionsComponent implements OnInit {
       questionType: [QuestionType.TECHNICAL, Validators.required]
     });
     this.rows = this.fb.array<FormGroup>([this.newRow()]);
-    this.pasteControl = this.fb.control('');
   }
 
   ngOnInit(): void {
@@ -80,24 +76,6 @@ export class SubmitQuestionsComponent implements OnInit {
     if (this.rows.length === 0) {
       this.addRow();
     }
-  }
-
-  /** One question per non-empty line; fills the empty rows first, stops at the limit. */
-  addPasted(): void {
-    const lines = (this.pasteControl.value ?? '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-    for (const line of lines) {
-      const empty = this.rows.controls.find(row => !row.value.questionText?.trim());
-      if (empty) {
-        empty.patchValue({ questionText: line });
-      } else if (this.canAddRow) {
-        this.addRow(line);
-      } else {
-        this.error = `Mỗi lần gửi tối đa ${this.maxRows} câu; các dòng còn lại chưa được thêm.`;
-        break;
-      }
-    }
-    this.pasteControl.reset('');
-    this.pasteOpen = false;
   }
 
   /** Rows the user actually filled in; a blank row is ignored rather than rejected. */
@@ -143,20 +121,17 @@ export class SubmitQuestionsComponent implements OnInit {
   private toRequest(row: FormGroup): QuestionRequest {
     const d = this.defaults.value;
     return {
-      topicName: (row.value.topicName?.trim() || d.topicName).trim(),
-      difficultyId: row.value.difficultyId || d.difficultyId,
+      topicName: d.topicName.trim(),
+      difficultyId: d.difficultyId,
       questionText: row.value.questionText.trim(),
       questionType: d.questionType,
       tagIds: []
     };
   }
 
-  /** topic / difficulty empty = use the default above. */
   private newRow(text = ''): FormGroup {
     return this.fb.group({
-      questionText: [text, Validators.maxLength(MAX_TEXT)],
-      topicName: ['', Validators.maxLength(MAX_TOPIC)],
-      difficultyId: ['']
+      questionText: [text, Validators.maxLength(MAX_TEXT)]
     });
   }
 }

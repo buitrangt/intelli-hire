@@ -32,7 +32,6 @@
 }
 
 .list-header,
-.paste-actions,
 .composer-actions {
   display: flex;
   align-items: center;
@@ -40,17 +39,7 @@
   gap: 0.75rem;
 }
 
-.paste-actions,
 .composer-actions { justify-content: flex-end; }
-
-.paste-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px dashed var(--border-bright);
-  border-radius: var(--radius-md);
-}
 
 .question-rows {
   list-style: none;
@@ -80,12 +69,6 @@
 .row-body {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.row-overrides {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
 }
 

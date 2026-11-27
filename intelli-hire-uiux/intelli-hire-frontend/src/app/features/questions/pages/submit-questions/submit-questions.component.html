@@ -34,17 +34,6 @@
 
   <div class="list-header">
     <span class="field-label">Câu hỏi ({{ filledRows.length }}/{{ maxRows }})</span>
-    <button type="button" class="btn-ghost" (click)="pasteOpen = !pasteOpen">Dán nhiều câu</button>
-  </div>
-
-  <div class="paste-box" *ngIf="pasteOpen">
-    <label class="field-label" for="paste-many">Mỗi dòng là một câu hỏi</label>
-    <textarea id="paste-many" class="field-input" rows="5" [formControl]="pasteControl"
-              placeholder="Synchronized trong Java hoạt động thế nào?&#10;So sánh HashMap và ConcurrentHashMap."></textarea>
-    <div class="paste-actions">
-      <button type="button" class="btn-ghost" (click)="pasteOpen = false">Huỷ</button>
-      <button type="button" class="btn-primary" (click)="addPasted()">Thêm vào danh sách</button>
-    </div>
   </div>
 
   <ol class="question-rows">
@@ -54,14 +43,6 @@
         <textarea class="field-input" rows="2" formControlName="questionText"
                   [attr.aria-label]="'Câu hỏi ' + (i + 1)" placeholder="Nhập câu hỏi"></textarea>
         <span class="field-error" *ngIf="row.get('questionText')?.hasError('maxlength')">Tối đa 5 000 ký tự.</span>
-        <div class="row-overrides">
-          <input class="field-input" formControlName="topicName" list="topic-suggestions" maxlength="150" autocomplete="off"
-                 placeholder="Chủ đề: theo mặc định" [attr.aria-label]="'Chủ đề câu ' + (i + 1)" />
-          <select class="field-input" formControlName="difficultyId" [attr.aria-label]="'Độ khó câu ' + (i + 1)">
-            <option value="">Độ khó: theo mặc định</option>
-            <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
-          </select>
-        </div>
       </div>
       <button type="button" class="row-remove" (click)="removeRow(i)" [attr.aria-label]="'Xoá câu ' + (i + 1)">×</button>
     </li>
