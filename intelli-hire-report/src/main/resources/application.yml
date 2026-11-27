@@ -94,6 +94,12 @@ application:
     topics:
       grading-completed: ${KAFKA_TOPIC_GRADING_COMPLETED:grading_completed}
 
+report:
+  ai:
+    base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
+    api-key: ${OPENROUTER_API_KEY:}
+    model: ${REPORT_AI_MODEL:${OPENROUTER_MODEL:}}
+
 kafka:
   topics:
     grading-completed: ${KAFKA_TOPIC_GRADING_COMPLETED:grading_completed}

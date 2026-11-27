@@ -24,6 +24,7 @@ public class ReportResponse {
     private Double maxScore;
     private String summary;
     private Object roadmapJson;
+    private String generationStatus;
     private Integer totalQuestions;
     private String status;
     private List<SkillScoreResponse> skillScores;

@@ -13,6 +13,7 @@ import org.intellihirereport.repository.InterviewReportRepository;
 import org.intellihirereport.repository.QuestionScoreRepository;
 import org.intellihirereport.repository.SkillScoreRepository;
 import org.intellihirereport.service.UserProgressService;
+import org.intellihirereport.service.ReportContentQueue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,9 @@ class ReportServiceImplTest {
 
     @Mock
     private ReportMapper reportMapper;
+
+    @Mock
+    private ReportContentQueue contentQueue;
 
     @InjectMocks
     private ReportServiceImpl reportService;
@@ -260,20 +264,6 @@ class ReportServiceImplTest {
         assertEquals(3, stats.getTopSkills().size());
         assertEquals("Java", stats.getTopSkills().get(0).getSkillName());
         assertEquals("SQL", stats.getWeakSkills().get(0).getSkillName());
-    }
-
-    @Test
-    @DisplayName("regenerateRoadmap - success")
-    void regenerateRoadmap_success() {
-        when(reportRepository.findById("rpt-001")).thenReturn(Optional.of(reportEntity));
-        when(reportMapper.toJsonString(any())).thenReturn("{\"new\":true}");
-        when(reportRepository.save(any())).thenReturn(reportEntity);
-        when(reportMapper.toReportResponse(eq(reportEntity), any(), any())).thenReturn(reportResponse);
-
-        ReportResponse result = reportService.regenerateRoadmap("rpt-001", Map.of("new", true));
-
-        assertNotNull(result);
-        verify(reportRepository).save(reportEntity);
     }
 
     @Test

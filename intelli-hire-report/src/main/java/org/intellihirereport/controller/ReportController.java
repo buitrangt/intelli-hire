@@ -7,6 +7,7 @@ import org.intellihirereport.dto.*;
 import org.intellihirereport.exception.ErrorCode;
 import org.intellihirereport.exception.ForbiddenException;
 import org.intellihirereport.service.ReportService;
+import org.intellihirereport.service.ReportContentQueue;
 import org.intellihirereport.service.UserProgressService;
 import org.intellihirereport.utils.PaginationUtils;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,7 @@ public class ReportController {
 
     private final ReportService reportService;
     private final UserProgressService userProgressService;
+    private final ReportContentQueue contentQueue;
     @PostMapping
     public ResponseEntity<BaseResponse<ReportResponse>> create(
             @Valid @RequestBody CreateReportRequest request) {
@@ -117,12 +119,11 @@ public class ReportController {
 
 
     @PostMapping("/{id}/regenerate")
-    public ResponseEntity<BaseResponse<ReportResponse>> regenerateRoadmap(
+    public ResponseEntity<BaseResponse<Void>> regenerate(
             @PathVariable String id,
-            @Valid @RequestBody RegenerateRoadmapRequest request) {
-        log.info("Regenerating roadmap for report id: {}", id);
-        ReportResponse response = reportService.regenerateRoadmap(id, request.getRoadmapJson());
-        return ResponseEntity.ok(BaseResponse.success(response));
+            @RequestHeader(value = "X-User-Id", required = false) Long accountId) {
+        contentQueue.regenerate(id, accountId);
+        return ResponseEntity.accepted().body(BaseResponse.success(null));
     }
 
 

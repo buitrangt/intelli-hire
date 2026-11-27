@@ -126,27 +126,55 @@
     </div>
 
     <!-- Roadmap -->
-    <div class="section-card card" *ngIf="getRoadmapEntries().length > 0">
+    <section class="section-card card" aria-labelledby="report-roadmap-title">
       <div class="section-header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
           <polygon points="3 11 22 2 13 21 11 13 3 11"/>
         </svg>
-        <span class="section-title">Lộ trình cải thiện</span>
-        <button class="btn-regen" *ngIf="!adminReport" (click)="regenerateRoadmap()" [disabled]="regenerating">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-          </svg>
-          {{ regenerating ? 'Đang tạo lại...' : 'Tạo lại' }}
+        <h2 class="section-title roadmap-title" id="report-roadmap-title">Lộ trình cải thiện</h2>
+        <button type="button" class="btn-regen" *ngIf="!adminReport"
+          (click)="regenerate()" [disabled]="requestingGeneration || generationInProgress">
+          @if (report.generation_status === 'FAILED') {
+            Thử lại
+          } @else if (roadmapSteps.length || legacyRoadmap.length || report.summary) {
+            Tạo lại tóm tắt và lộ trình
+          } @else {
+            Tạo tóm tắt và lộ trình
+          }
         </button>
       </div>
-      <div class="roadmap-list">
-        <div class="roadmap-item" *ngFor="let entry of getRoadmapEntries()">
+      <div class="roadmap-status" role="status">
+        @if (generationRefreshFailed) {
+          Chưa cập nhật được trạng thái.
+        } @else if (requestingGeneration || generationInProgress) {
+          Đang tạo tóm tắt và lộ trình…
+        } @else if (report.generation_status === 'FAILED') {
+          Chưa tạo được tóm tắt và lộ trình.
+        } @else if (report.generation_status === 'COMPLETED' && roadmapSteps.length) {
+          Tóm tắt và lộ trình đã sẵn sàng.
+        } @else if (!roadmapSteps.length && !legacyRoadmap.length) {
+          Báo cáo này chưa có lộ trình.
+        }
+      </div>
+      <button type="button" class="btn-regen" *ngIf="generationRefreshFailed" (click)="watchGeneration()">
+        Kiểm tra lại trạng thái
+      </button>
+      <p class="roadmap-status" role="alert" *ngIf="generationError">{{ generationError }}</p>
+      <ol class="roadmap-list roadmap-steps" *ngIf="roadmapSteps.length">
+        <li class="roadmap-item" *ngFor="let step of roadmapSteps">
+          <h3 class="roadmap-key">{{ step.skill }}</h3>
+          <p>{{ step.reason }}</p>
+          <p><strong>Bài tập</strong> {{ step.exercise }}</p>
+          <p><strong>Tự kiểm tra</strong> {{ step.success_criterion }}</p>
+        </li>
+      </ol>
+      <div class="roadmap-list" *ngIf="legacyRoadmap.length">
+        <div class="roadmap-item" *ngFor="let entry of legacyRoadmap">
           <div class="roadmap-key">{{ entry[0] }}</div>
-          <div class="roadmap-value">{{ entry[1] }}</div>
+          <div class="roadmap-value">{{ legacyRoadmapText(entry[1]) }}</div>
         </div>
       </div>
-    </div>
+    </section>
 
   </div>
 

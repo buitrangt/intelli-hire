@@ -7,6 +7,7 @@ import org.intellihirereport.entity.InterviewReport;
 import org.intellihirereport.entity.QuestionScore;
 import org.intellihirereport.entity.SkillScore;
 import org.intellihirereport.entity.enums.ReportStatus;
+import org.intellihirereport.entity.enums.ReportGenerationStatus;
 import org.intellihirereport.exception.BadRequestException;
 import org.intellihirereport.exception.DuplicateException;
 import org.intellihirereport.exception.ErrorCode;
@@ -16,6 +17,7 @@ import org.intellihirereport.repository.InterviewReportRepository;
 import org.intellihirereport.repository.QuestionScoreRepository;
 import org.intellihirereport.repository.SkillScoreRepository;
 import org.intellihirereport.service.ReportService;
+import org.intellihirereport.service.ReportContentQueue;
 import org.intellihirereport.service.UserProgressService;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -38,6 +40,9 @@ public class ReportServiceImpl implements ReportService {
     private final QuestionScoreRepository questionScoreRepository;
     private final UserProgressService userProgressService;
     private final ReportMapper reportMapper;
+    private final ReportContentQueue contentQueue;
+
+    private static final String CONTENT_IN_PROGRESS = "#result.generationStatus == 'PENDING' or #result.generationStatus == 'RUNNING'";
 
     @Override
     @Transactional
@@ -100,12 +105,17 @@ public class ReportServiceImpl implements ReportService {
         log.info("Report created successfully for sessionId: {}, reportId: {}",
                 request.getSessionId(), reportId);
 
+        if (report.getSummary() != null && !report.getSummary().isBlank() && report.getRoadmapJson() != null) {
+            report.setGenerationStatus(ReportGenerationStatus.COMPLETED);
+        } else {
+            contentQueue.enqueue(report);
+        }
         return reportMapper.toReportResponse(report, skillScores, questionScores);
     }
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "report_session", key = "#sessionId")
+    @Cacheable(value = "report_session", key = "#sessionId", unless = CONTENT_IN_PROGRESS)
     public ReportResponse getBySessionId(String sessionId) {
         log.debug("Getting report for sessionId: {}", sessionId);
 
@@ -120,7 +130,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "report", key = "#id")
+    @Cacheable(value = "report", key = "#id", unless = CONTENT_IN_PROGRESS)
     public ReportResponse getById(String id) {
         log.debug("Getting report by id: {}", id);
 
@@ -240,28 +250,6 @@ public class ReportServiceImpl implements ReportService {
                 .map(reportMapper::toReportSummaryResponse);
 
         return PageResponse.from(responsePage);
-    }
-
-    @Override
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = "report", key = "#id"),
-            @CacheEvict(value = "report_session", allEntries = true)
-    })
-    public ReportResponse regenerateRoadmap(String id, Object roadmapJson) {
-        log.debug("Regenerating roadmap for report id: {}", id);
-
-        InterviewReport report = reportRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException(ErrorCode.RPT_001));
-
-        report.setRoadmapJson(reportMapper.toJsonString(roadmapJson));
-        report = reportRepository.save(report);
-
-        List<SkillScore> skillScores = skillScoreRepository.findByReportId(id);
-        List<QuestionScore> questionScores = questionScoreRepository.findByReportId(id);
-
-        log.info("Roadmap regenerated for report: {}", id);
-        return reportMapper.toReportResponse(report, skillScores, questionScores);
     }
 
     @Override

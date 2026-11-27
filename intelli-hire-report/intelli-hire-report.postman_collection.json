@@ -591,18 +591,18 @@
           }
         },
         {
-          "name": "15. Regenerate Roadmap",
+          "name": "15. Queue Report Content Generation",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('Status code is 200', function () {",
-                  "    pm.response.to.have.status(200);",
+                  "pm.test('Status code is 202', function () {",
+                  "    pm.response.to.have.status(202);",
                   "});",
                   "var jsonData = pm.response.json();",
-                  "pm.test('Roadmap updated', function () {",
-                  "    pm.expect(jsonData.data.roadmap_json).to.have.property('focus_areas');",
+                  "pm.test('Generation request accepted', function () {",
+                  "    pm.expect(jsonData.success).to.eql(true);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -612,13 +612,8 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-User-Name", "value": "admin" }
+              { "key": "X-User-Id", "value": "{{userId}}" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"roadmap_json\": {\n    \"focus_areas\": [\"System Design\", \"Database Optimization\"],\n    \"weekly_plan\": [\n      {\"week\": 1, \"topic\": \"System Design basics\", \"hours\": 10},\n      {\"week\": 2, \"topic\": \"Database indexing deep dive\", \"hours\": 8},\n      {\"week\": 3, \"topic\": \"Mock interviews\", \"hours\": 6}\n    ],\n    \"target_score\": 8.0\n  }\n}"
-            },
             "url": {
               "raw": "{{baseUrl}}/v1/reports/{{reportId}}/regenerate",
               "host": ["{{baseUrl}}"],

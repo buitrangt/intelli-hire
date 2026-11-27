@@ -10,6 +10,15 @@ export enum ReportStatus {
   FAILED = 'FAILED'
 }
 
+export type ReportGenerationStatus = 'NOT_REQUESTED' | 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+
+export interface ReportRoadmapStep {
+  skill: string;
+  reason: string;
+  exercise: string;
+  success_criterion: string;
+}
+
 // Report Summary (used in list/history)
 export interface ReportSummary {
   id: string;
@@ -55,7 +64,8 @@ export interface ReportResponse {
   total_score: number;
   max_score: number;
   summary: string;
-  roadmap_json: any;
+  roadmap_json: unknown;
+  generation_status?: ReportGenerationStatus;
   total_questions: number;
   status: ReportStatus;
   skill_scores: SkillScoreResponse[];
@@ -91,11 +101,6 @@ export interface UserProgressResponse {
   total_attempts: number;
   score_trend: number[];
   last_updated_at: string;
-}
-
-// Request DTOs
-export interface RegenerateRoadmapRequest {
-  roadmap_json: any;
 }
 
 // Page Response (matches backend PageResponse<T>)

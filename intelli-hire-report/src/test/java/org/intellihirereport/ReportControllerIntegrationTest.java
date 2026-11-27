@@ -3,7 +3,6 @@ package org.intellihirereport;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.intellihirereport.dto.CreateReportRequest;
 import org.intellihirereport.dto.QuestionScoreRequest;
-import org.intellihirereport.dto.RegenerateRoadmapRequest;
 import org.intellihirereport.dto.UpdateReportRequest;
 import org.intellihirereport.entity.InterviewReport;
 import org.intellihirereport.entity.UserProgress;
@@ -576,64 +575,47 @@ class ReportControllerIntegrationTest {
     // ========== POST /v1/reports/{id}/regenerate ==========
 
     @Nested
-    @DisplayName("POST /v1/reports/{id}/regenerate - Regenerate Roadmap")
-    class RegenerateRoadmap {
+    @DisplayName("POST /v1/reports/{id}/regenerate - Generate report content")
+    class Regenerate {
 
         @Test
-        @DisplayName("Should regenerate roadmap successfully")
+        @DisplayName("Should enqueue once and preserve previous content")
         void regenerate_success() throws Exception {
             String reportId = createReportAndGetId("session-regen", 1L);
 
-            Map<String, Object> newRoadmap = Map.of(
-                    "phase1", "Review fundamentals",
-                    "phase2", "Practice coding",
-                    "phase3", "Mock interviews"
-            );
-
-            RegenerateRoadmapRequest request = RegenerateRoadmapRequest.builder()
-                    .roadmapJson(newRoadmap)
-                    .build();
-
             mockMvc.perform(post("/v1/reports/{id}/regenerate", reportId)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.success").value(true))
-                    .andExpect(jsonPath("$.data.id").value(reportId))
-                    .andExpect(jsonPath("$.data.roadmap_json.phase1").value("Review fundamentals"))
-                    .andExpect(jsonPath("$.data.roadmap_json.phase2").value("Practice coding"))
-                    .andExpect(jsonPath("$.data.roadmap_json.phase3").value("Mock interviews"));
+                            .header("X-User-Id", 1L))
+                    .andExpect(status().isAccepted());
+            var queued = reportRepository.findById(reportId).orElseThrow().getGenerationDueAt();
+            mockMvc.perform(post("/v1/reports/{id}/regenerate", reportId)
+                            .header("X-User-Id", 1L))
+                    .andExpect(status().isAccepted());
+            assertEquals(queued, reportRepository.findById(reportId).orElseThrow().getGenerationDueAt());
+            mockMvc.perform(get("/v1/reports/{id}", reportId))
+                    .andExpect(jsonPath("$.data.generation_status").value("PENDING"))
+                    .andExpect(jsonPath("$.data.summary").value("Good interview performance"))
+                    .andExpect(jsonPath("$.data.roadmap_json.step1").value("Learn Spring"));
         }
 
         @Test
         @DisplayName("Should return 404 when regenerating for non-existent report")
         void regenerate_notFound() throws Exception {
-            RegenerateRoadmapRequest request = RegenerateRoadmapRequest.builder()
-                    .roadmapJson(Map.of("step", "learn"))
-                    .build();
-
             mockMvc.perform(post("/v1/reports/{id}/regenerate", "non-existent-id")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
+                            .header("X-User-Id", 1L))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.success").value(false))
                     .andExpect(jsonPath("$.error_code").value("RPT_001"));
         }
 
         @Test
-        @DisplayName("Should return 400 when roadmapJson is null")
-        void regenerate_nullRoadmap() throws Exception {
-            String reportId = createReportAndGetId("session-regen-null", 1L);
-
-            RegenerateRoadmapRequest request = RegenerateRoadmapRequest.builder()
-                    .roadmapJson(null)
-                    .build();
-
+        @DisplayName("Should deny another account and requests without identity")
+        void regenerate_forbidden() throws Exception {
+            String reportId = createReportAndGetId("session-regen-private", 1L);
             mockMvc.perform(post("/v1/reports/{id}/regenerate", reportId)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(request)))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.success").value(false));
+                            .header("X-User-Id", 2L))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post("/v1/reports/{id}/regenerate", reportId))
+                    .andExpect(status().isForbidden());
         }
     }
 
@@ -831,16 +813,10 @@ class ReportControllerIntegrationTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.summary").value("Updated via lifecycle test"));
 
-            // 5. Regenerate roadmap
-            RegenerateRoadmapRequest regenRequest = RegenerateRoadmapRequest.builder()
-                    .roadmapJson(Map.of("updated", true))
-                    .build();
-
+            // 5. Queue content regeneration
             mockMvc.perform(post("/v1/reports/{id}/regenerate", reportId)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(regenRequest)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.data.roadmap_json.updated").value(true));
+                            .header("X-User-Id", 1L))
+                    .andExpect(status().isAccepted());
 
             // 6. Check history
             mockMvc.perform(get("/v1/reports/history/{userId}", 1L))

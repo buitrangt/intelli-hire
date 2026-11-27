@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { ReportDetailComponent } from './report-detail.component';
@@ -67,4 +67,34 @@ describe('ReportDetailComponent (the detailed grade of each question)', () => {
     expect(el.querySelectorAll('app-answer-result').length).toBe(0);
     expect(el.querySelectorAll('.q-feedback').length).toBe(2);
   });
+
+  it('requests generation without submitting content and shows the generated practice steps', fakeAsync(() => {
+    setup(() => http.expectOne(r => r.url.endsWith('/v1/gradings/session/7')).flush({ data: grading }));
+    const el = fixture.nativeElement as HTMLElement;
+    const createButton = el.querySelector<HTMLButtonElement>('.btn-regen')!;
+    expect(createButton.textContent).toContain('Tạo tóm tắt và lộ trình');
+    createButton.click();
+    const request = http.expectOne(r => r.url.endsWith('/v1/reports/r1/regenerate') && r.method === 'POST');
+    expect(request.request.body).toBeNull();
+    request.flush({ success: true }, { status: 202, statusText: 'Accepted' });
+    fixture.detectChanges();
+    expect(createButton.disabled).toBeTrue();
+    expect(el.querySelector('.roadmap-status')?.textContent).toContain('Đang tạo');
+
+    tick(0);
+    http.expectOne(r => r.url.endsWith('/v1/reports/r1')).flush({
+      data: {
+        ...report,
+        generation_status: 'COMPLETED',
+        summary: 'Cần giải thích rõ hơn về GC.',
+        roadmap_json: { version: 1, steps: [
+          { skill: 'GC', reason: 'Giải thích các thế hệ', exercise: 'Đọc GC log', success_criterion: 'Phân biệt minor GC và full GC' }
+        ] }
+      }
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.summary-text')?.textContent).toContain('Cần giải thích rõ hơn về GC.');
+    expect(el.querySelector('ol.roadmap-steps li')?.textContent).toContain('Đọc GC log');
+    expect(createButton.disabled).toBeFalse();
+  }));
 });

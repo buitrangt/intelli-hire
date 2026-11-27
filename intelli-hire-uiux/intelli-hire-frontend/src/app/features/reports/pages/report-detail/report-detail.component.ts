@@ -2,13 +2,12 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, of, retry, timer } from 'rxjs';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { catchError, exhaustMap, of, retry, takeWhile, timer } from 'rxjs';
 import { ReportService } from '../../services/report.service';
 import { GradingService } from '../../../interviews/services/grading.service';
 import { GradingResultResponse } from '../../../../core/models/grading.model';
 import { AnswerResultComponent } from '../../../../shared/components/answer-result/answer-result.component';
-import { ReportResponse, ReportStatus } from '../../../../core/models/report.model';
+import { ReportResponse, ReportRoadmapStep, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 
 
@@ -16,23 +15,30 @@ import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 @Component({
   selector: 'app-report-detail',
   standalone: true,
-  imports: [ViLabelPipe, CommonModule, LoadingSpinnerComponent, MatSnackBarModule, AnswerResultComponent],
+  imports: [ViLabelPipe, CommonModule, LoadingSpinnerComponent, AnswerResultComponent],
   templateUrl: './report-detail.component.html',
   styleUrl: './report-detail.component.scss'
 })
 export class ReportDetailComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
-  private snackBar = inject(MatSnackBar);
 
   report: ReportResponse | null = null;
   loading = false;
-  regenerating = false;
+  requestingGeneration = false;
+  generationError = '';
+  generationRefreshFailed = false;
+  roadmapSteps: ReportRoadmapStep[] = [];
+  legacyRoadmap: [string, unknown][] = [];
   error = '';
   /** The detailed grade of each answer (sub-scores, improvements, model answer), by question id. */
   gradeByQuestion = new Map<string, GradingResultResponse>();
 
   get adminReport(): boolean {
     return this.route.snapshot.data['adminReport'] === true;
+  }
+
+  get generationInProgress(): boolean {
+    return this.report?.generation_status === 'PENDING' || this.report?.generation_status === 'RUNNING';
   }
 
   constructor(
@@ -52,7 +58,12 @@ export class ReportDetailComponent implements OnInit {
       ? this.reportService.getBySessionId(sessionId).pipe(retry({ count: 8, delay: () => timer(2000) }))
       : this.adminReport ? this.reportService.getAdminReport(id!) : this.reportService.getById(id!);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: r => { this.report = r; this.loading = false; this.loadGrades(r.session_id); },
+      next: r => {
+        this.setReport(r);
+        this.loading = false;
+        this.loadGrades(r.session_id);
+        if (this.generationInProgress) this.watchGeneration();
+      },
       error: () => {
         this.loading = false;
         this.error = 'Không tải được báo cáo.';
@@ -80,20 +91,36 @@ export class ReportDetailComponent implements OnInit {
     this.router.navigate(this.adminReport ? ['/admin', 'reports'] : ['/reports', 'history']);
   }
 
-  regenerateRoadmap(): void {
-    if (!this.report || this.adminReport) return;
-    this.regenerating = true;
-    this.reportService.regenerateRoadmap(this.report.id, this.report.roadmap_json)
+  regenerate(): void {
+    if (!this.report || this.adminReport || this.generationInProgress || this.requestingGeneration) return;
+    this.requestingGeneration = true;
+    this.generationError = '';
+    this.reportService.regenerate(this.report.id)
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: r => {
-        this.report = r;
-        this.regenerating = false;
-        this.snackBar.open('Đã tạo lại lộ trình', 'Đóng', { duration: 3000 });
+      next: () => {
+        this.requestingGeneration = false;
+        if (this.report) this.report = { ...this.report, generation_status: 'PENDING' };
+        this.watchGeneration();
       },
       error: () => {
-        this.regenerating = false;
-        this.snackBar.open('Không tạo lại được lộ trình', 'Đóng', { duration: 4000 });
+        this.requestingGeneration = false;
+        this.generationError = 'Không gửi được yêu cầu tạo nội dung. Vui lòng thử lại.';
       }
+    });
+  }
+
+  watchGeneration(): void {
+    const id = this.report?.id;
+    if (!id) return;
+    this.generationRefreshFailed = false;
+    timer(0, 2500).pipe(
+      exhaustMap(() => (this.adminReport ? this.reportService.getAdminReport(id) : this.reportService.getById(id))
+        .pipe(retry({ count: 2, delay: 2000 }))),
+      takeWhile(report => report.generation_status === 'PENDING' || report.generation_status === 'RUNNING', true),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: report => this.setReport(report),
+      error: () => { this.generationRefreshFailed = true; }
     });
   }
 
@@ -116,14 +143,32 @@ export class ReportDetailComponent implements OnInit {
     return map[status] ?? '';
   }
 
-  getRoadmapEntries(): [string, any][] {
-    if (!this.report?.roadmap_json) return [];
-    if (typeof this.report.roadmap_json === 'object' && !Array.isArray(this.report.roadmap_json)) {
-      return Object.entries(this.report.roadmap_json);
+  private setReport(report: ReportResponse): void {
+    this.report = report;
+    this.roadmapSteps = [];
+    this.legacyRoadmap = [];
+    const roadmap = report.roadmap_json;
+    if (!roadmap) return;
+    if (Array.isArray(roadmap)) {
+      this.legacyRoadmap = roadmap.map((item, index) => [`Bước ${index + 1}`, item]);
+    } else if (typeof roadmap === 'object') {
+      if ('version' in roadmap && roadmap.version === 1 && 'steps' in roadmap && Array.isArray(roadmap.steps)) {
+        this.roadmapSteps = roadmap.steps.filter(this.isRoadmapStep);
+      } else {
+        this.legacyRoadmap = Object.entries(roadmap);
+      }
+    } else {
+      this.legacyRoadmap = [['Lộ trình', roadmap]];
     }
-    if (Array.isArray(this.report.roadmap_json)) {
-      return this.report.roadmap_json.map((item, i) => [`Bước ${i + 1}`, item]);
-    }
-    return [['Lộ trình', this.report.roadmap_json]];
+  }
+
+  private isRoadmapStep(value: unknown): value is ReportRoadmapStep {
+    if (!value || typeof value !== 'object') return false;
+    const step = value as Partial<ReportRoadmapStep>;
+    return [step.skill, step.reason, step.exercise, step.success_criterion].every(field => typeof field === 'string');
+  }
+
+  legacyRoadmapText(value: unknown): string {
+    return typeof value === 'string' ? value : JSON.stringify(value) ?? '';
   }
 }

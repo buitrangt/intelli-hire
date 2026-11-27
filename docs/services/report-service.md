@@ -83,7 +83,7 @@ erDiagram
 | GET | `/stats/{userId}` | Thống kê |
 | GET | `/progress/{userId}` | Tiến bộ mọi kỹ năng |
 | GET | `/progress/{userId}/{skillName}` | Tiến bộ một kỹ năng |
-| POST | `/{id}/regenerate` | Thay `roadmap_json` |
+| POST | `/{id}/regenerate` | Xếp lại job sinh tóm tắt và lộ trình. Chủ báo cáo gửi request không body, API trả `202 Accepted`. |
 | GET | `/admin/all` | Toàn bộ; cần `X-User-Role` = `ADMIN`/`ROLE_ADMIN` (không → `RPT_005`) |
 
 Kích thước trang kẹp 1–100.
@@ -134,8 +134,10 @@ Không tồn tại dòng (user, skill) → tạo mới với `attempts = 1`.
 
 ### 4.4 Tóm tắt và roadmap
 
-- `summary` và `roadmap_json` được cập nhật qua `PUT /{id}` và `POST /{id}/regenerate`.
-- Sinh tự động bằng LLM (từ `question_scores`, `skill_scores`) là phần mở rộng; khi bổ sung sẽ dùng cùng cơ chế gọi OpenRouter như grading service.
+- Báo cáo mới thiếu tóm tắt hoặc lộ trình được xếp job ngay trong transaction lưu báo cáo. Report Service gọi OpenRouter sau khi đã commit, dùng điểm và nhận xét đã lưu. Điểm và nhận xét gốc vẫn có thể xem trong lúc AI xử lý.
+- `generation_status` trong API chi tiết có các giá trị `NOT_REQUESTED`, `PENDING`, `RUNNING`, `COMPLETED` và `FAILED`. Worker nhận job có khóa hàng, thử tối đa ba lần và có thể nhận lại job khi hết hạn giữ chỗ. Khi tạo lại, nội dung trước đó được giữ cho đến lúc kết quả mới lưu thành công.
+- `roadmap_json` được sinh theo cấu trúc `{version, steps}`. Mỗi bước có `skill`, `reason`, `exercise` và `success_criterion`. `PUT /{id}` vẫn cho phép cập nhật thủ công.
+- Report Service dùng `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` và `OPENROUTER_MODEL`. Dùng `REPORT_AI_MODEL` nếu cần chọn model riêng cho báo cáo. Khi thiếu API key, job chuyển sang `FAILED`; người dùng có thể thử lại sau khi cấu hình.
 
 ## 5. Kafka consumer
 
@@ -181,6 +183,5 @@ intellihirereport/
 3. **Mất hoặc trùng sự kiện**: consumer lỗi sau retry → message vào `grading_completed.DLT`, cần cơ chế phát lại; nhận lại cùng `sessionId` (do retry hoặc chấm lại) phải idempotent, và khi chấm lại cần quyết định ghi đè hay giữ báo cáo cũ.
 4. **Tiến bộ theo kỹ năng**: chất lượng `skill_scores`/`user_progress` phụ thuộc `skillName` từ topic/tag; đổi tên topic/tag về sau sẽ tách lịch sử tiến bộ → nên dùng tên ổn định hoặc id kỹ năng.
 5. **Tranh chấp khi cập nhật tiến bộ**: nhiều báo cáo cùng user xử lý song song → dựa vào `SELECT … FOR UPDATE` và `UQ(user_id, skill_name)`; xung đột insert dòng mới cần retry.
-6. **Tóm tắt/roadmap tự động**: nếu bổ sung sinh bằng LLM thì cần xử lý bất đồng bộ (trạng thái `PENDING` → `COMPLETED`/`FAILED`) để không chặn consumer.
 
 Danh sách rủi ro toàn hệ thống: [11 – Rủi ro & lưu ý khi triển khai](../11-rui-ro-trien-khai.md).

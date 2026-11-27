@@ -43,6 +43,10 @@ eureka:
   client:
     enabled: false
 
+report:
+  ai:
+    worker-enabled: false
+
 kafka:
   topics:
     grading-completed: grading_completed
