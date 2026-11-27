@@ -110,7 +110,7 @@
         </mat-form-field>
 
         <div class="editor-actions">
-          <button class="btn-ghost" type="button" (click)="startCreate()">Đặt lại</button>
+          <button class="btn-ghost" type="button" (click)="startCreate()">{{ selectedTopicId ? 'Huỷ sửa' : 'Xoá trắng' }}</button>
           <button class="btn-primary" type="button" (click)="submit()">
             {{ selectedTopicId ? 'Lưu chủ đề' : 'Tạo chủ đề' }}
           </button>

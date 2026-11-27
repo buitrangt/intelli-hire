@@ -104,7 +104,7 @@
         </mat-form-field>
 
         <div class="editor-actions">
-          <button class="btn-ghost" type="button" (click)="startCreate()">Đặt lại</button>
+          <button class="btn-ghost" type="button" (click)="startCreate()">{{ selectedDifficulty ? 'Huỷ sửa' : 'Xoá trắng' }}</button>
           <button class="btn-primary" type="button" (click)="submit()">
             {{ selectedDifficulty ? 'Lưu độ khó' : 'Tạo độ khó' }}
           </button>
