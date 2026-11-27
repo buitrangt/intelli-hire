@@ -12,6 +12,7 @@ public class JwtAuthenticationToken extends AbstractAuthenticationToken {
     private final Long accountId;
     private final String email;
     private final String username;
+    private final String refreshTokenId;
 
     public JwtAuthenticationToken(
             Long accountId,
@@ -19,10 +20,21 @@ public class JwtAuthenticationToken extends AbstractAuthenticationToken {
             String username,
             Collection<? extends GrantedAuthority> authorities
     ) {
+        this(accountId, email, username, authorities, null);
+    }
+
+    public JwtAuthenticationToken(
+            Long accountId,
+            String email,
+            String username,
+            Collection<? extends GrantedAuthority> authorities,
+            String refreshTokenId
+    ) {
         super(authorities);
         this.accountId = accountId;
         this.email = email;
         this.username = username;
+        this.refreshTokenId = refreshTokenId;
         setAuthenticated(true);
     }
 

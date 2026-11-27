@@ -36,7 +36,7 @@ class JwtAuthenticationFilterTest {
     }
 
     private AccessTokenClaims claims() {
-        return new AccessTokenClaims(1L, "test@example.com", "testuser", List.of("USER"), List.of());
+        return new AccessTokenClaims(1L, "test@example.com", "testuser", List.of("USER"), List.of(), "refresh-id");
     }
 
     @Test

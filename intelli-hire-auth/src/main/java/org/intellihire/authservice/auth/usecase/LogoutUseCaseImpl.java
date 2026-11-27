@@ -2,16 +2,14 @@ package org.intellihire.authservice.auth.usecase;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.intellihire.authservice.account.adapter.repository.AccountRepository;
 import org.intellihire.authservice.auth.adapter.repository.RefreshTokenRepository;
-import org.intellihire.authservice.auth.domain.RefreshTokenEntity;
+import org.intellihire.authservice.auth.domain.InvalidTokenException;
 import org.intellihire.authservice.auth.token.JwtTokenService;
 import org.intellihire.authservice.auth.token.RefreshTokenClaims;
 import org.intellihire.authservice.auth.usecase.command.LogoutCommand;
-import org.intellihire.authservice.shared.service.SessionActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -20,27 +18,27 @@ public class LogoutUseCaseImpl implements LogoutUseCase {
 
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtTokenService jwtTokenService;
-    private final SessionActivityService sessionActivityService;
+    private final AccountRepository accounts;
+    private final ManageSessionsUseCase sessions;
 
     @Override
     @Transactional
     public void execute(LogoutCommand command) {
         log.debug("Processing logout request");
 
+        RefreshTokenClaims claims;
         try {
-            RefreshTokenClaims claims = jwtTokenService.parseAndValidateRefreshToken(command.refreshToken());
-
-            Optional<RefreshTokenEntity> tokenOpt = refreshTokenRepository.findByTokenId(claims.tokenId());
-            if (tokenOpt.isPresent()) {
-                RefreshTokenEntity token = tokenOpt.get();
-                token.revoke("logout");
-                refreshTokenRepository.save(token);
-                sessionActivityService.delete(claims.accountId());
-                log.info("Refresh token revoked for account: {}", claims.accountId());
-            }
-        } catch (Exception e) {
-            // Token might be invalid or already revoked - that's fine for logout
+            claims = jwtTokenService.parseAndValidateRefreshToken(command.refreshToken());
+        } catch (InvalidTokenException e) {
             log.debug("Logout with invalid token: {}", e.getMessage());
+            return;
         }
+
+        if (accounts.findByIdForUpdate(claims.accountId()).isEmpty()) {
+            return;
+        }
+        refreshTokenRepository.findByTokenId(claims.tokenId())
+                .filter(token -> claims.accountId().equals(token.getAccountId()))
+                .ifPresent(token -> sessions.revokeSession(claims.accountId(), token.getSessionId(), "logout"));
     }
 }

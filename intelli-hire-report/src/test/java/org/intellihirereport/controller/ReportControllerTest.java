@@ -6,6 +6,7 @@ import org.intellihirereport.exception.ErrorCode;
 import org.intellihirereport.exception.ForbiddenException;
 import org.intellihirereport.exception.NotFoundException;
 import org.intellihirereport.service.ReportService;
+import org.intellihirereport.service.ReportContentQueue;
 import org.intellihirereport.service.UserProgressService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,9 @@ class ReportControllerTest {
 
     @MockitoBean
     private UserProgressService userProgressService;
+
+    @MockitoBean
+    private ReportContentQueue contentQueue;
 
     @Test
     @DisplayName("POST /v1/reports - should return 201 Created on valid request")
@@ -213,24 +217,13 @@ class ReportControllerTest {
     }
 
     @Test
-    @DisplayName("POST /v1/reports/{id}/regenerate - regenerates roadmap")
-    void regenerateRoadmap_success() throws Exception {
-        RegenerateRoadmapRequest req = RegenerateRoadmapRequest.builder()
-                .roadmapJson(Map.of("focus", "Algorithms"))
-                .build();
-
-        ReportResponse response = ReportResponse.builder()
-                .id("rpt-1")
-                .roadmapJson(Map.of("focus", "Algorithms"))
-                .build();
-
-        when(reportService.regenerateRoadmap(eq("rpt-1"), any())).thenReturn(response);
-
+    @DisplayName("POST /v1/reports/{id}/regenerate - queues generation without a request body")
+    void regenerate_success() throws Exception {
         mockMvc.perform(post("/v1/reports/{id}/regenerate", "rpt-1")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(req)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.roadmap_json.focus").value("Algorithms"));
+                        .header("X-User-Id", 1L))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.success").value(true));
+        verify(contentQueue).regenerate("rpt-1", 1L);
     }
 
     @ParameterizedTest

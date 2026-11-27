@@ -39,6 +39,10 @@ public class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
         // Parse and validate JWT
         RefreshTokenClaims claims = jwtTokenService.parseAndValidateRefreshToken(command.refreshToken());
 
+        // Use the same lock as session revocation before rotating the refresh token.
+        AccountEntity account = accountRepository.findByIdForUpdate(claims.accountId())
+                .orElseThrow(AccountNotFoundException::new);
+
         // Find refresh token in DB with lock for concurrency
         RefreshTokenEntity storedToken = refreshTokenRepository.findByTokenIdWithLock(claims.tokenId())
                 .orElseThrow(() -> new BaseException(ErrorCode.REFRESH_TOKEN_NOT_FOUND) {});
@@ -60,10 +64,6 @@ public class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
                     storedToken.getAccountId(), claims.accountId());
             throw new BaseException(ErrorCode.INVALID_TOKEN) {};
         }
-
-        // Get account
-        AccountEntity account = accountRepository.findById(claims.accountId())
-                .orElseThrow(AccountNotFoundException::new);
 
         if (account.isLocked()) {
             throw new AccountLockedException(account.getLockedReason());
@@ -92,6 +92,8 @@ public class RefreshTokenUseCaseImpl implements RefreshTokenUseCase {
         RefreshTokenEntity newRefreshToken = new RefreshTokenEntity();
         newRefreshToken.setTokenId(newTokenBundle.refreshTokenId());
         newRefreshToken.setAccountId(account.getId());
+        newRefreshToken.setSessionId(storedToken.getSessionId());
+        newRefreshToken.setCreatedAt(storedToken.getCreatedAt());
         newRefreshToken.setIpAddress(storedToken.getIpAddress());
         newRefreshToken.setDeviceInfo(storedToken.getDeviceInfo());
         newRefreshToken.setExpiresAt(LocalDateTime.now().plusSeconds(newTokenBundle.refreshTokenExpiresIn()));

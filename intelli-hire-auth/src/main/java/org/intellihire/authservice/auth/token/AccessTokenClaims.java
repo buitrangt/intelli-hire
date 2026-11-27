@@ -7,6 +7,7 @@ public record AccessTokenClaims(
         String email,
         String username,
         List<String> roles,
-        List<String> permissions
+        List<String> permissions,
+        String refreshTokenId
 ) {
 }

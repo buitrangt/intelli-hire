@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject, share, tap, finalize, takeUntil, defer, from, switchMap } from 'rxjs';
 import { ApiService } from './api.service';
-import { AuthUser, LoginRequest, LoginResponse, OAuthProvider, RegisterRequest, RegisterResponse } from '../models/auth.model';
+import { AuthUser, LoginRequest, LoginResponse, LoginSession, OAuthProvider, RegisterRequest, RegisterResponse } from '../models/auth.model';
 import { environment } from '../../../environments/environment';
 
 const ACCESS_TOKEN_KEY = 'access_token';
@@ -63,6 +63,24 @@ export class AuthService {
     if (rt) {
       this.api.post<void>('/v1/auth/logout', { refresh_token: rt }).subscribe({ error: () => {} });
     }
+    this.finishLogout();
+  }
+
+  listSessions(): Observable<LoginSession[]> {
+    return this.api.get<LoginSession[]>('/v1/auth/sessions');
+  }
+
+  revokeSession(session: LoginSession): Observable<void> {
+    return this.api.delete<void>(`/v1/auth/sessions/${session.id}`).pipe(
+      tap(() => { if (session.current) this.finishLogout(); })
+    );
+  }
+
+  logoutAll(): Observable<void> {
+    return this.api.post<void>('/v1/auth/logout-all', {}).pipe(tap(() => this.finishLogout()));
+  }
+
+  private finishLogout(): void {
     this.clearSession();
     this.router.navigate(['/auth/login']);
   }

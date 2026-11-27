@@ -128,4 +128,50 @@
       </div>
     </div>
   </div>
+
+  <section class="card settings-card" aria-labelledby="security-sessions">
+    <h2 #sessionsHeading id="security-sessions" class="section-label" tabindex="-1">Phiên đăng nhập</h2>
+
+    <div class="error-banner" role="alert" *ngIf="sessionError">{{ sessionError }}</div>
+    <div class="success-banner" role="status" *ngIf="sessionSuccess">{{ sessionSuccess }}</div>
+    <p class="session-state" role="status" *ngIf="sessionsLoading">Đang tải phiên đăng nhập…</p>
+
+    <div class="session-actions" *ngIf="sessionsLoadError">
+      <button class="btn-secondary" type="button" (click)="loadSessions()">Tải lại danh sách phiên</button>
+    </div>
+
+    <ng-container *ngIf="!sessionsLoading && !sessionsLoadError">
+      <p class="session-state" *ngIf="!sessions.length">Không có phiên đăng nhập còn hiệu lực.</p>
+
+      <ul class="provider-list session-list" *ngIf="sessions.length" [attr.aria-busy]="sessionAction !== null">
+        <li class="provider-row" *ngFor="let session of sessions">
+          <div class="provider-info session-info">
+            <div class="session-device">
+              <span class="provider-name">{{ sessionDevice(session.deviceInfo) }}</span>
+              <span class="session-current" *ngIf="session.current">Phiên hiện tại</span>
+            </div>
+            <span class="provider-email" *ngIf="session.ipAddress">IP {{ session.ipAddress }}</span>
+            <span class="provider-email">
+              Đăng nhập lúc <time [attr.datetime]="session.createdAt">{{ session.createdAt | date:'HH:mm, dd/MM/yyyy' }}</time>
+            </span>
+            <span class="provider-email">
+              Hết hạn lúc <time [attr.datetime]="session.expiresAt">{{ session.expiresAt | date:'HH:mm, dd/MM/yyyy' }}</time>
+            </span>
+          </div>
+          <button class="btn-danger-outline" type="button" [disabled]="sessionAction !== null"
+                  [attr.aria-label]="session.current ? 'Đăng xuất phiên hiện tại' : 'Đăng xuất phiên trên ' + sessionDevice(session.deviceInfo)"
+                  (click)="confirmSessionLogout(session)">
+            {{ sessionAction === session.id ? 'Đang đăng xuất…' : 'Đăng xuất' }}
+          </button>
+        </li>
+      </ul>
+
+      <div class="session-actions" *ngIf="sessions.length > 1">
+        <button class="btn-danger-outline" type="button" [disabled]="sessionAction !== null"
+                (click)="confirmSessionLogout()">
+          {{ sessionAction === 'all' ? 'Đang đăng xuất…' : 'Đăng xuất tất cả phiên' }}
+        </button>
+      </div>
+    </ng-container>
+  </section>
 </div>

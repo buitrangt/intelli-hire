@@ -7,8 +7,7 @@ import {
   ReportSummary,
   ReportPageResponse,
   UserStatsResponse,
-  UserProgressResponse,
-  RegenerateRoadmapRequest
+  UserProgressResponse
 } from '../../../core/models/report.model';
 
 @Injectable({ providedIn: 'root' })
@@ -70,9 +69,8 @@ export class ReportService {
     );
   }
 
-  regenerateRoadmap(id: string, roadmapJson: any): Observable<ReportResponse> {
-    const body: RegenerateRoadmapRequest = { roadmap_json: roadmapJson };
-    return this.api.post<ReportResponse>(`${this.basePath}/${id}/regenerate`, body);
+  regenerate(id: string): Observable<void> {
+    return this.api.post<void>(`${this.basePath}/${encodeURIComponent(id)}/regenerate`, null);
   }
 
   deleteBySessionId(sessionId: string): Observable<void> {

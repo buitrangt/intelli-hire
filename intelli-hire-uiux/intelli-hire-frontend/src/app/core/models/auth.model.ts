@@ -53,3 +53,12 @@ export interface AuthUser {
   roles: string[];
   permissions?: string[];
 }
+
+export interface LoginSession {
+  id: number;
+  deviceInfo?: string | null;
+  ipAddress?: string | null;
+  createdAt: string;
+  expiresAt: string;
+  current: boolean;
+}

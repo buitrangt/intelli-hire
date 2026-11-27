@@ -25,6 +25,9 @@ public class RefreshTokenEntity {
     @Column(name = "account_id", nullable = false)
     private Long accountId;
 
+    @Column(name = "session_id", updatable = false)
+    private Long sessionId;
+
     @Column(name = "device_info", length = 500)
     private String deviceInfo;
 
@@ -42,6 +45,10 @@ public class RefreshTokenEntity {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    public Long getSessionId() {
+        return sessionId != null ? sessionId : id;
+    }
 
     public boolean isRevoked() {
         return revokedAt != null;

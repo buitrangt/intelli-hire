@@ -19,7 +19,5 @@ public interface ReportService {
 
     PageResponse<ReportSummaryResponse> getAllReports(Pageable pageable);
 
-    ReportResponse regenerateRoadmap(String id, Object roadmapJson);
-
     void deleteBySessionId(String sessionId);
 }

@@ -59,6 +59,7 @@ public class ReportMapper {
                 .maxScore(report.getMaxScore())
                 .summary(report.getSummary())
                 .roadmapJson(fromJsonString(report.getRoadmapJson()))
+                .generationStatus(report.getGenerationStatus().name())
                 .totalQuestions(report.getTotalQuestions())
                 .status(report.getStatus().name())
                 .skillScores(skillScores != null

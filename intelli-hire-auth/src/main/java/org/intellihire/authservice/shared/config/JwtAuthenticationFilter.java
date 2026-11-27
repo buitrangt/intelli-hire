@@ -74,7 +74,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     claims.accountId(),
                     claims.email(),
                     claims.username(),
-                    authorities
+                    authorities,
+                    claims.refreshTokenId()
             );
 
             if (!sessionActivityService.isActive(claims.accountId())) {

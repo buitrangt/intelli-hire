@@ -339,7 +339,8 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  padding: 5px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
   cursor: pointer;
   transition: all 0.2s;
 
@@ -351,6 +352,38 @@
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+}
+
+.roadmap-title {
+  margin: 0;
+}
+
+.roadmap-status {
+  color: var(--text-secondary);
+
+  &:not(:empty) {
+    margin-bottom: 12px;
+  }
+}
+
+.roadmap-steps {
+  margin: 0;
+  padding-inline-start: 1.75rem;
+
+  .roadmap-item {
+    display: list-item;
+    overflow-wrap: anywhere;
+  }
+
+  .roadmap-key {
+    margin: 0;
+    white-space: normal;
+  }
+
+  p {
+    margin: 6px 0 0;
+    line-height: 1.5;
   }
 }
 
