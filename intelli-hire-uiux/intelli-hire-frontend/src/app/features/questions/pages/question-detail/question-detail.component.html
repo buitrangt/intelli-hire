@@ -66,14 +66,6 @@
 
             <p class="field-label">Văn bản câu hỏi</p>
             <h2>{{ item.questionText }}</h2>
-
-            @if (item.tags?.length) {
-              <div class="chip-list" aria-label="Thẻ">
-                @for (tag of item.tags; track tag.id) {
-                  <a class="chip" [routerLink]="['/questions']" [queryParams]="{ tagId: tag.id }">{{ tag.name }}</a>
-                }
-              </div>
-            }
           </section>
 
           <aside class="card section-card metadata-card">
@@ -209,35 +201,6 @@
               }
             }
           </section>
-
-          <aside class="card section-card article-card">
-            <div class="section-header">
-              <div class="section-header-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" aria-hidden="true">
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
-                <h2 class="section-title">Bài học liên quan</h2>
-              </div>
-            </div>
-
-            @if (relatedArticles().length) {
-              <div class="stack-list">
-                @for (article of relatedArticles(); track article.id) {
-                  <article class="stack-item">
-                    <p class="article-title">{{ article.title }}</p>
-                    <p class="article-meta">{{ article.source || 'Không rõ nguồn' }}</p>
-                    <a class="text-action" [href]="article.url" target="_blank" rel="noopener noreferrer">Mở bài học</a>
-                  </article>
-                }
-              </div>
-            } @else {
-              <div class="empty-panel compact">
-                <h3>Chưa có bài học liên quan</h3>
-                <p>Chưa có bài học cùng chủ đề và độ khó với câu hỏi này.</p>
-              </div>
-            }
-          </aside>
         </div>
       }
     }

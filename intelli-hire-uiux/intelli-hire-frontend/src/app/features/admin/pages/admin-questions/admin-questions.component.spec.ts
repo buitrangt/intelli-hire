@@ -12,7 +12,7 @@ const LONG_TEXT = 'Giải thích chi tiết cơ chế hoạt động của synch
 
 const PENDING: QuestionResponse = {
   id: 'q1', topicId: 't1', difficultyId: 'd1', questionText: LONG_TEXT, questionType: QuestionType.TECHNICAL,
-  tags: [{ id: 'g1', name: 'concurrency' } as never], active: true, status: 'PENDING',
+  active: true, status: 'PENDING',
   submittedBy: 'son', createdAt: '2026-11-26T10:00:00Z'
 };
 
@@ -52,7 +52,7 @@ describe('AdminQuestionsComponent', () => {
     expect(el.querySelector('.detail-row')).toBeNull();
   });
 
-  it('"Xem" opens the full question with its difficulty, tags and approve/reject buttons', () => {
+  it('"Xem" opens the full question with its difficulty, no "Thẻ" field, and approve/reject buttons', () => {
     render(() => of(pageOf(PENDING)));
     const view = Array.from(el.querySelectorAll<HTMLButtonElement>('.action-btn.view'))[0];
     view.click();
@@ -62,7 +62,7 @@ describe('AdminQuestionsComponent', () => {
     expect(detail.textContent).toContain(LONG_TEXT);
     expect(detail.textContent).toContain('HARD');
     expect(detail.textContent).toContain('Java');
-    expect(detail.textContent).toContain('concurrency');
+    expect(detail.textContent).not.toContain('Thẻ');
     expect(detail.querySelector('.action-btn.approve')).not.toBeNull();
     expect(detail.querySelector('.action-btn.reject')).not.toBeNull();
 

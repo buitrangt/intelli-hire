@@ -18,7 +18,7 @@ describe('QuestionBankService (question-service contract)', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('search sends camelCase filters, repeats tagIds and unwraps the camelCase page', () => {
+  it('search sends camelCase filters, no tag filter, and unwraps the camelCase page', () => {
     let total = -1;
     service.search({
       page: 1,
@@ -26,8 +26,7 @@ describe('QuestionBankService (question-service contract)', () => {
       keyword: 'spring',
       topicId: 't1',
       difficultyId: '',
-      type: QuestionType.CODING,
-      tagIds: ['a', 'b']
+      type: QuestionType.CODING
     }).subscribe(page => (total = page.totalElements));
 
     const req = httpMock.expectOne(r => r.url === '/api/v1/questions/search');
@@ -37,7 +36,7 @@ describe('QuestionBankService (question-service contract)', () => {
     expect(req.request.params.get('topicId')).toBe('t1');
     expect(req.request.params.has('difficultyId')).toBeFalse();
     expect(req.request.params.get('type')).toBe('coding');
-    expect(req.request.params.getAll('tagIds')).toEqual(['a', 'b']);
+    expect(req.request.params.has('tagIds')).toBeFalse();
     expect(req.request.params.has('sort')).toBeFalse();
 
     req.flush({ success: true, data: { content: [], page: 1, size: 20, totalElements: 42, totalPages: 3 } });

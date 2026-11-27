@@ -28,7 +28,6 @@ export class QuestionBankService {
       topicId: params.topicId,
       difficultyId: params.difficultyId,
       type: params.type,
-      tagIds: params.tagIds,
       keyword: params.keyword
     });
   }

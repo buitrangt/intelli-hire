@@ -8,7 +8,7 @@
         }
       </div>
       <p class="page-subtitle">
-        Tìm câu hỏi phỏng vấn đã duyệt theo từ khoá, chủ đề, độ khó, loại và thẻ.
+        Tìm câu hỏi phỏng vấn đã duyệt theo từ khoá, chủ đề, độ khó và loại.
       </p>
     </div>
   </div>
@@ -84,23 +84,6 @@
         </div>
       </div>
 
-      <div class="field-group">
-        <label class="field-label" id="question-filter-tags-label">Thẻ</label>
-        <div class="input-wrap input-wrap--multiple">
-          <mat-select
-            class="question-select"
-            aria-labelledby="question-filter-tags-label"
-            formControlName="tagIds"
-            multiple
-            placeholder="Tất cả thẻ"
-            panelClass="filter-select-panel filter-select-panel--multiple">
-            @for (tag of tags(); track tag.id) {
-              <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
-            }
-          </mat-select>
-        </div>
-      </div>
-
       <div class="filter-actions">
         <button class="btn-ghost" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
         <button class="btn-primary" type="submit">Áp dụng bộ lọc</button>
@@ -123,9 +106,6 @@
             <div class="chip-list">
               <span class="chip chip-accent">{{ question.questionType | viLabel }}</span>
               <span [class]="'status-badge ' + statusClass(question.status)">{{ question.status | viLabel }}</span>
-              @for (tag of question.tags; track tag.id) {
-                <span class="chip">{{ tag.name }}</span>
-              }
             </div>
           </li>
         }

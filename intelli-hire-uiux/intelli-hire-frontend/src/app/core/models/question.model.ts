@@ -19,15 +19,6 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
-export interface TagResponse {
-  id: string;
-  name: string;
-}
-
-export interface TagRequest {
-  name: string;
-}
-
 /** GET /v1/topics: active topics only, flat (no parent/child). */
 export interface TopicResponse {
   id: string;
@@ -69,7 +60,6 @@ export interface QuestionResponse {
   difficultyId: string;
   questionText: string;
   questionType: QuestionType;
-  tags?: TagResponse[];
   active: boolean;
   status: QuestionModerationStatus;
   submittedBy?: string;
@@ -92,7 +82,6 @@ export interface QuestionRequest {
   difficultyId: string;
   questionText: string;
   questionType: QuestionType;
-  tagIds: string[];
 }
 
 export interface QuestionSearchParams {
@@ -101,7 +90,6 @@ export interface QuestionSearchParams {
   topicId?: string;
   difficultyId?: string;
   type?: QuestionType | '';
-  tagIds?: string[];
   keyword?: string;
 }
 
@@ -125,32 +113,4 @@ export interface RubricRequest {
   commonMistakes: string[];
   hints: string[];
   maxScore: number;
-}
-
-/** Ids only (no names): resolve them from the loaded topics and difficulties. */
-export interface StudyArticleResponse {
-  id: string;
-  topicId: string;
-  difficultyId?: string;
-  title: string;
-  url: string;
-  source?: string;
-  createdAt?: string;
-  lastUpdatedAt?: string;
-}
-
-export interface StudyArticleRequest {
-  topicId: string;
-  /** Optional. */
-  difficultyId?: string;
-  title: string;
-  url: string;
-  source?: string;
-}
-
-export interface StudyArticleSearchParams {
-  topicId?: string;
-  difficultyId?: string;
-  page?: number;
-  size?: number;
 }

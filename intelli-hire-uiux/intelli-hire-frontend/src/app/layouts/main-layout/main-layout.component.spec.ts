@@ -13,7 +13,7 @@ describe('MainLayoutComponent active sidebar link', () => {
     return layout.activeLink?.label;
   }
 
-  for (const page of ['overview', 'topics', 'tags', 'difficulties', 'articles']) {
+  for (const page of ['overview', 'topics', 'difficulties']) {
     it(`keeps "Câu hỏi" lit on the admin catalog page ${page} (reached from its "Danh mục" button)`, () => {
       expect(activeLabel(`/questions/${page}`, true)).toBe('Câu hỏi');
     });

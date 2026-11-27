@@ -34,7 +34,7 @@ describe('QuestionSubmissionService (question-service contract)', () => {
   });
 
   it('submitMany posts the whole list to /bulk in one call', () => {
-    const q = { topicId: 't', difficultyId: 'd', questionText: 'Q?', questionType: QuestionType.TECHNICAL, tagIds: [] };
+    const q = { topicId: 't', difficultyId: 'd', questionText: 'Q?', questionType: QuestionType.TECHNICAL };
     service.submitMany([q, { ...q, questionText: 'Q2?' }]).subscribe();
 
     const req = httpMock.expectOne('/api/v1/questions/bulk');

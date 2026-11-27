@@ -179,10 +179,6 @@ export class AdminQuestionsComponent implements OnInit, OnDestroy {
     this.expandedId = this.expandedId === question.id ? null : question.id;
   }
 
-  tagList(question: QuestionResponse): string {
-    return question.tags?.map(tag => tag.name).join(', ') || '—';
-  }
-
   navigateToCreate(): void {
     this.router.navigate(['/questions/create'], { state: { adminCreate: true } });
   }

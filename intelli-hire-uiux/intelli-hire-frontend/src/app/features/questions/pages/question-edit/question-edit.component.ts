@@ -10,8 +10,7 @@ import {
   QuestionDetail,
   QuestionType,
   RubricRequest,
-  RubricResponse,
-  TagResponse
+  RubricResponse
 } from '../../../../core/models/question.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { QuestionBankService } from '../../services/question-bank.service';
@@ -59,7 +58,6 @@ export class QuestionEditComponent implements OnInit {
     topic_name: ['', [Validators.required, Validators.maxLength(150)]],
     difficulty_id: ['', [Validators.required]],
     question_type: [QuestionType.TECHNICAL, [Validators.required]],
-    tag_ids: [[] as string[]],
     criteria: [''],
     keywords: [''],
     example_answer: [''],
@@ -102,8 +100,7 @@ export class QuestionEditComponent implements OnInit {
       topicName: (this.form.value.topic_name ?? '').trim(),
       difficultyId: this.form.value.difficulty_id ?? '',
       questionText: this.form.value.question_text ?? '',
-      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,
-      tagIds: this.form.value.tag_ids ?? []
+      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL
     }).pipe(
       switchMap(question => {
         const rubricPayload = this.buildRubricPayload();
@@ -173,7 +170,6 @@ export class QuestionEditComponent implements OnInit {
       topic_name: question.topicName ?? this.topicOptions.find(topic => topic.id === question.topicId)?.name ?? '',
       difficulty_id: question.difficultyId,
       question_type: question.questionType,
-      tag_ids: (question.tags ?? []).map((tag: TagResponse) => tag.id),
       criteria: rubric?.criteria ?? '',
       keywords: rubric?.keywords?.join('\n') ?? '',
       example_answer: rubric?.exampleAnswer ?? '',

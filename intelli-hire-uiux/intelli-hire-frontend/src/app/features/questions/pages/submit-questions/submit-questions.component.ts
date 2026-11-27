@@ -124,8 +124,7 @@ export class SubmitQuestionsComponent implements OnInit {
       topicName: d.topicName.trim(),
       difficultyId: d.difficultyId,
       questionText: row.value.questionText.trim(),
-      questionType: d.questionType,
-      tagIds: []
+      questionType: d.questionType
     };
   }
 

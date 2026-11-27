@@ -67,8 +67,7 @@ export class QuestionCreateComponent implements OnInit {
     question_text: ['', [Validators.required, Validators.maxLength(5000)]],
     topic_name: ['', [Validators.required, Validators.maxLength(150)]],
     difficulty_id: ['', [Validators.required]],
-    question_type: [QuestionType.TECHNICAL, [Validators.required]],
-    tag_ids: [[] as string[]]
+    question_type: [QuestionType.TECHNICAL, [Validators.required]]
   });
 
   constructor(
@@ -170,8 +169,7 @@ export class QuestionCreateComponent implements OnInit {
       topic_name: draft.topicName ?? '',
       difficulty_id: draft.difficultyId ?? '',
       question_text: draft.questionText ?? '',
-      question_type: draft.questionType ?? QuestionType.TECHNICAL,
-      tag_ids: draft.tagIds ?? []
+      question_type: draft.questionType ?? QuestionType.TECHNICAL
     });
   }
 
@@ -180,8 +178,7 @@ export class QuestionCreateComponent implements OnInit {
       topicName: (this.form.value.topic_name ?? '').trim(),
       difficultyId: this.form.value.difficulty_id ?? '',
       questionText: this.form.value.question_text ?? '',
-      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL,
-      tagIds: this.form.value.tag_ids ?? []
+      questionType: this.form.value.question_type ?? QuestionType.TECHNICAL
     };
   }
 }

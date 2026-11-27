@@ -1,7 +1,6 @@
 import {
   QuestionResponse,
   QuestionType,
-  TagResponse,
   TopicResponse
 } from '../../core/models/question.model';
 
@@ -73,10 +72,6 @@ export function formatDateTime(value: string | null | undefined): string {
   });
 }
 
-export function formatTagList(tags: TagResponse[]): string {
-  return tags.length ? tags.map(tag => tag.name).join(', ') : 'Không có thẻ';
-}
-
 /** Topics are flat (no parent/child): one option per topic, sorted by name. */
 export function toTopicOptions(topics: TopicResponse[]): TopicOption[] {
   return topics
@@ -100,7 +95,6 @@ export function createQuestionDuplicationDraft(question: QuestionResponse) {
     difficulty_id: question.difficultyId,
     question_text: question.questionText,
     question_type: question.questionType,
-    tag_ids: (question.tags ?? []).map(tag => tag.id),
     is_active: question.active
   };
 }

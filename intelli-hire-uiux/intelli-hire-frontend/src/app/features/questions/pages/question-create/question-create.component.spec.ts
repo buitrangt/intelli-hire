@@ -50,7 +50,7 @@ describe('QuestionCreateComponent', () => {
     setup(false);
     component.form.patchValue({
       question_text: 'Phân biệt interface và abstract class?', topic_name: '  Java  ', difficulty_id: 'd1',
-      question_type: 'technical' as never, tag_ids: ['g1']
+      question_type: 'technical' as never
     });
 
     component.submit();
@@ -58,7 +58,7 @@ describe('QuestionCreateComponent', () => {
     const req = http.expectOne({ url: '/api/v1/questions', method: 'POST' });
     expect(req.request.body).toEqual({
       topicName: 'Java', difficultyId: 'd1', questionText: 'Phân biệt interface và abstract class?',
-      questionType: 'technical', tagIds: ['g1']
+      questionType: 'technical'
     });
     req.flush({ success: true, data: { id: 'q1' } });
   });

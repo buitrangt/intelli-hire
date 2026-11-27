@@ -2,11 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
-import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 
 interface CatalogEntry {
-  key: 'topics' | 'tags' | 'difficulties' | 'articles';
+  key: 'topics' | 'difficulties';
   label: string;
   hint: string;
   route: string;
@@ -24,18 +23,13 @@ interface CatalogEntry {
 export class QuestionDashboardComponent implements OnInit {
   readonly entries: CatalogEntry[] = [
     { key: 'topics', label: 'Chủ đề', unit: 'chủ đề', hint: 'Dọn, đổi tên hoặc tắt chủ đề người dùng gõ vào.', route: '/questions/topics' },
-    { key: 'tags', label: 'Thẻ', unit: 'thẻ', hint: 'Nhãn dùng để lọc câu hỏi.', route: '/questions/tags' },
-    { key: 'difficulties', label: 'Mức độ khó', unit: 'mức', hint: 'Các mức độ khó chọn khi tạo câu hỏi.', route: '/questions/difficulties' },
-    { key: 'articles', label: 'Bài học', unit: 'bài', hint: 'Tài liệu gợi ý khi luyện tập theo chủ đề.', route: '/questions/articles' }
+    { key: 'difficulties', label: 'Mức độ khó', unit: 'mức', hint: 'Các mức độ khó chọn khi tạo câu hỏi.', route: '/questions/difficulties' }
   ];
 
   /** null = still loading or the count could not be read. */
   counts: Partial<Record<CatalogEntry['key'], number | null>> = {};
 
-  constructor(
-    private taxonomyService: QuestionTaxonomyService,
-    private studyArticleService: QuestionStudyArticleService
-  ) {}
+  constructor(private taxonomyService: QuestionTaxonomyService) {}
 
   ngOnInit(): void {
     const count = <T>(source: Observable<T>, size: (value: T) => number) =>
@@ -43,9 +37,7 @@ export class QuestionDashboardComponent implements OnInit {
 
     forkJoin({
       topics: count(this.taxonomyService.getTopics(), list => list.length),
-      tags: count(this.taxonomyService.getTags(), list => list.length),
-      difficulties: count(this.taxonomyService.getDifficulties(), list => list.length),
-      articles: count(this.studyArticleService.getAll({ page: 0, size: 1 }), page => page.totalElements)
+      difficulties: count(this.taxonomyService.getDifficulties(), list => list.length)
     }).subscribe(counts => (this.counts = counts));
   }
 }

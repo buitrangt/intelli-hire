@@ -6,8 +6,6 @@ import {
   DifficultyLevelResponse,
   PageResponse,
   QuestionResponse,
-  TagRequest,
-  TagResponse,
   TopicRequest,
   TopicResponse
 } from '../../../core/models/question.model';
@@ -43,22 +41,6 @@ export class QuestionTaxonomyService {
       size,
       sort
     });
-  }
-
-  getTags(): Observable<TagResponse[]> {
-    return this.api.get<TagResponse[]>('/v1/tags');
-  }
-
-  createTag(request: TagRequest): Observable<TagResponse> {
-    return this.api.post<TagResponse>('/v1/tags', request);
-  }
-
-  updateTag(id: string, request: TagRequest): Observable<TagResponse> {
-    return this.api.put<TagResponse>(`/v1/tags/${id}`, request);
-  }
-
-  deleteTag(id: string): Observable<void> {
-    return this.api.delete<void>(`/v1/tags/${id}`);
   }
 
   getDifficulties(): Observable<DifficultyLevelResponse[]> {

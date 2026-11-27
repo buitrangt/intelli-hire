@@ -11,8 +11,7 @@ import {
   DifficultyLevelResponse,
   QuestionModerationStatus,
   QuestionResponse,
-  QuestionType,
-  TagResponse
+  QuestionType
 } from '../../../../core/models/question.model';
 import { QuestionBankService } from '../../services/question-bank.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
@@ -26,7 +25,7 @@ const STATUS_CLASS: Record<QuestionModerationStatus, string> = {
 };
 
 /**
- * Read-only question bank: GET /v1/questions/search with keyword, topic, difficulty, type and tag
+ * Read-only question bank: GET /v1/questions/search with keyword, topic, difficulty and type
  * filters. Filters live in the URL so back navigation from the detail page keeps them.
  */
 @Component({
@@ -56,7 +55,6 @@ export class QuestionListComponent implements OnInit {
   readonly pageSize = signal(10);
   readonly topicOptions = signal<TopicOption[]>([]);
   readonly difficulties = signal<DifficultyLevelResponse[]>([]);
-  readonly tags = signal<TagResponse[]>([]);
 
   private readonly difficultyById = computed(
     () => new Map(this.difficulties().map(level => [level.id, level]))
@@ -66,8 +64,7 @@ export class QuestionListComponent implements OnInit {
     keyword: [''],
     topicId: [''],
     difficultyId: [''],
-    type: ['' as QuestionType | ''],
-    tagIds: [[] as string[]]
+    type: ['' as QuestionType | '']
   });
 
   ngOnInit(): void {
@@ -116,8 +113,7 @@ export class QuestionListComponent implements OnInit {
       keyword: filters.keyword.trim(),
       topicId: filters.topicId,
       difficultyId: filters.difficultyId,
-      type: filters.type,
-      tagIds: filters.tagIds
+      type: filters.type
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -139,14 +135,12 @@ export class QuestionListComponent implements OnInit {
   private loadCatalog(): void {
     forkJoin({
       topics: this.taxonomyService.getTopics().pipe(catchError(() => of([]))),
-      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([]))),
-      tags: this.taxonomyService.getTags().pipe(catchError(() => of([])))
+      difficulties: this.taxonomyService.getDifficulties().pipe(catchError(() => of([])))
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(result => {
         this.topicOptions.set(toTopicOptions(result.topics));
         this.difficulties.set(result.difficulties);
-        this.tags.set(result.tags);
       });
   }
 
@@ -159,8 +153,7 @@ export class QuestionListComponent implements OnInit {
         keyword: filters.keyword.trim() || null,
         topicId: filters.topicId || null,
         difficultyId: filters.difficultyId || null,
-        type: filters.type || null,
-        tagId: filters.tagIds.length ? filters.tagIds : null
+        type: filters.type || null
       }
     });
   }
@@ -173,8 +166,7 @@ export class QuestionListComponent implements OnInit {
       keyword: query.get('keyword') ?? '',
       topicId: query.get('topicId') ?? '',
       difficultyId: query.get('difficultyId') ?? '',
-      type: (this.questionTypes as readonly string[]).includes(type) ? type as QuestionType : '',
-      tagIds: query.getAll('tagId')
+      type: (this.questionTypes as readonly string[]).includes(type) ? type as QuestionType : ''
     });
   }
 }

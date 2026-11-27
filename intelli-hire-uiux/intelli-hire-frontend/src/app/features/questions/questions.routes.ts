@@ -30,25 +30,11 @@ export const QUESTION_ROUTES: Routes = [
         .then(m => m.TopicManagementComponent)
   },
   {
-    path: 'tags',
-    canActivate: [adminGuard],
-    loadComponent: () =>
-      import('./pages/tag-management/tag-management.component')
-        .then(m => m.TagManagementComponent)
-  },
-  {
     path: 'difficulties',
     canActivate: [adminGuard],
     loadComponent: () =>
       import('./pages/difficulty-management/difficulty-management.component')
         .then(m => m.DifficultyManagementComponent)
-  },
-  {
-    path: 'articles',
-    canActivate: [adminGuard],
-    loadComponent: () =>
-      import('./pages/study-article-list/study-article-list.component')
-        .then(m => m.StudyArticleListComponent)
   },
   {
     path: 'submitted',

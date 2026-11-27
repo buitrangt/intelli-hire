@@ -109,7 +109,7 @@ export class DifficultyManagementComponent implements OnInit {
     this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Xoá mức độ khó',
-        message: 'Xoá mức độ khó sẽ ảnh hưởng đến cách chấm điểm câu hỏi và phân loại bài học. Chỉ tiếp tục khi mức này không còn được dùng.'
+        message: 'Xoá mức độ khó sẽ ảnh hưởng đến cách chấm điểm và phân loại câu hỏi. Chỉ tiếp tục khi mức này không còn được dùng.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

@@ -100,7 +100,6 @@
                 <div><dt>Chủ đề</dt><dd>{{ topicName(q) }}</dd></div>
                 <div><dt>Độ khó</dt><dd>{{ difficultyNames.get(q.difficultyId) ?? '—' }}</dd></div>
                 <div><dt>Loại</dt><dd>{{ q.questionType | viLabel }}</dd></div>
-                <div><dt>Thẻ</dt><dd>{{ tagList(q) }}</dd></div>
                 <div><dt>Người gửi</dt><dd>{{ q.submittedBy ?? '—' }}</dd></div>
                 <div><dt>Ngày gửi</dt><dd>{{ q.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
               </dl>

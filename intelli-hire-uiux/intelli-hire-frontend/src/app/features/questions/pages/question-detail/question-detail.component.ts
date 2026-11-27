@@ -9,11 +9,9 @@ import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import {
   QuestionDetail,
   QuestionModerationStatus,
-  RubricResponse,
-  StudyArticleResponse
+  RubricResponse
 } from '../../../../core/models/question.model';
 import { QuestionBankService } from '../../services/question-bank.service';
-import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { apiErrorMessage, buildTopicNameMap } from '../../questions.utils';
@@ -47,7 +45,6 @@ export class QuestionDetailComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly questionBankService = inject(QuestionBankService);
   private readonly taxonomyService = inject(QuestionTaxonomyService);
-  private readonly studyArticleService = inject(QuestionStudyArticleService);
   private readonly auth = inject(AuthService);
 
   readonly state = signal<LoadState>('loading');
@@ -56,7 +53,6 @@ export class QuestionDetailComponent implements OnInit {
   readonly rubric = signal<RubricResponse | null>(null);
   readonly topicName = signal('—');
   readonly difficultyName = signal('—');
-  readonly relatedArticles = signal<StudyArticleResponse[]>([]);
   /** Admin delete: the inline "are you sure" step, the request in flight, and its failure. */
   readonly confirmingDelete = signal(false);
   readonly deleting = signal(false);
@@ -130,7 +126,6 @@ export class QuestionDetailComponent implements OnInit {
           this.state.set('ready');
           this.loadRubric();
           this.loadTaxonomyNames(question);
-          this.loadRelatedArticles(question);
         },
         error: (error: unknown) => {
           // QUE_001 (404) also covers a not-yet-approved question the caller does not own.
@@ -174,20 +169,5 @@ export class QuestionDetailComponent implements OnInit {
         this.topicName.set(question.topicName ?? topicNames.get(question.topicId) ?? 'Chưa phân loại');
         this.difficultyName.set(difficulties.find(level => level.id === question.difficultyId)?.name ?? '—');
       });
-  }
-
-  private loadRelatedArticles(question: QuestionDetail): void {
-    this.studyArticleService.getAll({
-      topicId: question.topicId,
-      difficultyId: question.difficultyId,
-      page: 0,
-      size: 3
-    })
-      .pipe(
-        map(page => page.content),
-        catchError(() => of([])),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(articles => this.relatedArticles.set(articles));
   }
 }

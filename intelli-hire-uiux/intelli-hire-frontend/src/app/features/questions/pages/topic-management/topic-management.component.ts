@@ -117,7 +117,7 @@ export class TopicManagementComponent implements OnInit {
     this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Xoá chủ đề',
-        message: 'Xoá chủ đề có thể ảnh hưởng đến phân loại câu hỏi và các bài học liên quan. Chỉ tiếp tục khi chủ đề không còn được dùng.'
+        message: 'Xoá chủ đề có thể ảnh hưởng đến phân loại câu hỏi. Chỉ tiếp tục khi chủ đề không còn được dùng.'
       }
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) {

@@ -62,11 +62,12 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
 
     component.submit();
 
-    expect(sent?.map(q => [q.questionText, q.topicName, q.difficultyId, q.tagIds.length])).toEqual([
-      ['A?', 'Java', 'easy', 0],
-      ['B?', 'Java', 'easy', 0]
+    expect(sent?.map(q => [q.questionText, q.topicName, q.difficultyId])).toEqual([
+      ['A?', 'Java', 'easy'],
+      ['B?', 'Java', 'easy']
     ]);
     expect(sent?.every(q => q.topicId === undefined)).toBeTrue();
+    expect(sent?.every(q => !('tagIds' in q))).toBeTrue();
   });
 
   it('stays on the page: tells the list how many were sent and clears the rows', () => {

@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { QuestionDashboardComponent } from './question-dashboard.component';
-import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 
 describe('QuestionDashboardComponent (admin "Danh mục")', () => {
@@ -15,11 +14,9 @@ describe('QuestionDashboardComponent (admin "Danh mục")', () => {
           provide: QuestionTaxonomyService,
           useValue: {
             getTopics: () => of([{}, {}, {}]),
-            getTags: () => throwError(() => new Error('down')),
-            getDifficulties: () => of([{}, {}])
+            getDifficulties: () => throwError(() => new Error('down'))
           }
-        },
-        { provide: QuestionStudyArticleService, useValue: { getAll: () => of({ totalElements: 7 }) } }
+        }
       ]
     });
     const fixture = TestBed.createComponent(QuestionDashboardComponent);
@@ -31,13 +28,13 @@ describe('QuestionDashboardComponent (admin "Danh mục")', () => {
     const page = render();
     const rows = Array.from(page.querySelectorAll('.catalog-row')).map(row => row.querySelector('.catalog-name')!.textContent!.trim());
 
-    expect(rows).toEqual(['Chủ đề', 'Thẻ', 'Mức độ khó', 'Bài học']);
+    expect(rows).toEqual(['Chủ đề', 'Mức độ khó']);
     expect(page.textContent).not.toContain('Hoạt động gần đây');
   });
 
   it('shows each catalog size, and a dash when one could not be read', () => {
     const counts = Array.from(render().querySelectorAll('.catalog-count')).map(c => c.textContent!.trim());
 
-    expect(counts).toEqual(['3 chủ đề', '— thẻ', '2 mức', '7 bài']);
+    expect(counts).toEqual(['3 chủ đề', '— mức']);
   });
 });

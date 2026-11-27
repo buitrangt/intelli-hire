@@ -4,13 +4,14 @@ import { Observable, of, throwError } from 'rxjs';
 import { QuestionDetailComponent } from './question-detail.component';
 import { AuthService } from '../../../../core/services/auth.service';
 import { QuestionBankService } from '../../services/question-bank.service';
-import { QuestionStudyArticleService } from '../../services/question-study-article.service';
 import { QuestionTaxonomyService } from '../../services/question-taxonomy.service';
 import { QuestionType } from '../../../../core/models/question.model';
 
 const QUESTION = {
   id: 'q1', topicId: 't1', topicName: 'Java', difficultyId: 'd1', questionText: 'Q?',
-  questionType: QuestionType.TECHNICAL, active: true, status: 'APPROVED', createdAt: '2026-11-26T10:00:00Z'
+  questionType: QuestionType.TECHNICAL, active: true, status: 'APPROVED', createdAt: '2026-11-26T10:00:00Z',
+  // An older API may still send tags: the page must not show them.
+  tags: [{ id: 'g1', name: 'concurrency' }]
 };
 
 describe('QuestionDetailComponent', () => {
@@ -35,8 +36,7 @@ describe('QuestionDetailComponent', () => {
             delete: (id: string) => { deleted.push(id); return deleteResult; }
           }
         },
-        { provide: QuestionTaxonomyService, useValue: { getTopics: () => of([]), getDifficulties: () => of([]) } },
-        { provide: QuestionStudyArticleService, useValue: { getAll: () => of({ content: [] }) } }
+        { provide: QuestionTaxonomyService, useValue: { getTopics: () => of([]), getDifficulties: () => of([]) } }
       ]
     });
     fixture = TestBed.createComponent(QuestionDetailComponent);
@@ -60,6 +60,15 @@ describe('QuestionDetailComponent', () => {
     expect(page.querySelector('.admin-edit')!.getAttribute('href')).toBe('/questions/q1/edit');
     expect(page.querySelector('.back-btn')!.getAttribute('href')).toBe('/admin/questions');
     expect(page.textContent).toContain('Java');
+  });
+
+  it('shows no tag chips and no related-articles section', () => {
+    render(false);
+
+    expect(page.querySelector('[aria-label="Thẻ"]')).toBeNull();
+    expect(page.querySelector('.article-card')).toBeNull();
+    expect(page.textContent).not.toContain('concurrency');
+    expect(page.textContent).not.toContain('Bài học liên quan');
   });
 
   it('"Xoá" asks in-page first, then deletes and returns to the admin list', () => {

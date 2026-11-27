@@ -27,7 +27,6 @@
 }
 
 .rubric-card,
-.article-card,
 .usage-card,
 .metadata-card {
   align-self: start;
@@ -107,24 +106,6 @@ a.chip {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.article-title,
-.article-meta {
-  margin: 0;
-}
-
-.article-title {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.article-meta {
-  color: var(--text-tertiary);
-  font-family: var(--font-body);
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .compact {
