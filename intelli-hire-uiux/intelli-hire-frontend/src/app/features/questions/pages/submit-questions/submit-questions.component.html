@@ -1,36 +1,12 @@
-<form class="composer card" [formGroup]="defaults" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
+<form class="composer card" [formGroup]="form" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
   <div class="composer-header">
     <h2 class="section-title">Gửi câu hỏi mới</h2>
-    <p class="field-hint">Soạn một danh sách, gửi một lần. Mỗi câu được quản trị viên duyệt riêng.</p>
+    <p class="field-hint">Mỗi câu có chủ đề, độ khó và loại riêng; câu thêm mới lấy sẵn theo câu ngay trên. Quản trị viên duyệt từng câu.</p>
   </div>
 
   <datalist id="topic-suggestions">
     <option *ngFor="let t of topicOptions" [value]="t.name"></option>
   </datalist>
-
-  <div class="defaults-grid">
-    <div class="field-group">
-      <label class="field-label" for="default-topic">Chủ đề *</label>
-      <input id="default-topic" class="field-input" formControlName="topicName" list="topic-suggestions"
-             maxlength="150" placeholder="Ví dụ: Java, React, Docker..." autocomplete="off" />
-      <span class="field-error" *ngIf="defaults.get('topicName')?.touched && defaults.get('topicName')?.invalid">Nhập chủ đề.</span>
-      <span class="field-hint">Chọn gợi ý hoặc gõ chủ đề mới.</span>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="default-difficulty">Độ khó *</label>
-      <select id="default-difficulty" class="field-input" formControlName="difficultyId">
-        <option value="">Chọn độ khó</option>
-        <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
-      </select>
-      <span class="field-error" *ngIf="defaults.get('difficultyId')?.touched && defaults.get('difficultyId')?.invalid">Chọn độ khó.</span>
-    </div>
-    <div class="field-group">
-      <label class="field-label" for="default-type">Loại *</label>
-      <select id="default-type" class="field-input" formControlName="questionType">
-        <option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</option>
-      </select>
-    </div>
-  </div>
 
   <div class="list-header">
     <span class="field-label">Câu hỏi ({{ filledRows.length }}/{{ maxRows }})</span>
@@ -43,6 +19,26 @@
         <textarea class="field-input" rows="2" formControlName="questionText"
                   [attr.aria-label]="'Câu hỏi ' + (i + 1)" placeholder="Nhập câu hỏi"></textarea>
         <span class="field-error" *ngIf="row.get('questionText')?.hasError('maxlength')">Tối đa 5 000 ký tự.</span>
+
+        <div class="row-meta">
+          <div class="field-group">
+            <input class="field-input" formControlName="topicName" list="topic-suggestions" maxlength="150" autocomplete="off"
+                   placeholder="Chủ đề (vd: Java, React...)" [attr.aria-label]="'Chủ đề câu ' + (i + 1)" />
+            <span class="field-error" *ngIf="showError(row, 'topicName')">Nhập chủ đề.</span>
+          </div>
+          <div class="field-group">
+            <select class="field-input" formControlName="difficultyId" [attr.aria-label]="'Độ khó câu ' + (i + 1)">
+              <option value="">Chọn độ khó</option>
+              <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
+            </select>
+            <span class="field-error" *ngIf="showError(row, 'difficultyId')">Chọn độ khó.</span>
+          </div>
+          <div class="field-group">
+            <select class="field-input" formControlName="questionType" [attr.aria-label]="'Loại câu ' + (i + 1)">
+              <option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</option>
+            </select>
+          </div>
+        </div>
       </div>
       <button type="button" class="row-remove" (click)="removeRow(i)" [attr.aria-label]="'Xoá câu ' + (i + 1)">×</button>
     </li>

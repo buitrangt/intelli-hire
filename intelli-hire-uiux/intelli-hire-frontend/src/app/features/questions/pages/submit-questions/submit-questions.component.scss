@@ -19,10 +19,14 @@
   .section-title { margin: 0; }
 }
 
-.defaults-grid {
+.row-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .row-meta { grid-template-columns: 1fr; }
 }
 
 .field-group {

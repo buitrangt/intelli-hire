@@ -36,16 +36,30 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     fixture.detectChanges();
   });
 
-  it('has no tag picker and a typed topic box', () => {
+  const fill = (i: number, v: Partial<{ questionText: string; topicName: string; difficultyId: string; questionType: string }>) =>
+    component.rows.at(i).patchValue(v);
+
+  it('gives every question its own topic, difficulty and type, with no shared header', () => {
+    component.addRow();
+    fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
+
+    expect(el.querySelector('#default-topic')).toBeNull();
     expect(el.textContent).not.toContain('Thẻ');
-    expect(el.querySelector('input#default-topic[list="topic-suggestions"]')).not.toBeNull();
+    const rows = el.querySelectorAll('.question-row');
+    expect(rows.length).toBe(2);
+    rows.forEach(row => {
+      expect(row.querySelector('input[list="topic-suggestions"]')).not.toBeNull();
+      expect(row.querySelectorAll('select').length).toBe(2);
+    });
   });
 
-  it('has no paste box and no per-question topic or difficulty', () => {
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).not.toContain('Dán nhiều câu');
-    expect(el.querySelectorAll('.question-row input, .question-row select').length).toBe(0);
+  it('a new row starts with the topic, difficulty and type of the row above', () => {
+    fill(0, { topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
+
+    component.addRow();
+
+    expect(component.rows.at(1).value).toEqual({ questionText: '', topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
   });
 
   it('stops adding rows at the submission limit', () => {
@@ -55,39 +69,35 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     expect(component.canAddRow).toBeFalse();
   });
 
-  it('sends every question with the shared topic name and difficulty, no tags', () => {
-    component.defaults.patchValue({ topicName: '  Java ', difficultyId: 'easy' });
-    component.rows.at(0).patchValue({ questionText: 'A?' });
-    component.addRow('B?');
-    component.addRow('   ');
+  it('sends each question with its own topic, difficulty and type; skips blank rows; no tags', () => {
+    fill(0, { questionText: 'A?', topicName: '  Java ', difficultyId: 'easy' });
+    component.addRow();
+    fill(1, { questionText: 'B?', topicName: 'Docker', difficultyId: 'hard', questionType: 'coding' });
+    component.addRow();
 
     component.submit();
 
-    expect(sent?.map(q => [q.questionText, q.topicName, q.difficultyId])).toEqual([
-      ['A?', 'Java', 'easy'],
-      ['B?', 'Java', 'easy']
+    expect(sent?.map(q => [q.questionText, q.topicName, q.difficultyId, q.questionType])).toEqual([
+      ['A?', 'Java', 'easy', 'technical'],
+      ['B?', 'Docker', 'hard', 'coding']
     ]);
-    expect(sent?.every(q => q.topicId === undefined)).toBeTrue();
-    expect(sent?.every(q => !('tagIds' in q))).toBeTrue();
+    expect(sent?.every(q => q.topicId === undefined && !('tagIds' in q))).toBeTrue();
   });
 
-  it('stays on the page: tells the list how many were sent and clears the rows', () => {
+  it('stays on the page: tells the list how many were sent and leaves one empty row with the last topic', () => {
     let count = -1;
     component.submitted.subscribe(n => (count = n));
-    component.defaults.patchValue({ topicName: 'Java', difficultyId: 'easy' });
-    component.rows.at(0).patchValue({ questionText: 'A?' });
+    fill(0, { questionText: 'A?', topicName: 'Java', difficultyId: 'easy' });
 
     component.submit();
 
     expect(count).toBe(1);
     expect(component.rows.length).toBe(1);
-    expect(component.rows.at(0).value.questionText).toBe('');
-    expect(component.defaults.value).toEqual(jasmine.objectContaining({ topicName: 'Java', difficultyId: 'easy' }));
+    expect(component.rows.at(0).value).toEqual(jasmine.objectContaining({ questionText: '', topicName: 'Java', difficultyId: 'easy' }));
   });
 
   it('sends when the "Gửi" button is clicked, without reloading the page', () => {
-    component.defaults.patchValue({ topicName: 'Java', difficultyId: 'easy' });
-    component.rows.at(0).patchValue({ questionText: 'A?' });
+    fill(0, { questionText: 'A?', topicName: 'Java', difficultyId: 'easy' });
     fixture.detectChanges();
     const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
     const event = new Event('submit', { cancelable: true });
@@ -99,14 +109,13 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
   });
 
   it('a new composer starts from the topic, difficulty and type last sent', () => {
-    component.defaults.patchValue({ topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
-    component.rows.at(0).patchValue({ questionText: 'A?' });
+    fill(0, { questionText: 'A?', topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
     component.submit();
 
     const next = TestBed.createComponent(SubmitQuestionsComponent);
     next.detectChanges();
 
-    expect(next.componentInstance.defaults.value).toEqual({ topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
+    expect(next.componentInstance.rows.at(0).value).toEqual({ questionText: '', topicName: 'Docker', difficultyId: 'easy', questionType: 'behavioral' });
   });
 
   it('forgets a remembered difficulty that no longer exists', () => {
@@ -115,18 +124,21 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     const next = TestBed.createComponent(SubmitQuestionsComponent);
     next.detectChanges();
 
-    expect(next.componentInstance.defaults.value.topicName).toBe('Java');
-    expect(next.componentInstance.defaults.value.difficultyId).toBe('');
+    expect(next.componentInstance.rows.at(0).value.topicName).toBe('Java');
+    expect(next.componentInstance.rows.at(0).value.difficultyId).toBe('');
   });
 
   afterEach(() => localStorage.removeItem(LAST_DEFAULTS_KEY));
 
-  it('does not send without a topic and a difficulty', () => {
-    component.rows.at(0).patchValue({ questionText: 'A?' });
+  it('does not send a question that is missing its topic or difficulty, and marks it', () => {
+    fill(0, { questionText: 'A?' });
 
     component.submit();
+    fixture.detectChanges();
 
     expect(sent).toBeNull();
     expect(component.error).not.toBe('');
+    const errors = Array.from(fixture.nativeElement.querySelectorAll('.question-row .field-error')).map((e: any) => e.textContent.trim());
+    expect(errors).toEqual(['Nhập chủ đề.', 'Chọn độ khó.']);
   });
 });
