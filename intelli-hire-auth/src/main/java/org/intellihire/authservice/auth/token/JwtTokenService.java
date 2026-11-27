@@ -26,6 +26,7 @@ public class JwtTokenService {
     private static final String CLAIM_ROLES = "roles";
     private static final String CLAIM_PERMISSIONS = "permissions";
     private static final String CLAIM_TOKEN_TYPE = "token_type";
+    private static final String CLAIM_REFRESH_TOKEN_ID = "refresh_token_id";
     private static final String TOKEN_TYPE_ACCESS = "ACCESS";
     private static final String TOKEN_TYPE_REFRESH = "REFRESH";
 
@@ -48,7 +49,7 @@ public class JwtTokenService {
         String refreshTokenId = UUID.randomUUID().toString();
         Instant now = Instant.now();
 
-        String accessToken = buildAccessToken(accountId, email, username, roles, permissions, now);
+        String accessToken = buildAccessToken(accountId, email, username, roles, permissions, refreshTokenId, now);
         String refreshToken = buildRefreshToken(accountId, email, refreshTokenId, now);
 
         return new JwtTokenBundle(
@@ -66,6 +67,7 @@ public class JwtTokenService {
             String username,
             Collection<String> roles,
             Collection<String> permissions,
+            String refreshTokenId,
             Instant now
     ) {
         Instant expiration = now.plusSeconds(jwtProperties.getAccessTokenExpirationSeconds());
@@ -81,6 +83,7 @@ public class JwtTokenService {
                 .claim(CLAIM_ROLES, new ArrayList<>(roles))
                 .claim(CLAIM_PERMISSIONS, new ArrayList<>(permissions))
                 .claim(CLAIM_TOKEN_TYPE, TOKEN_TYPE_ACCESS)
+                .claim(CLAIM_REFRESH_TOKEN_ID, refreshTokenId)
                 .signWith(signingKey)
                 .compact();
     }
@@ -126,7 +129,8 @@ public class JwtTokenService {
                     email,
                     username,
                     roles != null ? roles : Collections.emptyList(),
-                    permissions != null ? permissions : Collections.emptyList()
+                    permissions != null ? permissions : Collections.emptyList(),
+                    claims.get(CLAIM_REFRESH_TOKEN_ID, String.class)
             );
         } catch (JwtException | IllegalArgumentException e) {
             log.warn("Invalid access token: {}", e.getMessage());

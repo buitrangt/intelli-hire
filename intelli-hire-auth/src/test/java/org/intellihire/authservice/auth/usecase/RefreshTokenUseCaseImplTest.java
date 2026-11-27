@@ -47,8 +47,10 @@ class RefreshTokenUseCaseImplTest {
         command = new RefreshTokenCommand("jwt-refresh-token");
 
         storedToken = new RefreshTokenEntity();
+        storedToken.setId(10L);
         storedToken.setTokenId("token-id");
         storedToken.setAccountId(1L);
+        storedToken.setCreatedAt(LocalDateTime.now().minusDays(1));
         storedToken.setExpiresAt(LocalDateTime.now().plusDays(7));
         storedToken.setIpAddress("127.0.0.1");
         storedToken.setDeviceInfo("Test-Agent");
@@ -58,6 +60,8 @@ class RefreshTokenUseCaseImplTest {
         account.setEmail("test@example.com");
         account.setUsername("testuser");
         account.setStatus(AccountStatus.ACTIVE);
+
+        when(accountRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(account));
     }
 
     @Test
@@ -65,7 +69,6 @@ class RefreshTokenUseCaseImplTest {
         when(jwtTokenService.parseAndValidateRefreshToken(anyString()))
                 .thenReturn(new RefreshTokenClaims("token-id", 1L, "test@example.com"));
         when(refreshTokenRepository.findByTokenIdWithLock("token-id")).thenReturn(Optional.of(storedToken));
-        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
         when(accountAuthorizationRepository.findRolesByAccountId(1L)).thenReturn(List.of("USER"));
         when(accountAuthorizationRepository.findPermissionsByAccountId(1L)).thenReturn(List.of());
         when(jwtTokenService.issueTokenPair(any(), any(), any(), any(), any()))
@@ -75,6 +78,9 @@ class RefreshTokenUseCaseImplTest {
 
         assertThat(response.accessToken()).isEqualTo("new-access");
         verify(refreshTokenRepository, times(2)).save(any()); // revoke old + save new
+        verify(refreshTokenRepository).save(argThat(token -> "new-tid".equals(token.getTokenId())
+                && token.getSessionId().equals(10L)
+                && token.getCreatedAt().equals(storedToken.getCreatedAt())));
     }
 
     @Test

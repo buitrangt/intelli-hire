@@ -1,13 +1,13 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, forkJoin, switchMap } from 'rxjs';
+import { filter, finalize, forkJoin, switchMap } from 'rxjs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProfileService } from '../../../../core/services/profile.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { PasswordStatus } from '../../../../core/models/profile.model';
-import { LinkedOAuthProvider } from '../../../../core/models/auth.model';
+import { LinkedOAuthProvider, LoginSession } from '../../../../core/models/auth.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 
@@ -29,6 +29,14 @@ export class SecurityComponent implements OnInit {
   loading = false;
   error = '';
   success = '';
+
+  @ViewChild('sessionsHeading') private sessionsHeading!: ElementRef<HTMLHeadingElement>;
+  sessions: LoginSession[] = [];
+  sessionsLoading = false;
+  sessionsLoadError = false;
+  sessionAction: number | 'all' | null = null;
+  sessionError = '';
+  sessionSuccess = '';
 
   pwForm: FormGroup;
   pwSaving = false;
@@ -53,11 +61,88 @@ export class SecurityComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadSettings();
+    this.loadSessions();
     const result = this.auth.takeOAuthLinkResult();
     if (result) {
       if (result.success) this.success = result.message;
       else this.error = result.message;
     }
+  }
+
+  loadSessions(): void {
+    this.sessionsLoading = true;
+    this.sessionsLoadError = false;
+    this.sessionError = '';
+    this.auth.listSessions().pipe(
+      finalize(() => this.sessionsLoading = false),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: sessions => this.sessions = sessions.sort((a, b) => Number(b.current) - Number(a.current)),
+      error: () => {
+        this.sessionsLoadError = true;
+        this.sessionError = 'Không thể tải danh sách phiên đăng nhập.';
+      }
+    });
+  }
+
+  confirmSessionLogout(session?: LoginSession): void {
+    if (this.sessionAction !== null || this.sessionsLoading) return;
+
+    const title = session ? 'Đăng xuất phiên này?' : 'Đăng xuất tất cả phiên?';
+    const message = session?.current
+      ? 'Bạn sẽ được đưa về màn hình đăng nhập.'
+      : session
+        ? `Phiên trên ${this.sessionDevice(session.deviceInfo)} sẽ cần đăng nhập lại khi mã truy cập hết hạn.`
+        : 'Bạn sẽ phải đăng nhập lại trên mọi thiết bị, kể cả thiết bị này.';
+
+    this.dialog.open(ConfirmDialogComponent, {
+      autoFocus: '.btn-cancel',
+      data: { title, message, confirmLabel: session ? 'Đăng xuất' : 'Đăng xuất tất cả' }
+    }).afterClosed().pipe(
+      filter(confirmed => confirmed === true),
+      switchMap(() => {
+        this.sessionAction = session?.id ?? 'all';
+        this.sessionError = '';
+        this.sessionSuccess = '';
+        return session ? this.auth.revokeSession(session) : this.auth.logoutAll();
+      }),
+      finalize(() => this.sessionAction = null),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: () => {
+        if (session && !session.current) {
+          this.sessionsHeading.nativeElement.focus();
+          this.sessions = this.sessions.filter(item => item.id !== session.id);
+          this.sessionSuccess = 'Đã thu hồi phiên đăng nhập.';
+        }
+      },
+      error: () => this.sessionError = session
+        ? 'Không thể đăng xuất phiên này. Vui lòng thử lại.'
+        : 'Không thể đăng xuất tất cả phiên. Vui lòng thử lại.'
+    });
+  }
+
+  sessionDevice(info?: string | null): string {
+    if (!info?.trim()) return 'Thiết bị không xác định';
+
+    const browser = [
+      [/Edg(?:A|iOS)?\//, 'Edge'],
+      [/OPR\/|Opera/, 'Opera'],
+      [/Firefox\/|FxiOS\//, 'Firefox'],
+      [/Chrome\/|CriOS\//, 'Chrome'],
+      [/Safari\//, 'Safari']
+    ] as const;
+    const system = [
+      [/Android/, 'Android'],
+      [/iPhone|iPad|iPod/, 'iOS'],
+      [/Windows/, 'Windows'],
+      [/Macintosh|Mac OS X/, 'macOS'],
+      [/Linux/, 'Linux']
+    ] as const;
+    const label = [browser, system].map(options => options.find(([pattern]) => pattern.test(info))?.[1])
+      .filter(Boolean).join(' · ');
+
+    return label || (info.startsWith('Mozilla/') ? 'Thiết bị không xác định' : info);
   }
 
   loadSettings(): void {
