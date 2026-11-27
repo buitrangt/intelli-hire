@@ -80,6 +80,7 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     expect(count).toBe(1);
     expect(component.rows.length).toBe(1);
     expect(component.rows.at(0).value.questionText).toBe('');
+    expect(component.defaults.value).toEqual(jasmine.objectContaining({ topicName: 'Java', difficultyId: 'easy' }));
   });
 
   it('sends when the "Gửi" button is clicked, without reloading the page', () => {

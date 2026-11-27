@@ -131,8 +131,8 @@ export class SubmittedQuestionsComponent implements OnInit, OnDestroy {
     this.composing = true;
   }
 
+  /** The composer stays open with its topic / difficulty / type, so the next batch only needs the questions. */
   onSubmitted(count: number): void {
-    this.composing = false;
     this.notice = `Đã gửi ${count} câu hỏi, đang chờ quản trị viên duyệt.`;
     // Typed topics may be new: reload so their names show (and are suggested) right away.
     this.loadTopics();
