@@ -82,6 +82,19 @@ describe('SubmitQuestionsComponent (composer inside "Câu hỏi đã gửi")', (
     expect(component.rows.at(0).value.questionText).toBe('');
   });
 
+  it('sends when the "Gửi" button is clicked, without reloading the page', () => {
+    component.defaults.patchValue({ topicName: 'Java', difficultyId: 'easy' });
+    component.rows.at(0).patchValue({ questionText: 'A?' });
+    fixture.detectChanges();
+    const form: HTMLFormElement = fixture.nativeElement.querySelector('form');
+    const event = new Event('submit', { cancelable: true });
+
+    form.dispatchEvent(event);
+
+    expect(sent?.map(q => q.questionText)).toEqual(['A?']);
+    expect(event.defaultPrevented).toBeTrue();
+  });
+
   it('does not send without a topic and a difficulty', () => {
     component.rows.at(0).patchValue({ questionText: 'A?' });
 

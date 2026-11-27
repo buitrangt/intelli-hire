@@ -1,4 +1,4 @@
-<form class="composer card" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
+<form class="composer card" [formGroup]="defaults" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
   <div class="composer-header">
     <h2 class="section-title">Gửi câu hỏi mới</h2>
     <p class="field-hint">Soạn một danh sách, gửi một lần. Mỗi câu được quản trị viên duyệt riêng.</p>
@@ -8,7 +8,7 @@
     <option *ngFor="let t of topicOptions" [value]="t.name"></option>
   </datalist>
 
-  <div class="defaults-grid" [formGroup]="defaults">
+  <div class="defaults-grid">
     <div class="field-group">
       <label class="field-label" for="default-topic">Chủ đề *</label>
       <input id="default-topic" class="field-input" formControlName="topicName" list="topic-suggestions"
