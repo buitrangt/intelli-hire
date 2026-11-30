@@ -7,7 +7,8 @@ import org.intellihirereport.dto.QuestionScoreRequest;
 import org.intellihirereport.mapper.ReportMapper;
 import org.intellihirereport.repository.InterviewReportRepository;
 import org.intellihirereport.repository.QuestionScoreRepository;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -35,16 +36,18 @@ class ReportContentWorkerTest {
     @Autowired private ObjectMapper objectMapper;
     @Autowired private TransactionTemplate transactions;
 
-    @Test
-    void generatesBothFieldsAndKeepsThemAfterRetryExhaustion() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void generatesBothFieldsAndKeepsThemAfterRetryExhaustion(boolean fenced) throws Exception {
         var recordedBody = new AtomicReference<String>();
         var validResponse = new AtomicBoolean(true);
         var step = Map.of("skill", "JPA", "reason", "Bổ sung ví dụ", "exercise", "Viết test",
                 "success_criterion", "Test kiểm tra được xung đột");
         String output = objectMapper.writeValueAsString(Map.of(
                 "summary", "Bạn cần thêm ví dụ về JPA.", "steps", List.of(step, step, step)));
+        String content = fenced ? "```json\n" + output + "\n```" : output;
         byte[] response = objectMapper.writeValueAsBytes(Map.of("choices", List.of(
-                Map.of("finish_reason", "stop", "message", Map.of("content", output)))));
+                Map.of("finish_reason", "stop", "message", Map.of("content", content)))));
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/api/v1/chat/completions", exchange -> {
             try (exchange) {

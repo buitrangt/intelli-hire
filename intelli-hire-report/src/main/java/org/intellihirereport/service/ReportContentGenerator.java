@@ -66,8 +66,9 @@ public class ReportContentGenerator {
         if (!"stop".equals(choice.path("finish_reason").asText())) {
             throw new IllegalArgumentException("Incomplete AI response");
         }
+        String content = text(choice.path("message"), "content", 16000);
         var data = mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-                .readTree(text(choice.path("message"), "content", 16000));
+                .readTree(unwrapJsonFence(content));
         var steps = data.path("steps");
         if (!steps.isArray() || steps.size() < 3 || steps.size() > 5) {
             throw new IllegalArgumentException("Invalid roadmap step count");
@@ -79,6 +80,21 @@ public class ReportContentGenerator {
                     "success_criterion", text(step, "success_criterion", 500)));
         }
         return new Content(text(data, "summary", 1200), Map.of("version", 1, "steps", validated));
+    }
+
+    private static String unwrapJsonFence(String content) {
+        if (!content.startsWith("```") || !content.endsWith("```")) {
+            return content;
+        }
+        int openingLineEnd = content.indexOf('\n');
+        int closingFenceStart = content.length() - 3;
+        if (openingLineEnd < 3 || openingLineEnd >= closingFenceStart) {
+            return content;
+        }
+        String language = content.substring(3, openingLineEnd).strip();
+        return language.isEmpty() || "json".equalsIgnoreCase(language)
+                ? content.substring(openingLineEnd + 1, closingFenceStart).strip()
+                : content;
     }
 
     private String text(JsonNode node, String field, int maxLength) {
