@@ -5,10 +5,39 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polyline points="15 18 9 12 15 6"/>
     </svg>
-    {{ adminReport ? 'Quay lại Báo cáo' : 'Quay lại Lịch sử' }}
+    {{ adminReport ? 'Quay lại Báo cáo' : sessionId ? 'Quay lại Phỏng vấn' : 'Quay lại Lịch sử' }}
   </button>
 
   <p class="error-banner" *ngIf="error" role="alert">{{ error }}</p>
+
+  @if (session; as interview) {
+    <section class="header-card card" aria-labelledby="interview-title">
+      <div class="title-row">
+        <h1 id="interview-title">{{ interview.topic || 'Phiên phỏng vấn' }}</h1>
+        <span>{{ interview.status | viLabel }}</span>
+      </div>
+      <p class="meta-text">{{ interview.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+      <p>Phiên này hiện chưa có báo cáo.</p>
+    </section>
+    <section class="section-card card" aria-labelledby="interview-questions-title">
+      <div class="section-header">
+        <h2 class="section-title" id="interview-questions-title">Câu hỏi và câu trả lời</h2>
+      </div>
+      <div class="question-list">
+        @for (question of interview.questions; track question.question_order; let index = $index) {
+          <div class="question-item">
+            <h3 class="q-text">Câu {{ index + 1 }}. {{ question.question_text }}</h3>
+            <div class="q-answer">
+              <span class="answer-label">Câu trả lời</span>
+              <p class="answer-text">{{ answersByQuestion.get(question.question_id) || 'Chưa trả lời' }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p>Phiên này chưa có câu hỏi.</p>
+        }
+      </div>
+    </section>
+  }
 
   <div *ngIf="report && !loading">
 

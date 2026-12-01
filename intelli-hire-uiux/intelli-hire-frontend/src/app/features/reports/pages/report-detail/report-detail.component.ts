@@ -1,11 +1,14 @@
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, exhaustMap, of, retry, takeWhile, timer } from 'rxjs';
+import { catchError, exhaustMap, of, retry, takeWhile, throwError, timer } from 'rxjs';
 import { ReportService } from '../../services/report.service';
 import { GradingService } from '../../../interviews/services/grading.service';
+import { InterviewService } from '../../../interviews/services/interview.service';
 import { GradingResultResponse } from '../../../../core/models/grading.model';
+import { InterviewSessionDetail } from '../../../../core/models/interview.model';
 import { AnswerResultComponent } from '../../../../shared/components/answer-result/answer-result.component';
 import { ReportResponse, ReportRoadmapStep, ReportStatus } from '../../../../core/models/report.model';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
@@ -23,6 +26,8 @@ export class ReportDetailComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   report: ReportResponse | null = null;
+  session: InterviewSessionDetail | null = null;
+  answersByQuestion = new Map<string, string>();
   loading = false;
   requestingGeneration = false;
   generationError = '';
@@ -37,6 +42,10 @@ export class ReportDetailComponent implements OnInit {
     return this.route.snapshot.data['adminReport'] === true;
   }
 
+  get sessionId(): string | null {
+    return this.route.snapshot.paramMap.get('sessionId');
+  }
+
   get generationInProgress(): boolean {
     return this.report?.generation_status === 'PENDING' || this.report?.generation_status === 'RUNNING';
   }
@@ -45,18 +54,25 @@ export class ReportDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private reportService: ReportService,
-    private gradingService: GradingService
+    private gradingService: GradingService,
+    private interviewService: InterviewService
   ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    const sessionId = this.route.snapshot.paramMap.get('sessionId');
+    const sessionId = this.sessionId;
     if (!id && !sessionId) return;
     this.loading = true;
-    // By session: the report is built asynchronously after grading, so retry briefly until it exists.
-    const request = sessionId
-      ? this.reportService.getBySessionId(sessionId).pipe(retry({ count: 8, delay: () => timer(2000) }))
+    let request = sessionId
+      ? this.reportService.getBySessionId(sessionId)
       : this.adminReport ? this.reportService.getAdminReport(id!) : this.reportService.getById(id!);
+    if (sessionId && this.route.snapshot.queryParamMap.get('waitForReport') === 'true') {
+      // Grading can finish shortly before the report is saved.
+      request = request.pipe(retry({
+        count: 8,
+        delay: error => this.isMissingReport(error) ? timer(2000) : throwError(() => error)
+      }));
+    }
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: r => {
         this.setReport(r);
@@ -64,9 +80,33 @@ export class ReportDetailComponent implements OnInit {
         this.loadGrades(r.session_id);
         if (this.generationInProgress) this.watchGeneration();
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
+        const sessionNumber = Number(sessionId);
+        const reportMissing = this.isMissingReport(error);
+        if (reportMissing && Number.isSafeInteger(sessionNumber) && sessionNumber > 0) {
+          this.loadSession(sessionNumber);
+          return;
+        }
         this.loading = false;
-        this.error = 'Không tải được báo cáo.';
+        this.error = reportMissing ? 'Báo cáo này hiện không khả dụng.' : 'Không tải được báo cáo.';
+      }
+    });
+  }
+
+  private isMissingReport(error: HttpErrorResponse): boolean {
+    return error.status === 404 && error.error?.error_code === 'RPT_001';
+  }
+
+  private loadSession(sessionId: number): void {
+    this.interviewService.getDetail(sessionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: session => {
+        this.session = session;
+        this.answersByQuestion = new Map((session.answers ?? []).map(answer => [answer.question_id, answer.answer_text]));
+        this.loading = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.loading = false;
+        this.error = error.status === 404 ? 'Phiên phỏng vấn này hiện không khả dụng.' : 'Không tải được phiên phỏng vấn.';
       }
     });
   }
@@ -88,7 +128,7 @@ export class ReportDetailComponent implements OnInit {
   }
 
   back(): void {
-    this.router.navigate(this.adminReport ? ['/admin', 'reports'] : ['/reports', 'history']);
+    this.router.navigate(this.adminReport ? ['/admin', 'reports'] : this.sessionId ? ['/interviews'] : ['/reports', 'history']);
   }
 
   regenerate(): void {

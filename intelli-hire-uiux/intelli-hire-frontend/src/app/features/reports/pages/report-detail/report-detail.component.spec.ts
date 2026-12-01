@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Params, provideRouter, Router } from '@angular/router';
 import { ReportDetailComponent } from './report-detail.component';
 
 describe('ReportDetailComponent (the detailed grade of each question)', () => {
@@ -26,23 +26,76 @@ describe('ReportDetailComponent (the detailed grade of each question)', () => {
     ]
   };
 
-  const setup = (answerGrading: () => void) => {
+  const mount = (params: Params, queryParams: Params = {}) => {
     TestBed.configureTestingModule({
       imports: [ReportDetailComponent],
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'r1' }), data: {} } } }
+        { provide: ActivatedRoute, useValue: { snapshot: {
+          paramMap: convertToParamMap(params), queryParamMap: convertToParamMap(queryParams), data: {}
+        } } }
       ]
     });
     fixture = TestBed.createComponent(ReportDetailComponent);
     http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+  };
+
+  const setup = (answerGrading: () => void) => {
+    mount({ id: 'r1' });
     http.expectOne(r => r.url.endsWith('/v1/reports/r1')).flush({ success: true, data: report });
     answerGrading();
     fixture.detectChanges();
   };
 
   afterEach(() => http.verify());
+
+  it('shows the interview answers immediately when its report is missing', () => {
+    mount({ sessionId: '7' });
+    http.expectOne('/api/v1/reports/session/7').flush(
+      { error_code: 'RPT_001' }, { status: 404, statusText: 'Not Found' }
+    );
+    http.expectOne('/api/v1/interviews/sessions/7').flush({ data: {
+      topic: 'Java', status: 'COMPLETED', questions: [
+        { question_id: 'q1', question_order: 1, question_text: 'JVM là gì?' },
+        { question_id: 'q2', question_order: 2, question_text: 'GC là gì?' }
+      ],
+      answers: [{ question_id: 'q1', answer_text: 'Máy ảo Java' }]
+    } });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Phiên này hiện chưa có báo cáo.');
+    expect(el.textContent).toContain('Máy ảo Java');
+    expect(el.textContent).toContain('Chưa trả lời');
+    expect(el.querySelector('.btn-regen')).toBeNull();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    el.querySelector<HTMLButtonElement>('.back-btn')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/interviews']);
+  });
+
+  it('waits briefly for a missing report when opened from a just-finished interview', fakeAsync(() => {
+    mount({ sessionId: '7' }, { waitForReport: 'true' });
+    http.expectOne('/api/v1/reports/session/7').flush(
+      { error_code: 'RPT_001' }, { status: 404, statusText: 'Not Found' }
+    );
+    http.expectNone('/api/v1/interviews/sessions/7');
+    tick(2000);
+    http.expectOne('/api/v1/reports/session/7').flush({ data: report });
+    http.expectOne('/api/v1/gradings/session/7').flush({ data: grading });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Tổng điểm');
+  }));
+
+  it('shows a service failure without treating the report as missing or retrying it', fakeAsync(() => {
+    mount({ sessionId: '7' }, { waitForReport: 'true' });
+    http.expectOne('/api/v1/reports/session/7').flush(null, { status: 503, statusText: 'Unavailable' });
+    tick(2000);
+    http.expectNone('/api/v1/reports/session/7');
+    http.expectNone('/api/v1/interviews/sessions/7');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Không tải được báo cáo.');
+  }));
 
   it('shows the result card for a question that has a detailed grade, and the plain comment for one that has not', () => {
     setup(() => http.expectOne(r => r.url.endsWith('/v1/gradings/session/7')).flush({ success: true, data: grading }));

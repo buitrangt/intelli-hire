@@ -52,7 +52,7 @@ export class ReportService {
   }
 
   getBySessionId(sessionId: string): Observable<ReportResponse> {
-    return this.api.get<ReportResponse>(`${this.basePath}/session/${sessionId}`);
+    return this.api.get<ReportResponse>(`${this.basePath}/session/${encodeURIComponent(sessionId)}`);
   }
 
   getStats(): Observable<UserStatsResponse> {
