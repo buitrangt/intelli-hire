@@ -49,6 +49,8 @@ export class InterviewCreateComponent implements OnInit {
   loadingTopics = false;
   /** Approved questions per topic id (undefined until counted); labels the topics and disables the empty ones. */
   topicCounts: Record<string, number> = {};
+  /** False while loadTopicCounts() is still in flight: blocks submit so a user can't race past the empty-topic filter. */
+  topicCountsLoaded = false;
   /** Approved questions per question type of the chosen topic; null while unknown. */
   typeCounts: Record<string, number> | null = null;
   loadingCount = false;
@@ -193,15 +195,21 @@ export class InterviewCreateComponent implements OnInit {
   }
 
   private loadTopicCounts(): void {
-    if (!this.topics.length) { return; }
+    if (!this.topics.length) { this.topicCountsLoaded = true; return; }
     forkJoin(this.topics.map(t =>
       this.questionBankService.search({ topicId: t.id, size: 1 }).pipe(map(page => page.totalElements))
     )).pipe(
       catchError(() => of<number[] | null>(null)),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(totals => {
+      this.topicCountsLoaded = true;
       if (!totals) { return; }
       this.topicCounts = Object.fromEntries(this.topics.map((t, i) => [t.id, totals[i]]));
+      // The chosen topic may have just turned out empty: drop it so bankEmpty/visibleTopics catch it.
+      const topicId = this.form.get('topic_id')!.value as string;
+      if (topicId && this.topicCounts[topicId] === 0) {
+        this.form.get('topic_id')!.setValue('');
+      }
     });
   }
 
@@ -248,6 +256,11 @@ export class InterviewCreateComponent implements OnInit {
     return this.questionSource === 'bank' && !!this.form.get('topic_id')!.value && !this.loadingCount && this.availableCount === 0;
   }
 
+  /** Blocks submit while the bank source hasn't yet confirmed its topic counts: closes the race with loadTopicCounts(). */
+  get bankCountsPending(): boolean {
+    return this.questionSource === 'bank' && !this.topicCountsLoaded;
+  }
+
   private loadResumes(): void {
     this.loadingResumes = true;
     this.resumeService.list().subscribe({
@@ -280,7 +293,7 @@ export class InterviewCreateComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid || this.bankEmpty) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid || this.bankEmpty || this.bankCountsPending) { this.form.markAllAsTouched(); return; }
     this.saving = true;
     const v = this.form.value;
 
@@ -316,8 +329,14 @@ export class InterviewCreateComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        const msg = err?.error?.errors?.[0]?.message ?? err?.error?.message ?? 'Không tạo được phiên phỏng vấn. Vui lòng kiểm tra dịch vụ phỏng vấn đang chạy.';
+        // Topic/type turned out empty between loading and submit (e.g. another tab just drained it): no stack trace, just tell them.
+        const msg = err?.error?.error_code === 'INT_004'
+          ? 'Chủ đề hoặc loại câu hỏi này chưa có câu hỏi nào. Vui lòng chọn chủ đề hoặc loại khác.'
+          : err?.error?.errors?.[0]?.message ?? err?.error?.message ?? 'Không tạo được phiên phỏng vấn. Vui lòng kiểm tra dịch vụ phỏng vấn đang chạy.';
         this.snackBar.open(msg, 'Đóng', { duration: 5000 });
+        if (err?.error?.error_code === 'INT_004') {
+          this.loadTopicCounts();
+        }
       }
     });
   }
