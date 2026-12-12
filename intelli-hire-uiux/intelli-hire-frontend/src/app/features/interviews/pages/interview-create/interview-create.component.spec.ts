@@ -30,6 +30,7 @@ describe('InterviewCreateComponent (CV + optional JD)', () => {
     fixture.detectChanges();
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: resumes });
     http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/difficulties', method: 'GET' }).flush({ success: true, data: [] });
     component.setSource('resume');
     fixture.detectChanges();
   });
@@ -140,6 +141,7 @@ describe('InterviewCreateComponent (prefilled from "Luyện ngay")', () => {
     const component = create({ resume_id: 'r1', jd_analysis_id: 'a1', count: '7', language: 'vi' });
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
     http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/difficulties', method: 'GET' }).flush({ success: true, data: [] });
     http.expectOne('/api/v1/resumes/r1/jd-analyses/completed').flush({
       success: true, data: [{ analysisId: 'a1', jobDescriptionId: 'j1', jobTitle: 'Backend', matchScore: 70 }] });
 
@@ -154,6 +156,7 @@ describe('InterviewCreateComponent (prefilled from "Luyện ngay")', () => {
     const component = create({});
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
     http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/difficulties', method: 'GET' }).flush({ success: true, data: [] });
 
     expect(component.questionSource).toBe('bank');
   });
@@ -193,6 +196,7 @@ describe('InterviewCreateComponent (question bank: topic and type from the DB)',
     fixture.detectChanges();
     http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
     http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: topics });
+    http.expectOne({ url: '/api/v1/difficulties', method: 'GET' }).flush({ success: true, data: [] });
     // one count per active topic, shown in the dropdown
     search('t-db').flush(page(3));
     search('t-java').flush(page(4));
@@ -301,5 +305,101 @@ describe('InterviewCreateComponent (question bank: topic and type from the DB)',
 
     expect(component.availableCount).toBeNull();
     expect(component.bankEmpty).toBeFalse();
+  });
+});
+
+describe('InterviewCreateComponent (question bank: difficulty from the DB)', () => {
+  let fixture: ComponentFixture<InterviewCreateComponent>;
+  let component: InterviewCreateComponent;
+  let http: HttpTestingController;
+
+  const topic = { id: 't-db', name: 'Database', description: null, parent_id: null, order: 1, is_active: true, created_at: '', last_updated_at: '' };
+  // deliberately out of order: the page sorts by weight
+  const levels = [
+    { id: 'd-hard', name: 'HARD', weight: 3, description: null },
+    { id: 'd-easy', name: 'EASY', weight: 1, description: null },
+    { id: 'd-mid', name: 'MEDIUM', weight: 2, description: null }
+  ];
+  const page = (total: number) => ({ success: true, data: { content: [], page: 0, size: 1, totalElements: total, totalPages: total } });
+  const typeSearch = (type: string) => http.expectOne(r =>
+    r.url === '/api/v1/questions/search' && r.params.get('topicId') === 't-db' && r.params.get('type') === type && !r.params.has('difficultyId'));
+  const levelSearch = (difficultyId: string) => http.expectOne(r =>
+    r.url === '/api/v1/questions/search' && r.params.get('topicId') === 't-db' && r.params.get('difficultyId') === difficultyId);
+
+  /** Chooses the topic and answers the per-type and per-difficulty counts it triggers. */
+  const chooseTopic = (perLevel: { easy: number; mid: number; hard: number }) => {
+    component.form.patchValue({ topic_id: 't-db' });
+    typeSearch('technical').flush(page(10));
+    typeSearch('coding').flush(page(0));
+    typeSearch('behavioral').flush(page(0));
+    levelSearch('d-easy').flush(page(perLevel.easy));
+    levelSearch('d-mid').flush(page(perLevel.mid));
+    levelSearch('d-hard').flush(page(perLevel.hard));
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [InterviewCreateComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideRouter([])]
+    });
+    fixture = TestBed.createComponent(InterviewCreateComponent);
+    component = fixture.componentInstance;
+    http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne({ url: '/api/v1/resumes', method: 'GET' }).flush({ success: true, data: [] });
+    http.expectOne({ url: '/api/v1/topics', method: 'GET' }).flush({ success: true, data: [topic] });
+    http.expectOne({ url: '/api/v1/difficulties', method: 'GET' }).flush({ success: true, data: levels });
+    http.expectOne(r => r.url === '/api/v1/questions/search' && r.params.get('topicId') === 't-db').flush(page(10));
+  });
+
+  afterEach(() => http.verify());
+
+  it('lists the difficulty levels of the DB, easiest first, not a fixed Junior/Mid/Senior', () => {
+    expect(component.difficulties.map(d => d.name)).toEqual(['EASY', 'MEDIUM', 'HARD']);
+    expect(component.form.value.difficulty_id).toBe('');
+  });
+
+  it('hides the levels the chosen topic has no question of', () => {
+    chooseTopic({ easy: 4, mid: 0, hard: 2 });
+
+    expect(component.visibleDifficulties.map(d => d.name)).toEqual(['EASY', 'HARD']);
+  });
+
+  it('caps the slider to the questions of the chosen level and drops a level that turns empty', () => {
+    chooseTopic({ easy: 4, mid: 3, hard: 0 });
+    component.form.patchValue({ question_count: 10 });
+
+    component.form.patchValue({ difficulty_id: 'd-mid' });
+    expect(component.maxQuestions).toBe(3);
+    expect(component.form.value.question_count).toBe(3);
+
+    component.form.patchValue({ bank_question_type: 'technical' });
+    levelSearch('d-easy').flush(page(1));
+    levelSearch('d-mid').flush(page(0));
+    levelSearch('d-hard').flush(page(0));
+    expect(component.form.value.difficulty_id).toBe('');
+  });
+
+  it('sends the chosen level as difficulty_id so the questions are drawn from it', () => {
+    chooseTopic({ easy: 4, mid: 3, hard: 2 });
+    component.form.patchValue({ difficulty_id: 'd-hard', question_count: 2 });
+
+    component.submit();
+
+    const req = http.expectOne({ url: '/api/v1/interviews/sessions', method: 'POST' });
+    expect(req.request.body.difficulty_id).toBe('d-hard');
+    expect(req.request.body.difficulty).toBe('senior');
+    req.flush({ success: true, data: { id: 5 } });
+  });
+
+  it('sends no difficulty when "all levels" is chosen', () => {
+    chooseTopic({ easy: 4, mid: 3, hard: 2 });
+
+    component.submit();
+
+    const req = http.expectOne({ method: 'POST' });
+    expect('difficulty_id' in req.request.body).toBeFalse();
+    expect('difficulty' in req.request.body).toBeFalse();
+    req.flush({ success: true, data: { id: 6 } });
   });
 });

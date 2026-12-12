@@ -135,9 +135,10 @@
             <mat-select
               id="ic-difficulty"
               class="field-input field-select"
-              formControlName="difficulty"
+              formControlName="difficulty_id"
               panelClass="ih-select-panel">
-              <mat-option *ngFor="let d of difficulties" [value]="d.value">{{ d.label }}</mat-option>
+              <mat-option value="">Tất cả độ khó</mat-option>
+              <mat-option *ngFor="let d of visibleDifficulties" [value]="d.id">{{ d.name | viLabel }}</mat-option>
             </mat-select>
           </div>
         </div>
