@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { catchError, forkJoin, map, merge, of, switchMap, tap } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,11 +12,12 @@ import { ResumeService } from '../../../resume/services/resume.service';
 import { QuestionTaxonomyService } from '../../../questions/services/question-taxonomy.service';
 import { QuestionBankService } from '../../../questions/services/question-bank.service';
 import { QUESTION_TYPE_OPTIONS, formatQuestionType } from '../../../questions/questions.utils';
-import { TopicResponse } from '../../../../core/models/question.model';
+import { DifficultyLevelResponse, QuestionType, TopicResponse } from '../../../../core/models/question.model';
 import { JdAnalysisService } from '../../../job-description/services/jd-analysis.service';
 import { CompletedJdAnalysis } from '../../../../core/models/job-description.model';
 import { CreateSessionRequest, Difficulty } from '../../../../core/models/interview.model';
 import { Resume, ResumeStatus } from '../../../../core/models/resume.model';
+import { ViLabelPipe } from '../../../../shared/pipes/vi-label.pipe';
 import { LoadingSpinnerComponent } from '../../../../shared/components/loading-spinner/loading-spinner.component';
 
 type QuestionSource = 'bank' | 'resume';
@@ -30,7 +31,8 @@ type QuestionSource = 'bank' | 'resume';
     MatSelectModule,
     MatSliderModule,
     MatSnackBarModule,
-    LoadingSpinnerComponent
+    LoadingSpinnerComponent,
+    ViLabelPipe
   ],
   templateUrl: './interview-create.component.html',
   styleUrl: './interview-create.component.scss'
@@ -57,11 +59,10 @@ export class InterviewCreateComponent implements OnInit {
   /** JD analysis to select once the CV's list has loaded (set when arriving from "Luyện ngay"). */
   private pendingJdAnalysisId = '';
 
-  readonly difficulties = [
-    { value: Difficulty.JUNIOR, label: 'Junior' },
-    { value: Difficulty.MID, label: 'Mid' },
-    { value: Difficulty.SENIOR, label: 'Senior' }
-  ];
+  /** Difficulty levels of the question bank (the ones set when a question is created), easiest first. */
+  difficulties: DifficultyLevelResponse[] = [];
+  /** Approved questions per difficulty id for the chosen topic and type; null while unknown. */
+  difficultyCounts: Record<string, number> | null = null;
 
   /** Question types of the bank (the ones chosen when a question is created), plus "any". */
   readonly bankQuestionTypes = [
@@ -95,7 +96,7 @@ export class InterviewCreateComponent implements OnInit {
       // Bank fields
       topic_id: ['', [Validators.required]],
       bank_question_type: [''],
-      difficulty: [Difficulty.MID, [Validators.required]],
+      difficulty_id: [''],
       // Resume fields
       resume_id: [''],
       jd_analysis_id: [''],
@@ -133,6 +134,31 @@ export class InterviewCreateComponent implements OnInit {
     this.form.get('bank_question_type')!.valueChanges.pipe(takeUntilDestroyed())
       .subscribe(() => this.clampQuestionCount());
 
+    // How many questions each difficulty has for the chosen topic and type: hides the empty levels.
+    merge(this.form.get('topic_id')!.valueChanges, this.form.get('bank_question_type')!.valueChanges).pipe(
+      tap(() => { this.difficultyCounts = null; }),
+      switchMap(() => {
+        const topicId = this.form.get('topic_id')!.value as string;
+        const type = this.form.get('bank_question_type')!.value as QuestionType | '';
+        if (!topicId || !this.difficulties.length) { return of<Record<string, number> | null>(null); }
+        return forkJoin(this.difficulties.map(d =>
+          this.questionBankService.search({ topicId, difficultyId: d.id, ...(type ? { type } : {}), size: 1 })
+            .pipe(map(page => page.totalElements))
+        )).pipe(
+          map(totals => Object.fromEntries(this.difficulties.map((d, i) => [d.id, totals[i]]))),
+          catchError(() => of<Record<string, number> | null>(null))
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(counts => {
+      this.difficultyCounts = counts;
+      const id = this.form.get('difficulty_id')!.value as string;
+      if (id && counts && !counts[id]) { this.form.get('difficulty_id')!.setValue(''); }
+      this.clampQuestionCount();
+    });
+    this.form.get('difficulty_id')!.valueChanges.pipe(takeUntilDestroyed())
+      .subscribe(() => this.clampQuestionCount());
+
     // Changing the CV drops the chosen JD and lists the JDs already analysed with that CV.
     this.form.get('resume_id')!.valueChanges.pipe(
       tap(() => {
@@ -162,6 +188,7 @@ export class InterviewCreateComponent implements OnInit {
   ngOnInit(): void {
     this.loadResumes();
     this.loadTopics();
+    this.loadDifficulties();
     this.prefillFromQuery();
   }
 
@@ -192,6 +219,20 @@ export class InterviewCreateComponent implements OnInit {
       },
       error: () => { this.loadingTopics = false; }
     });
+  }
+
+  private loadDifficulties(): void {
+    this.taxonomyService.getDifficulties().pipe(
+      catchError(() => of<DifficultyLevelResponse[]>([])),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(list => {
+      this.difficulties = [...list].sort((a, b) => a.weight - b.weight);
+    });
+  }
+
+  /** Difficulty levels the chosen topic/type has questions of (every level while the counts are unknown). */
+  get visibleDifficulties(): DifficultyLevelResponse[] {
+    return this.difficulties.filter(d => !this.difficultyCounts || this.difficultyCounts[d.id] !== 0);
   }
 
   private loadTopicCounts(): void {
@@ -234,6 +275,8 @@ export class InterviewCreateComponent implements OnInit {
   /** Approved questions matching the chosen topic and type; null while unknown. */
   get availableCount(): number | null {
     // Read the control, not form.value: the latter is still stale while valueChanges is emitting.
+    const difficultyId = this.form.get('difficulty_id')!.value as string;
+    if (difficultyId && this.difficultyCounts) { return this.difficultyCounts[difficultyId] ?? 0; }
     return this.typeOptionCount((this.form.get('bank_question_type')!.value as string) ?? '');
   }
 
@@ -275,20 +318,16 @@ export class InterviewCreateComponent implements OnInit {
   setSource(source: QuestionSource): void {
     this.questionSource = source;
     const topicCtrl = this.form.get('topic_id')!;
-    const diffCtrl = this.form.get('difficulty')!;
     const resumeCtrl = this.form.get('resume_id')!;
 
     if (source === 'bank') {
       topicCtrl.setValidators([Validators.required]);
-      diffCtrl.setValidators([Validators.required]);
       resumeCtrl.clearValidators();
     } else {
       topicCtrl.clearValidators();
-      diffCtrl.clearValidators();
       resumeCtrl.setValidators([Validators.required]);
     }
     topicCtrl.updateValueAndValidity();
-    diffCtrl.updateValueAndValidity();
     resumeCtrl.updateValueAndValidity();
   }
 
@@ -304,7 +343,7 @@ export class InterviewCreateComponent implements OnInit {
       request = {
         topic: topic?.name ?? '',
         topic_id: v.topic_id,
-        difficulty: v.difficulty,
+        ...(v.difficulty_id ? { difficulty_id: v.difficulty_id, difficulty: this.sessionLevel(v.difficulty_id) } : {}),
         question_source: 'bank',
         ...(v.bank_question_type ? { question_type: v.bank_question_type } : {}),
         question_count: v.question_count
@@ -339,6 +378,12 @@ export class InterviewCreateComponent implements OnInit {
         }
       }
     });
+  }
+
+  /** The session's level label (junior/mid/senior) for a bank difficulty: EASY, MEDIUM or HARD. */
+  private sessionLevel(difficultyId: string): Difficulty | undefined {
+    const name = this.difficulties.find(d => d.id === difficultyId)?.name.toUpperCase();
+    return name === 'EASY' ? Difficulty.JUNIOR : name === 'MEDIUM' ? Difficulty.MID : name === 'HARD' ? Difficulty.SENIOR : undefined;
   }
 
   cancel(): void {
