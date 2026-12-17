@@ -1,19 +1,19 @@
 # Question service – Thiết kế chi tiết
 
-Question service quản lý ngân hàng câu hỏi (topic dạng cây, tag, độ khó, rubric), kiểm duyệt câu hỏi người dùng gửi và cung cấp câu hỏi ngẫu nhiên cho interview.
+Question service quản lý ngân hàng câu hỏi (chủ đề phẳng, tag, độ khó, rubric), kiểm duyệt câu hỏi người dùng gửi và cung cấp câu hỏi ngẫu nhiên cho interview.
 
 | Thuộc tính | Giá trị |
 |---|---|
 | Repo | `intelli-hire-question` |
 | Stack | Spring Boot 3.4.2, Java 21, Data JPA, Redis cache, Flyway, MapStruct |
 | Port / context | `${SERVER_PORT:8081}` / `${CONTEXT_PATH:/api}` |
-| DB | PostgreSQL schema `question`, Flyway `V1..V4` (bảng `flyway_schema_history_question`) |
+| DB | PostgreSQL schema `question`, Flyway `V1..V5` (bảng `flyway_schema_history_question`) |
 | Package gốc | `org.intellihirequestion` |
 
 ## 1. Trách nhiệm
 
 - CRUD câu hỏi + rubric; xóa mềm.
-- Topic dạng cây, tag, độ khó, bài học tham khảo.
+- Chủ đề phẳng, tag, độ khó, bài học tham khảo.
 - Tìm kiếm, đếm, lấy ngẫu nhiên có loại trừ (chỉ câu đã duyệt).
 - Kiểm duyệt câu hỏi người dùng gửi.
 - Nhập hàng loạt; sinh câu hỏi bằng AI từ CV (không lưu).
@@ -91,7 +91,7 @@ Mọi bảng kế thừa `BaseEntity`: `id` UUID (sinh ở `@PrePersist`), `crea
 
 `questions.status` ánh xạ enum `QuestionStatus` (`@Enumerated(STRING)`); mặc định `PENDING` ở cả entity và DB.
 
-Lịch sử V1..V6 ban đầu được gộp lại (service chưa từng deploy); schema cuối giữ nguyên.
+V5 đặt `parent_id` của các chủ đề về NULL. Cột quan hệ và API `/tree` vẫn tồn tại.
 
 | Migration | Nội dung |
 |---|---|
@@ -99,6 +99,7 @@ Lịch sử V1..V6 ban đầu được gộp lại (service chưa từng deploy)
 | V2 | `questions` (cột kiểm duyệt `status` mặc định `PENDING` + CHECK, `submitted_by`, `submitted_by_id`, `rejection_reason`; CHECK `question_type`; index (`topic_id`, `is_active`)), `rubrics` (jsonb, `is_active`, `max_score` 1–100), `question_tags` |
 | V3 | Seed 11 câu hỏi `APPROVED` kèm rubric và tag, để `/random` dùng được ngay |
 | V4 | `study_articles` (`is_active` mặc định TRUE, `difficulty_id` tùy chọn) |
+| V5 | Làm phẳng danh mục chủ đề |
 
 Xóa: câu hỏi, rubric, topic, bài học là xóa mềm (`is_active = false`); độ khó và tag xóa cứng. Topic / độ khó còn được dùng → `QUE_010`.
 
@@ -117,8 +118,8 @@ Xóa: câu hỏi, rubric, topic, bài học là xóa mềm (`is_active = false`)
 | PUT | `/{id}` | Cập nhật | ADMIN |
 | DELETE | `/{id}` | Xóa mềm (kèm rubric) | ADMIN |
 | GET | `/search` | Tìm theo từ khóa, phân trang | Đăng nhập |
-| GET | `/random` | Ngẫu nhiên trong các câu `APPROVED` và `is_active`: `count` (1–50, mặc định 5), `topic_id`, `difficulty_id` (interview-service truyền theo lựa chọn của người dùng), `type`, `tags`, `excludeIds`. Không cần `X-User-*` (xem 3.5) | interview-service / mọi người |
-| GET | `/count` | Đếm theo `topicId`, `difficultyId` | Đăng nhập |
+| GET | `/random` | Ngẫu nhiên trong các câu `APPROVED` và `is_active`: `count` (1–50, mặc định 5), `topic_id`, `difficulty_id` (interview-service truyền theo lựa chọn của người dùng), `type`, `tags`, `excludeIds`. Không cần `X-User-*` (xem 3.5) | Nội bộ hoặc người dùng qua Gateway có JWT |
+| GET | `/count` | Đếm theo `topicId`, `difficultyId` để giới hạn số câu khi tạo phiên | Đăng nhập |
 | GET | `/submitted` | Câu hỏi do chính mình gửi (`X-User-Id`) | Đăng nhập |
 | PATCH | `/{id}/moderation-status` | Gửi lại câu bị từ chối về `PENDING`; body tùy chọn (`questionText`, `questionType`, `topicId`, `difficultyId`, `tagIds`) để sửa trước khi gửi | Chủ sở hữu |
 | POST / GET / PUT | `/{id}/rubric` | Tạo / xem / sửa rubric | GET: Đăng nhập; ghi: ADMIN |

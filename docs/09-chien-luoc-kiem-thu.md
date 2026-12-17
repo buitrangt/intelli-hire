@@ -4,6 +4,17 @@ Kiểm thử theo kim tự tháp: unit test cho service layer (≥ 70%), integra
 
 ## 9.1 Cấp độ kiểm thử
 
+Bảng dưới là kế hoạch kiểm thử. [CI hiện tại](../.github/workflows/build.yml) chọn module thay đổi, chạy Maven package có test và build Angular production. Các mục tiêu coverage, E2E và hiệu năng cần kết quả đo riêng.
+
+```bash
+# Chạy từ thư mục gốc, cần Docker cho Testcontainers
+mvn -B -ntp -Dapi.version=1.44 clean package -f intelli-hire-interviews/pom.xml
+cd intelli-hire-uiux/intelli-hire-frontend
+npm ci
+npm run build -- --configuration=production
+npm test -- --watch=false --browsers=ChromeHeadless
+```
+
 | Cấp | Phạm vi | Công cụ | Chạy khi |
 |---|---|---|---|
 | Unit | Service, use case, mapper, PromptBuilder, tính điểm | JUnit 5, Mockito, AssertJ | Mỗi commit (CI) |
@@ -66,10 +77,12 @@ Kiểm thử theo kim tự tháp: unit test cho service layer (≥ 70%), integra
 |---|---|---|
 | TC-INT-01 | Tạo phiên `question_count=21` | 400 |
 | TC-INT-02 | Question service không phản hồi | `NoQuestionsAvailableException` sau 5 s |
-| TC-INT-03 | WS: trả lời hết câu | Nhận `SESSION_END`, phiên `COMPLETED`, có message `session_completed` |
+| TC-INT-03 | WS: trả lời, nhận FEEDBACK và gửi next sau câu cuối | Nhận `SESSION_END`, phiên `COMPLETED`, có message `session_completed` |
 | TC-INT-04 | Trả lời trùng câu | `ERROR` |
 | TC-INT-05 | Phiên `ACTIVE` quá 60 phút | Scheduler đặt `EXPIRED`, phát sự kiện `finalStatus=EXPIRED` |
 | TC-INT-06 | Trả lời vào phiên `COMPLETED` | `SessionNotActiveException` |
+| TC-INT-07 | Đang tải số câu hoặc chủ đề trống | Không gửi yêu cầu tạo phiên từ form |
+| TC-INT-08 | Chọn độ khó từ DB | Đếm theo `difficultyId` và lấy câu theo cùng `difficulty_id` |
 
 ### Grading
 
@@ -92,6 +105,8 @@ Kiểm thử theo kim tự tháp: unit test cho service layer (≥ 70%), integra
 | TC-REP-03 | Cập nhật progress lần 2 | `average` = (a×1 + s)/2, `attempts` = 2, trend 2 phần tử |
 | TC-REP-04 | Trend 51 lần | Giữ 50 giá trị cuối |
 | TC-REP-05 | Stats khi `max_score = 0` | Bỏ qua bản ghi đó |
+| TC-REP-06 | Xóa báo cáo | Tiến bộ được tính lại từ các báo cáo còn lại |
+| TC-REP-07 | Sinh nội dung thất bại | Điểm vẫn hiển thị, có thể tạo lại |
 
 ### E2E
 
@@ -100,10 +115,12 @@ Kiểm thử theo kim tự tháp: unit test cho service layer (≥ 70%), integra
 | TC-E2E-01 | Đăng ký → xác thực email → đăng nhập → tạo resume → upload → parse xong |
 | TC-E2E-02 | Đăng nhập → tạo phiên 3 câu → trả lời qua WS → chờ chấm → xem báo cáo |
 | TC-E2E-03 | Admin khóa tài khoản → người dùng bị từ chối đăng nhập |
+| TC-E2E-04 | Parse CV → phân tích JD → tạo phiên theo phân tích → xem phản hồi và lộ trình |
+| TC-E2E-05 | Đăng nhập hai thiết bị → refresh → kiểm tra ID phiên ổn định → thu hồi phiên còn lại |
 
 ## 9.4 Tiêu chí đạt (Definition of Done cho kiểm thử)
 
 - Unit + integration xanh trong CI; coverage service layer ≥ 70% (JaCoCo).
 - Không còn lỗi mức High từ ZAP / Dependency-Check.
-- 3 kịch bản E2E chạy thành công trên môi trường staging.
+- Các kịch bản E2E chạy thành công trên môi trường staging.
 - NFR-01…04 đạt trên dữ liệu tổng hợp tương đương 100 người dùng đồng thời.

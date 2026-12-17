@@ -126,7 +126,7 @@ erDiagram
 | `user_profiles` | 1–1 với account (`account_id` unique); `phone` ≤20 unique; `github_url`, `linked_in_url`, `gender`, `address` |
 | `account_roles` | UQ(`account_id`,`role_id`); có `expires_at` cho role tạm thời |
 | `role_permissions` | UQ(`role_id`,`permission_id`) |
-| `refresh_tokens` | `token_id` = claim `jti` (≤64); `ip_address` ≤45 (IPv6) |
+| `refresh_tokens` | `session_id` giữ ổn định khi refresh, `token_id` = claim `jti` (≤64); `ip_address` ≤45 (IPv6) |
 | `account_oauth_links` | UQ(`provider_id`,`provider_user_id`), UQ(`account_id`,`provider_id`) |
 | Tất cả FK tới `accounts` | `ON DELETE CASCADE` |
 
@@ -154,7 +154,13 @@ Public = không cần token, đi qua filter chain có rate limit.
 | POST | `/v1/auth/refresh` | Đổi refresh token lấy cặp mới (rotation) | Public |
 | POST | `/v1/auth/forgot-password` | Gửi link đặt lại mật khẩu | Public |
 | POST | `/v1/auth/reset-password` | Đặt lại mật khẩu bằng token | Public |
+| GET | `/v1/auth/sessions` | Phiên đăng nhập, thiết bị, IP, thời gian tạo và hết hạn, cờ `current` | Đăng nhập |
+| DELETE | `/v1/auth/sessions/{sessionId}` | Thu hồi phiên được chọn | Đăng nhập |
+| POST | `/v1/auth/logout-all` | Đăng xuất mọi phiên | Đăng nhập |
+| GET / POST | `/v1/profiles/me/avatar` | Đọc ảnh PNG hoặc tải avatar multipart | Đăng nhập |
+| POST | `/v1/oauth/{provider}/link/start` | Khởi tạo liên kết OAuth | Đăng nhập |
 | POST | `/v1/auth/logout` | Thu hồi refresh token của phiên gửi request | Đăng nhập |
+| GET | `/v1/accounts/me/password` | Xem trạng thái mật khẩu | Đăng nhập |
 | POST | `/v1/accounts/me/change-password` | Đổi mật khẩu, thu hồi mọi phiên khác | Đăng nhập |
 | GET / PUT | `/v1/profiles/me` | Xem / sửa hồ sơ | Đăng nhập |
 | GET | `/v1/oauth/providers` | Danh sách provider | Public |
@@ -185,6 +191,8 @@ Phân quyền quản trị gồm hai lớp: `SecurityConfig` chặn `/v1/admin/*
 FE gọi qua `/api/v1/...`; gateway bỏ tiền tố `/api`.
 
 ## 4. Thiết kế token
+
+Migration V019 thêm `refresh_tokens.session_id` và index phiên còn hiệu lực theo tài khoản. Khi xoay token, phiên giữ cùng định danh. UI dùng ID từ danh sách phiên để thu hồi. Xem [hợp đồng JWT](../jwt-contract.md).
 
 | Thuộc tính | Access token | Refresh token |
 |---|---|---|

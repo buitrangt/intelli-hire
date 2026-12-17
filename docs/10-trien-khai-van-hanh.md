@@ -1,123 +1,44 @@
-# 10 – Triển khai & vận hành
+# 10 – Cấu hình và vận hành
 
-Mỗi service được đóng gói bằng `Dockerfile` riêng và chạy chung qua một file compose cho toàn hệ thống. Tài liệu này mô tả môi trường, biến cấu hình, cách giám sát và vận hành.
+[Hướng dẫn triển khai](../DEPLOYMENT_GUIDE.md) mô tả lệnh khởi động và CI/CD. Đối chiếu [.env.example](../.env.example), [Compose](../docker-compose.yml) và [cấu hình máy chủ](../docker-compose.prod.yml) khi thay đổi môi trường.
 
-## 10.1 Môi trường
+## 10.1 Kết nối
 
-| Môi trường | Mục đích | Đặc điểm |
+| Thành phần | Máy cá nhân | Trong Compose |
 |---|---|---|
-| local | Phát triển | `ng serve` + proxy, service chạy bằng `mvnw spring-boot:run`, hạ tầng bằng docker compose; email in ra console (profile `dev`) |
-| staging | Kiểm thử tích hợp, E2E | Toàn bộ trong Docker, đi qua gateway, LLM key riêng có hạn mức |
-| production | Người dùng thật | Profile `prod` (SMTP thật, rate limit chặt), HTTPS, sao lưu DB |
+| Frontend | 4200 (`FRONTEND_PORT`) | frontend:8080 |
+| Gateway | 8080 (`GATEWAY_PORT`) | gateway:8080 |
+| Eureka | 8761 | eureka:8761 |
+| PostgreSQL và Redis | 5432 và 6379 | postgres:5432 và redis:6379 |
+| Kafka | 9092 | kafka:29092 |
+| MinIO API và console | 9000 và 9001 | minio:9000 và minio:9001 |
 
-## 10.2 Thứ tự khởi động
+Trên server, cấu hình prod chỉ mở frontend tại `127.0.0.1:4200`. Các container chạy dài hạn dùng `unless-stopped` và xoay log JSON tối đa 3 file, mỗi file 10 MB. Sáu service nghiệp vụ dùng cổng [trong mạng nội bộ](README.md).
 
-```mermaid
-flowchart LR
-    I[Postgres, Redis, Kafka, MinIO] --> E[Eureka] --> A[auth] --> Q[question] --> R[resume] --> IN[interviews] --> G[grading] --> RP[report] --> GW[gateway] --> FE[frontend]
-```
+## 10.2 Biến môi trường
 
-Hạ tầng phải sẵn sàng trước (healthcheck); các service không phụ thuộc cứng vào nhau khi khởi động (lỗi REST/Kafka được xử lý lúc chạy).
-
-## 10.3 Compose chung
-
-```yaml
-services:
-  postgres:
-    image: postgres:16
-    environment:
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: intellihire
-    volumes: [pgdata:/var/lib/postgresql/data]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready"], interval: 5s }
-  redis:
-    image: redis:7
-  kafka:
-    image: bitnami/kafka:3.7
-    environment:
-      KAFKA_CFG_NODE_ID: 1
-      KAFKA_CFG_PROCESS_ROLES: broker,controller
-      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
-  minio:
-    image: minio/minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
-  auth:
-    build: ./intelli-hire-auth
-    env_file: .env
-    environment: { SERVER_PORT: 8090, DB_SCHEMA: auth }
-    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
-  question:
-    build: ./intelli-hire-question
-    env_file: .env
-    environment: { SERVER_PORT: 8081, DB_SCHEMA: question }
-  resume:
-    build: ./intelli-hire-resume
-    env_file: .env
-    environment: { SERVER_PORT: 8082 }
-  interviews:
-    build: ./intelli-hire-interviews
-    env_file: .env
-    environment: { SERVER_PORT: 8083, QUESTION_SERVICE_URL: http://question:8081, KAFKA_SERVERS: kafka:9092 }
-  grading:
-    build: ./intelli-hire-grading
-    env_file: .env
-    environment: { SERVER_PORT: 8084, INTERVIEW_SERVICE_URL: http://interviews:8083, QUESTION_SERVICE_URL: http://question:8081, KAFKA_SERVERS: kafka:9092 }
-  report:
-    build: ./intelli-hire-report
-    env_file: .env
-    environment: { SERVER_PORT: 8085, KAFKA_SERVERS: kafka:9092 }
-volumes:
-  pgdata:
-```
-
-## 10.4 Biến môi trường
-
-| Nhóm | Biến | Dùng bởi |
-|---|---|---|
-| Server | `SERVER_PORT`, `CONTEXT_PATH` | tất cả |
-| DB | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_SCHEMA`, `DB_USERNAME`, `DB_PASSWORD` | tất cả |
-| Redis | `REDIS_HOST`, `REDIS_PORT` | auth, question, resume, grading, report |
-| Kafka | `KAFKA_SERVERS`, `KAFKA_TOPIC_SESSION_COMPLETED`, `KAFKA_TOPIC_GRADING_COMPLETED` | interviews, grading, report |
-| JWT | `JWT_SECRET`, `JWT_ISSUER`, `JWT_ACCESS_EXPIRATION_SECONDS`, `JWT_REFRESH_EXPIRATION_SECONDS`, `JWT_ACCESS_AUDIENCE`, `JWT_REFRESH_AUDIENCE` | auth (+ gateway) |
-| Mật khẩu | `PASSWORD_MAX_FAILED_ATTEMPTS`, `PASSWORD_LOCK_DURATION_MINUTES` | auth |
-| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | auth |
-| MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET` | resume |
-| AI | `AI_PROVIDER`, `OPENAI_*`, `CLAUDE_*`, `GEMINI_*`, `GROK_*`, `OPENROUTER_*` | resume, question, grading |
-| URL service | `QUESTION_SERVICE_URL`, `INTERVIEW_SERVICE_URL`, `RESUME_SERVICE_URL` | interviews, grading, question |
-| FE | `API_URL` (prod) | frontend |
-
-File `.env` không được commit; cung cấp `.env.example` với giá trị giả.
-
-## 10.5 Giám sát
-
-| Hạng mục | Cách làm |
+| Nhóm | Cách cấu hình |
 |---|---|
-| Health | `/actuator/health` (grading: `/api/actuator/health`) → dùng cho healthcheck Docker |
-| Metric | `/actuator/prometheus` → Prometheus + Grafana |
-| Metric nghiệp vụ | `resume.parse.duration{outcome}`, `file.upload.count{fileType}`, thời gian chấm (`latency_ms`), số lượt chấm `FAILED` |
-| Kafka | Consumer lag của `grading-service`, `report-service` |
-| Log | JSON log, MDC correlation id (`MdcLoggingFilter`) cho mọi service; không log token, mật khẩu, nội dung CV |
-| Cảnh báo | Tỷ lệ 5xx > 1%, lag Kafka > 100, job parse `FAILED` tăng đột biến, chi phí LLM theo ngày |
+| Database | `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` dùng chung cho Compose. Từng service nhận schema riêng. [Script khởi tạo](../docker/postgres/init-schemas.sql) chạy khi tạo data directory. Flyway áp dụng migration khi service khởi động. |
+| JWT | Auth và Gateway cần cùng `JWT_SECRET`. Xem [claim, thời hạn và phiên](jwt-contract.md). |
+| Web | `APP_BASE_URL` cho link email, `CORS_ALLOWED_ORIGINS` cho Gateway. `WS_ALLOWED_ORIGINS` trong file mẫu chưa được WebSocketConfig dùng. |
+| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` cho profile prod. Giữ log chứa liên kết xác thực trong môi trường dev riêng. |
+| OAuth | Điền ID, secret và redirect URI của Google hoặc GitHub. Callback frontend là `/auth/callback/google` hoặc `/auth/callback/github`. |
+| File | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`. Giữ đồng bộ thông tin đăng nhập với MinIO. |
+| AI | `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`. Report hỗ trợ `REPORT_AI_MODEL` riêng. |
+| Kafka | Giữ tên [ba topic](05-thiet-ke-tich-hop.md) đồng bộ. Interviews khai báo trực tiếp hai tên topic trong YAML, nên đổi riêng biến `KAFKA_TOPIC_*` có thể làm gián đoạn luồng. |
 
-## 10.6 Vận hành thường gặp
+## 10.3 Chẩn đoán
 
-| Tình huống | Xử lý |
+| Dấu hiệu | Kiểm tra |
 |---|---|
-| Phiên đã xong nhưng không có kết quả chấm | Kiểm log grading; lượt `FAILED` → gửi lại `POST /api/v1/gradings` hoặc phát lại sự kiện |
-| Chấm xong nhưng không có báo cáo | Kiểm dead-letter topic `grading_completed.DLT`; phát lại sự kiện hoặc gọi `POST /api/v1/reports` với dữ liệu chấm |
-| Job parse kẹt ở `QUEUED` | Kiểm Redis `resume:parse:queue`; gọi `POST /resumes/{id}/reprocess` |
-| Người dùng bị khóa | Admin `PATCH /v1/admin/accounts/{id}/status` |
-| Đổi nhà cung cấp LLM | Đổi `AI_PROVIDER` + key, khởi động lại service liên quan |
+| HTTP 502/503 | `docker compose ps -a`, log Gateway và đăng ký Eureka. Nếu Gateway vừa được tạo lại, restart frontend để cập nhật DNS của Nginx. |
+| Không đăng nhập được | Profile Auth, xác thực email, trạng thái Redis và khóa JWT giữa Auth và Gateway. |
+| Không có câu hỏi | Kiểm tra số câu đã duyệt còn hoạt động theo topic, độ khó và loại. Với CV, kiểm tra parse và trạng thái phân tích JD. |
+| Chưa có báo cáo | Xem câu trả lời đã lưu, log `interviews grading report` và hai sự kiện kết thúc. Phiên không có câu trả lời bị consumer bỏ qua. |
+| Có điểm nhưng thiếu lộ trình | Xem `generation_status`, cấu hình model và log Report. Sau khi sửa lỗi có thể yêu cầu [tạo lại](services/report-service.md). |
+| Lỗi migration | Kiểm tra schema đích, lịch sử Flyway và phiên bản image trước khi sửa. Tránh xóa volume để xử lý lỗi nâng cấp. |
 
-## 10.7 Sao lưu
+## 10.4 Dữ liệu và sao lưu
 
-- PostgreSQL: `pg_dump` hằng ngày, giữ 7 bản; kiểm tra khôi phục hằng tháng.
-- MinIO: bật versioning hoặc mirror sang bucket dự phòng.
-- Redis, Kafka: không cần sao lưu (dữ liệu tạm / có thể phát lại), nhưng Kafka nên đặt retention ≥ 7 ngày.
+Compose gắn volume `pgdata` và `miniodata`. Trước khi nâng cấp, sao lưu PostgreSQL và đối tượng MinIO cùng thời điểm, lưu cấu hình bí mật ở nơi được bảo vệ và thử phục hồi trên môi trường cách ly. Kiểm tra số hồ sơ, khả năng tải CV và báo cáo sau phục hồi. Redis và Kafka không có named volume trong Compose này. Kiểm tra các phiên và công việc đang xử lý trước khi tạo lại container.

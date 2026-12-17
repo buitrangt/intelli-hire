@@ -1,16 +1,8 @@
-# intelli-hire-eureka-service
+# eureka-service
 
-Service discovery (Eureka Server). Thiết kế: [docs/services/gateway-eureka.md](../docs/services/gateway-eureka.md).
+Đăng ký và tra cứu địa chỉ các service. Cổng mặc định `8761`.
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Port | `8761` |
-| Package gốc | `org.intellihireeureka` |
-| Class main | `IntelliHireEurekaApplication` |
-| Dashboard | `http://localhost:8761` |
+- [Thiết kế và luồng nghiệp vụ](../docs/services/gateway-eureka.md)
+- [Cấu hình](src/main/resources/application.yml) · [Chạy local](../DEPLOYMENT_GUIDE.md) · [Kiểm thử](../docs/09-chien-luoc-kiem-thu.md)
 
-Service này chỉ có class main và cấu hình, không cần thêm code.
-
-```bash
-mvn spring-boot:run
-```
+Trong thư mục này, dùng `mvn test` để chạy test và `mvn spring-boot:run` sau khi thiết lập môi trường. Khi chạy bằng Compose, dùng `docker compose logs -f eureka` từ thư mục gốc.

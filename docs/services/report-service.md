@@ -5,10 +5,10 @@ Report service lập báo cáo từ kết quả chấm, tính điểm theo kỹ 
 | Thuộc tính | Giá trị |
 |---|---|
 | Repo | `intelli-hire-report` |
-| Stack | Spring Boot 3.2.1, Java 17, Web, Data JPA, Cache (Redis), Spring Kafka, Flyway, springdoc |
+| Stack | Spring Boot 3.4.2, Java 21, Web, Data JPA, Cache (Redis), Spring Kafka, Flyway, springdoc |
 | Port / context | `${SERVER_PORT:8085}` / `${CONTEXT_PATH:/api}` |
-| DB | PostgreSQL, schema mặc định, `V1__init.sql` |
-| JSON | Jackson camelCase (thống nhất với mọi service) |
+| DB | PostgreSQL, schema `report` trong Compose, migration V1 và V2 |
+| JSON | DTO phản hồi dùng `snake_case` |
 | Package gốc | `org.intellihirereport` |
 
 ## 1. Trách nhiệm
@@ -27,13 +27,17 @@ erDiagram
 
     interview_reports {
         varchar id PK "UUID"
-        bigint session_id UK
-        varchar user_id "≤255"
+        varchar session_id UK
+        bigint user_id
         varchar topic
         double total_score
         double max_score
         text summary
         jsonb roadmap_json
+        varchar generation_status
+        int generation_attempts
+        timestamptz generation_due_at
+        varchar generation_token
         int total_questions
         varchar status "PENDING|COMPLETED|FAILED"
     }
@@ -44,7 +48,7 @@ erDiagram
         text question_text
         text answer_text
         double score
-        double max_score "theo rubric câu hỏi"
+        double max_score "từ kết quả chấm"
         text feedback
         varchar skill_name
     }
@@ -59,7 +63,7 @@ erDiagram
     }
     user_progress {
         varchar id PK
-        varchar user_id "UQ(user_id, skill_name)"
+        bigint user_id "UQ(user_id, skill_name)"
         varchar skill_name
         double latest_score
         double average_score
@@ -68,14 +72,14 @@ erDiagram
     }
 ```
 
-`BaseEntity`: `id` UUID, `created_at`, `created_by`, `last_updated_at`, `last_updated_by` (auditor từ `X-User-Name`, mặc định `SYSTEM`). `session_id` kiểu Long, `user_id` kiểu String như mọi service (ADR-010).
+`BaseEntity`: `id` UUID, `created_at`, `created_by`, `last_updated_at`, `last_updated_by` (auditor từ `X-User-Name`, mặc định `SYSTEM`). `session_id` là String, `user_id` là Long.
 
 ## 3. API – `/api/v1/reports`
 
 | Method | Path | Mô tả |
 |---|---|---|
 | POST | `/` | Tạo báo cáo (cùng logic với Kafka) |
-| PUT | `/{id}` | Cập nhật `summary`, `roadmapJson` |
+| PUT | `/{id}` | Cập nhật `summary`, `roadmap_json` |
 | GET | `/{id}` | Theo id |
 | GET | `/session/{sessionId}` | Theo phiên |
 | DELETE | `/session/{sessionId}` | Xóa theo phiên |
@@ -84,15 +88,14 @@ erDiagram
 | GET | `/progress/{userId}` | Tiến bộ mọi kỹ năng |
 | GET | `/progress/{userId}/{skillName}` | Tiến bộ một kỹ năng |
 | POST | `/{id}/regenerate` | Xếp lại job sinh tóm tắt và lộ trình. Chủ báo cáo gửi request không body, API trả `202 Accepted`. |
-| GET | `/admin/all` | Toàn bộ; cần `X-User-Role` = `ADMIN`/`ROLE_ADMIN` (không → `RPT_005`) |
+| GET | `/admin/all` | Danh sách cho ADMIN hoặc SUPER_ADMIN |
+| GET | `/admin/{id}` | Chi tiết cho ADMIN hoặc SUPER_ADMIN |
 
 Kích thước trang kẹp 1–100.
 
-Phân quyền:
+Hai API quản trị kiểm tra vai trò qua `requireAdministrator`. Tạo lại nội dung dùng ID tài khoản từ `X-User-Id`. Đối chiếu [controller](../api.md#report) khi tích hợp.
 
-- Filter xác thực bắt buộc cho mọi endpoint: đọc `X-User-Id`, `X-User-Role` do API gateway gán sau khi xác thực JWT; thiếu header → 401.
-- Endpoint có `{userId}` hoặc trả về báo cáo cụ thể: `userId` của tài nguyên phải khớp người gọi, trừ `ADMIN`; không khớp → `RPT_007`.
-- `POST /` chỉ dành cho `ADMIN`/lời gọi nội bộ; luồng chính tạo báo cáo qua Kafka.
+Khi xoá báo cáo theo phiên, service tính lại tiến bộ dựa trên các báo cáo còn lại. Kiểm tra cả thống kê và lịch sử kỹ năng sau khi xóa.
 
 ## 4. Thuật toán
 
@@ -111,7 +114,7 @@ flowchart TD
     H --> I[Evict cache]
 ```
 
-`skillName` của mỗi câu do grading service điền từ topic/tag của câu hỏi, nên mọi câu đều đóng góp vào `skill_scores` và `user_progress`.
+`skillName` được chuyển qua Grading từ nhật ký câu hỏi. Kỹ năng thiếu tên cần được kiểm tra khi đối chiếu điểm theo nhóm.
 
 ### 4.2 Cập nhật tiến bộ (`updateProgress`)
 
@@ -146,7 +149,7 @@ Không tồn tại dòng (user, skill) → tạo mới với `attempts = 1`.
 | Topic | `${KAFKA_TOPIC_GRADING_COMPLETED:grading_completed}` |
 | Group | `report-service`, `earliest` |
 | Deserializer | JSON, không type header, `ignoreUnknown` |
-| Lỗi | `DefaultErrorHandler(FixedBackOff(5000, 3))` → hết retry đẩy sang `grading_completed.DLT` (`DeadLetterPublishingRecoverer`), giống grading service |
+| Lỗi | `GradingCompletedConsumer` bắt ngoại lệ và ghi log. Không có DLT tự động trong luồng này. |
 | Idempotent | Theo `sessionId`; `RPT_002` (report đã tồn tại) coi là đã xử lý, không retry |
 
 ## 6. Cache (Redis, GenericJackson2Json)
@@ -165,7 +168,7 @@ Evict khi create, update, regenerate, delete.
 
 ```
 intellihirereport/
-├── config      Kafka (error handler + DLT), Redis, JPA auditing, OpenAPI, auth filter
+├── config      Kafka, Redis, JPA auditing, OpenAPI
 ├── controller  ReportController
 ├── dto         + dto/kafka (GradingCompletedEvent, QuestionScoreEvent)
 ├── entity      + enums (ReportStatus)
@@ -178,10 +181,10 @@ intellihirereport/
 
 ## 8. Rủi ro & lưu ý khi triển khai
 
-1. **Tin cậy header định danh**: phân quyền dựa vào `X-User-Id`/`X-User-Role` từ gateway → service chỉ được expose qua gateway, gateway loại bỏ header do client tự gửi; kiểm tra `RPT_007` phải áp dụng đồng nhất cho mọi endpoint theo `userId`.
-2. **Thống nhất kiểu định danh**: `user_id` là String và `session_id` là Long ở mọi service; sai kiểu khi deserialize sự kiện sẽ làm message vào DLT → cần test hợp đồng (contract test) cho payload `grading_completed`.
-3. **Mất hoặc trùng sự kiện**: consumer lỗi sau retry → message vào `grading_completed.DLT`, cần cơ chế phát lại; nhận lại cùng `sessionId` (do retry hoặc chấm lại) phải idempotent, và khi chấm lại cần quyết định ghi đè hay giữ báo cáo cũ.
-4. **Tiến bộ theo kỹ năng**: chất lượng `skill_scores`/`user_progress` phụ thuộc `skillName` từ topic/tag; đổi tên topic/tag về sau sẽ tách lịch sử tiến bộ → nên dùng tên ổn định hoặc id kỹ năng.
+1. **Tin cậy header định danh**: phân quyền dựa vào `X-User-Id`/`X-User-Role` từ gateway → service chỉ được expose qua gateway, gateway loại bỏ header do client tự gửi; kiểm tra quyền sở hữu cần áp dụng đồng nhất cho mọi endpoint theo `userId`.
+2. `userId` trong sự kiện phải chuyển được bằng `Long.parseLong`.
+3. Nếu mất sự kiện hoặc tạo báo cáo lỗi, đối chiếu theo `sessionId` trước khi xử lý lại.
+4. **Tiến bộ theo kỹ năng**: chất lượng `skill_scores`/`user_progress` phụ thuộc `skillName` từ nhật ký câu hỏi; đổi tên topic/tag về sau sẽ tách lịch sử tiến bộ → nên dùng tên ổn định hoặc id kỹ năng.
 5. **Tranh chấp khi cập nhật tiến bộ**: nhiều báo cáo cùng user xử lý song song → dựa vào `SELECT … FOR UPDATE` và `UQ(user_id, skill_name)`; xung đột insert dòng mới cần retry.
 
 Danh sách rủi ro toàn hệ thống: [11 – Rủi ro & lưu ý khi triển khai](../11-rui-ro-trien-khai.md).

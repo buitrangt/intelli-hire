@@ -32,9 +32,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/v1/health",
+              "raw": "{{baseUrl}}/actuator/health",
               "host": ["{{baseUrl}}"],
-              "path": ["v1", "health"]
+              "path": ["actuator", "health"]
             }
           }
         }
@@ -44,7 +44,7 @@
       "name": "Reports",
       "item": [
         {
-          "name": "1. Create Report (from Grading Service)",
+          "name": "1. Create Report (manual REST request)",
           "event": [
             {
               "listen": "test",

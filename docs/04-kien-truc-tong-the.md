@@ -6,12 +6,13 @@ IntelliHire được thiết kế theo kiến trúc microservice gồm 6 service
 
 ### Sơ đồ thành phần logic
 
-Ở môi trường phát triển, frontend gọi thẳng từng service qua dev proxy của Angular.
+Dev proxy Angular và Nginx trong Compose đều chuyển `/api` và `/ws` đến Gateway.
 
 ```mermaid
 flowchart TB
     FE["Angular SPA<br/>:4200 (ng serve + proxy.conf.json)"]
 
+    FE --> GW[Gateway :8080]
     subgraph Services
         AUTH["auth-service<br/>:8090"]
         QUE["question-service<br/>:8081 · /api"]
@@ -34,17 +35,18 @@ flowchart TB
         OA[[Google / GitHub OAuth]]
     end
 
-    FE -->|/api/v1/auth, oauth, profiles, accounts, admin| AUTH
-    FE -->|/api/v1/questions, topics, tags...| QUE
-    FE -->|/api/v1/resumes, skills, parse-jobs| RES
-    FE -->|/api/v1/interviews + /ws/interview| INT
-    FE -->|/api/v1/gradings| GRA
-    FE -->|/api/v1/reports| REP
+    GW -->|/api/v1/auth, oauth, profiles, accounts, admin| AUTH
+    GW -->|/api/v1/questions, topics, tags...| QUE
+    GW -->|/api/v1/resumes, skills, parse-jobs, job-descriptions, jd-analyses| RES
+    GW -->|/api/v1/interviews + /ws/interview| INT
+    GW -->|/api/v1/gradings| GRA
+    GW -->|/api/v1/reports| REP
 
-    INT -->|GET /questions/random| QUE
-    QUE -->|GET /resumes/:id/profile| RES
+    INT -->|random hoặc generate| QUE
+    QUE -->|profile hoặc practice-profile| RES
     GRA -->|GET /interviews/sessions/:id| INT
-    GRA -->|GET /questions/:id + rubric| QUE
+    INT -->|POST /gradings/answer| GRA
+    INT -- answers_submitted --> KF
     INT -- session_completed --> KF
     KF -- session_completed --> GRA
     GRA -- grading_completed --> KF
@@ -61,15 +63,17 @@ flowchart TB
     RES -.-> LLM
     QUE -.-> LLM
     GRA -.-> LLM
+    REP -.-> LLM
+    AUTH --- MN
 ```
 
 ### Định tuyến qua API Gateway
 
-Ở môi trường staging/production, mọi request đi qua API Gateway.
+Ở cả local và production, frontend gọi REST và SockJS qua Gateway.
 
 ```mermaid
 flowchart LR
-    FE[Angular SPA] --> GW[API Gateway :8080<br/>verify JWT · route · CORS · rate limit]
+    FE[Angular SPA] --> GW[API Gateway :8080<br/>verify JWT · route · CORS]
     GW --> EU[(Eureka :8761)]
     GW -->|lb://auth-service| AUTH[auth]
     GW -->|lb://question-service| QUE[question]
@@ -80,26 +84,26 @@ flowchart LR
     AUTH & QUE & RES & INT & GRA & REP -. register .-> EU
 ```
 
-Gateway xác thực JWT một lần và chuyển tiếp `X-User-Id`, `X-User-Role`, `X-User-Name` cho các service phía sau. Xem [services/gateway-eureka.md](services/gateway-eureka.md).
+Gateway kiểm tra chữ ký JWT và chuyển tiếp `X-User-Id`, `X-User-Role`, `X-User-Name` cho các service phía sau. Xem [services/gateway-eureka.md](services/gateway-eureka.md).
 
 ## 4.2 Danh mục service
 
 | Service | Trách nhiệm | Port | Context path | Schema DB | Redis | Kafka | Ngoài |
 |---|---|---|---|---|---|---|---|
-| auth | Danh tính, JWT, OAuth, RBAC, phiên | 8090 (`SERVER_PORT`) | `/` | `${DB_SCHEMA}` | Hoạt động phiên | – | SMTP, Google, GitHub |
+| auth | Danh tính, JWT, OAuth, RBAC, phiên | 8090 (`SERVER_PORT`) | `/` | `auth` | Hoạt động phiên | – | SMTP, Google, GitHub, MinIO |
 | question | Ngân hàng câu hỏi, rubric, kiểm duyệt, topic/tag | 8081 | `/api` | `question` | Cache + random pool | – | OpenRouter |
-| resume | CV, file, parse AI, review | 8082 | – (path có `/api`) | mặc định | Cache + hàng đợi parse | – | MinIO, LLM |
+| resume | CV, file, parse AI, review | 8082 | – (path có `/api`) | `resume` | Cache + hàng đợi parse | – | MinIO, LLM |
 | interviews | Phiên phỏng vấn, WebSocket | 8083 | – | `interviews` | – | Produce | – |
-| grading | Chấm bằng LLM | 8084 | `/api` | mặc định | Cache | Consume + produce | OpenRouter |
-| report | Báo cáo, thống kê, tiến bộ | 8085 | `/api` | mặc định | Cache | Consume | – |
+| grading | Chấm bằng LLM | 8084 | `/api` | `grading` | Cache | Consume + produce | OpenRouter |
+| report | Báo cáo, thống kê, tiến bộ | 8085 | `/api` | `report` | Cache | Consume | OpenRouter |
 
 ## 4.3 Công nghệ
 
 | Lớp | Công nghệ |
 |---|---|
-| Backend | Java 17/21, Spring Boot 3.2–3.4, Spring Web, Data JPA, Validation, Cache, WebSocket (STOMP), Spring Kafka, Spring Security (auth) |
+| Backend | Java 21, Spring Boot 3.4.2, Spring Web, Data JPA, Validation, Cache, WebSocket (STOMP), Spring Kafka, Spring Security (auth) |
 | Mapping / tiện ích | MapStruct, Lombok, springdoc-openapi, jjwt |
-| Dữ liệu | PostgreSQL 14+ (Flyway, JSONB), Redis 7 |
+| Dữ liệu | PostgreSQL 16 (Flyway, JSONB), Redis 7 |
 | Messaging | Apache Kafka (JSON serializer, không type header) |
 | Lưu file | MinIO (S3-compatible) |
 | Xử lý tài liệu | Apache PDFBox 3, Apache POI |
@@ -113,13 +117,13 @@ Gateway xác thực JWT một lần và chuyển tiếp `X-User-Id`, `X-User-Rol
 | Từ → Đến | Kiểu | Mục đích | Timeout / retry |
 |---|---|---|---|
 | FE → service | REST/JSON | Mọi thao tác người dùng | FE retry 1 lần sau refresh token |
-| FE ↔ interviews | STOMP over SockJS | Hỏi–đáp thời gian thực | reconnect do client |
-| interviews → question | REST | Lấy câu hỏi ngẫu nhiên | 5 s, lỗi → danh sách rỗng |
+| FE ↔ interviews | STOMP over SockJS | Hỏi–đáp thời gian thực | `reconnectDelay=0` |
+| interviews → question | REST | Lấy ngẫu nhiên hoặc sinh từ CV/JD | Tùy API |
 | question → resume | REST | Hồ sơ tổng hợp để sinh câu hỏi | – |
 | grading → interviews | REST | Lấy câu hỏi + câu trả lời của phiên | 10 s, lỗi → Kafka retry |
-| grading → question | REST | Lấy rubric, topic/tag của câu hỏi | 10 s, lỗi → Kafka retry |
-| interviews → grading | Kafka `session_completed` | Kích hoạt chấm | 3 retry × 5 s, lỗi → DLT |
-| grading → report | Kafka `grading_completed` | Kích hoạt lập báo cáo | Retry có giới hạn, lỗi → DLT |
+| interviews → grading | REST | Chấm từng câu để trả phản hồi | Lỗi chấm được báo qua FEEDBACK |
+| interviews → grading | Kafka `session_completed` | Kích hoạt chấm | 3 lần thử lại cách nhau 5 giây, sau đó ghi log |
+| grading → report | Kafka `grading_completed` | Kích hoạt lập báo cáo | Consumer bắt lỗi và ghi log |
 | resume (nội bộ) | Redis list `resume:parse:queue` | Hàng đợi parse CV | retry 2/4/8 s cho LLM |
 
 ## 4.5 Mẫu kiến trúc nội bộ
@@ -135,14 +139,14 @@ Nguyên tắc chung: database-per-service, không truy cập bảng của servic
 
 ```mermaid
 flowchart TB
-    U[Trình duyệt] -->|HTTPS| NG[Nginx: static SPA + TLS]
+    U[Trình duyệt] -->|HTTPS| RP[Reverse proxy TLS] --> NG[Nginx phục vụ SPA]
     NG -->|/api, /ws| GW[Gateway]
     subgraph Docker network
         GW --> S1[auth] & S2[question] & S3[resume] & S4[interviews] & S5[grading] & S6[report]
         S1 & S2 & S3 & S4 & S5 & S6 --> PG[(postgres:16)]
         S1 & S2 & S3 & S5 & S6 --> RD[(redis:7)]
         S4 & S5 & S6 --> KF[(kafka)]
-        S3 --> MN[(minio)]
+        S1 & S3 --> MN[(minio)]
     end
 ```
 

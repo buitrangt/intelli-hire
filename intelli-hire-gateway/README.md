@@ -1,23 +1,8 @@
-# intelli-hire-gateway
+# gateway
 
-API Gateway (Spring Cloud Gateway, reactive). Thiết kế: [docs/services/gateway-eureka.md](../docs/services/gateway-eureka.md).
+Định tuyến REST và SockJS, kiểm tra JWT và chuyển tiếp thông tin người dùng. Cổng mặc định `8080`.
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Port | `8080` |
-| Package gốc | `org.intellihiregateway` |
-| Class main | `IntelliHireGatewayApplication` |
+- [Thiết kế và luồng nghiệp vụ](../docs/services/gateway-eureka.md)
+- [Cấu hình](src/main/resources/application.yml) · [Chạy local](../DEPLOYMENT_GUIDE.md) · [Kiểm thử](../docs/09-chien-luoc-kiem-thu.md)
 
-Bảng route đã khai báo trong `application.yml`.
-
-## Cấu trúc package
-
-| Package | Chứa gì | Ví dụ tên class |
-|---|---|---|
-| `config/` | Cấu hình rate limit, key resolver, bean chung | `RateLimitConfig` |
-| `config/properties/` | `@ConfigurationProperties` cho JWT, public paths | `JwtProperties` |
-| `filter/` | `GlobalFilter`: xác thực JWT, xóa và gắn lại header `X-User-Id`, `X-User-Role`, `X-User-Name` | `JwtAuthFilter`, `HeaderRelayFilter` |
-| `exception/` | Trả lỗi JSON thống nhất cho 401/403/429 | `GatewayErrorHandler` |
-| `utils/` | Hàm tiện ích | `JwtUtils` |
-
-Lưu ý: gateway dùng WebFlux, không dùng `spring-boot-starter-web`.
+Trong thư mục này, dùng `mvn test` để chạy test và `mvn spring-boot:run` sau khi thiết lập môi trường. Khi chạy bằng Compose, dùng `docker compose logs -f gateway` từ thư mục gốc.

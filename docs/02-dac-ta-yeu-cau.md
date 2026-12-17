@@ -27,6 +27,7 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 | FR-AUTH-05 | Khóa tài khoản sau N lần đăng nhập sai liên tiếp | Must |
 | FR-AUTH-06 | Đăng nhập / đăng ký bằng Google, GitHub; liên kết và hủy liên kết | Should |
 | FR-AUTH-07 | Xem và sửa hồ sơ cá nhân, đổi mật khẩu | Must |
+| FR-AUTH-08 | Xem phiên đăng nhập, thu hồi một phiên hoặc đăng xuất tất cả | Must |
 | FR-AUTH-09 | Admin: danh sách account, khóa/mở khóa, gán/bỏ role | Must |
 | FR-AUTH-10 | Admin: CRUD role, xem permission | Must |
 | FR-AUTH-11 | Tự đăng xuất khi không hoạt động 30 phút | Should |
@@ -39,11 +40,11 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 | FR-QUE-02 | Rubric 1–1 cho câu hỏi | Must |
 | FR-QUE-03 | Tìm kiếm theo từ khóa, lọc, phân trang, đếm câu hỏi | Must |
 | FR-QUE-04 | Lấy ngẫu nhiên N câu theo topic/độ khó/loại/tag, loại trừ id đã dùng | Must |
-| FR-QUE-05 | Quản lý topic dạng cây, tag, độ khó | Must |
+| FR-QUE-05 | Quản lý chủ đề phẳng, tag, độ khó | Must |
 | FR-QUE-06 | Người dùng gửi câu hỏi → chờ duyệt; gửi lại khi bị từ chối | Should |
 | FR-QUE-07 | Admin kiểm duyệt: APPROVED / REJECTED (kèm lý do) / ARCHIVED | Should |
 | FR-QUE-08 | Nhập hàng loạt câu hỏi | Could |
-| FR-QUE-09 | Sinh câu hỏi bằng AI dựa trên CV | Could |
+| FR-QUE-09 | Sinh câu hỏi bằng AI dựa trên CV hoặc phân tích CV và JD | Could |
 | FR-QUE-10 | Bài học tham khảo (study article) theo topic, độ khó | Could |
 
 ### Resume
@@ -58,12 +59,13 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 | FR-RES-06 | AI review CV: điểm tổng 0–10, điểm từng phần, điểm mạnh/yếu, việc ưu tiên | Should |
 | FR-RES-07 | Danh mục kỹ năng dùng chung, tìm kiếm | Must |
 | FR-RES-08 | Cung cấp hồ sơ tổng hợp cho question service | Should |
+| FR-RES-09 | Nhập JD bằng văn bản hoặc file, phân tích độ phù hợp với CV và cung cấp hồ sơ luyện tập | Should |
 
 ### Interview
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| FR-INT-01 | Tạo phiên: topic, độ khó, số câu (1–20) | Must |
+| FR-INT-01 | Tạo phiên 1–20 câu từ ngân hàng hoặc từ CV có thể kèm JD | Must |
 | FR-INT-02 | Nhận từng câu hỏi và gửi câu trả lời qua WebSocket | Must |
 | FR-INT-03 | Gửi câu trả lời qua REST (dự phòng) | Should |
 | FR-INT-04 | Kết thúc phiên thủ công hoặc tự động khi hết câu | Must |
@@ -74,7 +76,7 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| FR-GRA-01 | Tự chấm khi phiên kết thúc (qua Kafka) | Must |
+| FR-GRA-01 | Chấm từng câu trong phiên, hoàn tất khi nhận sự kiện Kafka | Must |
 | FR-GRA-02 | Chấm từng câu bằng LLM: điểm 0..maxScore + nhận xét | Must |
 | FR-GRA-03 | Xem kết quả chấm theo id / theo phiên; lịch sử chấm | Must |
 | FR-GRA-04 | Chấm lại khi lượt trước thất bại | Should |
@@ -88,14 +90,14 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 | FR-REP-02 | Báo cáo phiên: tổng điểm, điểm từng câu, điểm theo kỹ năng | Must |
 | FR-REP-03 | Lịch sử báo cáo, thống kê (TB/cao/thấp, top 3 mạnh/yếu) | Must |
 | FR-REP-04 | Tiến bộ theo kỹ năng: điểm gần nhất, trung bình, xu hướng 50 lần | Should |
-| FR-REP-05 | Cập nhật tóm tắt / roadmap học tập | Could |
+| FR-REP-05 | Sinh, tạo lại và cập nhật tóm tắt cùng lộ trình luyện tập | Could |
 
 ## 2.3 Yêu cầu phi chức năng
 
 | Mã | Nhóm | Yêu cầu | Cách kiểm |
 |---|---|---|---|
 | NFR-01 | Hiệu năng | API đọc p95 < 300 ms, API ghi p95 < 800 ms (không tính LLM) | Load test (k6/JMeter) |
-| NFR-02 | Hiệu năng | WebSocket: gửi trả lời → nhận câu kế tiếp < 500 ms | Load test WS |
+| NFR-02 | Hiệu năng | WebSocket: gửi next → nhận câu kế tiếp < 500 ms | Load test WS |
 | NFR-03 | Hiệu năng | Chấm xong phiên 10 câu < 60 s | Đo `session_completed` → `grading_completed` |
 | NFR-04 | Hiệu năng | Parse CV hoàn tất < 2 phút (ước lượng của `JobType.PARSE`) | Metric `resume.parse.duration` |
 | NFR-05 | Tin cậy | Sự kiện Kafka không mất khi consumer tạm dừng; xử lý idempotent theo `sessionId` | Test dừng/khởi động consumer |

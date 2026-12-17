@@ -9,13 +9,13 @@ Global classes + Material token mapping: `src/styles/_components.scss` · animat
 
 ## Project Structure
 
-- **Framework:** Angular 17+ (standalone components, lazy loading)
+- **Framework:** Angular 19.2 (standalone components, lazy loading)
 - **UI Library:** Angular Material with shared SCSS tokens
 - **State:** services + observables (no NgRx)
 - **API:** `src/app/core/services/api.service.ts` — base URL from `environment.ts`
-- **Proxy:** `proxy.conf.json` routes `/api/*` → `localhost:8080/*` (fixes CORS in dev)
+- **Proxy:** `proxy.conf.json` forwards `/api` and `/ws` to `localhost:8080`
 
-## Feature Modules
+## CV and JD Feature Modules
 
 ```
 features/
@@ -25,7 +25,7 @@ features/
   experience/     — Experience list + form
   file/           — File upload component
   resume-skills/  — Skills on resume (add dialog + list)
-  parse-job/      — Job description parsing status
+  parse-job/      — CV parsing status
   skill-profile/  — Skill profile cards
   skills/         — Global skill search
   job-description/ — JD list/upload, CV-vs-JD analysis, practice questions ("Luyện ngay")

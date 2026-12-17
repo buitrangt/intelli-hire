@@ -5,7 +5,7 @@ Resume service quản lý CV có cấu trúc, lưu file lên MinIO, parse CV b�
 | Thuộc tính | Giá trị |
 |---|---|
 | Repo | `intelli-hire-resume` |
-| Stack | Spring Boot 3.2.1, Java 17, Data JPA, Redis, MinIO SDK, PDFBox 3, Apache POI, Flyway, spring-dotenv, Testcontainers |
+| Stack | Spring Boot 3.4.2, Java 21, Data JPA, Redis, MinIO SDK, PDFBox 3, Apache POI, Flyway, spring-dotenv, Testcontainers |
 | Port / context | `${SERVER_PORT:8082}` / không có (mapping bao gồm `/api`) |
 | DB | PostgreSQL, Flyway (bảng `flyway_schema_history_resume`) |
 | Package gốc | `org.intellihireresume` |
@@ -37,7 +37,7 @@ erDiagram
     resumes {
         varchar id PK "UUID"
         varchar user_id "String, ≤36"
-        varchar title "unique theo user"
+        varchar title "duy nhất theo user với hồ sơ active (V15)"
         varchar status "ResumeStatus"
         boolean is_active
         text raw_text
@@ -200,7 +200,7 @@ sequenceDiagram
     FS->>FS: validate MIME + size ≤ 5MB
     FS->>M: putObject {resumeId}/{uuid}.pdf
     FS->>DB: insert resume_files, createOrReset job QUEUED
-    FS-->>Q: LPUSH resumeId (afterCommit)
+    FS-->>Q: LPUSH jobId (afterCommit)
     FS-->>FE: 201
     SCH->>Q: RPOP
     SCH->>W: processJob(resumeId)
@@ -319,7 +319,7 @@ Gợi ý cho question service: độ khó theo `seniority` + `codeLevel`; chủ 
 
 | Thành phần | Chi tiết |
 |---|---|
-| MinIO | bucket `MINIO_BUCKET` (tự tạo khi khởi động), key `{resumeId}/{uuid}.{pdf|docx}`, timeout connect 10 s, read/write 30 s |
+| MinIO | bucket `MINIO_BUCKET` (tự tạo khi khởi động), key `{resumeId}/{uuid}.{pdf hoặc docx}`, timeout connect 10 s, read/write 30 s |
 | Worker pool | `worker.pool-size` (10), queue 100, `CallerRunsPolicy`, prefix `resume-worker-` |
 | Cache | `skills:list` (theo category/ALL), `skills:detail` (theo id), TTL 10 phút |
 | Metric | `resume.parse.duration{outcome}`, `file.upload.count{fileType}` |
@@ -356,7 +356,7 @@ intellihireresume/
 
 ## 10. JD và phân tích CV vs JD
 
-Kế hoạch gốc: `plans/261110-jd-practice/plan.md` (phase 1-5, 7). Phiên phỏng vấn theo JD (phase 6, interview service) chưa làm.
+[Interview](interview-service.md) hỗ trợ luyện theo CV và phân tích JD đã hoàn tất. Question dùng `practice-profile` để lấy ngữ cảnh sinh câu hỏi.
 
 ### Bảng (Flyway V13, V14)
 
@@ -379,7 +379,7 @@ Không có UQ(`job_description_id`, `resume_id`): phân tích lại khi CV đổ
 - `ParseJobScheduler.dispatch()` đọc mục hàng đợi theo `QueuedWorkType`: id trơn = job parse CV (định dạng cũ), `PARSE_JD:` → `JdParseWorker`, `ANALYZE_MATCH:` → `JdAnalysisWorker`. `JdQueueRecovery` (mỗi phút) đẩy lại mục bị mất (UPLOADED/QUEUED quá 2 phút) và đánh FAILED khi chạy quá 10 phút.
 - Phân tích: JD phải PARSED (`JD_002`), CV phải của mình (`RES_001` 404) và có `raw_text` (`JD_005`). Worker gửi yêu cầu JD + text CV + kỹ năng đã đọc từ CV (nếu có) cho `AiJdMatcher`.
 - Mọi lời gọi AI trả JSON; sai schema (JSON hỏng, không có kỹ năng/trách nhiệm, thiếu `matchScore`/`practicePlan`) → hỏi lại 1 lần rồi `JD_006`; lỗi provider (`AI_001`/`AI_002`) → FAILED với `error_message`.
-- An toàn (plan 6.3, `PromptSafety`): text JD/CV nằm trong khối `<job_description>`, `<jd_requirements>`, `<cv>` (bản sao thẻ trong dữ liệu bị xoá); system prompt yêu cầu bỏ qua mọi chỉ dẫn trong dữ liệu; email và số điện thoại bị thay bằng `[email]` / `[phone]` trước khi gửi.
+- An toàn (`PromptSafety`): text JD/CV nằm trong khối `<job_description>`, `<jd_requirements>`, `<cv>` (bản sao thẻ trong dữ liệu bị xoá); system prompt yêu cầu bỏ qua mọi chỉ dẫn trong dữ liệu; email và số điện thoại bị thay bằng `[email]` / `[phone]` trước khi gửi.
 
 ### `requirements` (camelCase)
 
@@ -427,4 +427,3 @@ Không có UQ(`job_description_id`, `resume_id`): phân tích lại khi CV đổ
 | `JD_007` | 404 | Không tìm thấy analysis (hoặc của người khác) |
 | `JD_008` | 409 | Analysis chưa COMPLETED |
 | `JD_009` | 409 | JD đang được đọc, chưa sửa text / đọc lại được |
-

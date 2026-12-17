@@ -1,4 +1,4 @@
-# Thiết kế lại frontend IntelliHire
+# Quy chuẩn giao diện IntelliHire
 
 > Đây là tài liệu thiết kế chính thức cho frontend IntelliHire. Dùng tài liệu này khi triển khai hoặc rà soát giao diện.
 
@@ -36,7 +36,7 @@ Dùng nền trắng, bề mặt trắng và chữ xám đậm. Xanh ngọc `#34B
 - **Thanh trên** cao `64px`, nền trắng, viền dưới mảnh. Bên trái hiện vị trí hiện tại. Bên phải là menu tài khoản gồm **Hồ sơ**, **Bảo mật** và **Đăng xuất**.
 - **Vùng nội dung** có lề ngang `32px`, cách đầu `24px`, rộng tối đa `1440px` kể cả lề trong. Dùng lưới 12 cột, khoảng cách `24px`. Thư viện CV hiển thị ba card mỗi hàng khi đủ chỗ và hai card ở cửa sổ desktop hẹp. Form tập trung rộng tối đa `720px`, nội dung đọc dài hoặc làm bài rộng tối đa `880px`.
 - **Header trang** đặt tiêu đề và mô tả bên trái, hành động chính bên phải. Trang chi tiết có liên kết quay về danh sách hoặc trang cha theo luồng. Bảng rộng cuộn ngang trong vùng bảng.
-- **Điều hướng quản trị** dùng sidebar với nhóm **Quản trị**, gồm **Tài khoản** và **Câu hỏi**. Mục Câu hỏi có badge khi có câu chờ duyệt. Sau đăng nhập, người dùng vào `/home` (Hôm nay) và quản trị viên vào `/admin/accounts`. Người chưa đăng nhập vào `/` thấy trang giới thiệu.
+- **Điều hướng quản trị** mở tổng quan `/admin` và các mục tài khoản, câu hỏi, vai trò, báo cáo theo quyền. Người dùng thường vào `/home`. Khách truy cập `/` thấy trang giới thiệu.
 
 ### Khung xác thực
 
@@ -83,12 +83,13 @@ Các đường dẫn dưới đây lấy từ cấu hình Angular Router của d
 | Mô tả công việc | `/job-descriptions`, `/job-descriptions/:id`, `/job-descriptions/practice/:analysisId` | Danh sách có form thêm bằng văn bản hoặc tệp. Trang chi tiết đặt thông tin JD và trạng thái đọc tệp trước khối chọn CV và **Phân tích**. Kết quả ưu tiên độ phù hợp, kỹ năng trùng và khoảng thiếu. **Luyện ngay** mở trang bộ câu hỏi theo JD khi có kết quả phân tích hợp lệ. |
 | Ngân hàng câu hỏi | `/questions`, `/questions/overview`, `/questions/:id` | Danh sách đặt bộ lọc từ khoá, chủ đề, loại, độ khó và thẻ trước kết quả và phân trang. Card kết quả ưu tiên nội dung câu hỏi và phân loại. Trang chi tiết đặt câu hỏi trước lời giải và rubric khi dữ liệu có sẵn. Trang tổng quan gom lối vào các công cụ câu hỏi. |
 | Tạo và theo dõi câu hỏi | `/questions/create`, `/questions/:id/edit`, `/questions/submitted` | Form chia theo nội dung, phân loại và các phần bổ sung đang có. Danh sách đã gửi làm nổi trạng thái và lý do từ chối. Hiển thị **Sửa** hoặc thao tác gửi lại theo quyền và trạng thái tương ứng. |
-| Công cụ câu hỏi | `/questions/topics`, `/questions/tags`, `/questions/difficulties`, `/questions/articles`, `/questions/random-lab`, `/questions/bulk-import` | Các trang danh mục dùng danh sách hoặc cây chủ đề bên cạnh form. Bài học đặt bộ lọc trước nội dung. Công cụ tạo ngẫu nhiên hiển thị cấu hình trước kết quả. Nhập hàng loạt đặt dữ liệu đầu vào trước bản tổng kết và lỗi theo mục. |
-| Danh sách và tạo phiên | `/interviews`, `/interviews/create` | Danh sách phiên ưu tiên trạng thái, chủ đề và hành động mở phiên hoặc xem chi tiết. Trang tạo đặt nguồn câu hỏi **Ngân hàng câu hỏi** hoặc **CV** trước các trường cấu hình tương ứng. |
-| Phòng phỏng vấn | `/interviews/:id/room` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Tiến độ chia theo từng câu. Sau mỗi câu trả lời, phòng chấm ngay và hiện thẻ kết quả (điểm, nhận xét ngắn, câu trả lời mẫu gấp lại) rồi mới sang câu sau bằng **Câu tiếp theo**. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. `/interviews/:id/detail` chuyển thẳng tới báo cáo của phiên (`/reports/session/:id`). |
-| Báo cáo | `/reports`, `/reports/history`, `/reports/:id` | Tổng quan có vòng điểm trung bình, KPI, kỹ năng nổi bật, kỹ năng cần cải thiện, tiến độ và **Xem lịch sử**. Lịch sử dùng bảng có trạng thái, thời gian và điểm. Chi tiết đặt điểm tổng trên đầu, tiếp theo là nhận xét, điểm theo kỹ năng và từng câu, lộ trình học nếu có dữ liệu. |
-| Tài khoản cá nhân | `/account/profile`, `/account/security` | Hồ sơ chia thông tin cá nhân, liên kết và ảnh đại diện. Bảo mật trình bày từng nhóm thao tác theo component hiện có. Nút lưu đặt cạnh phần dữ liệu được cập nhật và phản hồi ngay trong phần đó. |
-| Quản trị tài khoản | `/admin/accounts`, `/admin/accounts/:id` | Danh sách có tìm kiếm và trạng thái trước bảng. Chi tiết trình bày thông tin tài khoản, vai trò và thao tác theo quyền. Tên tài khoản xuất hiện trong nội dung xác nhận khi khoá hoặc mở khoá. |
+| Danh mục | `/questions/topics`, `/questions/difficulties` | Danh sách chủ đề phẳng và các mức độ khó lấy từ hệ thống. |
+| Danh sách và tạo phiên | `/interviews`, `/interviews/create` | Danh sách phiên ưu tiên trạng thái, chủ đề và hành động mở phiên hoặc xem chi tiết. Trang tạo đặt nguồn câu hỏi **Ngân hàng câu hỏi** hoặc **CV** trước các trường cấu hình tương ứng. Đợi số câu khả dụng trước khi cho tạo phiên từ ngân hàng. |
+| Phòng phỏng vấn | `/interviews/:id/room` | Phòng có tiến độ, thẻ câu hỏi, ô trả lời và **Gửi câu trả lời**. Tiến độ chia theo từng câu. Sau mỗi câu trả lời, phòng chấm ngay và hiện thẻ kết quả (điểm, nhận xét ngắn, câu trả lời mẫu gấp lại) rồi mới sang câu sau bằng **Câu tiếp theo**. Hành động **Kết thúc phiên** đặt xa nút gửi và mở xác nhận. `/interviews/:id/detail` hiển thị câu trả lời đã lưu khi thiếu báo cáo. |
+| Báo cáo | `/reports`, `/reports/history`, `/reports/session/:sessionId`, `/reports/:id` | Tổng quan có vòng điểm trung bình, KPI, kỹ năng nổi bật, kỹ năng cần cải thiện, tiến độ và **Xem lịch sử**. Lịch sử dùng bảng có trạng thái, thời gian và điểm. Chi tiết đặt điểm tổng trên đầu, tiếp theo là nhận xét, điểm theo kỹ năng và từng câu, lộ trình học nếu có dữ liệu. |
+| Tài khoản cá nhân | `/account/profile`, `/account/security` | Hồ sơ chia thông tin cá nhân, liên kết và ảnh đại diện. Bảo mật hiển thị thiết bị, phiên hiện tại và thao tác thu hồi phiên. Nút lưu đặt cạnh phần dữ liệu được cập nhật và phản hồi ngay trong phần đó. |
+| Quản trị | `/admin`, `/admin/roles`, `/admin/reports`, `/admin/reports/:id` | Tổng quan, vai trò và báo cáo theo quyền truy cập. |
+| Quản trị tài khoản | `/admin/accounts`, `/admin/accounts/:id` | Tìm kiếm, lọc trạng thái, xem thông tin tài khoản và quản lý vai trò theo quyền. |
 | Kiểm duyệt câu hỏi | `/admin/questions` | Tab trạng thái → bộ lọc → bảng. Cột trạng thái nằm gần nội dung câu hỏi. **Duyệt**, **Từ chối**, **Lưu trữ** và **Khôi phục** hiển thị theo trạng thái. Form từ chối đặt trường lý do ngay trên nút xác nhận. |
 
 ## 5. Thành phần và tương tác dùng chung
