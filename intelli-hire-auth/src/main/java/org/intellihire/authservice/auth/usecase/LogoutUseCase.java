@@ -1,0 +1,7 @@
+package org.intellihire.authservice.auth.usecase;
+
+import org.intellihire.authservice.auth.usecase.command.LogoutCommand;
+
+public interface LogoutUseCase {
+    void execute(LogoutCommand command);
+}

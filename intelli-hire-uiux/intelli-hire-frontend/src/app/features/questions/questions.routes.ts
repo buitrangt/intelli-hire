@@ -1,0 +1,58 @@
+import { Routes } from '@angular/router';
+import { adminGuard } from '../../core/guards/admin.guard';
+
+export const QUESTION_ROUTES: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/question-list/question-list.component')
+        .then(m => m.QuestionListComponent)
+  },
+  {
+    path: 'overview',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/question-dashboard/question-dashboard.component')
+        .then(m => m.QuestionDashboardComponent)
+  },
+  {
+    path: 'create',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/question-create/question-create.component')
+        .then(m => m.QuestionCreateComponent)
+  },
+  {
+    path: 'topics',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/topic-management/topic-management.component')
+        .then(m => m.TopicManagementComponent)
+  },
+  {
+    path: 'difficulties',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/difficulty-management/difficulty-management.component')
+        .then(m => m.DifficultyManagementComponent)
+  },
+  {
+    path: 'submitted',
+    loadComponent: () =>
+      import('./pages/submitted-questions/submitted-questions.component')
+        .then(m => m.SubmittedQuestionsComponent)
+  },
+  {
+    path: ':id/edit',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/question-edit/question-edit.component')
+        .then(m => m.QuestionEditComponent)
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/question-detail/question-detail.component')
+        .then(m => m.QuestionDetailComponent)
+  }
+];

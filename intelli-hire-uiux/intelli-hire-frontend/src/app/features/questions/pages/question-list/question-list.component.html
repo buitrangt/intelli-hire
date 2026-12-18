@@ -1,0 +1,140 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Ngân hàng câu hỏi</h1>
+        @if (totalElements() > 0) {
+          <span class="count-badge">{{ totalElements() }}</span>
+        }
+      </div>
+      <p class="page-subtitle">
+        Tìm câu hỏi phỏng vấn đã duyệt theo từ khoá, chủ đề, độ khó và loại.
+      </p>
+    </div>
+  </div>
+
+  <section class="card section-card filter-card">
+    <div class="section-header">
+      <div class="section-header-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" aria-hidden="true">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <h2 class="section-title">Bộ lọc</h2>
+      </div>
+    </div>
+
+    <form class="filter-grid" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <div class="field-group">
+        <label class="field-label" for="question-filter-keyword">Từ khoá</label>
+        <div>
+          <input
+            id="question-filter-keyword"
+            class="field-input"
+            type="search"
+            formControlName="keyword"
+            placeholder="Tìm theo nội dung câu hỏi" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="question-filter-topic-label">Chủ đề</label>
+        <div class="input-wrap">
+          <mat-select
+            class="question-select"
+            aria-labelledby="question-filter-topic-label"
+            formControlName="topicId"
+            panelClass="filter-select-panel">
+            <mat-option value="">Tất cả chủ đề</mat-option>
+            @for (topic of topicOptions(); track topic.id) {
+              <mat-option [value]="topic.id">{{ topic.name }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="question-filter-difficulty-label">Độ khó</label>
+        <div class="input-wrap">
+          <mat-select
+            class="question-select"
+            aria-labelledby="question-filter-difficulty-label"
+            formControlName="difficultyId"
+            panelClass="filter-select-panel">
+            <mat-option value="">Tất cả độ khó</mat-option>
+            @for (difficulty of difficulties(); track difficulty.id) {
+              <mat-option [value]="difficulty.id">{{ difficulty.name | viLabel }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="question-filter-type-label">Loại</label>
+        <div class="input-wrap">
+          <mat-select
+            class="question-select"
+            aria-labelledby="question-filter-type-label"
+            formControlName="type"
+            panelClass="filter-select-panel">
+            <mat-option value="">Tất cả loại</mat-option>
+            @for (type of questionTypes; track type) {
+              <mat-option [value]="type">{{ type | viLabel }}</mat-option>
+            }
+          </mat-select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-ghost" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
+        <button class="btn-primary" type="submit">Áp dụng bộ lọc</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="question-results" aria-label="Kết quả tìm câu hỏi" [attr.aria-busy]="loading()">
+    @if (loadError()) {
+      <div class="error-banner" role="alert">
+        Không tải được danh sách câu hỏi. Hãy kiểm tra kết nối rồi thử lại.
+        <button class="text-action" type="button" (click)="loadQuestions()">Thử lại</button>
+      </div>
+    } @else if (questions().length) {
+      <ul class="question-grid">
+        @for (question of questions(); track question.id) {
+          <li class="card question-card">
+            <h2><a [routerLink]="['/questions', question.id]">{{ question.questionText }}</a></h2>
+            <p class="question-meta">{{ topicName(question.topicId) }} · {{ difficultyName(question.difficultyId) | viLabel }}</p>
+            <div class="chip-list">
+              <span class="chip chip-accent">{{ question.questionType | viLabel }}</span>
+              <span [class]="'status-badge ' + statusClass(question.status)">{{ question.status | viLabel }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <div class="table-footer">
+        <span class="footer-info">
+          <span class="result-count">{{ totalElements() }}</span> kết quả
+        </span>
+        <span class="footer-note">Lọc theo chủ đề chỉ lấy câu hỏi của đúng chủ đề đó, không gồm chủ đề con.</span>
+      </div>
+    } @else if (!loading()) {
+      <div class="empty-panel">
+        <h2>Không có kết quả</h2>
+        <p>Chưa có câu hỏi nào khớp bộ lọc này.</p>
+        <button class="text-action" type="button" (click)="resetFilters()">Đặt lại bộ lọc</button>
+      </div>
+    }
+
+    @if (totalElements() > 0) {
+      <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="onPageChange($event)">
+      </mat-paginator>
+    }
+  </section>
+</div>
+
+<app-loading-spinner [isLoading]="loading()" />

@@ -1,0 +1,84 @@
+.job-status-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+
+  .job-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .job-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .job-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-family: var(--font-body);
+  }
+
+  .job-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+
+    &.job-queued    { background: color-mix(in srgb, var(--warning) 10%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 20%, transparent); }
+    &.job-running   { background: var(--cyan-glow); color: var(--cyan); border-color: var(--border-accent); }
+    &.job-succeeded { background: color-mix(in srgb, var(--success) 10%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 20%, transparent); }
+    &.job-failed    { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 20%, transparent); }
+    &.job-cancelled { background: color-mix(in srgb, var(--text-tertiary) 10%, transparent); color: var(--text-tertiary); border-color: color-mix(in srgb, var(--text-tertiary) 20%, transparent); }
+  }
+
+  .cancel-btn {
+    font-size: 15px;
+    height: 28px;
+    line-height: 35px;
+    color: var(--text-secondary);
+    border-color: var(--border);
+  }
+
+  mat-progress-bar {
+    border-radius: 0;
+    height: 4px;
+
+    &.job-running, &.job-queued {
+      --mdc-linear-progress-active-indicator-color: var(--accent);
+      --mdc-linear-progress-track-color: var(--cyan-glow);
+    }
+    &.job-succeeded {
+      --mdc-linear-progress-active-indicator-color: var(--success);
+      --mdc-linear-progress-track-color: color-mix(in srgb, var(--success) 10%, transparent);
+    }
+    &.job-failed {
+      --mdc-linear-progress-active-indicator-color: var(--danger);
+      --mdc-linear-progress-track-color: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
+  }
+
+  .job-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--text-tertiary);
+
+    .error-msg {
+      color: var(--danger);
+    }
+  }
+}

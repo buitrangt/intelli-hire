@@ -8,13 +8,13 @@ Auth service quản lý danh tính, phát JWT, phiên đăng nhập, OAuth và p
 | Stack | Spring Boot 3.4.2, Java 21, Spring Security, Data JPA, Redis, jjwt, Flyway |
 | Port / context | `${SERVER_PORT}` (dev 8090) / `/` |
 | DB | PostgreSQL, schema `${DB_SCHEMA}`, `ddl-auto: validate`, Flyway `V001..V012` (bảng `flyway_schema_history_auth`) |
-| Package gốc | `org.aibles.intellihire.authservice` |
+| Package gốc | `org.intellihire.authservice` |
 
 ## 1. Trách nhiệm
 
 - Đăng ký, xác thực email, đăng nhập (email hoặc username), khóa tài khoản khi sai nhiều lần và tự mở khóa sau thời hạn.
-- Phát và xoay vòng access/refresh token; đăng xuất một/tất cả phiên; quản lý phiên.
-- Quên / đặt lại / đổi mật khẩu; xóa tài khoản.
+- Phát và xoay vòng access/refresh token, đăng xuất.
+- Quên, đặt lại và đổi mật khẩu. SUPER_ADMIN có thể xóa tài khoản qua API quản trị.
 - OAuth Google, GitHub: đăng nhập, tự liên kết theo email, liên kết/hủy liên kết.
 - RBAC: role, permission, gán role; API quản trị.
 - Theo dõi hoạt động phiên (idle 30 phút) qua Redis.
@@ -39,7 +39,7 @@ erDiagram
         varchar email UK
         varchar username UK
         varchar password "null khi OAuth"
-        varchar status "ACTIVE|INACTIVE|LOCKED"
+        varchar status "ACTIVE|LOCKED"
         int failed_login_attempts
         timestamp locked_at
         timestamp last_login_at
@@ -126,7 +126,7 @@ erDiagram
 | `user_profiles` | 1–1 với account (`account_id` unique); `phone` ≤20 unique; `github_url`, `linked_in_url`, `gender`, `address` |
 | `account_roles` | UQ(`account_id`,`role_id`); có `expires_at` cho role tạm thời |
 | `role_permissions` | UQ(`role_id`,`permission_id`) |
-| `refresh_tokens` | `token_id` = claim `jti` (≤64); `ip_address` ≤45 (IPv6) |
+| `refresh_tokens` | `session_id` giữ ổn định khi refresh, `token_id` = claim `jti` (≤64); `ip_address` ≤45 (IPv6) |
 | `account_oauth_links` | UQ(`provider_id`,`provider_user_id`), UQ(`account_id`,`provider_id`) |
 | Tất cả FK tới `accounts` | `ON DELETE CASCADE` |
 
@@ -137,7 +137,9 @@ erDiagram
 | OAuth provider | `google`, `github` |
 | Role hệ thống | `USER`, `ADMIN`, `SUPER_ADMIN` |
 | Permission (15) | `accounts:read:self`, `accounts:update:self`, `profiles:read:self`, `profiles:update:self`, `admin:accounts:{read,create,update,delete,lock}`, `admin:roles:{read,create,update,delete,assign}`, `admin:permissions:read` |
-| Gán quyền | `USER` → 4 quyền `self`; `ADMIN`, `SUPER_ADMIN` → mọi permission active |
+| Gán quyền sau V017 | `USER` → 4 quyền `self`. `ADMIN` có thêm `admin:accounts:read` và `admin:accounts:lock`. `SUPER_ADMIN` có đủ 15 quyền. |
+
+Auth kiểm tra role và permission hiện hành trong cơ sở dữ liệu khi xử lý API quản trị. `ADMIN` chỉ được xem, khóa và mở khóa tài khoản không có role quản trị còn hiệu lực. `SUPER_ADMIN` có thể quản lý trạng thái và vai trò của các tài khoản.
 
 ## 3. API
 
@@ -152,12 +154,14 @@ Public = không cần token, đi qua filter chain có rate limit.
 | POST | `/v1/auth/refresh` | Đổi refresh token lấy cặp mới (rotation) | Public |
 | POST | `/v1/auth/forgot-password` | Gửi link đặt lại mật khẩu | Public |
 | POST | `/v1/auth/reset-password` | Đặt lại mật khẩu bằng token | Public |
+| GET | `/v1/auth/sessions` | Phiên đăng nhập, thiết bị, IP, thời gian tạo và hết hạn, cờ `current` | Đăng nhập |
+| DELETE | `/v1/auth/sessions/{sessionId}` | Thu hồi phiên được chọn | Đăng nhập |
+| POST | `/v1/auth/logout-all` | Đăng xuất mọi phiên | Đăng nhập |
+| GET / POST | `/v1/profiles/me/avatar` | Đọc ảnh PNG hoặc tải avatar multipart | Đăng nhập |
+| POST | `/v1/oauth/{provider}/link/start` | Khởi tạo liên kết OAuth | Đăng nhập |
 | POST | `/v1/auth/logout` | Thu hồi refresh token của phiên gửi request | Đăng nhập |
-| POST | `/v1/auth/logout-all` | Thu hồi mọi refresh token | Đăng nhập |
-| GET | `/v1/auth/sessions` | Danh sách phiên còn hiệu lực | Đăng nhập |
-| DELETE | `/v1/auth/sessions/{sessionId}` | Thu hồi một phiên | Đăng nhập |
+| GET | `/v1/accounts/me/password` | Xem trạng thái mật khẩu | Đăng nhập |
 | POST | `/v1/accounts/me/change-password` | Đổi mật khẩu, thu hồi mọi phiên khác | Đăng nhập |
-| DELETE | `/v1/accounts/me` | Xóa tài khoản (xác nhận mật khẩu) | Đăng nhập |
 | GET / PUT | `/v1/profiles/me` | Xem / sửa hồ sơ | Đăng nhập |
 | GET | `/v1/oauth/providers` | Danh sách provider | Public |
 | GET | `/v1/oauth/{provider}/authorize` | URL ủy quyền + `state` (lưu Redis, dùng một lần) | Public |
@@ -165,20 +169,30 @@ Public = không cần token, đi qua filter chain có rate limit.
 | POST | `/v1/oauth/{provider}/link` | Liên kết provider | Đăng nhập |
 | DELETE | `/v1/oauth/{provider}/unlink` | Hủy liên kết | Đăng nhập |
 | GET | `/v1/oauth/me/providers` | Provider đã liên kết | Đăng nhập |
-| GET | `/v1/admin/accounts` | Danh sách account (phân trang) | ADMIN, SUPER_ADMIN |
-| GET | `/v1/admin/accounts/{accountId}` | Chi tiết account | ADMIN, SUPER_ADMIN |
-| PATCH | `/v1/admin/accounts/{accountId}/status` | Khóa / mở / vô hiệu | ADMIN, SUPER_ADMIN |
-| GET / POST | `/v1/admin/accounts/{accountId}/roles` | Xem / gán role | ADMIN, SUPER_ADMIN |
-| DELETE | `/v1/admin/accounts/{accountId}/roles/{roleId}` | Bỏ role | ADMIN, SUPER_ADMIN |
-| GET / POST | `/v1/admin/roles` | Danh sách / tạo role | ADMIN, SUPER_ADMIN |
-| PUT / DELETE | `/v1/admin/roles/{roleId}` | Sửa / xóa role (không xóa role hệ thống) | ADMIN, SUPER_ADMIN |
-| GET | `/v1/admin/permissions` | Danh sách permission | ADMIN, SUPER_ADMIN |
+| GET | `/v1/admin/accounts` | Danh sách tài khoản (phân trang) | ADMIN (tài khoản thường), SUPER_ADMIN |
+| POST | `/v1/admin/accounts` | Tạo tài khoản `USER` với mật khẩu ban đầu và xác minh email | SUPER_ADMIN |
+| GET | `/v1/admin/accounts/{accountId}` | Chi tiết tài khoản | ADMIN (tài khoản thường), SUPER_ADMIN |
+| PUT | `/v1/admin/accounts/{accountId}` | Đổi email hoặc tên đăng nhập. Email mới cần được xác minh | SUPER_ADMIN |
+| DELETE | `/v1/admin/accounts/{accountId}` | Xóa tài khoản và dữ liệu liên quan trong Auth. Tài khoản đang đăng nhập và tài khoản còn quyền SUPER_ADMIN được bảo vệ | SUPER_ADMIN |
+| PATCH | `/v1/admin/accounts/{accountId}/status` | Khóa (`LOCKED`) hoặc mở khóa (`ACTIVE`) | ADMIN (tài khoản thường), SUPER_ADMIN |
+| GET | `/v1/admin/accounts/{accountId}/roles` | Xem role đã gán | ADMIN (tài khoản thường), SUPER_ADMIN |
+| POST | `/v1/admin/accounts/{accountId}/roles` | Gán role | SUPER_ADMIN |
+| DELETE | `/v1/admin/accounts/{accountId}/roles/{roleId}` | Gỡ role. Người quản trị giữ role SUPER_ADMIN của mình | SUPER_ADMIN |
+| GET / POST | `/v1/admin/roles` | Danh sách / tạo role với `permission_ids` tùy chọn | SUPER_ADMIN |
+| GET | `/v1/admin/roles/permissions` | Danh sách quyền có thể chọn khi tạo role | SUPER_ADMIN |
+| PUT / DELETE | `/v1/admin/roles/{roleId}` | Sửa / xóa role tùy chỉnh | SUPER_ADMIN |
+| GET / PUT | `/v1/admin/roles/{roleId}/permissions` | Xem và cập nhật quyền của role từ danh mục có sẵn | SUPER_ADMIN |
+| GET | `/v1/admin/permissions` | Danh sách permission | SUPER_ADMIN |
+
+Bộ quyền của `SUPER_ADMIN` được giữ cố định. Các vai trò khác có thể chọn mọi quyền đang hoạt động trong danh mục. API Auth kiểm tra quyền hiện hành trong DB và áp dụng điều kiện về vai trò của từng thao tác quản trị.
 
 Phân quyền quản trị gồm hai lớp: `SecurityConfig` chặn `/v1/admin/**` theo role, và mỗi endpoint admin kiểm permission tương ứng (`admin:accounts:*`, `admin:roles:*`, `admin:permissions:read`) bằng `@PreAuthorize`.
 
 FE gọi qua `/api/v1/...`; gateway bỏ tiền tố `/api`.
 
 ## 4. Thiết kế token
+
+Migration V019 thêm `refresh_tokens.session_id` và index phiên còn hiệu lực theo tài khoản. Khi xoay token, phiên giữ cùng định danh. UI dùng ID từ danh sách phiên để thu hồi. Xem [hợp đồng JWT](../jwt-contract.md).
 
 | Thuộc tính | Access token | Refresh token |
 |---|---|---|
@@ -262,14 +276,13 @@ flowchart TD
 ```mermaid
 stateDiagram-v2
     [*] --> ACTIVE: đăng ký / OAuth
-    ACTIVE --> LOCKED: sai mật khẩu quá ngưỡng / admin khóa
-    LOCKED --> ACTIVE: hết thời hạn khóa / admin mở khóa (UnlockAccountUseCase)
-    ACTIVE --> INACTIVE: admin vô hiệu
-    INACTIVE --> ACTIVE: admin kích hoạt
+    ACTIVE --> LOCKED: quản trị viên khóa
+    LOCKED --> ACTIVE: quản trị viên mở khóa
     ACTIVE --> [*]: xóa tài khoản
+    LOCKED --> [*]: xóa tài khoản
 ```
 
-Ngưỡng khóa: `PASSWORD_MAX_FAILED_ATTEMPTS`. Khóa do sai mật khẩu tự mở sau `PASSWORD_LOCK_DURATION_MINUTES` (tính từ `locked_at`); khóa do admin chỉ mở bằng thao tác admin.
+Khi nhập sai đến ngưỡng `PASSWORD_MAX_FAILED_ATTEMPTS`, đăng nhập bằng mật khẩu bị chặn tạm thời trong `PASSWORD_LOCK_DURATION_MINUTES`, tính từ lần nhập sai gần nhất. Trạng thái `LOCKED` được đặt và gỡ bởi quản trị viên. Migration V018 chuyển tài khoản `INACTIVE` cũ sang `LOCKED` để giữ chặn đăng nhập.
 
 ## 7. Cấu trúc package
 
@@ -300,7 +313,7 @@ Rate limit (token bucket lưu trên Redis, khóa `IP:URI`, dùng chung giữa c�
 
 ## 9. Mã lỗi tiêu biểu
 
-`SESSION_INACTIVE`, `RATE_LIMIT_EXCEEDED`, `REFRESH_TOKEN_*`, `PASSWORD_RESET_TOKEN_INVALID`, `EMAIL_VERIFICATION_TOKEN_INVALID`, `SAME_PASSWORD`, `PASSWORD_MISMATCH`, `ACCOUNT_INACTIVE`, `AUTH_1009` (FE dùng để đăng xuất khi idle).
+`SESSION_INACTIVE`, `RATE_LIMIT_EXCEEDED`, `REFRESH_TOKEN_*`, `PASSWORD_RESET_TOKEN_INVALID`, `EMAIL_VERIFICATION_TOKEN_INVALID`, `SAME_PASSWORD`, `PASSWORD_MISMATCH`, `ACCOUNT_LOCKED`, `AUTH_1009` (FE dùng để đăng xuất khi idle).
 
 ## 10. Rủi ro & lưu ý khi triển khai
 

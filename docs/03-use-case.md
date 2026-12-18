@@ -1,6 +1,6 @@
 # 03 – Use case
 
-Candidate là tác nhân chính; chấm điểm và lập báo cáo do hệ thống tự chạy qua Kafka sau khi phiên kết thúc.
+Ứng viên nhận phản hồi ngay trong phòng. Sau khi kết thúc, hệ thống tổng hợp điểm và tạo báo cáo qua Kafka.
 
 ## 3.1 Sơ đồ use case tổng thể
 
@@ -21,7 +21,7 @@ flowchart LR
         end
         subgraph ACC[Tài khoản]
             UC4((Sửa hồ sơ, đổi mật khẩu))
-            UC5((Quản lý phiên đăng nhập))
+            UC5((Đăng xuất))
         end
         subgraph RES[Hồ sơ CV]
             UC6((CRUD CV và các mục))
@@ -63,7 +63,7 @@ flowchart LR
 |---|:-:|:-:|:-:|---|
 | Đăng ký, xác thực email, quên mật khẩu | ✔ | | | auth |
 | Đăng nhập (mật khẩu / OAuth) | ✔ | | | auth |
-| Sửa hồ sơ, đổi mật khẩu, quản lý phiên | | ✔ | ✔ | auth |
+| Sửa hồ sơ, đổi mật khẩu, đăng xuất | | ✔ | ✔ | auth |
 | Quản lý account, role, permission | | | ✔ | auth |
 | CRUD CV, upload, parse, review | | ✔ | | resume |
 | Gửi câu hỏi, gửi lại khi bị từ chối | | ✔ | | question |
@@ -81,8 +81,8 @@ flowchart LR
 | Tác nhân | Khách |
 | Tiền điều kiện | Tài khoản tồn tại, trạng thái `ACTIVE` |
 | Luồng chính | 1. Nhập email/username + mật khẩu → 2. Auth so khớp BCrypt → 3. Reset bộ đếm sai, ghi `last_login_at` → 4. Sinh access token + refresh token (`jti`), lưu `refresh_tokens` kèm IP, User-Agent → 5. Tạo key Redis `session:activity:{accountId}` (TTL 30') → 6. Trả token; FE lưu và chuyển trang |
-| Luồng thay thế | 2a. Sai mật khẩu → tăng `failed_login_attempts`; đạt ngưỡng → `LOCKED` · 1a. Tài khoản `LOCKED/INACTIVE` → từ chối · 1b. Vượt rate limit → 429 + `Retry-After` |
-| Hậu điều kiện | Phiên mới xuất hiện ở `GET /v1/auth/sessions` |
+| Luồng thay thế | 2a. Sai mật khẩu → tăng `failed_login_attempts`; đạt ngưỡng → chặn tạm thời đăng nhập bằng mật khẩu · 1a. Tài khoản `LOCKED` → từ chối · 1b. Vượt rate limit → 429 + `Retry-After` |
+| Hậu điều kiện | Người dùng nhận access token và refresh token để truy cập hệ thống |
 
 ### UC-02 Quên mật khẩu
 
@@ -107,10 +107,10 @@ flowchart LR
 | Mục | Nội dung |
 |---|---|
 | Tác nhân | Candidate |
-| Tiền điều kiện | Đã đăng nhập; ngân hàng có đủ câu hỏi |
-| Luồng chính | 1. Chọn topic, độ khó, số câu → 2. Interview gọi `GET /api/v1/questions/random` theo topic, độ khó → lưu `question_logs`, phiên `ACTIVE` → 3. FE kết nối STOMP `/ws/interview` kèm JWT, subscribe `/user/queue/interview`, gửi `/app/interview/{id}/start` → 4. Nhận `QUESTION` → 5. Gửi `/app/interview/{id}/answer` → lưu `user_answers_raw`, nhận câu kế → 6. Hết câu → phiên `COMPLETED`, nhận `SESSION_END`, phát `session_completed` |
+| Tiền điều kiện | Đã đăng nhập, có đủ câu phù hợp hoặc có hồ sơ để sinh câu bằng AI |
+| Luồng chính | Chọn nguồn → tạo phiên → đăng ký `/topic/interview/{sessionId}` → gửi `start` → nhận `QUESTION` → gửi `answer` → xem `FEEDBACK` → gửi `next`. Sau câu cuối nhận `SESSION_END`. Xem [hợp đồng](05-thiet-ke-tich-hop.md). |
 | Luồng thay thế | 2a. Không lấy được câu hỏi → `NoQuestionsAvailableException` · 5a. Trả lời trùng câu → lỗi `ERROR` · 5b. Quá 60 phút → scheduler đặt `EXPIRED`, phát `session_completed` (finalStatus `EXPIRED`) · 5c. Người dùng bấm kết thúc → `PUT .../end` |
-| Hậu điều kiện | Grading nhận sự kiện và bắt đầu chấm |
+| Hậu điều kiện | Interview phát `session_completed` để Grading hoàn tất phiên |
 
 ### UC-05 Chấm điểm tự động (hệ thống)
 
@@ -118,8 +118,8 @@ flowchart LR
 |---|---|
 | Tác nhân | Grading service, LLM provider |
 | Kích hoạt | Sự kiện `session_completed` |
-| Luồng chính | 1. Gọi interview lấy chi tiết phiên → 2. Tạo `grading_sessions` `PROCESSING` → 3. Chấm song song từng câu (pool 10–20 luồng), mỗi câu 1 lời gọi LLM → 4. Lưu `grading_results`, đặt `COMPLETED` → 5. Phát `grading_completed` |
-| Luồng thay thế | 1a. Interview không phản hồi → Kafka retry 3 lần × 5 s · 3a. LLM lỗi 5xx/timeout → retry 1 lần sau 2 s; vẫn lỗi → điểm 0, feedback "Unable to grade" · 4a. Mọi câu lỗi → `FAILED` (cho phép chấm lại) |
+| Luồng chính | Đọc chi tiết phiên, chấm những câu trả lời chưa có điểm rồi tổng hợp và phát `grading_completed`. |
+| Luồng thay thế | Không có câu trả lời thì bỏ qua. Nếu lấy chi tiết thất bại, consumer thử lại 3 lần cách nhau 5 giây rồi ghi log. |
 
 ### UC-06 Xem báo cáo và tiến bộ
 
@@ -128,7 +128,7 @@ flowchart LR
 | Tác nhân | Candidate |
 | Tiền điều kiện | Report đã nhận `grading_completed` |
 | Luồng chính | 1. Mở trang Reports → 2. Xem thống kê (`/stats`), lịch sử (`/history`) → 3. Chọn phiên → điểm tổng, điểm từng câu, điểm theo kỹ năng → 4. Xem biểu đồ xu hướng theo kỹ năng (`/progress`) |
-| Luồng thay thế | 3a. Chưa có báo cáo → FE hiển thị "đang chấm" (polling 3 s, tối đa 40 lần) |
+| Luồng thay thế | Chưa có báo cáo thì xem câu trả lời ở chi tiết phiên. Khi đã có điểm, nội dung AI có thể vẫn đang được tạo. |
 
 ### UC-07 Kiểm duyệt câu hỏi
 
@@ -137,3 +137,11 @@ flowchart LR
 | Tác nhân | Candidate (người gửi), Admin |
 | Luồng chính | 1. Candidate tạo câu hỏi → `PENDING` → 2. Admin xem danh sách → 3. Đặt `APPROVED` hoặc `REJECTED` + lý do → 4. Nếu bị từ chối, người gửi sửa và gửi lại → `PENDING` |
 | Luồng thay thế | 4a. Không phải người gửi → `QUE_403` · 4b. Trạng thái không phải `REJECTED` → `QUE_409` |
+
+### UC-08 Luyện theo JD
+
+Ứng viên thêm JD từ văn bản hoặc file, chọn CV và yêu cầu phân tích. Khi phân tích hoàn tất, người dùng xem kỹ năng phù hợp, còn thiếu và kế hoạch luyện tập. Từ màn hình luyện tập, tạo phiên bằng chính CV và ID phân tích. Nếu phân tích chưa hoàn tất, đợi kết quả hoặc luyện riêng theo CV.
+
+### UC-09 Quản lý thiết bị
+
+Người dùng mở `/account/security`, đối chiếu thiết bị, IP và dấu hiệu phiên hiện tại, sau đó thu hồi phiên đã chọn hoặc đăng xuất mọi phiên. Xem [API Auth](api.md#auth).

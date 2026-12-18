@@ -1,0 +1,212 @@
+<div class="page-container page-container--reading">
+
+  <!-- Back -->
+  <button class="back-btn" (click)="back()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    {{ adminReport ? 'Quay lại Báo cáo' : sessionId ? 'Quay lại Phỏng vấn' : 'Quay lại Lịch sử' }}
+  </button>
+
+  <p class="error-banner" *ngIf="error" role="alert">{{ error }}</p>
+
+  @if (session; as interview) {
+    <section class="header-card card" aria-labelledby="interview-title">
+      <div class="title-row">
+        <h1 id="interview-title">{{ interview.topic || 'Phiên phỏng vấn' }}</h1>
+        <span>{{ interview.status | viLabel }}</span>
+      </div>
+      <p class="meta-text">{{ interview.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+      <p>Phiên này hiện chưa có báo cáo.</p>
+    </section>
+    <section class="section-card card" aria-labelledby="interview-questions-title">
+      <div class="section-header">
+        <h2 class="section-title" id="interview-questions-title">Câu hỏi và câu trả lời</h2>
+      </div>
+      <div class="question-list">
+        @for (question of interview.questions; track question.question_order; let index = $index) {
+          <div class="question-item">
+            <h3 class="q-text">Câu {{ index + 1 }}. {{ question.question_text }}</h3>
+            <div class="q-answer">
+              <span class="answer-label">Câu trả lời</span>
+              <p class="answer-text">{{ answersByQuestion.get(question.question_id) || 'Chưa trả lời' }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p>Phiên này chưa có câu hỏi.</p>
+        }
+      </div>
+    </section>
+  }
+
+  <div *ngIf="report && !loading">
+
+    <!-- Header Card -->
+    <div class="header-card card">
+      <div class="header-content">
+        <div class="report-avatar">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="header-info">
+          <div class="title-row">
+            <h1>{{ report.topic || 'Báo cáo chưa đặt tên' }}</h1>
+            <span class="status-badge" [ngClass]="getStatusClass(report.status)">{{ report.status | viLabel:'report' }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-text">{{ report.total_questions }} câu hỏi</span>
+            <span class="meta-sep">·</span>
+            <span class="meta-text">{{ report.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Score Bar -->
+      <div class="total-score-section">
+        <div class="total-score-header">
+          <span class="total-score-label">Tổng điểm</span>
+          <span class="total-score-value">{{ report.total_score }}/{{ report.max_score }}
+            <span class="total-score-percent">({{ getScorePercent().toFixed(1) }}%)</span>
+          </span>
+        </div>
+        <div class="score-bar-track large">
+          <div class="score-bar-fill" [style.width.%]="getScorePercent()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="section-card card" *ngIf="report.summary">
+      <div class="section-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+          <line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/>
+          <line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>
+        </svg>
+        <span class="section-title">Tóm tắt</span>
+      </div>
+      <p class="summary-text">{{ report.summary }}</p>
+    </div>
+
+    <!-- Skill Scores -->
+    <div class="section-card card" *ngIf="report.skill_scores?.length">
+      <div class="section-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        <span class="section-title">Điểm theo kỹ năng</span>
+      </div>
+      <div class="skill-scores-list">
+        <div class="skill-score-item" *ngFor="let skill of report.skill_scores">
+          <div class="skill-score-header">
+            <span class="skill-name">{{ skill.skill_name }}</span>
+            <span class="skill-meta">
+              <span class="skill-score-value">{{ skill.score }}/{{ skill.max_score }}</span>
+              <span class="skill-q-count">{{ skill.question_count }} câu</span>
+            </span>
+          </div>
+          <div class="score-bar-track">
+            <div class="score-bar-fill" [style.width.%]="getSkillPercent(skill.score, skill.max_score)"></div>
+          </div>
+          <p class="skill-feedback" *ngIf="skill.feedback">{{ skill.feedback }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question Scores -->
+    <div class="section-card card" *ngIf="report.question_scores?.length">
+      <div class="section-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span class="section-title">Điểm theo câu hỏi</span>
+      </div>
+      <div class="question-list">
+        <div class="question-item" *ngFor="let q of report.question_scores; let i = index">
+          <div class="question-header">
+            <div class="question-left">
+              <span class="q-num">Q{{ i + 1 }}</span>
+              <span class="skill-tag" *ngIf="q.skill_name">{{ q.skill_name }}</span>
+            </div>
+            <span class="q-score" *ngIf="!detailedGrade(q.question_id)">{{ q.score }}/{{ q.max_score }}</span>
+          </div>
+          <p class="q-text">{{ q.question_text }}</p>
+          <div class="q-answer">
+            <span class="answer-label">Câu trả lời</span>
+            <p class="answer-text">{{ q.answer_text || '—' }}</p>
+          </div>
+          @if (detailedGrade(q.question_id); as grade) {
+            <app-answer-result class="q-result"
+              [score]="grade.score" [maxScore]="grade.max_score" [feedback]="grade.feedback"
+              [sampleAnswer]="grade.sample_answer ?? null" [evaluation]="grade.evaluation ?? null" />
+          } @else if (q.feedback) {
+            <div class="q-feedback">
+              <span class="feedback-label">Nhận xét</span>
+              <p class="feedback-text">{{ q.feedback }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Roadmap -->
+    <section class="section-card card" aria-labelledby="report-roadmap-title">
+      <div class="section-header">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+        <h2 class="section-title roadmap-title" id="report-roadmap-title">Lộ trình cải thiện</h2>
+        <button type="button" class="btn-regen" *ngIf="!adminReport"
+          (click)="regenerate()" [disabled]="requestingGeneration || generationInProgress">
+          @if (report.generation_status === 'FAILED') {
+            Thử lại
+          } @else if (roadmapSteps.length || legacyRoadmap.length || report.summary) {
+            Tạo lại tóm tắt và lộ trình
+          } @else {
+            Tạo tóm tắt và lộ trình
+          }
+        </button>
+      </div>
+      <div class="roadmap-status" role="status">
+        @if (generationRefreshFailed) {
+          Chưa cập nhật được trạng thái.
+        } @else if (requestingGeneration || generationInProgress) {
+          Đang tạo tóm tắt và lộ trình…
+        } @else if (report.generation_status === 'FAILED') {
+          Chưa tạo được tóm tắt và lộ trình.
+        } @else if (report.generation_status === 'COMPLETED' && roadmapSteps.length) {
+          Tóm tắt và lộ trình đã sẵn sàng.
+        } @else if (!roadmapSteps.length && !legacyRoadmap.length) {
+          Báo cáo này chưa có lộ trình.
+        }
+      </div>
+      <button type="button" class="btn-regen" *ngIf="generationRefreshFailed" (click)="watchGeneration()">
+        Kiểm tra lại trạng thái
+      </button>
+      <p class="roadmap-status" role="alert" *ngIf="generationError">{{ generationError }}</p>
+      <ol class="roadmap-list roadmap-steps" *ngIf="roadmapSteps.length">
+        <li class="roadmap-item" *ngFor="let step of roadmapSteps">
+          <h3 class="roadmap-key">{{ step.skill }}</h3>
+          <p>{{ step.reason }}</p>
+          <p><strong>Bài tập</strong> {{ step.exercise }}</p>
+          <p><strong>Tự kiểm tra</strong> {{ step.success_criterion }}</p>
+        </li>
+      </ol>
+      <div class="roadmap-list" *ngIf="legacyRoadmap.length">
+        <div class="roadmap-item" *ngFor="let entry of legacyRoadmap">
+          <div class="roadmap-key">{{ entry[0] }}</div>
+          <div class="roadmap-value">{{ legacyRoadmapText(entry[1]) }}</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+
+<app-loading-spinner [isLoading]="loading" />

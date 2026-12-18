@@ -1,0 +1,191 @@
+name: IntelliHire CI/CD
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ develop, main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel a run on develop: it may be in the middle of a deployment.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      frontend: ${{ steps.detect.outputs.frontend }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find changed parts
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Compare pushes with the last successful run, not the previous commit,
+          # so a part that failed before is built again until it passes.
+          if [ -n "$PR_BASE" ]; then
+            range="$PR_BASE...HEAD"
+          else
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // ""') || base=""
+            range="${base:+$base HEAD}"
+          fi
+
+          all=false
+          if [ -z "$range" ] || ! changed=$(git diff --name-only $range); then
+            all=true
+            changed=""
+          elif grep -qx '.github/workflows/build.yml' <<<"$changed"; then
+            all=true
+          fi
+
+          touched() { [ "$all" = true ] || grep -q "^$1/" <<<"$changed"; }
+
+          list=""
+          for name in eureka-service gateway auth report interviews resume question grading; do
+            service="intelli-hire-$name"
+            if touched "$service"; then list+="${list:+,}\"$service\""; fi
+          done
+          frontend=false
+          if touched intelli-hire-uiux/intelli-hire-frontend; then frontend=true; fi
+
+          echo "backend=[$list]" | tee -a "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" | tee -a "$GITHUB_OUTPUT"
+
+  backend-build:
+    name: Build ${{ matrix.service }}
+    needs: changes
+    if: needs.changes.outputs.backend != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.backend) }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          cache-dependency-path: ${{ matrix.service }}/pom.xml
+
+      - name: Build with unit tests
+        # Testcontainers 1.20.x needs an explicit API version with newer Docker engines.
+        run: mvn --batch-mode --no-transfer-progress -Dapi.version=1.44 clean package -f ${{ matrix.service }}/pom.xml
+
+  frontend-build:
+    name: Build frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: intelli-hire-uiux/intelli-hire-frontend/package-lock.json
+
+      - name: Install & Build Frontend
+        working-directory: intelli-hire-uiux/intelli-hire-frontend
+        run: |
+          npm ci
+          npm run build -- --configuration=production
+
+  deploy:
+    name: Deploy to server
+    needs: [ changes, backend-build, frontend-build ]
+    # A skipped build (nothing changed there) must not skip the deployment.
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+    # The runner is installed on the deployment server itself.
+    runs-on: self-hosted
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      COMPOSE_PROJECT_NAME: intelli-hire
+      COMPOSE_FILE: docker-compose.yml:docker-compose.prod.yml
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Link server configuration
+        # Secrets stay on the server and are never stored in GitHub.
+        run: |
+          if [ ! -f "$HOME/intelli-hire/.env" ]; then
+            echo "::error::Missing ~/intelli-hire/.env on the server"
+            exit 1
+          fi
+          ln -sf "$HOME/intelli-hire/.env" .env
+          docker compose config --quiet
+
+      - name: Build images
+        # One image at a time: the server is shared with other projects.
+        run: |
+          for service in eureka gateway auth question resume interviews grading report frontend; do
+            docker compose build "$service"
+          done
+
+      - name: Start services
+        run: |
+          docker compose up -d --remove-orphans
+          # Nginx resolves the gateway address only at startup.
+          docker compose restart frontend
+
+      - name: Verify deployment
+        run: |
+          echo "Waiting for the application..."
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:4200/ &&
+               curl -fsS -o /dev/null http://127.0.0.1:4200/api/v1/oauth/providers; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              docker compose ps -a
+              docker compose logs --tail=50 gateway auth
+              echo "::error::Application did not become ready"
+              exit 1
+            fi
+            sleep 5
+          done
+
+          docker compose ps -a
+          broken=$(docker compose ps --services --status restarting --status exited | grep -vx kafka-init || true)
+          if [ -n "$broken" ]; then
+            docker compose logs --tail=50 $broken
+            echo "::error::Services not running: $broken"
+            exit 1
+          fi
+
+      - name: Remove old images
+        # Only this project's images; leave other projects on the server alone.
+        run: docker image prune -f --filter label=com.docker.compose.project=intelli-hire

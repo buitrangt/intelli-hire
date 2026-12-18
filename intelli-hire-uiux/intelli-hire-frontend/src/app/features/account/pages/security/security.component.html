@@ -1,0 +1,177 @@
+<div class="page-container page-container--narrow">
+  <div class="page-header">
+    <div class="page-title">
+      <span class="ai-dot"></span>
+      <h1>Cài đặt bảo mật</h1>
+    </div>
+  </div>
+
+  <app-loading-spinner [isLoading]="loading" />
+
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+  <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
+  <button *ngIf="!loading && !passwordStatus" class="btn-secondary" type="button" (click)="loadSettings()">
+    Thử lại
+  </button>
+
+  <div class="card settings-card" *ngIf="!loading && passwordStatus as password">
+    <h2 class="section-label">Mật khẩu</h2>
+
+    <div class="error-banner" role="alert" *ngIf="pwError">{{ pwError }}</div>
+    <div class="success-banner" role="status" *ngIf="pwSuccess">{{ pwSuccess }}</div>
+
+    <div class="provider-row" *ngIf="!password.has_password">
+      <div class="provider-info">
+        <span class="provider-name">Chưa có mật khẩu</span>
+        <span class="provider-email">Gửi link đặt mật khẩu tới {{ password.email }}.</span>
+      </div>
+      <button class="btn-primary" type="button" (click)="requestPasswordSetup()" [disabled]="pwSaving">
+        {{ pwSaving ? 'Đang gửi...' : 'Đặt mật khẩu' }}
+      </button>
+    </div>
+
+    <form *ngIf="password.has_password" [formGroup]="pwForm" (ngSubmit)="changePassword()" class="pw-form">
+      <div class="field-group">
+        <label class="field-label" for="security-current">Mật khẩu hiện tại</label>
+        <div class="input-wrapper">
+          <input id="security-current" class="field-input" formControlName="currentPassword" autocomplete="current-password" required
+                 [type]="showCurrent ? 'text' : 'password'"
+                 placeholder="Nhập mật khẩu hiện tại" />
+          <button type="button" class="eye-btn" (click)="showCurrent = !showCurrent" aria-controls="security-current"
+                  [attr.aria-label]="showCurrent ? 'Ẩn mật khẩu hiện tại' : 'Hiện mật khẩu hiện tại'">
+            <svg *ngIf="!showCurrent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg *ngIf="showCurrent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="security-new">Mật khẩu mới</label>
+          <div class="input-wrapper">
+            <input id="security-new" class="field-input" formControlName="newPassword" autocomplete="new-password" required
+                   [type]="showNew ? 'text' : 'password'"
+                   placeholder="Tối thiểu 8 ký tự" />
+            <button type="button" class="eye-btn" (click)="showNew = !showNew" aria-controls="security-new"
+                    [attr.aria-label]="showNew ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'">
+              <svg *ngIf="!showNew" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg *ngIf="showNew" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="security-confirm">Xác nhận mật khẩu mới</label>
+          <div class="input-wrapper">
+            <input id="security-confirm" class="field-input" formControlName="confirmPassword" autocomplete="new-password" required
+                   [type]="showConfirm ? 'text' : 'password'"
+                   placeholder="Nhập lại mật khẩu mới" />
+            <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm" aria-controls="security-confirm"
+                    [attr.aria-label]="showConfirm ? 'Ẩn mật khẩu xác nhận' : 'Hiện mật khẩu xác nhận'">
+              <svg *ngIf="!showConfirm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg *ngIf="showConfirm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="submit" [disabled]="pwForm.invalid || pwSaving">
+          {{ pwSaving ? 'Đang lưu...' : 'Đổi mật khẩu' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card settings-card" *ngIf="!loading && passwordStatus as password">
+    <h2 class="section-label">Đăng nhập bằng Google hoặc GitHub</h2>
+    <div class="provider-list">
+      <div class="provider-row" *ngFor="let provider of providers">
+        <div class="provider-info">
+          <span class="provider-name">{{ provider.name }}</span>
+          <ng-container *ngIf="linkedProvider(provider.code) as linked; else notLinked">
+            <span class="provider-email">Đã liên kết<span *ngIf="linked.provider_email"> · {{ linked.provider_email }}</span></span>
+            <span class="provider-email" *ngIf="!canUnlink(provider.code)">
+              {{ password.has_password ? 'Xác minh email trước khi gỡ liên kết.' : 'Đặt mật khẩu hoặc liên kết phương thức khác trước khi gỡ.' }}
+            </span>
+          </ng-container>
+          <ng-template #notLinked>
+            <span class="provider-email">{{ availableProviders.includes(provider.code) ? 'Chưa liên kết' : 'Tạm thời không khả dụng' }}</span>
+          </ng-template>
+        </div>
+        <button *ngIf="linkedProvider(provider.code); else linkButton" type="button" class="btn-danger-outline"
+                [attr.aria-label]="'Gỡ liên kết ' + provider.name"
+                [disabled]="!!providerBusy || !canUnlink(provider.code)" (click)="unlink(provider.code, provider.name)">
+          {{ providerBusy === provider.code ? 'Đang gỡ...' : 'Gỡ liên kết' }}
+        </button>
+        <ng-template #linkButton>
+          <button type="button" class="btn-primary" [attr.aria-label]="'Liên kết ' + provider.name"
+                  [disabled]="!!providerBusy || !availableProviders.includes(provider.code)" (click)="link(provider.code)">
+            {{ providerBusy === provider.code ? 'Đang mở...' : 'Liên kết' }}
+          </button>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <section class="card settings-card" aria-labelledby="security-sessions">
+    <h2 #sessionsHeading id="security-sessions" class="section-label" tabindex="-1">Phiên đăng nhập</h2>
+
+    <div class="error-banner" role="alert" *ngIf="sessionError">{{ sessionError }}</div>
+    <div class="success-banner" role="status" *ngIf="sessionSuccess">{{ sessionSuccess }}</div>
+    <p class="session-state" role="status" *ngIf="sessionsLoading">Đang tải phiên đăng nhập…</p>
+
+    <div class="session-actions" *ngIf="sessionsLoadError">
+      <button class="btn-secondary" type="button" (click)="loadSessions()">Tải lại danh sách phiên</button>
+    </div>
+
+    <ng-container *ngIf="!sessionsLoading && !sessionsLoadError">
+      <p class="session-state" *ngIf="!sessions.length">Không có phiên đăng nhập còn hiệu lực.</p>
+
+      <ul class="provider-list session-list" *ngIf="sessions.length" [attr.aria-busy]="sessionAction !== null">
+        <li class="provider-row" *ngFor="let session of sessions">
+          <div class="provider-info session-info">
+            <div class="session-device">
+              <span class="provider-name">{{ sessionDevice(session.deviceInfo) }}</span>
+              <span class="session-current" *ngIf="session.current">Phiên hiện tại</span>
+            </div>
+            <span class="provider-email" *ngIf="session.ipAddress">IP {{ session.ipAddress }}</span>
+            <span class="provider-email">
+              Đăng nhập lúc <time [attr.datetime]="session.createdAt">{{ session.createdAt | date:'HH:mm, dd/MM/yyyy' }}</time>
+            </span>
+            <span class="provider-email">
+              Hết hạn lúc <time [attr.datetime]="session.expiresAt">{{ session.expiresAt | date:'HH:mm, dd/MM/yyyy' }}</time>
+            </span>
+          </div>
+          <button class="btn-danger-outline" type="button" [disabled]="sessionAction !== null"
+                  [attr.aria-label]="session.current ? 'Đăng xuất phiên hiện tại' : 'Đăng xuất phiên trên ' + sessionDevice(session.deviceInfo)"
+                  (click)="confirmSessionLogout(session)">
+            {{ sessionAction === session.id ? 'Đang đăng xuất…' : 'Đăng xuất' }}
+          </button>
+        </li>
+      </ul>
+
+      <div class="session-actions" *ngIf="sessions.length > 1">
+        <button class="btn-danger-outline" type="button" [disabled]="sessionAction !== null"
+                (click)="confirmSessionLogout()">
+          {{ sessionAction === 'all' ? 'Đang đăng xuất…' : 'Đăng xuất tất cả phiên' }}
+        </button>
+      </div>
+    </ng-container>
+  </section>
+</div>

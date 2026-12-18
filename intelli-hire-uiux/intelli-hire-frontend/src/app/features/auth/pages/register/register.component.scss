@@ -1,0 +1,35 @@
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .field-input {
+    width: 100%;
+    padding-inline-end: 52px;
+  }
+}
+
+.eye-btn {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 52px;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+
+  &:hover { color: var(--text-primary); }
+  .material-icons { font-size: 20px; }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+[aria-live='polite']:empty { margin-top: -6px; }

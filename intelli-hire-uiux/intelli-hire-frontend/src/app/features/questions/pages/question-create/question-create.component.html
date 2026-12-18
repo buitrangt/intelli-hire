@@ -1,0 +1,138 @@
+<div class="page-container page-container--narrow">
+  <button class="back-btn" [routerLink]="returnPath">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    {{ returnLabel }}
+  </button>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Tạo câu hỏi</h1>
+      </div>
+      <p class="page-subtitle">
+        Tạo câu hỏi phỏng vấn chuẩn, kèm phân loại dùng lại được.
+      </p>
+    </div>
+  </div>
+
+  <div class="success-toast" *ngIf="successMessage">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+    {{ successMessage }}
+  </div>
+
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+
+  <form class="wizard-step" [formGroup]="form" (ngSubmit)="submit()">
+
+    <section class="card section-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <h2 class="section-title">Văn bản câu hỏi</h2>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="question-text">Câu hỏi *</label>
+        <div class="input-wrap textarea-wrap">
+          <span class="field-icon field-icon--top">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <textarea
+            id="question-text"
+            class="field-input field-textarea"
+            rows="8"
+            formControlName="question_text"
+            placeholder="Giải thích dependency injection trong Spring và vì sao nó giúp mã dễ bảo trì hơn."></textarea>
+        </div>
+        <span class="field-error" *ngIf="form.get('question_text')?.touched && form.get('question_text')?.hasError('required')">Vui lòng nhập nội dung câu hỏi.</span>
+        <span class="field-hint">Tối đa 5 000 ký tự. Mỗi câu hỏi chỉ nên tập trung vào một yêu cầu.</span>
+      </div>
+    </section>
+
+    <section class="card section-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          </svg>
+          <h2 class="section-title">Phân loại</h2>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="question-topic">Chủ đề *</label>
+          <div class="input-wrap">
+            <span class="field-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18"></path><path d="M7 12h10"></path><path d="M10 18h4"></path>
+              </svg>
+            </span>
+            <input id="question-topic" class="field-input" formControlName="topic_name" list="question-topic-suggestions"
+                   maxlength="150" autocomplete="off" placeholder="Gõ chủ đề, ví dụ: Java, React, Docker..." />
+            <datalist id="question-topic-suggestions">
+              <option *ngFor="let topic of topicOptions" [value]="topic.name"></option>
+            </datalist>
+          </div>
+          <span class="field-error" *ngIf="form.get('topic_name')?.touched && form.get('topic_name')?.invalid">Vui lòng nhập chủ đề.</span>
+          <span class="field-hint">Chọn gợi ý hoặc gõ chủ đề mới; chủ đề mới được tạo khi lưu.</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="question-difficulty">Độ khó *</label>
+          <div class="input-wrap">
+            <span class="field-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3 4 8l8 5 8-5-8-5Z"></path>
+                <path d="m4 16 8 5 8-5"></path><path d="m4 12 8 5 8-5"></path>
+              </svg>
+            </span>
+            <mat-select id="question-difficulty" class="field-input field-select" formControlName="difficulty_id" panelClass="question-select-panel">
+              <mat-option value="">Chọn độ khó</mat-option>
+              <mat-option *ngFor="let difficulty of difficulties" [value]="difficulty.id">{{ difficulty.name }}</mat-option>
+            </mat-select>
+          </div>
+          <span class="field-error" *ngIf="form.get('difficulty_id')?.touched && form.get('difficulty_id')?.hasError('required')">Vui lòng chọn độ khó.</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="question-type">Loại câu hỏi *</label>
+          <div class="input-wrap">
+            <span class="field-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 7h16"></path><path d="M4 12h10"></path><path d="M4 17h7"></path>
+              </svg>
+            </span>
+            <mat-select id="question-type" class="field-input field-select" formControlName="question_type" panelClass="question-select-panel">
+              <mat-option *ngFor="let type of questionTypes" [value]="type">{{ formatType(type) }}</mat-option>
+            </mat-select>
+          </div>
+          <span class="field-error" *ngIf="form.get('question_type')?.touched && form.get('question_type')?.hasError('required')">Vui lòng chọn loại câu hỏi.</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wizard-actions">
+      <a class="btn-ghost" [routerLink]="returnPath">Huỷ</a>
+      <div class="wizard-actions-right">
+        <button class="btn-primary" type="submit">
+          Lưu
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</div>
+
+<app-loading-spinner [isLoading]="loading || saving" />

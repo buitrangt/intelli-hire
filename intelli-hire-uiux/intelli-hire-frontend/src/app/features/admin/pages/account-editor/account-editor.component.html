@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>{{ account ? 'Sửa tài khoản' : 'Thêm tài khoản' }}</h2>
+<form #form="ngForm" (ngSubmit)="save(form)" [attr.aria-busy]="saving">
+  <mat-dialog-content>
+    <div class="admin-form">
+      @if (error) {
+        <p class="error-banner" role="alert">{{ error }}</p>
+      }
+      <label class="field-label" for="admin-account-username">Tên đăng nhập</label>
+      <input id="admin-account-username" class="field-input" name="username" [(ngModel)]="username"
+             required minlength="3" maxlength="50" autocomplete="off" />
+      <label class="field-label" for="admin-account-email">Email</label>
+      <input id="admin-account-email" class="field-input" name="email" [(ngModel)]="email"
+             type="email" email required maxlength="100" autocomplete="off" />
+      @if (account) {
+        <p class="admin-subtitle">Khi đổi email, người dùng cần xác minh địa chỉ mới để đăng nhập bằng mật khẩu.</p>
+      } @else {
+        <label class="field-label" for="admin-account-password">Mật khẩu ban đầu</label>
+        <input id="admin-account-password" class="field-input" name="password" [(ngModel)]="password"
+               type="password" required minlength="8" maxlength="72" autocomplete="new-password"
+               aria-describedby="admin-account-password-help" />
+        <small id="admin-account-password-help">Ít nhất 8 ký tự. Tài khoản mới cần xác minh email.</small>
+        <label class="field-label" for="admin-account-confirm">Xác nhận mật khẩu</label>
+        <input id="admin-account-confirm" class="field-input" name="confirmation" [(ngModel)]="confirmation"
+               type="password" required autocomplete="new-password" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn-ghost" mat-dialog-close [disabled]="saving">Hủy</button>
+    <button type="submit" class="btn-primary" [disabled]="saving">{{ saving ? 'Đang lưu…' : 'Lưu tài khoản' }}</button>
+  </mat-dialog-actions>
+</form>

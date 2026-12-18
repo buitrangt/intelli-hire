@@ -15,10 +15,10 @@ IntelliHire là nền tảng giúp ứng viên luyện phỏng vấn kỹ thuậ
 | # | Mục tiêu | Thể hiện trong hệ thống |
 |---|---|---|
 | 1 | Luyện phỏng vấn sát thực tế | Phiên hỏi–đáp thời gian thực qua WebSocket, giới hạn 60 phút |
-| 2 | Phản hồi tự động, có căn cứ | LLM chấm từng câu theo rubric, kèm nhận xét |
+| 2 | Phản hồi tự động, có căn cứ | LLM chấm từng câu, kèm nhận xét và gợi ý cải thiện |
 | 3 | Theo dõi tiến bộ | Báo cáo theo phiên, thống kê và xu hướng điểm theo kỹ năng |
 | 4 | Khai thác CV | Parse CV bằng AI, sinh skill profile, AI review CV |
-| 5 | Ngân hàng câu hỏi chất lượng | Phân loại theo topic dạng cây, tag, độ khó; kiểm duyệt câu hỏi người dùng gửi |
+| 5 | Ngân hàng câu hỏi chất lượng | Phân loại theo chủ đề phẳng, tag, độ khó; kiểm duyệt câu hỏi người dùng gửi |
 
 ## 1.2 Mục đích tài liệu
 
@@ -35,11 +35,11 @@ Bộ tài liệu mô tả phân tích và thiết kế hệ thống IntelliHire 
 
 | Nhóm chức năng | Mô tả ngắn | Service |
 |---|---|---|
-| Tài khoản & bảo mật | Đăng ký, xác thực email, đăng nhập (mật khẩu, Google, GitHub), quên mật khẩu, quản lý phiên đăng nhập, RBAC | auth |
+| Tài khoản & bảo mật | Đăng ký, xác thực email, đăng nhập (mật khẩu, Google, GitHub), quên mật khẩu, đăng xuất, RBAC | auth |
 | Quản lý CV | CRUD resume, upload PDF/DOCX ≤ 5MB, parse bất đồng bộ bằng AI, skill profile, AI review CV | resume |
 | Ngân hàng câu hỏi | Câu hỏi technical / behavioral / coding, rubric, topic, tag, độ khó, kiểm duyệt, sinh câu hỏi bằng AI | question |
 | Phỏng vấn | Tạo phiên (1–20 câu), hỏi–đáp thời gian thực, kết thúc thủ công hoặc tự động | interviews |
-| Chấm điểm | Tự chấm khi phiên kết thúc, điểm và nhận xét từng câu, chấm lại khi lỗi | grading |
+| Chấm điểm | Chấm trong phiên và tổng hợp khi kết thúc, điểm và nhận xét từng câu, chấm lại khi lỗi | grading |
 | Báo cáo | Báo cáo phiên, điểm theo kỹ năng, thống kê, xu hướng tiến bộ | report |
 | Quản trị | Quản lý tài khoản, role, permission; kiểm duyệt và quản lý câu hỏi | auth, question |
 
@@ -61,7 +61,7 @@ flowchart LR
     A[Đăng ký / đăng nhập] --> B[Upload CV]
     B --> C[AI parse & review CV]
     A --> D[Chọn topic, độ khó, số câu]
-    C -.-> D
+    C --> J[Đối chiếu JD tùy chọn] --> E
     D --> E[Phỏng vấn thời gian thực]
     E --> F[LLM chấm từng câu]
     F --> G[Báo cáo & tiến bộ theo kỹ năng]
@@ -70,9 +70,9 @@ flowchart LR
 
 1. Ứng viên đăng ký, xác thực email và đăng nhập.
 2. (Tùy chọn) Upload CV; hệ thống parse CV bằng AI, sinh skill profile và đánh giá CV.
-3. Ứng viên tạo phiên phỏng vấn theo topic, độ khó và số câu; câu hỏi được lấy ngẫu nhiên từ ngân hàng.
+3. Ứng viên chọn câu từ ngân hàng theo chủ đề và độ khó hoặc sinh câu từ CV, có thể kèm phân tích JD.
 4. Hệ thống gửi lần lượt từng câu qua WebSocket, ứng viên trả lời cho đến khi hết câu hoặc tự kết thúc.
-5. Khi phiên kết thúc, sự kiện `session_completed` kích hoạt chấm điểm bằng LLM.
+5. Khi phiên kết thúc, sự kiện `session_completed` kích hoạt tổng hợp kết quả và chấm phần còn thiếu.
 6. Kết quả chấm (`grading_completed`) được tổng hợp thành báo cáo; ứng viên xem điểm và xu hướng tiến bộ.
 
 Chi tiết tích hợp xem [05 – Thiết kế tích hợp](05-thiet-ke-tich-hop.md).
@@ -84,11 +84,11 @@ Chi tiết tích hợp xem [05 – Thiết kế tích hợp](05-thiet-ke-tich-ho
 | Thành phần | Công nghệ |
 |---|---|
 | Auth service | Spring Boot 3.4.2, Java 21 |
-| Question service | Spring Boot 3.2.1, Java 17 |
-| Resume service | Spring Boot 3.2.1, Java 17 |
-| Interview service | Spring Boot 3.2.4, Java 17 |
-| Grading service | Spring Boot 3.2.1, Java 17 |
-| Report service | Spring Boot 3.2.1, Java 17 |
+| Question service | Spring Boot 3.4.2, Java 21 |
+| Resume service | Spring Boot 3.4.2, Java 21 |
+| Interview service | Spring Boot 3.4.2, Java 21 |
+| Grading service | Spring Boot 3.4.2, Java 21 |
+| Report service | Spring Boot 3.4.2, Java 21 |
 | API Gateway | Spring Cloud Gateway |
 | Service discovery | Eureka Server |
 | Frontend | Angular 19, Angular Material |
@@ -104,7 +104,7 @@ Chi tiết tích hợp xem [05 – Thiết kế tích hợp](05-thiet-ke-tich-ho
 
 IntelliHire được thiết kế theo kiến trúc microservice gồm 6 service Spring Boot, mỗi service sở hữu một schema PostgreSQL riêng.
 
-- **Đồng bộ:** frontend gọi các service qua REST/JSON; một số service gọi nhau qua REST (interviews → question, question → resume, grading → interviews).
+- **Đồng bộ:** frontend gọi các service qua REST/JSON; một số service gọi nhau qua REST (interviews → question, question → resume, interviews → grading, grading → interviews).
 - **Bất đồng bộ:** chuỗi phỏng vấn → chấm → báo cáo chạy qua Kafka.
 - **Thời gian thực:** phiên phỏng vấn dùng STOMP over SockJS.
 - **AI:** parse/review CV, sinh câu hỏi và chấm điểm gọi tới LLM (OpenAI, Anthropic Claude, Google Gemini, xAI Grok, OpenRouter).

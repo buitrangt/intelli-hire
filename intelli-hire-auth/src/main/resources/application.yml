@@ -4,6 +4,10 @@ server:
     context-path: ${CONTEXT_PATH:/}
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   application:
     name: auth-service
   profiles:
@@ -15,6 +19,8 @@ spring:
     password: ${DB_PASSWORD:postgres}
     hikari:
       pool-name: auth-service-pool
+      # JdbcTemplate queries must use the same schema as JPA and Flyway.
+      schema: ${DB_SCHEMA:auth}
       maximum-pool-size: 10
       minimum-idle: 2
 
@@ -33,6 +39,7 @@ spring:
     default-schema: ${DB_SCHEMA:auth}
     table: flyway_schema_history_auth
     baseline-on-migrate: true
+    out-of-order: true
 
   jackson:
     default-property-inclusion: non_null
@@ -109,3 +116,5 @@ application:
   email:
     from: ${SMTP_FROM:noreply@intellihire.com}
     base-url: ${APP_BASE_URL:http://localhost:4200}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

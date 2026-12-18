@@ -1,5 +1,9 @@
 # IntelliHire – Bộ tài liệu phân tích & thiết kế hệ thống
 
+[Cài đặt và triển khai](../DEPLOYMENT_GUIDE.md) · [Danh mục REST](api.md) · [Hợp đồng JWT](jwt-contract.md) · [Quy chuẩn giao diện](design-fe.md)
+
+Để tra hành vi hiện tại, bắt đầu từ controller trong danh mục REST, cấu hình service và migration. Các mục tiêu trong SRS, ADR và kế hoạch kiểm thử cần được đối chiếu với triển khai trước khi nghiệm thu.
+
 ## Mục lục
 
 | # | Tài liệu | Loại tài liệu | Nội dung chính |
@@ -18,7 +22,7 @@
 
 ### Thiết kế chi tiết từng service (LLD)
 
-Mỗi file gồm: trách nhiệm · ERD · từ điển dữ liệu · API · sequence · state machine (nếu có) · cấu trúc package · cấu hình · lỗi.
+Các cổng dưới đây là cổng nội bộ mặc định. Trình duyệt gọi API qua Gateway.
 
 | Service | Tài liệu | Port |
 |---|---|---|

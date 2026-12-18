@@ -1,0 +1,24 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Danh mục câu hỏi</h1>
+      </div>
+      <p class="page-subtitle">Chủ đề và mức độ khó mà ngân hàng câu hỏi dùng.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn-ghost" routerLink="/admin/questions">Quay lại Câu hỏi</a>
+    </div>
+  </div>
+
+  <section class="card catalog-list">
+    <a class="catalog-row" *ngFor="let entry of entries" [routerLink]="entry.route">
+      <span class="catalog-name">{{ entry.label }}</span>
+      <span class="catalog-hint">{{ entry.hint }}</span>
+      <span class="catalog-count" *ngIf="entry.unit">
+        {{ counts[entry.key] ?? '—' }} {{ entry.unit }}
+      </span>
+      <span class="catalog-go" aria-hidden="true">›</span>
+    </a>
+  </section>
+</div>

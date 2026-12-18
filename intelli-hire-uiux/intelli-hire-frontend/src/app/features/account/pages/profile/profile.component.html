@@ -1,0 +1,83 @@
+<div class="page-container page-container--narrow">
+  <div class="page-header">
+    <div class="page-title">
+      <span class="ai-dot"></span>
+      <h1>Cài đặt hồ sơ</h1>
+    </div>
+  </div>
+
+  <app-loading-spinner [isLoading]="loading" />
+
+  <div class="card settings-card" *ngIf="!loading">
+    <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+    <div class="success-banner" role="status" *ngIf="success">{{ success }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="settings-form">
+      <div class="form-section">
+        <h2 class="section-label">Ảnh đại diện</h2>
+        <div class="avatar-section">
+          <app-account-avatar class="profile-avatar" role="img" aria-label="Ảnh đại diện" />
+          <div class="avatar-actions">
+            <button class="btn-ghost avatar-upload" type="button" [disabled]="avatarUploading" (click)="avatarFile.click()"
+                    aria-describedby="avatar-requirements">
+              <span class="material-icons" aria-hidden="true">upload</span>
+              {{ avatarUploading ? 'Đang tải ảnh...' : 'Tải ảnh lên' }}
+            </button>
+            <input #avatarFile type="file" accept="image/jpeg,image/png" hidden (change)="uploadAvatar($event)" />
+            <span id="avatar-requirements" class="field-hint">JPEG hoặc PNG, tối đa 2 MB.</span>
+          </div>
+        </div>
+        <div class="field-error" role="alert" *ngIf="avatarError">{{ avatarError }}</div>
+        <div class="success-banner" role="status" *ngIf="avatarSuccess">{{ avatarSuccess }}</div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-label">Thông tin cá nhân</h2>
+        <div class="field-row-3">
+          <div class="field-group"><label class="field-label" for="profile-first">Tên</label><input id="profile-first" class="field-input" formControlName="firstName" autocomplete="given-name" /></div>
+          <div class="field-group"><label class="field-label" for="profile-middle">Tên đệm</label><input id="profile-middle" class="field-input" formControlName="middleName" autocomplete="additional-name" /></div>
+          <div class="field-group"><label class="field-label" for="profile-last">Họ</label><input id="profile-last" class="field-input" formControlName="lastName" autocomplete="family-name" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="profile-phone">Số điện thoại</label>
+            <input id="profile-phone" class="field-input" formControlName="phone" type="tel" autocomplete="tel"
+              [class.field-input--error]="form.get('phone')?.invalid && form.get('phone')?.dirty"
+              [attr.aria-invalid]="form.get('phone')?.invalid && form.get('phone')?.dirty"
+              [attr.aria-describedby]="form.get('phone')?.hasError('pattern') && form.get('phone')?.dirty ? 'profile-phone-error' : null"
+              placeholder="+84901234567" />
+            <span id="profile-phone-error" class="field-error" *ngIf="form.get('phone')?.hasError('pattern') && form.get('phone')?.dirty">
+              Chỉ được nhập chữ số; nếu dùng mã quốc gia, hãy bắt đầu bằng +
+            </span>
+          </div>
+          <div class="field-group"><label class="field-label" for="profile-birth">Ngày sinh</label><input id="profile-birth" class="field-input" formControlName="birthOfDate" type="date" autocomplete="bday" /></div>
+          <div class="field-group">
+            <label class="field-label" for="profile-gender">Giới tính</label>
+            <select id="profile-gender" class="field-select" formControlName="gender">
+              <option value="">-- Chọn --</option>
+              <option value="MALE">Nam</option>
+              <option value="FEMALE">Nữ</option>
+              <option value="OTHER">Khác</option>
+              <option value="PREFER_NOT_TO_SAY">Không muốn tiết lộ</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group"><label class="field-label" for="profile-address">Địa chỉ</label><input id="profile-address" class="field-input" formControlName="address" autocomplete="street-address" /></div>
+      </div>
+
+      <div class="form-section" *ngIf="!auth.isAdmin">
+        <h2 class="section-label">Liên kết hồ sơ</h2>
+        <div class="field-row">
+          <div class="field-group"><label class="field-label" for="profile-github">Liên kết GitHub</label><input id="profile-github" class="field-input" formControlName="githubUrl" inputmode="url" placeholder="https://github.com/..." /></div>
+          <div class="field-group"><label class="field-label" for="profile-linkedin">Liên kết LinkedIn</label><input id="profile-linkedin" class="field-input" formControlName="linkedInUrl" inputmode="url" placeholder="https://linkedin.com/in/..." /></div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="submit" [disabled]="saving || form.invalid">
+          {{ saving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

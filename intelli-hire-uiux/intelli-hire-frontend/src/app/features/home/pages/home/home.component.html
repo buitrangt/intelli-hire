@@ -1,0 +1,106 @@
+<div class="page-container" [attr.aria-busy]="loading">
+  <header class="page-header">
+    <div class="page-title-group">
+      <h1>Xin chào, {{ username }}</h1>
+      <p class="page-subtitle">Bước tiếp theo và tiến độ luyện tập của bạn.</p>
+    </div>
+  </header>
+
+  @if (loading) {
+    <app-loading-spinner />
+  } @else {
+    @if (loadFailed) {
+      <div class="error-banner" role="alert">Không tải được dữ liệu. Hãy kiểm tra kết nối rồi thử lại.</div>
+      <button type="button" class="btn-ghost" (click)="load()">Thử lại</button>
+    }
+
+    <section class="next-step" aria-label="Bước tiếp theo">
+      @if (openSession; as s) {
+        <div>
+          <small>Phiên đang dở</small>
+          <h2>Tiếp tục phiên "{{ s.topic }}"</h2>
+          <p>Mức {{ s.difficulty | viLabel }} · tạo {{ s.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <a class="btn-dark" [routerLink]="['/interviews', s.id, 'room']"><span class="material-icons" aria-hidden="true">play_arrow</span>Vào phòng phỏng vấn</a>
+      } @else if (!resumes.length) {
+        <div>
+          <small>Bắt đầu</small>
+          <h2>Tạo CV đầu tiên của bạn</h2>
+          <p>Có CV, hệ thống tạo câu hỏi phỏng vấn sát với kinh nghiệm của bạn.</p>
+        </div>
+        <a class="btn-dark" routerLink="/resumes/create"><span class="material-icons" aria-hidden="true">add</span>Tạo CV</a>
+      } @else {
+        <div>
+          <small>Sẵn sàng luyện tập</small>
+          <h2>Bắt đầu một phiên phỏng vấn mới</h2>
+          <p>Chọn CV hoặc chủ đề và số câu hỏi, rồi vào phòng phỏng vấn.</p>
+        </div>
+        <a class="btn-dark" routerLink="/interviews/create"><span class="material-icons" aria-hidden="true">forum</span>Tạo phiên phỏng vấn</a>
+      }
+    </section>
+
+    <dl class="stats-grid">
+      <div class="stat-card card">
+        <dt class="stat-label"><span class="material-icons" aria-hidden="true">forum</span>Phiên đã chấm</dt>
+        <dd class="stat-value">{{ stats ? stats.total_sessions : '—' }}</dd>
+        @if (trendPoints) {
+          <svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">
+            <polyline fill="none" stroke="var(--accent-mark)" stroke-width="2" vector-effect="non-scaling-stroke" [attr.points]="trendPoints" />
+          </svg>
+        }
+      </div>
+      <div class="stat-card card">
+        <dt class="stat-label"><span class="material-icons" aria-hidden="true">show_chart</span>Điểm trung bình</dt>
+        <dd class="stat-value">{{ hasPractice ? stats!.average_score.toFixed(0) + '%' : '—' }}</dd>
+      </div>
+      <div class="stat-card card">
+        <dt class="stat-label"><span class="material-icons" aria-hidden="true">description</span>CV đã lưu</dt>
+        <dd class="stat-value">{{ resumes.length }}</dd>
+      </div>
+      <div class="stat-card card">
+        <dt class="stat-label"><span class="material-icons" aria-hidden="true">local_fire_department</span>Chuỗi luyện tập</dt>
+        <dd class="stat-value">{{ streak }} <small>ngày</small></dd>
+      </div>
+    </dl>
+
+    <div class="two-col">
+      <section class="card" aria-labelledby="home-recent">
+        <div class="section-row">
+          <h2 id="home-recent">Phiên gần đây</h2>
+          <a class="btn-ghost" routerLink="/interviews">Xem tất cả</a>
+        </div>
+        @if (sessions.length) {
+          <ul class="rows">
+            @for (s of sessions; track s.id) {
+              <li>
+                <a [routerLink]="s.status === SessionStatus.COMPLETED ? ['/reports', 'session', s.id] : ['/interviews', s.id, 'room']">
+                  <span class="row-icon material-icons" aria-hidden="true">forum</span>
+                  <span class="row-text"><b>{{ s.topic }}</b><small>{{ s.created_at | date:'dd/MM/yyyy HH:mm' }}</small></span>
+                  <span class="status-badge" [class]="'status-' + s.status">{{ s.status | viLabel }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">Chưa có phiên nào. Tạo phiên đầu tiên để bắt đầu luyện tập.</p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="home-focus">
+        <h2 id="home-focus">Nên luyện tiếp</h2>
+        @if (weakest; as w) {
+          <div class="focus">
+            <span class="row-icon material-icons" aria-hidden="true">trending_down</span>
+            <div><b>{{ w.skill_name }}</b><small>Điểm trung bình {{ w.average_score.toFixed(1) }}/10 sau {{ w.total_attempts }} lần</small></div>
+          </div>
+          <a class="btn-primary" routerLink="/interviews/create">Luyện kỹ năng này</a>
+        } @else if (hasPractice) {
+          <p class="empty">Chưa có kỹ năng nào cần cải thiện thêm. Hãy tiếp tục luyện tập đều.</p>
+        } @else {
+          <p class="empty">Hoàn thành một phiên để nhận gợi ý kỹ năng cần luyện.</p>
+        }
+        <a class="link" routerLink="/reports">Mở báo cáo<span class="material-icons" aria-hidden="true">chevron_right</span></a>
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,57 @@
+<form class="composer card" [formGroup]="form" (ngSubmit)="submit()" aria-label="Gửi câu hỏi mới">
+  <div class="composer-header">
+    <h2 class="section-title">Gửi câu hỏi mới</h2>
+    <p class="field-hint">Mỗi câu chọn chủ đề, độ khó và loại riêng. Quản trị viên duyệt từng câu.</p>
+  </div>
+
+  <div class="list-header">
+    <span class="field-label">Câu hỏi ({{ filledRows.length }}/{{ maxRows }})</span>
+  </div>
+
+  <ol class="question-rows">
+    <li class="question-row" *ngFor="let row of rows.controls; let i = index" [formGroup]="row">
+      <span class="row-index">{{ i + 1 }}</span>
+      <div class="row-body">
+        <textarea class="field-input" rows="2" formControlName="questionText"
+                  [attr.aria-label]="'Câu hỏi ' + (i + 1)" placeholder="Nhập câu hỏi"></textarea>
+        <span class="field-error" *ngIf="row.get('questionText')?.hasError('maxlength')">Tối đa 5 000 ký tự.</span>
+
+        <div class="row-meta">
+          <div class="field-group">
+            <mat-select class="question-select" formControlName="topicId" panelClass="filter-select-panel"
+                        placeholder="Chọn chủ đề" [attr.aria-label]="'Chủ đề câu ' + (i + 1)">
+              <mat-option *ngFor="let t of topicOptions" [value]="t.id">{{ t.name }}</mat-option>
+            </mat-select>
+            <span class="field-error" *ngIf="showError(row, 'topicId')">Chọn chủ đề.</span>
+          </div>
+          <div class="field-group">
+            <mat-select class="question-select" formControlName="difficultyId" panelClass="filter-select-panel"
+                        placeholder="Chọn độ khó" [attr.aria-label]="'Độ khó câu ' + (i + 1)">
+              <mat-option *ngFor="let d of difficulties" [value]="d.id">{{ d.name | viLabel }}</mat-option>
+            </mat-select>
+            <span class="field-error" *ngIf="showError(row, 'difficultyId')">Chọn độ khó.</span>
+          </div>
+          <div class="field-group">
+            <mat-select class="question-select" formControlName="questionType" panelClass="filter-select-panel"
+                        placeholder="Chọn loại" [attr.aria-label]="'Loại câu ' + (i + 1)">
+              <mat-option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</mat-option>
+            </mat-select>
+            <span class="field-error" *ngIf="showError(row, 'questionType')">Chọn loại.</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="row-remove" (click)="removeRow(i)" [attr.aria-label]="'Xoá câu ' + (i + 1)">×</button>
+    </li>
+  </ol>
+
+  <button type="button" class="btn-ghost add-row" (click)="addRow()" [disabled]="!canAddRow">+ Thêm câu</button>
+
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="composer-actions">
+    <button type="button" class="btn-ghost" (click)="cancel()">Huỷ</button>
+    <button class="btn-primary" type="submit" [disabled]="saving || filledRows.length === 0">
+      {{ saving ? 'Đang gửi...' : 'Gửi ' + filledRows.length + ' câu' }}
+    </button>
+  </div>
+</form>

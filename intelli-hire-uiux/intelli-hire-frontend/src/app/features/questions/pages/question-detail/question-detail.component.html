@@ -1,0 +1,210 @@
+<div class="page-container page-container--reading">
+  <a class="back-btn" [routerLink]="backPath">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    {{ backLabel }}
+  </a>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Chi tiết câu hỏi</h1>
+      </div>
+      <p class="page-subtitle">
+        Xem nội dung, phân loại và thang chấm điểm dùng để đánh giá câu trả lời cho câu hỏi này.
+      </p>
+    </div>
+    @if (isAdmin && state() === 'ready') {
+      <div class="header-actions">
+        <a class="btn-ghost admin-edit" [routerLink]="['/questions', question()?.id, 'edit']">Sửa</a>
+        <button class="btn-danger admin-delete" type="button" (click)="askDelete()" [disabled]="deleting()">Xoá</button>
+      </div>
+    }
+  </div>
+
+  @if (confirmingDelete()) {
+    <div class="card delete-confirm" role="alertdialog" aria-label="Xác nhận xoá câu hỏi">
+      <p>Xoá câu hỏi này khỏi ngân hàng? Câu hỏi sẽ không còn dùng được khi tạo phỏng vấn.</p>
+      <div class="delete-confirm-actions">
+        <button class="btn-ghost" type="button" (click)="cancelDelete()" [disabled]="deleting()">Huỷ</button>
+        <button class="btn-danger confirm-delete" type="button" (click)="confirmDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Đang xoá...' : 'Xoá câu hỏi' }}
+        </button>
+      </div>
+    </div>
+  }
+  @if (deleteError()) {
+    <div class="error-banner delete-error" role="alert">{{ deleteError() }}</div>
+  }
+
+  @switch (state()) {
+    @case ('not-found') {
+      <section class="card section-card">
+        <div class="empty-panel compact">
+          <h3>Không tìm thấy câu hỏi</h3>
+          <p>Câu hỏi không tồn tại, đã bị xoá hoặc chưa được duyệt.</p>
+          <a class="text-action" [routerLink]="backPath">{{ backLabel }}</a>
+        </div>
+      </section>
+    }
+    @case ('error') {
+      <div class="error-banner" role="alert">
+        Không tải được câu hỏi. Kiểm tra kết nối rồi bấm "Tải lại câu hỏi".
+        <button class="text-action" type="button" (click)="loadQuestion()">Tải lại câu hỏi</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (question(); as item) {
+        <div class="content-grid">
+          <section class="card section-card main-card">
+            <div class="question-meta">
+              <span class="chip chip-accent">{{ item.questionType | viLabel }}</span>
+              <span [class]="'status-badge ' + statusClass(item.status)">{{ item.status | viLabel }}</span>
+            </div>
+
+            <p class="field-label">Văn bản câu hỏi</p>
+            <h2>{{ item.questionText }}</h2>
+          </section>
+
+          <aside class="card section-card metadata-card">
+            <div class="section-header">
+              <div class="section-header-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M12 4h9"></path>
+                  <path d="M4 9h16"></path>
+                  <path d="M4 15h16"></path>
+                </svg>
+                <h2 class="section-title">Thông tin chung</h2>
+              </div>
+            </div>
+
+            <dl class="meta-list">
+              <div class="meta-item">
+                <dt>Chủ đề</dt>
+                <dd>
+                  <a class="text-link" [routerLink]="['/questions']" [queryParams]="{ topicId: item.topicId }">{{ topicName() }}</a>
+                </dd>
+              </div>
+              <div class="meta-item">
+                <dt>Độ khó</dt>
+                <dd>{{ difficultyName() | viLabel }}</dd>
+              </div>
+              @if (item.submittedBy) {
+                <div class="meta-item">
+                  <dt>Người gửi</dt>
+                  <dd>{{ item.submittedBy }}</dd>
+                </div>
+              }
+              <div class="meta-item">
+                <dt>Ngày tạo</dt>
+                <dd class="mono">{{ item.createdAt | date: 'dd.MM.yyyy HH:mm' }}</dd>
+              </div>
+              @if (item.lastUpdatedAt) {
+                <div class="meta-item">
+                  <dt>Cập nhật lần cuối</dt>
+                  <dd class="mono">{{ item.lastUpdatedAt | date: 'dd.MM.yyyy HH:mm' }}</dd>
+                </div>
+              }
+            </dl>
+          </aside>
+
+          <section class="card section-card rubric-card">
+            <div class="section-header">
+              <div class="section-header-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+                <h2 class="section-title">Thang chấm điểm</h2>
+              </div>
+            </div>
+
+            @switch (rubricState()) {
+              @case ('loading') {
+                <p class="muted-text">Đang tải...</p>
+              }
+              @case ('none') {
+                <div class="empty-panel compact">
+                  <h3>Chưa có thang chấm điểm</h3>
+                  <p>Câu hỏi này chưa có tiêu chí chấm điểm.</p>
+                </div>
+              }
+              @case ('error') {
+                <div class="error-banner" role="alert">
+                  Không tải được thang chấm điểm. Bấm "Tải lại thang điểm" để thử lại.
+                  <button class="text-action" type="button" (click)="loadRubric()">Tải lại thang điểm</button>
+                </div>
+              }
+              @case ('ready') {
+                @if (rubric(); as rubricItem) {
+                  <div class="rubric-grid">
+                    <div class="rubric-block">
+                      <p class="field-label">Tiêu chí</p>
+                      <p class="pre-line">{{ rubricItem.criteria }}</p>
+                    </div>
+
+                    <div class="rubric-block">
+                      <p class="field-label">Điểm tối đa</p>
+                      <p class="rubric-score">{{ rubricItem.maxScore }}</p>
+                    </div>
+                  </div>
+
+                  <div class="rubric-block">
+                    <p class="field-label">Từ khoá</p>
+                    @if (rubricItem.keywords?.length) {
+                      <div class="chip-list">
+                        @for (keyword of rubricItem.keywords; track $index) {
+                          <span class="chip chip-accent">{{ keyword }}</span>
+                        }
+                      </div>
+                    } @else {
+                      <p class="muted-text">Chưa có từ khoá.</p>
+                    }
+                  </div>
+
+                  <div class="rubric-grid">
+                    <div class="rubric-block">
+                      <p class="field-label">Gợi ý</p>
+                      @if (rubricItem.hints?.length) {
+                        <ul>
+                          @for (hint of rubricItem.hints; track $index) {
+                            <li>{{ hint }}</li>
+                          }
+                        </ul>
+                      } @else {
+                        <p class="muted-text">Chưa có gợi ý.</p>
+                      }
+                    </div>
+
+                    <div class="rubric-block">
+                      <p class="field-label">Lỗi thường gặp</p>
+                      @if (rubricItem.commonMistakes?.length) {
+                        <ul>
+                          @for (mistake of rubricItem.commonMistakes; track $index) {
+                            <li>{{ mistake }}</li>
+                          }
+                        </ul>
+                      } @else {
+                        <p class="muted-text">Chưa có lỗi thường gặp.</p>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="rubric-block">
+                    <p class="field-label">Câu trả lời mẫu</p>
+                    <p class="pre-line">{{ rubricItem.exampleAnswer || 'Chưa có câu trả lời mẫu.' }}</p>
+                  </div>
+                }
+              }
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+</div>
+
+<app-loading-spinner [isLoading]="state() === 'loading'" />

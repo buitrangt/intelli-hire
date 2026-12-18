@@ -1,0 +1,47 @@
+@use '../../styles/question-admin' as qs;
+
+@include qs.base-page;
+
+.catalog-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.catalog-row {
+  display: grid;
+  grid-template-columns: 10rem 1fr auto 1rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--bg-hover, color-mix(in srgb, var(--cyan) 5%, transparent)); }
+}
+
+.catalog-name { font-weight: 600; }
+
+.catalog-hint {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.catalog-count {
+  color: var(--text-tertiary);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.catalog-go {
+  color: var(--text-tertiary);
+  font-size: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .catalog-row { grid-template-columns: 1fr auto; }
+  .catalog-hint, .catalog-go { display: none; }
+}

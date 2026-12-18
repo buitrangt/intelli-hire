@@ -1,0 +1,129 @@
+<div class="page-container">
+  <button class="back-btn" routerLink="/questions/overview">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    Quay lại Danh mục
+  </button>
+
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Chủ đề</h1>
+        <span class="count-badge">{{ topics.length }}</span>
+      </div>
+      <p class="page-subtitle">
+        Quản lý danh sách chủ đề dùng cho tìm kiếm câu hỏi, thiết lập phỏng vấn và gợi ý trong báo cáo.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-ghost" type="button" (click)="startCreate()">Chủ đề mới</button>
+    </div>
+  </div>
+
+  <div class="error-banner" role="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="metric-grid">
+    <article class="card metric-card">
+      <p class="metric-label">Tổng số chủ đề</p>
+      <h2 class="metric-value">{{ topics.length }}</h2>
+      <p class="metric-detail">Số chủ đề hiện có.</p>
+    </article>
+    <article class="card metric-card">
+      <p class="metric-label">Chủ đề đang hoạt động</p>
+      <h2 class="metric-value">{{ activeCount }}</h2>
+      <p class="metric-detail">Các chủ đề đang bật, dùng được khi gán và tra cứu câu hỏi.</p>
+    </article>
+  </div>
+
+  <div class="split-layout">
+    <section class="card section-card">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+            <path d="M3 3h7v7H3z"></path>
+            <path d="M14 3h7v7h-7z"></path>
+            <path d="M14 14h7v7h-7z"></path>
+            <path d="M3 14h7v7H3z"></path>
+          </svg>
+          <h2 class="section-title">Danh sách chủ đề</h2>
+        </div>
+      </div>
+
+      <div class="tree-list" *ngIf="topics.length; else emptyState">
+        <article
+          class="tree-node topic-node"
+          *ngFor="let topic of topics"
+          [class.selected]="isSelected(topic)"
+          (click)="selectTopic(topic)">
+          <div class="topic-node-top">
+            <span class="topic-label">{{ topic.name }}</span>
+            <span class="status-badge" [class.active]="topic.active" [class.inactive]="!topic.active">
+              <span class="dot" *ngIf="topic.active"></span>
+              {{ topic.active ? 'Đang hoạt động' : 'Ngừng hoạt động' }}
+            </span>
+          </div>
+          <p class="topic-description">{{ topic.description || 'Chưa có mô tả.' }}</p>
+          <div class="topic-node-footer">
+            <button class="text-action danger" type="button" (click)="deleteTopic(topic, $event)">Xoá</button>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #emptyState>
+        <div class="empty-panel compact">
+          <h3>Chưa có chủ đề</h3>
+          <p>Tạo chủ đề đầu tiên trước khi gán chủ đề cho câu hỏi.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <aside class="side-panel">
+      <div class="section-header">
+        <div class="section-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--magenta)" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M12 4h9"></path>
+            <path d="M4 9h16"></path>
+            <path d="M4 15h16"></path>
+          </svg>
+          <h2 class="section-title">{{ selectedTopicId ? 'Sửa chủ đề' : 'Tạo chủ đề' }}</h2>
+        </div>
+      </div>
+
+      <form [formGroup]="form" class="stack-list">
+        <mat-form-field appearance="outline">
+          <mat-label>Tên</mat-label>
+          <input matInput formControlName="name" maxlength="150" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mô tả</mat-label>
+          <textarea matInput rows="4" formControlName="description" maxlength="5000"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Thứ tự hiển thị</mat-label>
+          <input matInput type="number" min="0" formControlName="order" />
+        </mat-form-field>
+
+        <div class="editor-actions">
+          <button class="btn-ghost" type="button" (click)="startCreate()">{{ selectedTopicId ? 'Huỷ sửa' : 'Xoá trắng' }}</button>
+          <button class="btn-primary" type="button" (click)="submit()">
+            {{ selectedTopicId ? 'Lưu chủ đề' : 'Tạo chủ đề' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+
+      <button class="text-action" type="button" [disabled]="!selectedTopicId" (click)="openTopicQuestions()">
+        Mở câu hỏi của chủ đề
+      </button>
+    </aside>
+  </div>
+</div>
+
+<app-loading-spinner [isLoading]="loading || saving" />

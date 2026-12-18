@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>org.aibles</groupId>
+    <groupId>org.intellihire</groupId>
     <artifactId>intelli-hire-report</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>intelli-hire-report</name>
@@ -118,6 +118,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

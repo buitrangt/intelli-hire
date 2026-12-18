@@ -1,0 +1,74 @@
+@use '../../styles/jd' as jd;
+
+@include jd.page;
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: var(--warning-border);
+  background: var(--warning-glow-subtle);
+
+  p { margin: 0; font-size: 18px; color: var(--text-primary); }
+
+  &.danger {
+    border-color: var(--danger);
+    background: var(--danger-bg);
+  }
+}
+
+.question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.question {
+  display: grid;
+  gap: 10px;
+}
+
+.question-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.number {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.question-text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.rationale {
+  margin: 0;
+  font-size: 17px;
+}
+
+.hint-block {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+
+  .eyebrow { margin: 0; }
+}
+
+.hint-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 17px;
+  color: var(--text-secondary);
+}
+
+.empty p { margin: 0; }

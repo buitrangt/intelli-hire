@@ -1,0 +1,117 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <span class="ai-dot"></span>
+        <h1>Câu hỏi đã gửi</h1>
+        <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+      </div>
+      <p class="page-subtitle">Theo dõi câu hỏi bạn đóng góp; câu được duyệt sẽ vào Ngân hàng câu hỏi.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-primary" (click)="openComposer()" *ngIf="!composing">Gửi câu hỏi</button>
+    </div>
+  </div>
+
+  <app-submit-questions *ngIf="composing" (submitted)="onSubmitted($event)" (cancelled)="composing = false" />
+
+  <div class="notice-banner" role="status" *ngIf="notice">{{ notice }}</div>
+
+  <div class="status-tabs" role="group" aria-label="Trạng thái duyệt">
+    <button *ngFor="let tab of statusTabs" type="button" class="status-tab"
+            [class.active]="statusFilter === tab.value" [attr.aria-pressed]="statusFilter === tab.value"
+            (click)="setStatus(tab.value)">
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <div class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</div>
+  <div class="error-banner load-error" role="alert" *ngIf="!loading && loadError">
+    {{ loadError }}
+    <button type="button" class="btn-ghost" (click)="load()">Thử lại</button>
+  </div>
+
+  <section class="card section-card">
+    <div class="submissions-list" *ngIf="!loading && !loadError">
+      <ng-container *ngIf="questions.length > 0; else emptyState">
+        <div class="submission-card" *ngFor="let q of questions">
+
+          <div class="rejection-banner" *ngIf="q.status === 'REJECTED'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span><strong>Bị từ chối:</strong> {{ q.rejectionReason ?? 'Không có lý do.' }}</span>
+          </div>
+
+          <div class="archived-banner" *ngIf="q.status === 'ARCHIVED'">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            <span>Câu hỏi này đã được quản trị viên lưu trữ, không còn dùng trong ngân hàng.</span>
+          </div>
+
+          <div class="card-header">
+            <span class="status-badge" [attr.data-status]="q.status">{{ q.status | viLabel }}</span>
+            <span class="card-meta">{{ topicName(q) }} · {{ q.questionType | viLabel }} · {{ q.createdAt | date:'dd MMM yyyy' }}</span>
+          </div>
+
+          <!-- Read mode -->
+          <p class="question-text" *ngIf="editingId !== q.id">{{ q.questionText }}</p>
+
+          <!-- Edit in place (REJECTED only) -->
+          <form class="edit-form" *ngIf="editingId === q.id" [formGroup]="editForm" (ngSubmit)="resubmit(q)">
+            <textarea class="field-input" rows="4" formControlName="questionText" aria-label="Nội dung câu hỏi"></textarea>
+            <span class="field-error" *ngIf="editForm.get('questionText')?.touched && editForm.get('questionText')?.invalid">Nhập nội dung (tối đa 5 000 ký tự).</span>
+            <div class="edit-grid">
+              <input class="field-input" formControlName="topicName" aria-label="Chủ đề" list="edit-topic-suggestions"
+                     maxlength="150" autocomplete="off" placeholder="Chủ đề" />
+              <datalist id="edit-topic-suggestions">
+                <option *ngFor="let t of topicOptions" [value]="t.name"></option>
+              </datalist>
+              <select class="field-input" formControlName="difficultyId" aria-label="Độ khó">
+                <option *ngFor="let d of difficulties" [value]="d.id">{{ d.name }}</option>
+              </select>
+              <select class="field-input" formControlName="questionType" aria-label="Loại">
+                <option *ngFor="let type of questionTypes" [value]="type">{{ type | viLabel }}</option>
+              </select>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-view" (click)="cancelEdit()">Huỷ</button>
+              <button type="submit" class="btn-resubmit" [disabled]="busyId === q.id">
+                {{ busyId === q.id ? 'Đang gửi...' : 'Gửi lại' }}
+              </button>
+            </div>
+          </form>
+
+          <!-- Withdraw confirmation -->
+          <div class="confirm-row" *ngIf="confirmWithdrawId === q.id">
+            <span>Rút lại sẽ xoá hẳn câu hỏi này, không khôi phục được.</span>
+            <button type="button" class="btn-view" (click)="confirmWithdrawId = null">Giữ lại</button>
+            <button type="button" class="btn-withdraw" (click)="withdraw(q)" [disabled]="busyId === q.id">
+              {{ busyId === q.id ? 'Đang xoá...' : 'Xoá hẳn' }}
+            </button>
+          </div>
+
+          <div class="card-actions" *ngIf="editingId !== q.id && confirmWithdrawId !== q.id">
+            <button class="btn-view" (click)="viewDetail(q.id)">Xem</button>
+            <button *ngIf="q.status === 'REJECTED'" class="btn-edit" (click)="startEdit(q)">Sửa và gửi lại</button>
+            <button *ngIf="q.status === 'PENDING' || q.status === 'REJECTED'" class="btn-withdraw" (click)="askWithdraw(q)">Rút lại</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #emptyState>
+        <div class="empty-panel">
+          <h3>Không có câu hỏi nào</h3>
+          <p *ngIf="statusFilter; else noneYet">Không có câu hỏi ở trạng thái này.</p>
+          <ng-template #noneYet><p>Bạn chưa gửi câu hỏi nào. Bấm "Gửi câu hỏi" để soạn một danh sách.</p></ng-template>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="pagination" *ngIf="totalElements > size">
+      <button class="page-btn" (click)="prevPage()" [disabled]="page === 0">← Trước</button>
+      <span class="page-info">Trang {{ page + 1 }} / {{ Math.ceil(totalElements / size) }}</span>
+      <button class="page-btn" (click)="nextPage()" [disabled]="(page + 1) * size >= totalElements">Sau →</button>
+    </div>
+  </section>
+
+  <app-loading-spinner [isLoading]="loading" />
+</div>

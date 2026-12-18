@@ -1,0 +1,80 @@
+<div class="app-shell">
+  @let selectedLink = activeLink;
+  <button type="button" class="skip-link" (click)="focusContent()">Đến nội dung chính</button>
+
+  <header class="workspace-bar">
+    <button #navigationTrigger type="button" class="icon-btn navigation-trigger"
+            (click)="toggleNavigation($event)" [attr.aria-expanded]="navigationOpen"
+            aria-controls="workspace-navigation" aria-label="Điều hướng chính">
+      <span class="material-icons" aria-hidden="true">{{ navigationOpen ? 'close' : 'menu' }}</span>
+    </button>
+    <a class="brand mobile-brand" [routerLink]="homePath" (click)="openPage($event)">Intelli<span>Hire</span></a>
+
+    <div class="workspace-location">
+      <span>{{ auth.isAdmin ? 'Quản trị' : 'Không gian làm việc' }}</span>
+      <span class="material-icons location-chevron" aria-hidden="true">chevron_right</span>
+      <strong>{{ workspaceLocation }}</strong>
+    </div>
+
+    <div class="workspace-actions">
+      <div class="account">
+        <button #accountTrigger type="button" class="account-trigger" (click)="toggleMenu($event)"
+                [attr.aria-expanded]="menuOpen" aria-controls="account-panel"
+                [attr.aria-label]="'Tài khoản ' + (auth.currentUser?.username || 'Người dùng')">
+          <app-account-avatar aria-hidden="true" />
+          <span class="account-name">{{ auth.currentUser?.username || 'Người dùng' }}</span>
+          <span class="material-icons account-chevron" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div class="account-panel" id="account-panel" [hidden]="!menuOpen" (click)="$event.stopPropagation()">
+          <div class="account-summary">
+            <strong>{{ auth.currentUser?.username }}</strong>
+            <span>{{ auth.currentUser?.email }}</span>
+          </div>
+          <a routerLink="/account/profile" (click)="openPage($event)">
+            <span class="material-icons" aria-hidden="true">person_outline</span> Hồ sơ
+          </a>
+          <a routerLink="/account/security" (click)="openPage($event)">
+            <span class="material-icons" aria-hidden="true">shield</span> Bảo mật
+          </a>
+          <button type="button" (click)="theme.toggle()">
+            <span class="material-icons" aria-hidden="true">{{ theme.current === 'dark' ? 'light_mode' : 'dark_mode' }}</span>
+            {{ theme.current === 'dark' ? 'Giao diện sáng' : 'Giao diện tối' }}
+          </button>
+          <button type="button" class="sign-out" (click)="logout()">
+            <span class="material-icons" aria-hidden="true">logout</span> Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="workspace-rail" [class.is-open]="navigationOpen" (click)="$event.stopPropagation()">
+    <a class="brand rail-brand" [routerLink]="homePath" (click)="openPage($event)">Intelli<span>Hire</span></a>
+    <nav #workspaceNavigation id="workspace-navigation" aria-label="Điều hướng chính">
+      @for (group of navigation; track group.title) {
+        <div class="navigation-group">
+          <p>{{ group.title }}</p>
+          <ul>
+            @for (link of group.links; track link.path) {
+              <li>
+                <a class="navigation-link" [routerLink]="link.path" (click)="openPage($event)"
+                   [class.active]="selectedLink === link" [attr.aria-current]="selectedLink === link ? 'location' : null">
+                  <span class="material-icons" aria-hidden="true">{{ link.icon }}</span>
+                  {{ link.label }}
+                  @if (link.path === '/admin/questions' && pendingCount > 0) {
+                    <span class="pending-badge" [attr.aria-label]="pendingCount + ' câu hỏi chờ duyệt'">{{ pendingCount }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+  </aside>
+
+  <main #workspaceContent class="main-content" id="workspace-content" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

@@ -1,136 +1,31 @@
-# 06 – Thiết kế frontend
+# 06 – Frontend Angular
 
-Frontend được thiết kế là SPA Angular 19 (standalone component, lazy loading), gọi backend qua `ApiService` với `environment.apiUrl` (`/api` khi dev) và kết nối WebSocket STOMP cho phòng phỏng vấn.
+[Ứng dụng](../intelli-hire-uiux/intelli-hire-frontend/README.md) dùng Angular 19.2, standalone component, Material/CDK, RxJS, STOMP và SockJS. Các feature được nạp theo [cấu hình router](../intelli-hire-uiux/intelli-hire-frontend/src/app/app.routes.ts). Xem thêm [quy chuẩn giao diện](design-fe.md).
 
-| Thuộc tính | Giá trị |
-|---|---|
-| Thư mục | `intelli-hire-uiux/intelli-hire-frontend` |
-| Stack | Angular 19.2, Angular Material/CDK, RxJS 7.8, @stomp/stompjs 7 + sockjs-client |
-| State | Service + Observable (không NgRx) |
-| Theme | Neon Cyberpunk, token trong `src/styles/_variables.scss`, quy tắc tại `src/design-system.md` |
-| Test | Karma + Jasmine |
+## 6.1 Màn hình và quyền truy cập
 
-## 6.1 Sitemap
-
-```mermaid
-flowchart TD
-    ROOT["/"] --> AUTH["/auth (AuthLayout)"]
-    ROOT --> MAIN["/ (MainLayout, authGuard)"]
-    AUTH --> A1[login] & A2[register] & A3[verify-email] & A4[forgot-password] & A5[reset-password] & A6["callback/:provider"]
-    MAIN --> R["/resumes"] --> R1[list] & R2[create] & R3[":id"] & R4[":id/edit"]
-    MAIN --> Q["/questions"] --> Q1[list] & Q2[overview] & Q3[create] & Q4[topics] & Q5[tags] & Q6[difficulties] & Q7[articles] & Q8[random-lab] & Q9[bulk-import] & Q10[submitted] & Q11[":id"] & Q12[":id/edit"]
-    MAIN --> I["/interviews"] --> I1[list] & I2[create] & I3[":id/room"] & I4[":id/detail"]
-    MAIN --> RP["/reports"] --> RP1[dashboard] & RP2[history] & RP3[":id"]
-    MAIN --> AC["/account"] --> AC1[profile] & AC2[security]
-    MAIN --> AD["/admin (adminGuard)"] --> AD1[accounts] & AD2["accounts/:id"] & AD3[questions]
-```
-
-Trang mặc định sau đăng nhập: admin → `/admin/accounts`, người dùng → `/resumes`. Đường dẫn không khớp → `/resumes`.
-
-## 6.2 Routing & guard
-
-| Route | Component | Guard |
+| Gốc | Đường dẫn con | Hành vi |
 |---|---|---|
-| `/auth/login`, `register`, `verify-email`, `forgot-password`, `reset-password` | Auth pages | – |
-| `/auth/callback/:provider` | `OAuthCallbackComponent` | – |
-| `/resumes/**` | ResumeList / Create / Detail / Edit | `authGuard` |
-| `/questions/**` | QuestionList, QuestionDashboard, … SubmittedQuestions | `authGuard` |
-| `/interviews`, `create`, `:id/room`, `:id/detail` | InterviewList / Create / Room / Detail | `authGuard` |
-| `/reports`, `history`, `:id` | ReportDashboard / History / Detail | `authGuard` |
-| `/account/profile`, `/account/security` | Account pages | `authGuard` |
-| `/admin/accounts`, `accounts/:id`, `questions` | Admin pages | `authGuard` + `adminGuard` |
+| `/` | — | Khách thấy landing page. Người đã đăng nhập tới `/home` hoặc `/admin` theo vai trò. |
+| `/auth` | `login`, `register`, `verify-email`, `forgot-password`, `reset-password`, `callback/:provider` | AuthLayout |
+| `/resumes` | Danh sách, `create`, `:id`, `:id/edit` | Hồ sơ, parse, đánh giá, kỹ năng |
+| `/job-descriptions` | Danh sách, `:id`, `practice/:analysisId` | Phân tích JD và luyện theo kết quả |
+| `/questions` | Danh sách, `overview`, `create`, `topics`, `difficulties`, `submitted`, `:id/edit`, `:id` | Ngân hàng và đóng góp câu hỏi |
+| `/interviews` | Danh sách, `create`, `:id/room`, `:id/detail` | Tạo phiên, trả lời, xem lại |
+| `/reports` | Tổng quan, `history`, `session/:sessionId`, `:id` | Báo cáo theo phiên hoặc ID báo cáo |
+| `/account` | `profile`, `security` | Hồ sơ cá nhân, mật khẩu, liên kết OAuth và phiên đăng nhập |
+| `/admin` | Tổng quan, `accounts`, `accounts/:id`, `questions`, `roles`, `reports`, `reports/:id` | Quản trị |
 
-- `authGuard`: `auth.isLoggedIn` → ngược lại chuyển `/auth/login`.
-- `adminGuard`: `auth.isAdmin` → ngược lại chuyển `/resumes`.
+MainLayout dùng `authGuard`. Các trang quản trị kiểm tra `adminGuard`. Tài khoản cần `admin:accounts:read`, quản lý vai trò cần Super Admin có `admin:roles:read`. Guard điều hướng ở trình duyệt, service vẫn cần kiểm tra quyền.
 
-## 6.3 Cấu trúc thư mục
+## 6.2 HTTP và trạng thái
 
-```
-src/app/
-├── core/
-│   ├── guards/         authGuard, adminGuard
-│   ├── interceptors/   authInterceptor, errorInterceptor
-│   ├── models/
-│   └── services/       ApiService, AuthService, ProfileService, AdminService, AdminQuestionService, IdleService, TokenManager
-├── features/           account · admin · auth · contact · education · experience · file · interviews · parse-job · questions · reports · resume · resume-skills · skill-profile · skills
-├── layouts/            auth-layout, main-layout
-└── shared/components/
-```
+`core` chứa guard, interceptor, model và service dùng chung. `features` chứa trang và dịch vụ theo miền. `authInterceptor` bỏ qua API xác thực công khai, gắn Bearer cho request cần đăng nhập và xử lý refresh khi token sắp hết hạn (30 giây). `errorInterceptor` xử lý thông báo lỗi, có hỗ trợ tắt thông báo theo request. Xem [JWT](jwt-contract.md).
 
-## 6.4 Interceptor pipeline
+Dev proxy chuyển `/api` và `/ws` đến `localhost:8080`. Trong Compose, Nginx đảm nhiệm chuyển tiếp. Đối chiếu [danh mục API](api.md) khi thay đổi đường dẫn.
 
-```mermaid
-flowchart LR
-    REQ[HttpClient request] --> AI[authInterceptor]
-    AI --> EI[errorInterceptor]
-    EI --> BE[Backend]
-```
+## 6.3 Luyện phỏng vấn
 
-| Interceptor | Hành vi |
-|---|---|
-| `authInterceptor` | Gắn `Authorization: Bearer`; refresh chủ động khi JWT còn < 30 s; 401 `AUTH_1009` → dừng idle + đăng xuất; 401 khác → refresh và thử lại 1 lần, thất bại → đăng xuất; thành công → reset idle timer |
-| `errorInterceptor` | Hiện MatSnackBar cho mọi lỗi trừ 404 |
-
-`IdleService`: đăng xuất sau 30 phút không thao tác (localStorage `lastActivityAt`), khớp TTL Redis `session:activity` ở auth.
-
-## 6.5 Service ↔ API
-
-| Service FE | API |
-|---|---|
-| `AuthService` | `/v1/auth/{login,register,logout,refresh,forgot-password,reset-password,verify-email}`, `/v1/oauth/providers`, `/v1/oauth/{p}/authorize|callback`, `/v1/accounts/me/change-password` |
-| `ProfileService` | `/v1/profiles/me`, `/v1/oauth/me/providers`, `/v1/oauth/{p}/unlink` |
-| `AdminService` | `/v1/admin/accounts[/{id}[/status|/roles[/{roleId}]]]`, `/v1/admin/roles[/{id}]` |
-| `AdminQuestionService` | `/v1/admin/questions` |
-| `InterviewService` | 6 endpoint `/v1/interviews/sessions` |
-| `InterviewWebSocketService` | SockJS `/ws/interview` (JWT ở CONNECT), subscribe `/user/queue/interview`, publish `/app/interview/{id}/start|answer` |
-| `GradingService` | `/v1/gradings/session/{id}` |
-| `ReportService` | `/v1/reports/history/{userId}`, `/{id}`, `/session/{sid}` (GET, DELETE), `/stats/{uid}`, `/progress/{uid}[/{skill}]`, `POST /{id}/regenerate` |
-| Resume features | `/v1/resumes/**`, `/v1/skills/**`, `/v1/parse-jobs/**` |
-| Question features | `/v1/questions/**`, `/v1/topics`, `/v1/tags`, `/v1/difficulties`, `/v1/study-articles` |
-
-## 6.6 Luồng phòng phỏng vấn
-
-```mermaid
-sequenceDiagram
-    participant U as Người dùng
-    participant RC as InterviewRoomComponent
-    participant WS as InterviewWebSocketService
-    participant GS as GradingService
-    U->>RC: mở /interviews/:id/room
-    RC->>WS: connect(JWT), subscribe /user/queue/interview
-    RC->>WS: publish start
-    WS-->>RC: QUESTION
-    loop mỗi câu
-        U->>RC: nhập, bấm gửi
-        RC->>WS: publish answer
-        WS-->>RC: QUESTION kế / SESSION_END
-    end
-    loop mỗi 3 s, tối đa 40 lần
-        RC->>GS: getBySessionId
-    end
-    RC-->>U: chuyển sang kết quả
-```
-
-## 6.7 Dev proxy (`proxy.conf.json`)
-
-| Tiền tố | Đích | Rewrite |
-|---|---|---|
-| `/api/v1/auth`, `/oauth`, `/profiles`, `/accounts`, `/admin` | :8090 | bỏ `/api` |
-| `/api/v1/admin/questions` | :8081 | giữ |
-| `/api/v1/resumes`, `/skills`, `/parse-jobs` | :8082 | giữ |
-| `/api/v1/interviews`, `/ws/interview` (ws) | :8083 | giữ |
-| `/api/v1/gradings` | :8084 | giữ |
-| `/api/v1/reports` | :8085 | giữ |
-| `/api` (còn lại) | :8081 | giữ |
-
-## 6.8 Nguyên tắc UI
-
-- Chỉ dùng token trong `_variables.scss`, không hardcode màu hex.
-- Nút outline neon, card có `clip-path` + glow ở `::before`, font mono cho tag/mã trạng thái.
-- Animation khai báo trong `_animations.scss`; `prefers-reduced-motion` xử lý toàn cục.
-- **Chỉ gọi API thật; không dùng mảng mock hoặc trường dữ liệu tự bịa trong component.**
-
-## 6.9 Rủi ro & lưu ý khi triển khai
-
-1. Mất kết nối WebSocket giữa phiên làm gián đoạn phỏng vấn → `InterviewWebSocketService` cần tự kết nối lại (`reconnectDelay` > 0) và dùng REST gửi câu trả lời làm dự phòng (FR-INT-03).
-2. Chấm bằng LLM có thể lâu hơn thời gian polling (tối đa 2 phút) → hiển thị trạng thái "chấm lâu hơn dự kiến" và cho phép xem lại sau, không báo lỗi.
+1. Với ngân hàng, tải danh mục và số câu khả dụng. Đợi đếm xong, bỏ qua chủ đề trống và giới hạn số câu theo bộ lọc. Với CV, chọn hồ sơ và có thể chọn phân tích JD đã hoàn tất.
+2. Tạo phiên rồi vào `/interviews/:id/room`. [Giao thức STOMP](05-thiet-ke-tich-hop.md) tách thao tác gửi bài và chuyển câu để người dùng đọc nhận xét.
+3. Khi kết thúc, mở `/reports/session/:sessionId` với `waitForReport=true`. Nếu thiếu báo cáo, trang chi tiết phiên vẫn cho xem lại câu trả lời đã lưu. Nội dung AI của báo cáo có thể hoàn tất sau khi đã có điểm.

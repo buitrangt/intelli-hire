@@ -1,0 +1,133 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title-group">
+      <div class="page-title">
+        <h1>Quản lý câu hỏi</h1>
+        <span class="count-badge" *ngIf="totalElements > 0">{{ totalElements }}</span>
+      </div>
+      <p class="page-subtitle">Xem câu hỏi do người dùng gửi và cập nhật trạng thái duyệt.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn-ghost" routerLink="/questions/overview">Danh mục</a>
+      <button type="button" class="btn-primary" (click)="navigateToCreate()">Tạo câu hỏi</button>
+    </div>
+  </div>
+
+  <!-- Status Tabs -->
+  <div class="status-tabs" role="group" aria-label="Trạng thái duyệt">
+    <button
+      *ngFor="let tab of statusTabs"
+      type="button"
+      class="status-tab"
+      [class.active]="statusFilter === tab.value"
+      [attr.aria-pressed]="statusFilter === tab.value"
+      [attr.data-status]="tab.value || 'all'"
+      (click)="setStatus(tab.value)">
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <form class="card filter-bar" (ngSubmit)="onSearch()">
+    <div class="field-group">
+      <label class="field-label" for="moderation-keyword">Nội dung câu hỏi</label>
+      <input id="moderation-keyword" class="field-input" type="search" name="keyword" [(ngModel)]="keywordFilter" />
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="moderation-type">Loại câu hỏi</label>
+      <select id="moderation-type" class="field-select" name="type" [(ngModel)]="typeFilter" (change)="onSearch()">
+        <option *ngFor="let opt of questionTypeOptions" [value]="opt.value">{{ opt.label }}</option>
+      </select>
+    </div>
+    <button class="btn-ghost" type="submit">Tìm kiếm</button>
+  </form>
+
+  <!-- Action Error -->
+  <div class="error-banner" role="alert" *ngIf="actionError">{{ actionError }}</div>
+  <div class="error-banner load-error" role="alert" *ngIf="!loading && loadError">
+    {{ loadError }}
+    <button type="button" class="btn-ghost" (click)="load()">Thử lại</button>
+  </div>
+
+  <!-- Loading -->
+  <app-loading-spinner [isLoading]="loading" />
+
+  <!-- Table -->
+  <div class="card table-card" *ngIf="!loading && !loadError" role="region" tabindex="0" aria-label="Danh sách câu hỏi cần quản lý">
+    <table class="questions-table" *ngIf="questions.length > 0; else emptyState">
+      <thead>
+        <tr>
+          <th>Trạng thái</th>
+          <th>Câu hỏi</th>
+          <th>Chủ đề</th>
+          <th>Loại</th>
+          <th>Người gửi</th>
+          <th>Ngày tạo</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let q of questions">
+        <tr [class.expanded]="expandedId === q.id">
+          <td>
+            <span class="status-badge" [attr.data-status]="q.status">
+              {{ q.status | viLabel }}
+            </span>
+          </td>
+          <td class="question-text-cell">
+            <button type="button" class="question-toggle" (click)="toggleDetail(q)"
+                    [attr.aria-expanded]="expandedId === q.id" [attr.aria-controls]="'detail-' + q.id">
+              {{ truncate(q.questionText) }}
+            </button>
+          </td>
+          <td class="mono-cell">{{ topicName(q) }}</td>
+          <td class="mono-cell">{{ q.questionType | viLabel }}</td>
+          <td class="mono-cell">{{ q.submittedBy ?? '—' }}</td>
+          <td class="mono-cell">{{ q.createdAt | date:'dd MMM yyyy' }}</td>
+          <td class="actions-cell">
+            <button class="action-btn view" (click)="toggleDetail(q)">{{ expandedId === q.id ? 'Thu gọn' : 'Xem' }}</button>
+            <button *ngIf="q.status === 'PENDING'" class="action-btn approve" (click)="approve(q)">Duyệt</button>
+            <button *ngIf="q.status === 'PENDING'" class="action-btn reject" (click)="openRejectDialog(q)">Từ chối</button>
+            <button *ngIf="q.status === 'APPROVED'" class="action-btn archive" (click)="archive(q)">Lưu trữ</button>
+            <button *ngIf="q.status === 'ARCHIVED'" class="action-btn restore" (click)="restore(q)">Khôi phục</button>
+          </td>
+        </tr>
+        <tr class="detail-row" *ngIf="expandedId === q.id" [id]="'detail-' + q.id">
+          <td colspan="7">
+            <div class="question-detail">
+              <p class="detail-text">{{ q.questionText }}</p>
+              <dl class="detail-meta">
+                <div><dt>Chủ đề</dt><dd>{{ topicName(q) }}</dd></div>
+                <div><dt>Độ khó</dt><dd>{{ difficultyNames.get(q.difficultyId) ?? '—' }}</dd></div>
+                <div><dt>Loại</dt><dd>{{ q.questionType | viLabel }}</dd></div>
+                <div><dt>Người gửi</dt><dd>{{ q.submittedBy ?? '—' }}</dd></div>
+                <div><dt>Ngày gửi</dt><dd>{{ q.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+              </dl>
+              <p class="detail-reason" *ngIf="q.status === 'REJECTED' && q.rejectionReason">
+                <strong>Lý do từ chối:</strong> {{ q.rejectionReason }}
+              </p>
+              <div class="detail-actions" *ngIf="q.status === 'PENDING'">
+                <button class="action-btn approve" (click)="approve(q)">Duyệt</button>
+                <button class="action-btn reject" (click)="openRejectDialog(q)">Từ chối</button>
+              </div>
+            </div>
+          </td>
+        </tr>
+        </ng-container>
+      </tbody>
+    </table>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <p>Không tìm thấy câu hỏi nào.</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalElements > size">
+    <button class="page-btn" (click)="prevPage()" [disabled]="page === 0">← Trước</button>
+    <span class="page-info">{{ page + 1 }} / {{ Math.ceil(totalElements / size) }}</span>
+    <button class="page-btn" (click)="nextPage()" [disabled]="(page + 1) * size >= totalElements">Sau →</button>
+  </div>
+</div>

@@ -1,0 +1,178 @@
+<div class="page-container">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-title-group">
+      <h1>Tổng quan báo cáo</h1>
+      <p class="page-subtitle">Theo dõi điểm số và kỹ năng qua các phiên phỏng vấn.</p>
+    </div>
+    <button class="btn-primary" (click)="goToHistory()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 8v4l3 3"/>
+        <circle cx="12" cy="12" r="10"/>
+      </svg>
+      Xem lịch sử
+    </button>
+  </header>
+
+  <!-- Load error: keep the layout, explain and offer a retry -->
+  <div class="load-error" role="alert" *ngIf="!loading && loadFailed">
+    <div>
+      <strong>Không tải được dữ liệu báo cáo của bạn.</strong>
+      <span>Dịch vụ báo cáo không phản hồi. Số liệu bên dưới chỉ là giá trị tạm.</span>
+    </div>
+    <button class="btn-ghost" (click)="load()">Thử lại</button>
+  </div>
+
+  <section class="overview card" *ngIf="!loading && stats && stats.total_sessions > 0" aria-label="Điểm tổng quan">
+    <svg class="score-ring" viewBox="0 0 120 120" role="img" [attr.aria-label]="'Điểm trung bình ' + formatScore(stats.average_score) + ' trên 100'">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg-muted)" stroke-width="12" />
+      <circle cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)"
+              [attr.stroke]="getScoreColor(stats.average_score)" [attr.stroke-dasharray]="ringDash(stats.average_score)" />
+      <text x="60" y="68" text-anchor="middle" class="ring-text">{{ formatScore(stats.average_score) }}</text>
+    </svg>
+    <div>
+      <h2>Điểm trung bình {{ formatScore(stats.average_score) }}%</h2>
+      <p>Từ {{ stats.total_sessions }} phiên đã chấm. Cao nhất {{ formatScore(stats.highest_score) }}%, thấp nhất {{ formatScore(stats.lowest_score) }}%.</p>
+    </div>
+  </section>
+
+  <dl class="stats-grid" *ngIf="!loading">
+    <div class="stat-card card">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">forum</span> Phiên đã hoàn thành</dt>
+      <dd class="stat-value">{{ stats ? stats.total_sessions : '—' }}</dd>
+    </div>
+    <div class="stat-card card">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">show_chart</span> Điểm trung bình</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.average_score) : null">
+        {{ stats?.total_sessions ? formatScore(stats!.average_score) + '%' : '—' }}
+      </dd>
+    </div>
+    <div class="stat-card card">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">north_east</span> Điểm cao nhất</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? 'var(--success)' : null">
+        {{ stats?.total_sessions ? formatScore(stats!.highest_score) + '%' : '—' }}
+      </dd>
+    </div>
+    <div class="stat-card card">
+      <dt class="stat-label"><span class="material-icons" aria-hidden="true">south_east</span> Điểm thấp nhất</dt>
+      <dd class="stat-value" [style.color]="stats?.total_sessions ? getScoreColor(stats!.lowest_score) : null">
+        {{ stats?.total_sessions ? formatScore(stats!.lowest_score) + '%' : '—' }}
+      </dd>
+    </div>
+  </dl>
+
+  <section class="section-shortcut" *ngIf="!loading && stats && stats.total_sessions === 0" aria-labelledby="report-empty-title">
+    <span class="material-icons" aria-hidden="true">bar_chart</span>
+    <div>
+      <h2 id="report-empty-title">Chưa có báo cáo phỏng vấn</h2>
+      <p>Hoàn thành một phiên để xem điểm và nhận xét theo kỹ năng.</p>
+    </div>
+    <button type="button" class="btn-ghost" (click)="goToInterviews()">Mở phỏng vấn</button>
+  </section>
+
+  <!-- Skills Overview -->
+  <div class="skills-row" *ngIf="!loading && (!stats || stats.total_sessions > 0)">
+
+    <!-- Top Skills -->
+    <div class="skills-card card">
+      <div class="section-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+          <polyline points="17 6 23 6 23 12"/>
+        </svg>
+        <h2 class="section-title">Kỹ năng nổi bật</h2>
+      </div>
+      <div class="skill-list" *ngIf="stats?.top_skills?.length; else noTopSkills">
+        <div class="skill-item" *ngFor="let skill of stats?.top_skills; let i = index">
+          <div class="skill-rank">#{{ i + 1 }}</div>
+          <div class="skill-info">
+            <div class="skill-name-row">
+              <span class="skill-name">{{ skill.skill_name }}</span>
+              <span class="skill-score">{{ formatScore(skill.average_score) }}</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill top"
+                [style.width.%]="skill.average_score > 0 ? (skill.average_score / 10 * 100) : 0">
+              </div>
+            </div>
+          </div>
+          <span class="skill-attempts">{{ skill.total_attempts }} lượt thử</span>
+        </div>
+      </div>
+      <ng-template #noTopSkills>
+        <p class="no-content">Chưa có dữ liệu kỹ năng.</p>
+      </ng-template>
+    </div>
+
+    <!-- Weak Skills -->
+    <div class="skills-card card">
+      <div class="section-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2">
+          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/>
+          <polyline points="17 18 23 18 23 12"/>
+        </svg>
+        <h2 class="section-title">Kỹ năng cần cải thiện</h2>
+      </div>
+      <div class="skill-list" *ngIf="stats?.weak_skills?.length; else noWeakSkills">
+        <div class="skill-item" *ngFor="let skill of stats?.weak_skills; let i = index">
+          <div class="skill-rank weak">#{{ i + 1 }}</div>
+          <div class="skill-info">
+            <div class="skill-name-row">
+              <span class="skill-name">{{ skill.skill_name }}</span>
+              <span class="skill-score weak">{{ formatScore(skill.average_score) }}</span>
+            </div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill weak"
+                [style.width.%]="skill.average_score > 0 ? (skill.average_score / 10 * 100) : 0">
+              </div>
+            </div>
+          </div>
+          <span class="skill-attempts">{{ skill.total_attempts }} lượt thử</span>
+        </div>
+      </div>
+      <ng-template #noWeakSkills>
+        <p class="no-content">Chưa có dữ liệu kỹ năng.</p>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Skill Progress -->
+  <div class="progress-card card" *ngIf="!loading && progressList.length > 0">
+    <div class="section-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+      <h2 class="section-title">Tiến độ kỹ năng</h2>
+    </div>
+
+    <div class="progress-list">
+      <div class="progress-item" *ngFor="let p of progressList">
+        <div class="progress-header">
+          <span class="progress-skill-name">{{ p.skill_name }}</span>
+          <div class="progress-meta">
+            <span class="meta-label">TB</span>
+            <span class="meta-value">{{ formatScore(p.average_score) }}</span>
+            <span class="meta-sep">·</span>
+            <span class="meta-label">Gần nhất</span>
+            <span class="meta-value">{{ formatScore(p.latest_score) }}</span>
+            <span class="meta-sep">·</span>
+            <span class="meta-label">Lượt thử</span>
+            <span class="meta-value">{{ p.total_attempts }}</span>
+          </div>
+        </div>
+        <div class="trend-chart" *ngIf="p.score_trend?.length">
+          <div class="trend-bar"
+            *ngFor="let val of p.score_trend; let i = index"
+            [style.height.%]="getTrendBarHeight(val, p.score_trend)"
+            [style.opacity]="0.4 + (i / p.score_trend.length) * 0.6"
+            [title]="formatScore(val)">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<app-loading-spinner [isLoading]="loading" />

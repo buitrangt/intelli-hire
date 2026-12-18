@@ -1,0 +1,145 @@
+/* IntelliHire workspace. Shared geometry and palette-independent tokens. */
+:root {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --nav-height: 72px;
+  --rail-width: 288px;
+  --content-max: 1440px;
+  --workspace-gutter: 32px;
+  --workspace-gap: 24px;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --on-accent: #0f1714;
+  --photo-backdrop: #172d24;
+  --photo-scrim: linear-gradient(180deg, #10261e9e 0%, transparent 35%, #10261ee6 100%);
+  --on-hero: #ffffff;
+  --on-hero-muted: #e1ede3;
+  --muted-control-border: var(--border-bright);
+
+  --page-backdrop: var(--bg-primary);
+  --accent: var(--cyan);
+  --accent-dim: var(--cyan-dim);
+  --accent-glow: var(--cyan-glow);
+  --accent-glow-strong: var(--cyan-glow-strong);
+  --magenta: var(--cyan-dim);
+  --magenta-dim: var(--cyan-dim);
+  --magenta-glow: var(--cyan-glow);
+  --magenta-glow-subtle: var(--cyan-glow);
+  --border-magenta: var(--border-accent);
+  --glow-magenta: var(--glow-cyan);
+  --glow-subtle: var(--shadow-card);
+  --shadow-glow: var(--shadow-card);
+  --warning-glow: var(--chip-amber-bg);
+  --warning-glow-subtle: var(--warning-bg);
+  --purple: var(--chip-purple-ink);
+  --purple-glow: var(--chip-purple-bg);
+  --purple-glow-subtle: var(--chip-purple-bg);
+}
+
+:root {
+  color-scheme: light;
+  --bg-void: #ffffff;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f7f9f9;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f7f8;
+  --bg-elevated: #ffffff;
+  --bg-muted: #f0f2f4;
+  --nav-bg: #ffffff;
+  --nav-text: var(--text-primary);
+  --nav-text-active: var(--cyan-dim);
+
+  --accent-mark: #34bfa6;
+  --focus-ring: #34bfa6;
+  --cyan: #16796a;
+  --cyan-dim: #0f5e4d;
+  --cyan-glow: #def5f0;
+  --cyan-glow-strong: #c6ece4;
+  --brand-bright: var(--cyan);
+  --accent-solid: #34bfa6;
+  --accent-solid-hover: #2aa991;
+
+  --chip-blue-bg: #e9f2fa;
+  --chip-green-bg: #e6f3ed;
+  --chip-amber-bg: #f9f0dc;
+  --chip-rose-bg: #faeaea;
+  --chip-purple-bg: #f0ebf8;
+  --chip-blue-ink: #285577;
+  --chip-green-ink: #235c46;
+  --chip-amber-ink: #6d4c15;
+  --chip-rose-ink: #992f3e;
+  --chip-purple-ink: #5c4383;
+
+  --success: var(--chip-green-ink);
+  --warning: var(--chip-amber-ink);
+  --warning-bg: var(--chip-amber-bg);
+  --warning-border: #d6b879;
+  --danger: var(--chip-rose-ink);
+  --danger-bg: var(--chip-rose-bg);
+  --info: var(--chip-blue-ink);
+
+  --text-primary: #202830;
+  --text-secondary: #3d4852;
+  --text-tertiary: #505d68;
+  --text-muted: #586570;
+  --border: #dbe0e5;
+  --border-subtle: #e8ebee;
+  --border-bright: #808b94;
+  --border-accent: var(--accent-mark);
+
+  --shadow-card: 0 2px 6px #2028300d;
+  --shadow-hover: 0 8px 24px #20283015;
+  --shadow-elevated: 0 12px 36px #20283026;
+  --glow-cyan: 0 0 0 2px var(--focus-ring);
+}
+
+/* ---- Dark theme: toggled by data-theme="dark" on <html> (see ThemeService) ---- */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-void: #0d1312;
+  --bg-primary: #0d1312;
+  --bg-secondary: #121a19;
+  --bg-surface: #151d1c;
+  --bg-card: #151d1c;
+  --bg-card-hover: #1b2524;
+  --bg-elevated: #1b2524;
+  --bg-muted: #1b2524;
+  --nav-bg: #151d1c;
+
+  --cyan: #34bfa6;
+  --cyan-dim: #6fe0cb;
+  --cyan-glow: #16302a;
+  --cyan-glow-strong: #1c3d36;
+
+  --chip-blue-bg: #18293a;
+  --chip-green-bg: #16302a;
+  --chip-amber-bg: #39301a;
+  --chip-rose-bg: #3a1e23;
+  --chip-purple-bg: #2a2140;
+  --chip-blue-ink: #9cc6e8;
+  --chip-green-ink: #6fe0cb;
+  --chip-amber-ink: #e8c882;
+  --chip-rose-ink: #f0a1ab;
+  --chip-purple-ink: #c4b0e8;
+  --warning-border: #7a6430;
+
+  --text-primary: #e6eeeb;
+  --text-secondary: #a3b2ae;
+  --text-tertiary: #8d9d98;
+  --text-muted: #8d9d98;
+  --border: #27332f;
+  --border-subtle: #1f2a27;
+  --border-bright: #3a4a45;
+
+  --shadow-card: 0 1px 2px #0006;
+  --shadow-hover: 0 12px 28px #0008;
+  --shadow-elevated: 0 12px 36px #000a;
+}

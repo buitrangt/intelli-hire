@@ -1,6 +1,6 @@
 # 07 – Thiết kế bảo mật
 
-JWT được xác thực tập trung tại API Gateway; gateway ghi đè các header `X-User-*` trước khi chuyển tiếp, các service phía sau chỉ nhận request từ mạng nội bộ và không tin header do client gửi.
+Gateway kiểm tra JWT cho REST được bảo vệ và chuyển tiếp header danh tính. Auth có kiểm tra bổ sung. Đọc [hợp đồng JWT](jwt-contract.md) và [cấu hình STOMP](05-thiet-ke-tich-hop.md) để phân biệt hai kênh.
 
 ## 7.1 Mô hình tin cậy
 
@@ -32,21 +32,24 @@ flowchart LR
 | auth | Spring Security + JWT filter | `/v1/admin/**` yêu cầu `ADMIN`/`SUPER_ADMIN`; `@PreAuthorize` theo permission code |
 | question | `X-User-Id`, `X-User-Role`, `X-User-Name` từ gateway | Endpoint admin + moderation yêu cầu `ADMIN`; tạo câu hỏi yêu cầu đăng nhập |
 | resume | `HeaderAuthFilter` bắt buộc `X-User-Id` từ gateway, thiếu → 401 | Kiểm `resume.user_id == X-User-Id` |
-| interviews | `HeaderAuthFilter` cho REST; JWT ở STOMP CONNECT cho WebSocket | Kiểm sở hữu phiên |
-| grading | `X-User-Id`, `X-User-Role` từ gateway | `history/{userId}` chỉ trả dữ liệu của chính người gọi, trừ admin; `/admin/all` yêu cầu `ADMIN` |
-| report | `X-User-Id`, `X-User-Role` từ gateway | Kiểm sở hữu (`RPT_007`), chỉ admin xem `/admin/all` |
+| interviews | REST nhận danh tính từ Gateway. STOMP nhận `X-User-Id` từ client. | Cần ràng buộc danh tính đã xác thực với quyền đăng ký topic và gửi lệnh |
+| grading | REST đi qua Gateway | `/admin/all` kiểm tra ADMIN, SUPER_ADMIN hoặc ROLE_ADMIN |
+| report | `X-User-Id`, `X-User-Role` từ gateway | `ADMIN` và `SUPER_ADMIN` xem danh sách `/admin/all` và chi tiết `/admin/{id}` |
 
-### Ma trận quyền
+### Ma trận quyền mục tiêu
+
+Bảng mô tả yêu cầu phân quyền. Cần kiểm thử từng endpoint trước khi xác nhận mức bảo vệ.
 
 | Tài nguyên | USER | ADMIN / SUPER_ADMIN |
 |---|---|---|
 | Hồ sơ, phiên đăng nhập của mình | RW | RW |
-| Account, role, permission | – | RW (xóa role hệ thống: không) |
+| Account, role, permission | – | ADMIN xem, khóa, mở khóa tài khoản thường. SUPER_ADMIN thêm, sửa, xóa tài khoản theo quy tắc bảo vệ, quản lý trạng thái tài khoản, gán hoặc gỡ role, quản lý role tùy chỉnh và xem permission. |
 | Resume và các mục | RW của mình | R |
 | Câu hỏi | R (đã duyệt), C (PENDING), U câu của mình khi bị từ chối | RW, kiểm duyệt |
 | Topic, tag, độ khó, bài học | R | RW |
 | Phiên phỏng vấn | RW của mình | R |
-| Kết quả chấm, báo cáo | R của mình | R tất cả |
+| Kết quả chấm | R của mình | R tất cả |
+| Báo cáo | R của mình | R tất cả |
 
 ## 7.3 Kiểm soát bảo mật
 
@@ -64,6 +67,8 @@ flowchart LR
 | Secret | Mọi secret qua biến môi trường |
 
 ## 7.4 STRIDE
+
+Cột biện pháp gồm cả đề xuất cần triển khai.
 
 | Mối đe dọa | Ví dụ trong IntelliHire | Mức | Biện pháp |
 |---|---|---|---|

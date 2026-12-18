@@ -1,0 +1,42 @@
+/* =========================================
+   IntelliHire — SCSS Mixins
+   ========================================= */
+
+/* Shadow helpers (names kept from the old neon theme) */
+@mixin neon-glow-cyan {
+  box-shadow: var(--shadow-card);
+}
+
+@mixin neon-glow-magenta {
+  box-shadow: var(--shadow-card);
+}
+
+@mixin neon-glow-subtle {
+  box-shadow: var(--glow-subtle);
+}
+
+/* Former corner cut: the minimal theme uses plain rounded corners */
+@mixin clip-corner($size: 12px) {
+  border-radius: var(--radius-lg);
+}
+
+/* Former glitch heading: now a no-op kept for existing @includes */
+@mixin glitch-text($interval: 4s) {
+  position: relative;
+}
+
+/* Compact technical labels and counts. */
+@mixin mono-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Terminal cursor effect */
+@mixin terminal-cursor {
+  border-right: 2px solid var(--cyan);
+  animation: terminal-cursor 1s step-end infinite;
+  padding-right: 2px;
+}

@@ -1,0 +1,13 @@
+<div class="auth-page">
+  <h1>Đang xác thực...</h1>
+
+  <div class="status-block" role="status" *ngIf="!error">
+    <div class="spinner"></div>
+    <p>Đang hoàn tất xác thực...</p>
+  </div>
+
+  <div *ngIf="error">
+    <div class="error-banner" role="alert">{{ error }}</div>
+    <a routerLink="/auth/login">Quay lại đăng nhập</a>
+  </div>
+</div>

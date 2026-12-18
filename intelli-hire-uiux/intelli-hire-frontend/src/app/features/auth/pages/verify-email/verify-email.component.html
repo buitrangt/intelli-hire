@@ -1,0 +1,38 @@
+<div class="auth-page">
+  <h1>Xác minh email</h1>
+
+  <div class="status-block" role="status" *ngIf="status === 'loading'">
+    <div class="spinner"></div>
+    <p>Đang xác minh email...</p>
+  </div>
+
+  <div class="success-banner" role="status" *ngIf="status === 'success'">{{ message }}</div>
+  <div class="success-banner" role="status" *ngIf="resendMessage">{{ resendMessage }}</div>
+  <div class="error-banner" role="alert" *ngIf="status === 'error'">{{ message }}</div>
+
+  <form class="auth-form" *ngIf="status === 'request' || status === 'error'" [formGroup]="form" (ngSubmit)="resend()" [attr.aria-busy]="sending">
+    <div class="field-group">
+      <label class="field-label" for="verification-email">Email</label>
+      <input id="verification-email" class="field-input" type="email" autocomplete="email" required formControlName="email"
+             [readOnly]="!!registrationEmail"
+             [attr.aria-invalid]="email.touched && email.invalid"
+             [attr.aria-describedby]="email.touched && email.invalid ? 'verification-email-error' : null" />
+      <span id="verification-email-error" class="field-error" *ngIf="email.touched && email.invalid">
+        Vui lòng nhập địa chỉ email hợp lệ.
+      </span>
+    </div>
+    <button class="btn-primary full-width" type="submit" [disabled]="sending || resendSeconds > 0">
+      @if (sending) {
+        Đang gửi...
+      } @else if (resendSeconds > 0) {
+        Gửi lại sau {{ resendSeconds }} giây
+      } @else {
+        Gửi lại email xác thực
+      }
+    </button>
+  </form>
+
+  <p class="auth-link" *ngIf="status !== 'loading'">
+    <a routerLink="/auth/login">Quay lại đăng nhập</a>
+  </p>
+</div>

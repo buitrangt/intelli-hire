@@ -12,3 +12,11 @@ target/
 *.iml
 .vscode/
 .DS_Store
+
+# AI Agent local customizations
+.agents/
+AGENTS.md
+
+# Personal Documentation & Progress Tracking
+*TODO*.md
+*NOTES*.md

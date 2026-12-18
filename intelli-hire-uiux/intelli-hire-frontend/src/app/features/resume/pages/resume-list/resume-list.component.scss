@@ -1,0 +1,105 @@
+.resume-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--workspace-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (max-width: 1199px) {
+  .resume-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .resume-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.resume-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px;
+
+  h2 {
+    margin: 16px 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 31px;
+  }
+
+  h2 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover { color: var(--cyan); text-decoration: underline; }
+  }
+}
+
+.resume-card-top, .resume-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.resume-date {
+  margin: 0 0 18px;
+  color: var(--text-tertiary);
+  font-size: 15px;
+}
+
+.resume-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.resume-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--cyan-glow);
+  color: var(--cyan);
+  font-size: 28px;
+}
+
+.material-icons { font-size: 24px; }
+
+.delete-resume {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px dashed var(--border-bright);
+  border-radius: var(--radius-md);
+  color: var(--danger);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover { background: var(--danger-bg); }
+}
+
+.empty-library {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(38px, 6vw, 74px) 16px;
+  text-align: center;
+
+  h2 { margin: 5px 0 0; font-size: 25px; font-weight: 700; }
+  p { margin: 0; color: var(--text-tertiary); }
+}
+
+.resume-score {
+  margin: 0 0 6px;
+  color: var(--text-secondary);
+  font-size: 17px;
+
+  b { color: var(--cyan); font: 700 25px var(--font-display); }
+}

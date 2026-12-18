@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Sửa học vấn' : 'Thêm học vấn' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="edu-form">
+
+    <mat-form-field appearance="outline" floatLabel="always" class="full-width">
+      <mat-label>Trường / Cơ sở đào tạo *</mat-label>
+      <input matInput formControlName="school" maxlength="255" placeholder="VD: Đại học Bách khoa Hà Nội">
+      <mat-error *ngIf="school.hasError('required')">Vui lòng nhập tên trường</mat-error>
+    </mat-form-field>
+
+    <div class="two-col">
+      <mat-form-field appearance="outline" floatLabel="always">
+        <mat-label>Bằng cấp</mat-label>
+        <input matInput formControlName="degree" maxlength="255" placeholder="VD: Cử nhân">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always">
+        <mat-label>Chuyên ngành</mat-label>
+        <input matInput formControlName="field" maxlength="255" placeholder="VD: Khoa học máy tính">
+      </mat-form-field>
+    </div>
+
+    <div class="two-col">
+      <mat-form-field appearance="outline" floatLabel="always">
+        <mat-label>Năm bắt đầu</mat-label>
+        <input matInput formControlName="startYear" type="number" [min]="minYear" [max]="maxYear" placeholder="VD: 2018">
+        <mat-error *ngIf="startYear.hasError('yearRange')">Năm phải từ {{ minYear }} đến {{ maxYear }}</mat-error>
+        <mat-error *ngIf="startYear.hasError('yearInvalid')">Vui lòng nhập năm hợp lệ</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" floatLabel="always">
+        <mat-label>Năm kết thúc</mat-label>
+        <input matInput formControlName="endYear" type="number" [min]="minYear" [max]="maxYear" placeholder="VD: 2022">
+        <mat-error *ngIf="endYear.hasError('yearRange')">Năm phải từ {{ minYear }} đến {{ maxYear }}</mat-error>
+        <mat-error *ngIf="endYear.hasError('yearInvalid')">Vui lòng nhập năm hợp lệ</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-error class="range-error" *ngIf="hasYearOrderError">
+      Năm kết thúc phải sau năm bắt đầu
+    </mat-error>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Huỷ</button>
+  <button mat-flat-button class="save-btn" (click)="submit()">
+    {{ isEdit ? 'Lưu thay đổi' : 'Thêm học vấn' }}
+  </button>
+</mat-dialog-actions>

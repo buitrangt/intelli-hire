@@ -17,6 +17,8 @@ spring:
             allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
             allowedHeaders: ['*']
             allowCredentials: true
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
       # Route cụ thể phải đứng trước route rộng (admin-questions trước admin)
       routes:
         - id: auth
@@ -42,13 +44,13 @@ spring:
         - id: resume
           uri: lb://resume-service
           predicates:
-            - Path=/api/v1/resumes/**,/api/v1/skills/**,/api/v1/parse-jobs/**
+            - Path=/api/v1/resumes/**,/api/v1/skills/**,/api/v1/parse-jobs/**,/api/v1/job-descriptions/**,/api/v1/jd-analyses/**
         - id: interview
           uri: lb://interview-service
           predicates:
             - Path=/api/v1/interviews/**
         - id: interview-ws
-          uri: lb:ws://interview-service
+          uri: lb://interview-service
           predicates:
             - Path=/ws/interview/**
         - id: grading
@@ -80,7 +82,10 @@ application:
     - /api/v1/auth/reset-password
     - /api/v1/auth/verify-email
     - /api/v1/auth/resend-verification
-    - /api/v1/oauth/**
+    - /api/v1/oauth/providers
+    - /api/v1/oauth/*/authorize
+    - /api/v1/oauth/*/callback
+    - /ws/interview/**
 
 management:
   endpoints:

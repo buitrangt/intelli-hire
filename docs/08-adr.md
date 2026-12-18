@@ -13,7 +13,7 @@ Mỗi ADR ghi lại một quyết định, bối cảnh và hệ quả.
 | ADR-007 | MinIO lưu file CV |
 | ADR-008 | Không dùng quan hệ JPA, FK là cột thuần |
 | ADR-009 | API Gateway xác thực tập trung, service tin header nội bộ |
-| ADR-010 | Chuẩn hóa định danh người dùng là String |
+| ADR-010 | Truyền định danh người dùng bằng chuỗi |
 
 ---
 
@@ -33,7 +33,7 @@ Mỗi ADR ghi lại một quyết định, bối cảnh và hệ quả.
 ## ADR-003 WebSocket STOMP
 
 - **Bối cảnh:** Hỏi–đáp tuần tự, cần server đẩy câu kế tiếp ngay.
-- **Quyết định:** Spring WebSocket + STOMP + SockJS, simple broker với user destination `/user/queue/interview`; xác thực JWT ở CONNECT.
+- **Quyết định:** Spring WebSocket + STOMP + SockJS, simple broker với `/topic/interview/{sessionId}`. Client gửi `X-User-Id`. Xem giới hạn tại [07](07-bao-mat.md).
 - **Hệ quả:** (+) Đơn giản, fallback SockJS. (−) Simple broker nằm trong bộ nhớ → khi scale >1 instance cần sticky session hoặc broker relay (RabbitMQ).
 
 ## ADR-004 JWT HMAC + refresh token trong DB
@@ -43,7 +43,7 @@ Mỗi ADR ghi lại một quyết định, bối cảnh và hệ quả.
 
 ## ADR-005 Redis list làm hàng đợi parse CV
 
-- **Quyết định:** Sau commit upload, `LPUSH resumeId` vào `resume:parse:queue`; scheduler 5 s `RPOP` và giao cho thread pool.
+- **Quyết định:** Sau commit upload, `LPUSH jobId` vào `resume:parse:queue`; scheduler 5 s `RPOP` và giao cho thread pool.
 - **Phương án khác:** Kafka (nặng cho một luồng nội bộ), `@Async` trực tiếp (mất job khi restart).
 - **Hệ quả:** (+) Nhẹ, dùng hạ tầng có sẵn. (−) `RPOP` mất job nếu worker chết giữa chừng; mỗi tick chỉ lấy 1 job. Giảm thiểu: `BLMOVE` sang danh sách processing, quét lại job `QUEUED` quá hạn.
 
@@ -71,5 +71,5 @@ Mỗi ADR ghi lại một quyết định, bối cảnh và hệ quả.
 ## ADR-010 Kiểu định danh người dùng
 
 - **Bối cảnh:** Mọi service đều tham chiếu người dùng; nếu mỗi service chọn một kiểu (BIGINT, UUID, VARCHAR) sẽ phát sinh lỗi parse và sai lệch khi đối chiếu dữ liệu.
-- **Quyết định:** Mọi service lưu `user_id` dạng `VARCHAR(64)` chứa `sub` của JWT.
-- **Hệ quả:** (+) Không phụ thuộc cách auth sinh id; sự kiện Kafka và header dùng chung một kiểu. (−) Không đặt được FK tới bảng account (đã chấp nhận theo ADR-001).
+- **Quyết định:** Truyền `sub` dạng chuỗi qua header và Kafka. Interview và Grading lưu `user_id` dạng VARCHAR. Report chuyển ID về BIGINT.
+- **Hệ quả:** (+) Header và sự kiện dùng cùng một kiểu. Report cần ID tài khoản dạng số. (−) Không đặt được FK tới bảng account (đã chấp nhận theo ADR-001).

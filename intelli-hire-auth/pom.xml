@@ -10,7 +10,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>org.aibles.intellihire</groupId>
+    <groupId>org.intellihire</groupId>
     <artifactId>auth-service</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>auth-service</name>
@@ -82,6 +82,12 @@
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
         <!-- Redis -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>8.5.7</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>

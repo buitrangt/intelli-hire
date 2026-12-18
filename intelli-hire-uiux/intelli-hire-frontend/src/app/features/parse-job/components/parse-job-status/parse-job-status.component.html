@@ -1,0 +1,31 @@
+<div class="job-status-card" *ngIf="job">
+  <div class="job-header">
+    <div class="job-info">
+      <span class="job-label">Tác vụ phân tích AI</span>
+      <span class="job-badge" [ngClass]="statusClass">{{ statusLabel }}</span>
+    </div>
+    <button
+      *ngIf="canCancel"
+      mat-stroked-button
+      class="cancel-btn"
+      (click)="cancel()">
+      Huỷ
+    </button>
+  </div>
+
+  <mat-progress-bar
+    [mode]="progressMode"
+    [value]="progressValue"
+    [ngClass]="statusClass">
+  </mat-progress-bar>
+
+  <div class="job-meta">
+    <span *ngIf="job.retryCount > 0" class="retry-info">
+      Thử lại: {{ job.retryCount }} lần
+    </span>
+    <span *ngIf="job.errorMessage" class="error-msg">{{ job.errorMessage }}</span>
+    <span *ngIf="job.finishedAt" class="finish-time">
+      Kết thúc: {{ job.finishedAt | date:'short' }}
+    </span>
+  </div>
+</div>

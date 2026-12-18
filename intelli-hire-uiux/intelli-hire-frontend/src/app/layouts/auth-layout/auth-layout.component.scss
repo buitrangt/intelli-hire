@@ -1,0 +1,95 @@
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  min-height: 100dvh;
+  background: var(--bg-primary);
+}
+
+.auth-panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  height: calc(100dvh - 32px);
+  min-height: 440px;
+  margin: 16px 0 16px 16px;
+  padding: clamp(35px, 5vw, 80px);
+  border-radius: var(--radius-xl);
+  color: var(--on-hero);
+  background: var(--photo-backdrop) var(--photo-scrim);
+  background-image: var(--photo-scrim), url('/interview-practice.webp');
+  background-size: cover;
+  background-position: 52% center;
+}
+
+.panel-copy {
+  max-width: 480px;
+
+  p {
+    margin: 0 0 16px;
+    font: 700 clamp(26px, 2.8vw, 40px) / 1.18 var(--font-display);
+    letter-spacing: -0.057em;
+    text-wrap: balance;
+  }
+
+  span {
+    display: block;
+    max-width: 37ch;
+    color: var(--on-hero-muted);
+    font-size: 17px;
+    line-height: 1.65;
+  }
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: 28px clamp(24px, 5vw, 72px);
+}
+
+.auth-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.auth-brand {
+  color: var(--text-primary);
+  text-decoration: none;
+  font: 700 25px / 1 var(--font-display);
+  letter-spacing: -0.075em;
+
+  span { color: var(--brand-bright); }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: clamp(28px, 6vh, 64px) 0;
+}
+
+@media (max-width: 820px) {
+  .auth-shell { grid-template-columns: minmax(0, 1fr); }
+  .auth-panel { display: none; }
+  .auth-main { padding: 18px 22px; }
+}
+
+@media (max-width: 480px) {
+  .auth-card { margin-block: 24px auto; }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover { color: var(--cyan); }
+  .material-icons { font-size: 20px; }
+}

@@ -1,0 +1,331 @@
+.page-container {
+  padding: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+  animation: fadeInUp 0.5s ease-out both;
+}
+
+/* Shared state panel */
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: min(440px, 62dvh);
+  padding: clamp(20px, 5vw, 48px);
+  text-align: center;
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 33px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .state-label {
+    color: var(--text-secondary);
+    font-size: 18px;
+    max-width: 400px;
+    margin: 0;
+  }
+}
+
+/* Ready panel */
+.ready-panel {
+  .ready-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--cyan-glow);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cyan);
+  }
+}
+
+/* Finished panel */
+.finished-panel {
+  .finished-icon {
+    width: 72px;
+    height: 72px;
+    background: color-mix(in srgb, var(--success) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--success) 20%, transparent);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--success);
+  }
+}
+
+/* Grading panel */
+.grading-panel {
+  .grading-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--cyan-glow);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cyan);
+  }
+
+  .grading-progress-wrap {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .grading-bar {
+    border-radius: var(--radius-pill);
+    height: 6px;
+  }
+
+  .grading-hint {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+}
+
+/* Error panel */
+.error-panel {
+  .error-icon {
+    width: 72px;
+    height: 72px;
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--danger);
+  }
+}
+
+/* Question panel */
+.question-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+
+  .question-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: min(100%, 170px);
+  }
+
+  .question-num {
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  .progress-bar {
+    flex: 1;
+  }
+}
+
+.question-card {
+  padding: 24px;
+  border-left: 3px solid var(--cyan);
+
+  .question-text {
+    font-size: 23px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.answer-card {
+  padding: 24px;
+}
+
+.draft { width: 100%; text-align: start; }
+.draft .field-textarea { padding: 12px; border: 1px solid var(--border-bright); }
+.error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+// ── Field primitives (mirrors question-create pattern) ─────────
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  user-select: none;
+  display: block;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:focus-within {
+    border-color: var(--focus-ring);
+    box-shadow: var(--glow-cyan);
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.textarea-wrap {
+  align-items: flex-start;
+}
+
+.field-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+
+  &--top {
+    padding-top: 14px;
+    align-self: flex-start;
+  }
+}
+
+.field-input {
+  flex: 1;
+  height: 44px;
+  width: 100%;
+  padding: 0 14px 0 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 18px;
+  caret-color: var(--cyan);
+
+  &::placeholder {
+    color: var(--text-tertiary);
+    font-style: italic;
+  }
+}
+
+.field-textarea {
+  min-height: 160px;
+  height: auto;
+  padding: 14px 14px 14px 0;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field-error {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-large {
+  padding: 0 32px;
+  height: 44px;
+  font-size: 19px;
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+/* Segmented progress: one segment per question */
+.steps {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 120px;
+
+  i {
+    flex: 1;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-muted);
+
+    &.done { background: var(--accent-solid); }
+    &.current { background: color-mix(in srgb, var(--accent-solid) 45%, var(--bg-muted)); }
+  }
+}
+
+/* Question shown as the interviewer speaking */
+.question-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  .interviewer {
+    display: grid;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-solid);
+    color: var(--on-accent);
+    font-size: 25px;
+  }
+}
+
+/* Feedback shown right after each answer; the grade itself is <app-answer-result> */
+.feedback-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+
+  .feedback-text {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+}
