@@ -1,22 +1,8 @@
-# Chạy và triển khai IntelliHire
+# Triển khai IntelliHire
 
-## Khởi động toàn bộ trên máy cá nhân
+## Kiểm tra sau khi khởi động
 
-Cài Docker và Compose v2. Chạy từ thư mục chứa [docker-compose.yml](docker-compose.yml).
-
-```bash
-test -f .env || cp .env.example .env
-openssl rand -hex 32
-```
-
-Với môi trường mới, đặt kết quả lệnh thứ hai vào `JWT_SECRET` trong `.env`. Giữ nguyên khóa của môi trường đang hoạt động. Dùng `SPRING_PROFILES_ACTIVE=dev` để Auth ghi liên kết xác thực vào log local. Cấu hình OpenRouter nếu cần parse, sinh câu hỏi, chấm và tạo lộ trình. Xem [bảng cấu hình](docs/10-trien-khai-van-hanh.md).
-
-```bash
-docker compose config --quiet
-docker compose up -d --build
-docker compose ps -a
-docker compose logs --tail=80 gateway auth
-```
+Làm theo [hướng dẫn chạy Docker](README.md#chạy-nhanh-bằng-docker). Xem [cấu hình và vận hành](docs/10-trien-khai-van-hanh.md) để tra cổng, biến môi trường và lỗi thường gặp.
 
 Đợi Eureka nhận đăng ký trước khi thử hai đường dẫn sau. Điều chỉnh cổng nếu đã đổi `FRONTEND_PORT`.
 
@@ -36,6 +22,8 @@ Cả hai lệnh cần thành công. Lệnh thứ hai kiểm tra cả proxy front
 Dừng stack local bằng `docker compose down`. Giữ volume để bảo toàn dữ liệu. Xem [xử lý sự cố](docs/10-trien-khai-van-hanh.md).
 
 ## Triển khai trên máy chủ
+
+Trước khi triển khai, hoàn thành [danh sách kiểm tra](docs/10-trien-khai-van-hanh.md#105-kiểm-tra-trước-khi-triển-khai).
 
 [Workflow](.github/workflows/build.yml) chạy khi push hoặc tạo PR vào `develop` và `main`. Job phát hiện thay đổi chọn module backend và frontend cần build. Khi thiếu mốc so sánh hoặc sửa workflow, CI build toàn bộ. Backend chạy Maven `clean package` kèm test, frontend chạy `npm ci` và build production trên Node 20.
 

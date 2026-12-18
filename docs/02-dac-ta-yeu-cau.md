@@ -2,6 +2,8 @@
 
 Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy vết sang API ([services/](services/)) và test case ([09](09-chien-luoc-kiem-thu.md)).
 
+Phạm vi tập trung vào luyện phỏng vấn. Thanh toán, tuyển dụng phía doanh nghiệp và ứng dụng di động nằm ngoài phạm vi.
+
 ## 2.1 Tác nhân
 
 | Tác nhân | Loại | Mô tả |
@@ -110,3 +112,17 @@ Yêu cầu được đánh mã `FR-<module>-<số>` / `NFR-<số>` để truy v�
 | NFR-12 | Kiểm thử | Coverage service layer ≥ 70% | JaCoCo |
 | NFR-13 | Quan sát | Actuator health/metrics/prometheus; log có correlation id (MDC) | Kiểm tra endpoint |
 | NFR-14 | Khả dụng | UI responsive, tôn trọng `prefers-reduced-motion` | Review UI |
+
+## 2.4 Luồng sử dụng chính
+
+| Mã | Thao tác | Kết quả và ngoại lệ |
+|---|---|---|
+| UC-01 | Đăng nhập bằng mật khẩu | Nhận token và tạo phiên. Đăng nhập sai nhiều lần có thể bị chặn tạm thời. |
+| UC-02 | Đặt lại mật khẩu | Luôn trả cùng thông báo khi yêu cầu. Liên kết dùng một lần, hết hạn sau một giờ. Đổi thành công sẽ thu hồi mọi refresh token. |
+| UC-03 | Tải CV lên hồ sơ chưa có tệp | Chấp nhận PDF hoặc DOCX tối đa 5 MB. Ứng viên rà soát dữ liệu đã trích xuất hoặc yêu cầu xử lý lại khi lỗi. |
+| UC-04 | Luyện phỏng vấn | Chọn nguồn câu hỏi, trả lời và nhận phản hồi theo [luồng WebSocket](05-thiet-ke-tich-hop.md). Phiên có thể kết thúc sớm hoặc hết hạn sau 60 phút. |
+| UC-05 | Chấm tự động | Khi nhận `session_completed`, Grading chấm các câu còn thiếu rồi phát `grading_completed`. Bỏ qua phiên không có câu trả lời. |
+| UC-06 | Xem tiến bộ | Xem lịch sử, điểm từng câu và xu hướng theo kỹ năng. Lộ trình AI có thể hoàn thành sau khi có điểm. |
+| UC-07 | Kiểm duyệt câu hỏi | Quản trị viên duyệt hoặc từ chối kèm lý do. Người gửi có thể sửa câu bị từ chối và gửi lại. |
+| UC-08 | Luyện theo JD | Chọn CV và JD, chờ phân tích rồi tạo phiên từ kết quả. Trong lúc chờ có thể luyện riêng theo CV. |
+| UC-09 | Quản lý thiết bị | Tại `/account/security`, kiểm tra thiết bị và IP rồi thu hồi một phiên hoặc đăng xuất tất cả. |

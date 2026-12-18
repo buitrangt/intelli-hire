@@ -1,12 +1,34 @@
 # IntelliHire
 
-Nền tảng luyện phỏng vấn kỹ thuật có AI. Tài liệu phân tích & thiết kế: [docs/](docs/README.md).
+IntelliHire giúp ứng viên luyện phỏng vấn kỹ thuật với AI. Ứng viên có thể so khớp CV với mô tả công việc (JD), luyện theo CV hoặc ngân hàng câu hỏi, nhận phản hồi từng câu và theo dõi tiến bộ. Quản trị viên quản lý tài khoản, quyền, câu hỏi và báo cáo.
 
-Ứng viên có thể nhập CV, so khớp với mô tả công việc (JD), luyện phỏng vấn từ ngân hàng câu hỏi hoặc CV, nhận phản hồi từng câu và theo dõi tiến bộ. Quản trị viên quản lý tài khoản, quyền, câu hỏi và báo cáo.
+## Chạy nhanh bằng Docker
 
-- [Chạy và triển khai](DEPLOYMENT_GUIDE.md) · [Cấu hình mẫu](.env.example)
-- [Danh mục REST](docs/api.md) · [WebSocket và Kafka](docs/05-thiet-ke-tich-hop.md) · [JWT](docs/jwt-contract.md)
-- [Kiểm thử](docs/09-chien-luoc-kiem-thu.md) · [Vận hành](docs/10-trien-khai-van-hanh.md)
+Từ thư mục gốc, chuẩn bị cấu hình cho lần chạy đầu tiên với Docker Compose v2.
+
+```bash
+test -f .env || cp .env.example .env
+openssl rand -hex 32
+```
+
+Với môi trường mới, đặt kết quả lệnh thứ hai vào `JWT_SECRET` trong `.env`. Giữ nguyên khóa đang sử dụng. Trên máy cá nhân, đặt `SPRING_PROFILES_ACTIVE=dev` để nhận liên kết xác thực qua log Auth. Compose mặc định dùng `prod`.
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps -a
+docker compose logs -f --tail=100 auth
+```
+
+Mở website tại http://localhost:4200. Khi đăng ký, tìm `Verify URL` trong log
+Auth và mở link đó. Eureka tại http://localhost:8761, MinIO Console tại
+http://localhost:9001 (tài khoản theo `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`).
+
+Để dùng AI, đặt `OPENROUTER_API_KEY` và `OPENROUTER_MODEL` rồi chạy lại `docker compose up -d`. Có thể bỏ qua cấu hình AI và OAuth khi khởi động lần đầu.
+
+Dừng bằng `docker compose down`. Tránh thêm `-v` nếu cần giữ dữ liệu PostgreSQL và MinIO.
+
+[Tài liệu dự án](docs/README.md) · [Kiểm tra và triển khai](DEPLOYMENT_GUIDE.md) · [Xử lý sự cố](docs/10-trien-khai-van-hanh.md#103-chẩn-đoán)
 
 ## Cấu trúc
 
@@ -23,45 +45,6 @@ Nền tảng luyện phỏng vấn kỹ thuật có AI. Tài liệu phân tích 
 | [Frontend Angular 19](intelli-hire-uiux/intelli-hire-frontend/) | frontend | 4200 trên máy | `/` | SPA |
 
 Các cổng trong bảng là cổng ứng dụng mặc định. Compose chỉ công bố frontend và Gateway trong nhóm ứng dụng local, ngoài ra còn có Eureka và hạ tầng. Backend dùng Java 21 và Spring Boot 3.4.2.
-
-## Chạy nhanh bằng Docker
-
-Chỉ cần Docker và Docker Compose; Java, Maven và Node được cài trong các image build.
-Nếu chưa có `.env`, copy từ `.env.example` và điền `JWT_SECRET` bằng kết quả
-`openssl rand -hex 32`. Không ghi đè `.env` đang có thông tin riêng.
-
-Đặt `SPRING_PROFILES_ACTIVE=dev` trong `.env` để Auth ghi link xác thực và
-đặt lại mật khẩu ra log, không cần tài khoản SMTP. Compose đọc giá trị này
-và truyền vào các service nghiệp vụ; nếu không đặt thì vẫn dùng `prod`.
-
-```bash
-docker compose config --quiet
-docker compose up -d --build
-docker compose ps -a
-docker compose logs -f --tail=100 auth
-```
-
-Mở website tại http://localhost:4200. Khi đăng ký, tìm `Verify URL` trong log
-Auth và mở link đó. Eureka tại http://localhost:8761, MinIO Console tại
-http://localhost:9001 (tài khoản theo `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`).
-
-Các hostname nội bộ như `postgres`, `redis`, `kafka`, `eureka`, `minio` được
-Compose truyền vào container. Nếu chạy Java trực tiếp trên máy, dùng địa chỉ
-`localhost` tương ứng; không copy nguyên cấu hình hostname Docker vào IDE.
-
-Để dùng chức năng AI, điền `OPENROUTER_API_KEY` thật và `OPENROUTER_MODEL`
-khả dụng với tài khoản, sau đó chạy lại `docker compose up -d`. Có thể để trống
-API key để khởi động ứng dụng, nhưng các chức năng gọi AI sẽ chưa dùng được.
-
-Google/GitHub OAuth là tùy chọn: để trống client ID/secret nếu chưa dùng.
-Khi cấu hình nhà cung cấp, dùng callback tương ứng:
-`http://localhost:4200/auth/callback/google` và
-`http://localhost:4200/auth/callback/github`.
-
-Để dừng, chạy `docker compose down`; dữ liệu PostgreSQL và MinIO vẫn nằm trong
-volume. Không thêm `-v` nếu muốn giữ dữ liệu. Script tạo schema chỉ tự chạy khi
-PostgreSQL khởi tạo thư mục dữ liệu lần đầu; Flyway tạo/cập nhật bảng khi các
-service khởi động.
 
 ## Phát triển
 

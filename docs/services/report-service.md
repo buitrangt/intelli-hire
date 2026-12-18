@@ -187,4 +187,4 @@ intellihirereport/
 4. **Tiến bộ theo kỹ năng**: chất lượng `skill_scores`/`user_progress` phụ thuộc `skillName` từ nhật ký câu hỏi; đổi tên topic/tag về sau sẽ tách lịch sử tiến bộ → nên dùng tên ổn định hoặc id kỹ năng.
 5. **Tranh chấp khi cập nhật tiến bộ**: nhiều báo cáo cùng user xử lý song song → dựa vào `SELECT … FOR UPDATE` và `UQ(user_id, skill_name)`; xung đột insert dòng mới cần retry.
 
-Danh sách rủi ro toàn hệ thống: [11 – Rủi ro & lưu ý khi triển khai](../11-rui-ro-trien-khai.md).
+Xem [danh sách kiểm tra trước khi triển khai](../10-trien-khai-van-hanh.md#105-kiểm-tra-trước-khi-triển-khai).

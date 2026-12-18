@@ -42,3 +42,13 @@ Trên server, cấu hình prod chỉ mở frontend tại `127.0.0.1:4200`. Các 
 ## 10.4 Dữ liệu và sao lưu
 
 Compose gắn volume `pgdata` và `miniodata`. Trước khi nâng cấp, sao lưu PostgreSQL và đối tượng MinIO cùng thời điểm, lưu cấu hình bí mật ở nơi được bảo vệ và thử phục hồi trên môi trường cách ly. Kiểm tra số hồ sơ, khả năng tải CV và báo cáo sau phục hồi. Redis và Kafka không có named volume trong Compose này. Kiểm tra các phiên và công việc đang xử lý trước khi tạo lại container.
+
+## 10.5 Kiểm tra trước khi triển khai
+
+- [ ] Kiểm tra [phân quyền](07-bao-mat.md) theo vai trò và chủ sở hữu, hiệu lực JWT sau đăng xuất và quyền gửi, nhận STOMP theo phiên.
+- [ ] Dùng profile `prod`, giới hạn cổng công khai và kiểm tra dữ liệu cá nhân trong log, prompt và bản sao lưu.
+- [ ] Đối chiếu bộ lọc đếm và chọn câu hỏi. Kiểm tra thang điểm 10, điểm kỹ năng và thống kê sau khi xóa phiên.
+- [ ] Kiểm tra kiểu ID trong [sự kiện Kafka](05-thiet-ke-tich-hop.md) và log khi AI hoặc consumer lỗi. Grading và Report chưa tự chuyển sự kiện lỗi sang DLT.
+- [ ] Thử SockJS trước khi tăng số replica vì mỗi instance giữ trạng thái riêng của simple broker.
+
+Sau triển khai, đăng nhập và hoàn thành một phiên đến khi có báo cáo. Hai phép thử HTTP của CI chỉ kiểm tra frontend và đường dẫn OAuth.
