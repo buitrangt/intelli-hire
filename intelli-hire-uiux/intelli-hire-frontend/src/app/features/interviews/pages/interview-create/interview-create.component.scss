@@ -166,7 +166,9 @@
     border: 1px solid var(--border-bright);
     border-radius: var(--radius-md) !important;
     box-shadow: 0 18px 40px rgba(2, 6, 23, 0.48) !important;
-    overflow: hidden !important;
+    // Keep the rounded corners but let a long list (13 topics) scroll instead of being cut off.
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
 
     .mat-mdc-option {
       min-height: 42px !important;
