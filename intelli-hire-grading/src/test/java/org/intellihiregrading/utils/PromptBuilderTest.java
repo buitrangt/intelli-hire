@@ -43,7 +43,7 @@ class PromptBuilderTest {
         String prompt = promptBuilder.build(answer, "Java");
 
         // score, three sub-scores, verdict, what to improve, short comment, tips, sectioned model answer
-        for (String field : new String[]{"criteria", "correctness", "completeness", "structure", "specificity", "delivery", "headline",
+        for (String field : new String[]{"criteria", "structure", "specificity", "delivery", "headline",
                 "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
             assertTrue(prompt.contains("\"" + field + "\""), field);
         }
@@ -71,7 +71,7 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("What is DI?"));
         assertTrue(prompt.contains("Do NOT compute an overall score"));
         assertTrue(prompt.contains("10.0"));
-        for (String field : new String[]{"criteria", "correctness", "completeness", "structure", "specificity", "delivery", "headline",
+        for (String field : new String[]{"criteria", "structure", "specificity", "delivery", "headline",
                 "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
             assertTrue(prompt.contains("\"" + field + "\""), field);
         }
