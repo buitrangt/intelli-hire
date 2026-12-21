@@ -6,16 +6,16 @@ import { AnswerEvaluation } from '../../../core/models/interview.model';
 const LABELS = {
   vi: {
     level: { good: 'Tốt', mid: 'Khá', low: 'Cần cải thiện' },
-    points: 'điểm', subScores: 'Điểm theo tiêu chí',
-    criteria: { correctness: 'Độ đúng kỹ thuật', completeness: 'Độ đầy đủ', structure: 'Cấu trúc', specificity: 'Độ cụ thể', delivery: 'Cách diễn đạt' },
+    points: 'điểm', subScores: 'Điểm thành phần',
+    criteria: { structure: 'Cấu trúc', specificity: 'Độ cụ thể', delivery: 'Cách diễn đạt' },
     improvements: 'Cần cải thiện', feedback: 'Nhận xét', tips: 'Để có nhận xét hữu ích hơn',
     sample: 'Xem câu trả lời mẫu',
     parts: { direct: 'Trả lời trực tiếp', reasoning: 'Giải thích', example: 'Ví dụ', fit: 'Áp dụng vào công việc' }
   },
   en: {
     level: { good: 'Good', mid: 'Fair', low: 'Needs work' },
-    points: 'score', subScores: 'Rubric ratings',
-    criteria: { correctness: 'Correctness', completeness: 'Completeness', structure: 'Structure', specificity: 'Specificity', delivery: 'Delivery' },
+    points: 'score', subScores: 'Sub-scores',
+    criteria: { structure: 'Structure', specificity: 'Specificity', delivery: 'Delivery' },
     improvements: 'Areas for improvement', feedback: 'Feedback', tips: 'For more useful feedback',
     sample: 'Show sample answer',
     parts: { direct: 'Direct answer', reasoning: 'Reasoning', example: 'Example', fit: 'Fit for the role' }
@@ -23,7 +23,7 @@ const LABELS = {
 } as const;
 
 /**
- * The grade of one answer: score and level, five rubric ratings, what to improve, a short comment and the model
+ * The grade of one answer: score and level, three sub-scores, what to improve, a short comment and the model
  * answer (collapsed). Shared by the interview room (right after each answer) and the report (every question).
  * Every part but the score is optional: answers graded before the evaluation existed only have a comment.
  */
@@ -64,8 +64,6 @@ export class AnswerResultComponent {
     const c = this.evaluation?.criteria;
     if (!c) return [];
     const rows: { label: string; value: number | null | undefined }[] = [
-      { label: this.labels.criteria.correctness, value: c.correctness },
-      { label: this.labels.criteria.completeness, value: c.completeness },
       { label: this.labels.criteria.structure, value: c.structure },
       { label: this.labels.criteria.specificity, value: c.specificity },
       { label: this.labels.criteria.delivery, value: c.delivery }
