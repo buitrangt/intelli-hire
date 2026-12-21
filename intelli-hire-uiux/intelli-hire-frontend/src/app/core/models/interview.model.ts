@@ -79,11 +79,8 @@ export interface AnswerEvaluation {
   language?: string | null;
   /** 2-5 words, e.g. "Đúng hướng, còn thiếu". */
   headline?: string | null;
-  /** Rubric ratings, each 0-10; the score is their weighted sum (40/20/15/15/10). Older answers only have the last three. */
-  criteria?: {
-    correctness?: number | null; completeness?: number | null;
-    structure?: number | null; specificity?: number | null; delivery?: number | null;
-  } | null;
+  /** Sub-scores, each 0-10. */
+  criteria?: { structure?: number | null; specificity?: number | null; delivery?: number | null } | null;
   improvements?: string[] | null;
   /** Only for answers too weak to coach (empty, too short, off topic). */
   tips?: string[] | null;
