@@ -7,39 +7,34 @@ import org.intellihiregrading.dto.AnswerEvaluation;
  * same ratings always give the same score and the score can be explained criterion by criterion.
  *
  * <pre>score = maxScore x (sum of weight_i x rating_i) / (10 x sum of weight_i)</pre>
+ *
+ * Technical accuracy is part of "specificity" (a wrong core fact caps it at 3), and covering the main points is part of
+ * "structure", so a well-written but wrong answer cannot score well.
  */
 public final class Rubric {
 
-    /** Technical accuracy: what the answer states is true. */
-    public static final double W_CORRECTNESS = 40;
-    /** Completeness: covers the main points the question asks for. */
-    public static final double W_COMPLETENESS = 20;
-    /** Structure: ideas in a clear order. */
-    public static final double W_STRUCTURE = 15;
-    /** Specificity: precise details and real examples. */
-    public static final double W_SPECIFICITY = 15;
+    /** Specificity: accurate technical detail, examples. The heaviest criterion. */
+    public static final double W_SPECIFICITY = 50;
+    /** Structure: ideas in a clear order, main points covered. */
+    public static final double W_STRUCTURE = 30;
     /** Delivery: clear, concise, right terms. */
-    public static final double W_DELIVERY = 10;
+    public static final double W_DELIVERY = 20;
 
-    private static final double W_TOTAL =
-            W_CORRECTNESS + W_COMPLETENESS + W_STRUCTURE + W_SPECIFICITY + W_DELIVERY;
+    private static final double W_TOTAL = W_SPECIFICITY + W_STRUCTURE + W_DELIVERY;
 
     private Rubric() {
     }
 
-    /** True when the model rated all five criteria. */
+    /** True when the model rated all three criteria. */
     public static boolean isComplete(AnswerEvaluation.Criteria c) {
-        return c != null && c.getCorrectness() != null && c.getCompleteness() != null
-                && c.getStructure() != null && c.getSpecificity() != null && c.getDelivery() != null;
+        return c != null && c.getStructure() != null && c.getSpecificity() != null && c.getDelivery() != null;
     }
 
     /** The weighted rating on a 0-10 scale, or null when a criterion is missing. */
     public static Double weightedRating(AnswerEvaluation.Criteria c) {
         if (!isComplete(c)) return null;
-        double sum = W_CORRECTNESS * c.getCorrectness()
-                + W_COMPLETENESS * c.getCompleteness()
+        double sum = W_SPECIFICITY * c.getSpecificity()
                 + W_STRUCTURE * c.getStructure()
-                + W_SPECIFICITY * c.getSpecificity()
                 + W_DELIVERY * c.getDelivery();
         return sum / W_TOTAL;
     }

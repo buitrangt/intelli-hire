@@ -270,10 +270,10 @@ class GradingServiceImplTest {
             session.initId();
             when(sessionRepository.save(any())).thenReturn(session);
 
-            // The model also sent score 9, but its ratings give (40*8+20*6+15*7+15*5+10*9)/100 = 7.1
+            // The model also sent score 9, but its ratings give (50*7+30*8+20*9)/100 = 7.7
             AnswerEvaluation evaluation = AnswerEvaluation.builder()
-                    .criteria(AnswerEvaluation.Criteria.builder().correctness(8.0).completeness(6.0)
-                            .structure(7.0).specificity(5.0).delivery(9.0).build())
+                    .criteria(AnswerEvaluation.Criteria.builder()
+                            .structure(8.0).specificity(7.0).delivery(9.0).build())
                     .build();
             when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
                     .score(9.0).feedback("ok").evaluation(evaluation).model("m").build());
@@ -281,7 +281,7 @@ class GradingServiceImplTest {
 
             GradingResponse response = gradingService.grade(request);
 
-            assertEquals(7.1, response.getResults().get(0).getScore(), 1e-9);
+            assertEquals(7.7, response.getResults().get(0).getScore(), 1e-9);
         }
 
         @Test
