@@ -28,11 +28,16 @@ public class PromptBuilder {
             Điểm tối đa: %5$.1f
 
             Các trường cần trả về:
-            - "score": điểm tổng từ 0 đến %5$.1f, chủ yếu phản ánh độ đúng và đủ về kỹ thuật.
-            - "criteria": 3 điểm thành phần, mỗi điểm từ 0 đến 10:
-              "structure" (Cấu trúc): ý được sắp xếp mạch lạc, có mở đầu, giải thích và kết;
-              "specificity" (Độ cụ thể): có chi tiết kỹ thuật chính xác, ví dụ hoặc tình huống thật thay vì nói chung chung;
-              "delivery" (Cách diễn đạt): rõ ràng, súc tích, dùng đúng thuật ngữ.
+            - "criteria": 5 điểm theo thang chấm, mỗi điểm là số nguyên từ 0 đến 10. KHÔNG tự tính điểm tổng
+              (hệ thống tự tính từ 5 điểm này; điểm tối đa của câu là %5$.1f):
+              "correctness" (Độ đúng kỹ thuật, trọng số 40%%): nội dung nêu ra có đúng không, sai kiến thức thì trừ nặng;
+              "completeness" (Độ đầy đủ, 20%%): có nêu đủ các ý chính mà câu hỏi yêu cầu không;
+              "structure" (Cấu trúc, 15%%): ý được sắp xếp mạch lạc, có mở đầu, giải thích và kết;
+              "specificity" (Độ cụ thể, 15%%): có chi tiết kỹ thuật chính xác, ví dụ hoặc tình huống thật thay vì nói chung chung;
+              "delivery" (Cách diễn đạt, 10%%): rõ ràng, súc tích, dùng đúng thuật ngữ.
+              Thang chung: 0 = không có hoặc sai hoàn toàn; 1-3 = rất yếu; 4-5 = còn nhiều thiếu sót;
+              6-7 = đạt, còn thiếu vài ý; 8-9 = tốt; 10 = xuất sắc, không có gì để bổ sung.
+              Mỗi tiêu chí chấm độc lập, chỉ dựa trên đúng tiêu chí đó.
             - "headline": nhãn tóm tắt 2-5 từ, ví dụ "Đúng hướng, còn thiếu" hoặc "Chưa phải câu trả lời".
             - "improvements": đúng 3 điều cần cải thiện, mỗi điều tối đa 8 từ, bắt đầu bằng động từ
               (ví dụ "Nêu rõ cơ chế hoạt động", "Thêm ví dụ thực tế").
@@ -44,11 +49,11 @@ public class PromptBuilder {
             - "sample": câu trả lời mẫu đúng, 4 phần, mỗi phần đúng 1 câu ngắn (tối đa 25 từ):
               "direct" (trả lời trực tiếp câu hỏi), "reasoning" (giải thích vì sao),
               "example" (ví dụ cụ thể, mô tả bằng lời, không chèn code), "fit" (áp dụng vào công việc thực tế).
-            - Nếu ứng viên bỏ trống hoặc trả lời vô nghĩa: "score" và cả 3 điểm trong "criteria" bằng 0,
+            - Nếu ứng viên bỏ trống hoặc trả lời vô nghĩa: cả 5 điểm trong "criteria" bằng 0,
               "headline" là "Chưa phải câu trả lời", và vẫn phải có đủ "improvements", "tips" và "sample".
 
             Chỉ trả lời bằng một đối tượng JSON hợp lệ (không markdown, không thêm văn bản nào khác), giữ nguyên tên trường:
-            {"score": <số>, "criteria": {"structure": <0-10>, "specificity": <0-10>, "delivery": <0-10>}, "headline": "<nhãn>", "improvements": ["<1>", "<2>", "<3>"], "feedback": "<2 câu ngắn>", "tips": [], "sample": {"direct": "<câu>", "reasoning": "<câu>", "example": "<câu>", "fit": "<câu>"}}
+            {"criteria": {"correctness": <0-10>, "completeness": <0-10>, "structure": <0-10>, "specificity": <0-10>, "delivery": <0-10>}, "headline": "<nhãn>", "improvements": ["<1>", "<2>", "<3>"], "feedback": "<2 câu ngắn>", "tips": [], "sample": {"direct": "<câu>", "reasoning": "<câu>", "example": "<câu>", "fit": "<câu>"}}
             """;
 
     /** Same fields as the Vietnamese prompt, written for interviews held in English. */
@@ -73,11 +78,16 @@ public class PromptBuilder {
             Maximum score: %5$.1f
 
             Fields to return:
-            - "score": the overall score from 0 to %5$.1f, mainly reflecting technical correctness and completeness.
-            - "criteria": 3 sub-scores, each from 0 to 10:
-              "structure": ideas are in a clear order, with an opening, an explanation and a close;
-              "specificity": precise technical detail, examples or real situations instead of generalities;
-              "delivery": clear, concise, uses the right terms.
+            - "criteria": 5 ratings, each an integer from 0 to 10. Do NOT compute an overall score
+              (the system computes it from these 5 ratings; the maximum score of this question is %5$.1f):
+              "correctness" (weight 40%%): what the answer says is technically true; penalize wrong facts heavily;
+              "completeness" (20%%): covers the main points the question asks for;
+              "structure" (15%%): ideas are in a clear order, with an opening, an explanation and a close;
+              "specificity" (15%%): precise technical detail, examples or real situations instead of generalities;
+              "delivery" (10%%): clear, concise, uses the right terms.
+              Common scale: 0 = absent or entirely wrong; 1-3 = very weak; 4-5 = many gaps;
+              6-7 = acceptable, a few points missing; 8-9 = good; 10 = excellent, nothing to add.
+              Rate each criterion independently, looking only at that criterion.
             - "headline": a 2-5 word summary label, for example "On track, but incomplete" or "Not an answer".
             - "improvements": exactly 3 things to improve, each at most 8 words, starting with a verb
               (for example "Explain how it works", "Add a real example").
@@ -90,11 +100,11 @@ public class PromptBuilder {
               "direct" (answers the question directly), "reasoning" (explains why),
               "example" (a concrete example, described in words, no code), "fit" (how it applies in real work).
               Write the model answer objectively: no "I" and no "we".
-            - If the candidate left the answer empty or wrote nonsense: "score" and all 3 "criteria" are 0,
+            - If the candidate left the answer empty or wrote nonsense: all 5 "criteria" are 0,
               "headline" is "Not an answer", and "improvements", "tips" and "sample" must still be complete.
 
             Reply with one valid JSON object only (no markdown, no other text), keeping these field names:
-            {"score": <number>, "criteria": {"structure": <0-10>, "specificity": <0-10>, "delivery": <0-10>}, "headline": "<label>", "improvements": ["<1>", "<2>", "<3>"], "feedback": "<2 short sentences>", "tips": [], "sample": {"direct": "<sentence>", "reasoning": "<sentence>", "example": "<sentence>", "fit": "<sentence>"}}
+            {"criteria": {"correctness": <0-10>, "completeness": <0-10>, "structure": <0-10>, "specificity": <0-10>, "delivery": <0-10>}, "headline": "<label>", "improvements": ["<1>", "<2>", "<3>"], "feedback": "<2 short sentences>", "tips": [], "sample": {"direct": "<sentence>", "reasoning": "<sentence>", "example": "<sentence>", "fit": "<sentence>"}}
             """;
 
     public String build(AnswerRequest answer, String topic) {

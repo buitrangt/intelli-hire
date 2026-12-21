@@ -43,7 +43,7 @@ class PromptBuilderTest {
         String prompt = promptBuilder.build(answer, "Java");
 
         // score, three sub-scores, verdict, what to improve, short comment, tips, sectioned model answer
-        for (String field : new String[]{"score", "criteria", "structure", "specificity", "delivery", "headline",
+        for (String field : new String[]{"criteria", "correctness", "completeness", "structure", "specificity", "delivery", "headline",
                 "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
             assertTrue(prompt.contains("\"" + field + "\""), field);
         }
@@ -53,8 +53,10 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("không chèn code"));
         // always "bạn", never "em"
         assertTrue(prompt.contains("tuyệt đối không xưng \"em\""));
-        // the answer is scored out of the requested maximum
-        assertTrue(prompt.contains("từ 0 đến 10.0"));
+        // the model rates the rubric; the system computes the score out of the requested maximum
+        assertFalse(prompt.contains("\"score\""));
+        assertTrue(prompt.contains("KHÔNG tự tính điểm tổng"));
+        assertTrue(prompt.contains("10.0"));
     }
 
     @Test
@@ -67,8 +69,9 @@ class PromptBuilderTest {
         assertTrue(prompt.contains("natural English"));
         assertTrue(prompt.contains("Topic: Java"));
         assertTrue(prompt.contains("What is DI?"));
-        assertTrue(prompt.contains("from 0 to 10.0"));
-        for (String field : new String[]{"score", "criteria", "structure", "specificity", "delivery", "headline",
+        assertTrue(prompt.contains("Do NOT compute an overall score"));
+        assertTrue(prompt.contains("10.0"));
+        for (String field : new String[]{"criteria", "correctness", "completeness", "structure", "specificity", "delivery", "headline",
                 "improvements", "feedback", "tips", "sample", "direct", "reasoning", "example", "fit"}) {
             assertTrue(prompt.contains("\"" + field + "\""), field);
         }
@@ -154,7 +157,7 @@ class PromptBuilderTest {
 
         String prompt = promptBuilder.build(answer, "Java");
 
-        assertTrue(prompt.contains("\"score\""));
+        assertTrue(prompt.contains("\"criteria\""));
         assertTrue(prompt.contains("\"feedback\""));
     }
 }

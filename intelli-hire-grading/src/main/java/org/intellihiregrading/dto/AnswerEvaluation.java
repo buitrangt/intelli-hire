@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What the candidate sees for one answer besides the score: a short verdict, three sub-scores, what to improve,
+ * What the candidate sees for one answer besides the score: a short verdict, five rubric ratings, what to improve,
  * tips (only for answers too weak to coach), and a model answer in short sections. Stored as JSON.
  */
 @Data
@@ -38,7 +38,7 @@ public class AnswerEvaluation {
     private List<String> tips;
     private Sample sample;
 
-    /** Sub-scores, each 0-10. */
+    /** Ratings of the grading rubric, each 0-10 (see {@code Rubric} for the weights). */
     @Data
     @Builder
     @NoArgsConstructor
@@ -46,6 +46,10 @@ public class AnswerEvaluation {
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Criteria {
+        /** Độ đúng kỹ thuật: what the answer states is true. */
+        private Double correctness;
+        /** Độ đầy đủ: covers the main points the question asks for. */
+        private Double completeness;
         /** Cấu trúc: ideas in a clear order. */
         private Double structure;
         /** Độ cụ thể: precise details and examples instead of generalities. */
@@ -85,6 +89,8 @@ public class AnswerEvaluation {
                 .language(hasText(language) ? language.trim() : null)
                 .headline(hasText(headline) ? headline.trim() : null)
                 .criteria(criteria == null ? null : Criteria.builder()
+                        .correctness(clamp(criteria.correctness))
+                        .completeness(clamp(criteria.completeness))
                         .structure(clamp(criteria.structure))
                         .specificity(clamp(criteria.specificity))
                         .delivery(clamp(criteria.delivery))
@@ -99,7 +105,8 @@ public class AnswerEvaluation {
                         .build())
                 .build();
         boolean empty = out.headline == null
-                && (out.criteria == null || (out.criteria.structure == null && out.criteria.specificity == null
+                && (out.criteria == null || (out.criteria.correctness == null && out.criteria.completeness == null
+                        && out.criteria.structure == null && out.criteria.specificity == null
                         && out.criteria.delivery == null))
                 && out.improvements.isEmpty() && out.tips.isEmpty() && out.sampleText() == null;
         return empty ? null : out;

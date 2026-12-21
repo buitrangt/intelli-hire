@@ -59,6 +59,16 @@ describe('AnswerResultComponent', () => {
     expect(Array.from(details.querySelectorAll('dt')).map(dt => dt.textContent?.trim())).toEqual(['Trả lời trực tiếp', 'Ví dụ']);
   });
 
+  it('shows all five rubric criteria in order when the model rated them', () => {
+    render({
+      score: 7.1, feedback: 'Khá ổn.',
+      evaluation: { criteria: { correctness: 8, completeness: 6, structure: 7, specificity: 5, delivery: 9 } }
+    });
+
+    expect(Array.from(el.querySelectorAll('.criteria-label')).map(e => e.textContent?.trim()))
+      .toEqual(['Độ đúng kỹ thuật', 'Độ đầy đủ', 'Cấu trúc', 'Độ cụ thể', 'Cách diễn đạt']);
+  });
+
   it('uses English labels all over the card when the evaluation is in English', () => {
     render({
       score: 3, feedback: 'Your answer has no technical content.',
