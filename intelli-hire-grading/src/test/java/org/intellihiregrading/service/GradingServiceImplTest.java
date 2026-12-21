@@ -257,6 +257,34 @@ class GradingServiceImplTest {
         }
 
         @Test
+        void grade_withRubricRatings_scoreComesFromTheRubricNotFromTheModel() {
+            GradeRequest request = GradeRequest.builder()
+                    .sessionId("sess-rubric").userId("1").topic("Java")
+                    .answers(List.of(AnswerRequest.builder().questionId("q1").questionText("Q?")
+                            .answerText("A").skillName("java").maxScore(10.0).build()))
+                    .build();
+            when(sessionRepository.findBySessionIdAndStatus(anyString(), any())).thenReturn(Optional.empty());
+            when(sessionRepository.existsBySessionIdAndStatusNot(anyString(), any())).thenReturn(false);
+            GradingSession session = GradingSession.builder()
+                    .sessionId("sess-rubric").userId("1").totalQuestions(1).build();
+            session.initId();
+            when(sessionRepository.save(any())).thenReturn(session);
+
+            // The model also sent score 9, but its ratings give (40*8+20*6+15*7+15*5+10*9)/100 = 7.1
+            AnswerEvaluation evaluation = AnswerEvaluation.builder()
+                    .criteria(AnswerEvaluation.Criteria.builder().correctness(8.0).completeness(6.0)
+                            .structure(7.0).specificity(5.0).delivery(9.0).build())
+                    .build();
+            when(llmService.grade(anyString())).thenReturn(LlmGradingResult.builder()
+                    .score(9.0).feedback("ok").evaluation(evaluation).model("m").build());
+            when(resultRepository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
+
+            GradingResponse response = gradingService.grade(request);
+
+            assertEquals(7.1, response.getResults().get(0).getScore(), 1e-9);
+        }
+
+        @Test
         void grade_multipleQuestions_allGradedInParallel() {
             GradeRequest request = GradeRequest.builder()
                     .sessionId("sess-multi")

@@ -14,6 +14,7 @@ import org.intellihiregrading.service.GradingService;
 import org.intellihiregrading.service.LlmService;
 import org.intellihiregrading.kafka.GradingCompletedProducer;
 import org.intellihiregrading.utils.PromptBuilder;
+import org.intellihiregrading.utils.Rubric;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.Cacheable;
@@ -331,7 +332,13 @@ public class GradingServiceImpl implements GradingService {
         LlmGradingResult llmResult = llmService.grade(prompt);
         long latencyMs = System.currentTimeMillis() - start;
 
-        double clampedScore = Math.max(0, Math.min(llmResult.getScore(), answer.getMaxScore()));
+        // The rubric decides the score: the model only rates the criteria. Without a complete rating (an old or
+        // malformed reply) fall back to the score the model gave.
+        Double rubricScore = llmResult.getEvaluation() == null ? null
+                : Rubric.score(llmResult.getEvaluation().getCriteria(), answer.getMaxScore());
+        double rawScore = rubricScore != null ? rubricScore
+                : (llmResult.getScore() != null ? llmResult.getScore() : 0.0);
+        double clampedScore = Math.max(0, Math.min(rawScore, answer.getMaxScore()));
 
         // The screen labels around the evaluation follow the language it is written in.
         if (llmResult.getEvaluation() != null) {
