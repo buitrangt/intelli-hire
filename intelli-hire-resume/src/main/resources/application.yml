@@ -98,7 +98,8 @@ application:
       api-key: ${OPENROUTER_API_KEY:}
       model: ${OPENROUTER_MODEL:}
       base-url: ${OPENROUTER_BASE_URL:https://openrouter.ai/api/v1}
-      timeout-seconds: 60
+      # CV parsing asks for a large JSON; the LLM proxy needs 30-60s+ for it, so 60s cut the reply off.
+      timeout-seconds: 180
       max-retries: 3
   github:
     enabled: ${GITHUB_READ_ENABLED:true}
