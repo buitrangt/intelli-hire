@@ -5,6 +5,7 @@ import org.intellihireinterview.client.GradingClient.AnswerFeedback;
 import org.intellihireinterview.dto.AnswerMessage;
 import org.intellihireinterview.dto.NextMessage;
 import org.intellihireinterview.dto.QuestionMessage;
+import org.intellihireinterview.dto.SessionDetailResponse;
 import org.intellihireinterview.entity.InterviewSession;
 import org.intellihireinterview.entity.QuestionLog;
 import org.intellihireinterview.entity.enums.SessionStatus;
@@ -18,6 +19,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -191,8 +193,19 @@ class InterviewWebSocketControllerTest {
 
     // ---- start -------------------------------------------------------------
 
+    private void answeredSoFar(String userId, String... questionIds) {
+        var detail = new SessionDetailResponse();
+        detail.setAnswers(Arrays.stream(questionIds).map(id -> {
+            var dto = new SessionDetailResponse.AnswerDto();
+            dto.setQuestionId(id);
+            return dto;
+        }).toList());
+        when(sessionService.getSessionDetail(1L, userId)).thenReturn(detail);
+    }
+
     @Test
     void handleStart_sendsFirstQuestion() {
+        answeredSoFar("42");
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
 
         controller.handleStart(1L, "42");
@@ -205,6 +218,41 @@ class InterviewWebSocketControllerTest {
     }
 
     @Test
+    void handleStart_afterLeavingMidway_resumesAtTheFirstUnansweredQuestion() {
+        answeredSoFar("1", "q-001");
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
+
+        controller.handleStart(1L, "1");
+
+        var sent = lastSent();
+        assertThat(sent.getType()).isEqualTo("QUESTION");
+        assertThat(sent.getQuestionId()).isEqualTo("q-002");
+        assertThat(sent.getQuestionOrder()).isEqualTo(2);
+        verify(sessionService, never()).endSession(anyLong(), anyString());
+    }
+
+    @Test
+    void handleStart_everyQuestionAnswered_endsTheSession() {
+        answeredSoFar("1", "q-001", "q-002");
+        when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of(q1, q2));
+
+        controller.handleStart(1L, "1");
+
+        assertThat(lastSent().getType()).isEqualTo("SESSION_END");
+        verify(sessionService).endSession(1L, "1");
+    }
+
+    @Test
+    void handleStart_notThisUsersSession_sendsError() {
+        when(sessionService.getSessionDetail(1L, "9")).thenThrow(new RuntimeException("not found"));
+
+        controller.handleStart(1L, "9");
+
+        assertThat(lastSent().getType()).isEqualTo("ERROR");
+        verifyNoInteractions(questionLogRepo);
+    }
+
+    @Test
     void handleStart_sendsError_whenUserIdMissing() {
         controller.handleStart(1L, null);
 
@@ -213,6 +261,7 @@ class InterviewWebSocketControllerTest {
 
     @Test
     void handleStart_sendsSessionEnd_whenNoQuestions() {
+        answeredSoFar("42");
         when(questionLogRepo.findBySessionIdOrderByQuestionOrder(1L)).thenReturn(List.of());
 
         controller.handleStart(1L, "42");
