@@ -5,6 +5,7 @@ import org.intellihireinterview.client.GradingClient;
 import org.intellihireinterview.dto.AnswerMessage;
 import org.intellihireinterview.dto.NextMessage;
 import org.intellihireinterview.dto.QuestionMessage;
+import org.intellihireinterview.dto.SessionDetailResponse;
 import org.intellihireinterview.dto.SubmitAnswerRequest;
 import org.intellihireinterview.entity.InterviewSession;
 import org.intellihireinterview.entity.QuestionLog;
@@ -17,7 +18,9 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
 
 /**
  * The interview room's socket. One question at a time:
@@ -150,15 +153,8 @@ public class InterviewWebSocketController {
         if (nextQuestion.isPresent()) {
             message = questionMessage(nextQuestion.get(), logs);
         } else {
-            try {
-                sessionService.endSession(sessionId, userIdHeader);
-            } catch (Exception e) {
-                log.warn("Could not auto-complete session {}: {}", sessionId, e.getMessage());
-            }
-            message = QuestionMessage.builder()
-                .type("SESSION_END")
-                .totalQuestions(logs.size())
-                .build();
+            completeSession(sessionId, userIdHeader);
+            message = sessionEnd(logs.size());
         }
 
         messagingTemplate.convertAndSend(topic(sessionId), message);
@@ -166,7 +162,8 @@ public class InterviewWebSocketController {
 
     /**
      * Client sends to: /app/interview/{sessionId}/start
-     * Service pushes the first question to: /topic/interview/{sessionId}
+     * Service pushes the first unanswered question to /topic/interview/{sessionId}, so a candidate who
+     * left the room carries on where they stopped. With nothing left to answer, the session ends.
      */
     @MessageMapping("/interview/{sessionId}/start")
     public void handleStart(@DestinationVariable Long sessionId,
@@ -177,14 +174,43 @@ public class InterviewWebSocketController {
             return;
         }
 
-        var logs = questionLogRepo.findBySessionIdOrderByQuestionOrder(sessionId);
-        if (logs.isEmpty()) {
-            messagingTemplate.convertAndSend(topic(sessionId),
-                QuestionMessage.builder().type("SESSION_END").totalQuestions(0).build());
+        Set<String> answered;
+        try {
+            // also checks that the session is this user's
+            answered = sessionService.getSessionDetail(sessionId, userIdHeader).getAnswers().stream()
+                .map(SessionDetailResponse.AnswerDto::getQuestionId)
+                .collect(Collectors.toSet());
+        } catch (Exception e) {
+            log.warn("Rejected WebSocket start for session {}: {}", sessionId, e.getMessage());
+            sendError(sessionId);
             return;
         }
 
-        messagingTemplate.convertAndSend(topic(sessionId), questionMessage(logs.get(0), logs));
+        var logs = questionLogRepo.findBySessionIdOrderByQuestionOrder(sessionId);
+        var pending = logs.stream()
+            .filter(ql -> !answered.contains(ql.getQuestionId()))
+            .findFirst();
+
+        if (pending.isPresent()) {
+            messagingTemplate.convertAndSend(topic(sessionId), questionMessage(pending.get(), logs));
+            return;
+        }
+        if (!logs.isEmpty()) {
+            completeSession(sessionId, userIdHeader);
+        }
+        messagingTemplate.convertAndSend(topic(sessionId), sessionEnd(logs.size()));
+    }
+
+    private void completeSession(Long sessionId, String userId) {
+        try {
+            sessionService.endSession(sessionId, userId);
+        } catch (Exception e) {
+            log.warn("Could not auto-complete session {}: {}", sessionId, e.getMessage());
+        }
+    }
+
+    private static QuestionMessage sessionEnd(int totalQuestions) {
+        return QuestionMessage.builder().type("SESSION_END").totalQuestions(totalQuestions).build();
     }
 
     private static QuestionMessage questionMessage(QuestionLog ql, List<QuestionLog> logs) {
