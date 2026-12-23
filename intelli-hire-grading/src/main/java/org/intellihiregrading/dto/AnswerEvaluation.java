@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What the candidate sees for one answer besides the score: a short verdict, three sub-scores, what to improve,
+ * What the candidate sees for one answer besides the score: a short verdict, three rubric ratings, what to improve,
  * tips (only for answers too weak to coach), and a model answer in short sections. Stored as JSON.
  */
 @Data
@@ -38,7 +38,7 @@ public class AnswerEvaluation {
     private List<String> tips;
     private Sample sample;
 
-    /** Sub-scores, each 0-10. */
+    /** Ratings of the grading rubric, each 0-10 (see {@code Rubric} for the weights: specificity 50, structure 30, delivery 20). */
     @Data
     @Builder
     @NoArgsConstructor
@@ -46,9 +46,9 @@ public class AnswerEvaluation {
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Criteria {
-        /** Cấu trúc: ideas in a clear order. */
+        /** Cấu trúc: ideas in a clear order, main points covered. */
         private Double structure;
-        /** Độ cụ thể: precise details and examples instead of generalities. */
+        /** Độ cụ thể: accurate, precise details and examples; a wrong core fact caps it at 3. */
         private Double specificity;
         /** Cách diễn đạt: clear, concise, right terms. */
         private Double delivery;
