@@ -263,11 +263,12 @@
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  height: 36px;
+  height: 44px;
 }
 
 .trend-bar {
   flex: 1;
+  min-height: 2px;
   min-width: 4px;
   max-width: 12px;
   background: var(--accent-mark);
