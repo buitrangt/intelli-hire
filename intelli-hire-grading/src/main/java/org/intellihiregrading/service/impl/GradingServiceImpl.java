@@ -99,8 +99,7 @@ public class GradingServiceImpl implements GradingService {
             results = gradeInParallel(request.getAnswers(), request.getTopic(), session.getId());
 
             // 4. Save results + update session (in transaction)
-            boolean allFailed = results.stream().allMatch(r ->
-                    r.getFeedback() != null && r.getFeedback().startsWith("Unable to grade"));
+            boolean allFailed = allAttemptsFailed(results);
             transactionTemplate.executeWithoutResult(status -> {
                 resultRepository.saveAll(results);
                 session.setGradedCount(results.size());
@@ -236,7 +235,7 @@ public class GradingServiceImpl implements GradingService {
             results = new ArrayList<>(graded);
             results.addAll(added);
 
-            boolean allFailed = !results.isEmpty() && results.stream().allMatch(this::isUngraded);
+            boolean allFailed = allAttemptsFailed(results);
             List<GradingResult> all = results;
             transactionTemplate.executeWithoutResult(status -> {
                 Map<String, String> skillsByQuestion = request.getAnswers().stream()
@@ -272,6 +271,14 @@ public class GradingServiceImpl implements GradingService {
     private boolean isUngraded(GradingResult result) {
         String feedback = result.getFeedback();
         return feedback != null && (feedback.startsWith("Unable to grade") || feedback.startsWith("Parse error"));
+    }
+
+    /** True when the LLM failed on every question the candidate answered; skipped questions do not count. */
+    private boolean allAttemptsFailed(List<GradingResult> results) {
+        List<GradingResult> attempted = results.stream()
+                .filter(r -> r.getAnswerText() == null || !r.getAnswerText().isBlank())
+                .toList();
+        return !attempted.isEmpty() && attempted.stream().allMatch(this::isUngraded);
     }
 
     private void markFailed(GradingSession session, RuntimeException cause) {
@@ -327,6 +334,9 @@ public class GradingServiceImpl implements GradingService {
     }
 
     private GradingResult gradeOneQuestion(AnswerRequest answer, String topic, String sessionId) {
+        if (answer.getAnswerText() == null || answer.getAnswerText().isBlank()) {
+            return buildSkippedResult(answer, sessionId);
+        }
         long start = System.currentTimeMillis();
         String prompt = promptBuilder.build(answer, topic);
         LlmGradingResult llmResult = llmService.grade(prompt);
@@ -359,6 +369,21 @@ public class GradingServiceImpl implements GradingService {
                 .promptUsed(prompt)
                 .modelUsed(llmResult.getModel())
                 .latencyMs(latencyMs)
+                .build();
+    }
+
+    private GradingResult buildSkippedResult(AnswerRequest answer, String sessionId) {
+        return GradingResult.builder()
+                .gradingSessionId(sessionId)
+                .questionId(answer.getQuestionId())
+                .questionText(answer.getQuestionText())
+                .answerText("")
+                .skillName(answer.getSkillName())
+                .score(0.0)
+                .maxScore(answer.getMaxScore())
+                .feedback(answer.isEnglish() ? "You did not answer this question." : "Bạn chưa trả lời câu này.")
+                .modelUsed("N/A")
+                .latencyMs(0L)
                 .build();
     }
 

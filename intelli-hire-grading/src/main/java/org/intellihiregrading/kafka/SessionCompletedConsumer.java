@@ -13,8 +13,10 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -66,6 +68,20 @@ public class SessionCompletedConsumer {
                     .maxScore(10.0)
                     .build());
         }
+
+        // Skipped questions go in with an empty answer: they score 0 and count in the session's max score.
+        Set<String> answeredIds = answers.stream().map(AnswerRequest::getQuestionId).collect(Collectors.toSet());
+        questionsById.values().stream()
+                .filter(question -> !answeredIds.contains(question.getQuestionId()))
+                .sorted(Comparator.comparing(InterviewSessionDetail.QuestionLogDto::getQuestionOrder,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .forEach(question -> answers.add(AnswerRequest.builder()
+                        .questionId(question.getQuestionId())
+                        .questionText(question.getQuestionText())
+                        .answerText("")
+                        .skillName(question.getSkillName())
+                        .maxScore(10.0)
+                        .build()));
 
         GradeRequest gradeRequest = GradeRequest.builder()
                 .sessionId(String.valueOf(event.getSessionId()))
