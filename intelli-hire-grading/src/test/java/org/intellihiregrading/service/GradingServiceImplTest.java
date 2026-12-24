@@ -716,4 +716,85 @@ class GradingServiceImplTest {
             assertEquals(9.0, response.getTotalScore());
         }
     }
+
+    @Nested
+    class SkippedQuestions {
+
+        private AnswerRequest request(String id, String text) {
+            return AnswerRequest.builder().questionId(id).questionText("Q " + id).answerText(text).build();
+        }
+
+        private GradingSession liveSession() {
+            GradingSession session = GradingSession.builder()
+                    .sessionId("sess-1").userId("7").status(GradingStatus.PROCESSING).incremental(true).build();
+            session.setId("gs-1");
+            when(sessionRepository.findBySessionIdAndStatus("sess-1", GradingStatus.PROCESSING))
+                    .thenReturn(Optional.of(session));
+            return session;
+        }
+
+        @Test
+        void skippedQuestionScoresZeroAndCountsInTheMaxScore() {
+            liveSession();
+            when(resultRepository.findByGradingSessionId("gs-1")).thenReturn(List.of(
+                    GradingResult.builder().gradingSessionId("gs-1").questionId("q1")
+                            .score(9.0).maxScore(10.0).feedback("tốt").build()));
+
+            GradingResponse response = gradingService.grade(GradeRequest.builder()
+                    .sessionId("sess-1").userId("7")
+                    .answers(List.of(request("q1", "A1"), request("q2", ""), request("q3", "")))
+                    .build());
+
+            verifyNoInteractions(llmService);
+            assertEquals(9.0, response.getTotalScore());
+            assertEquals(30.0, response.getMaxScore());
+            assertEquals("COMPLETED", response.getStatus());
+            assertEquals("Bạn chưa trả lời câu này.", response.getResults().get(1).getFeedback());
+        }
+
+        @Test
+        void skippedQuestionFeedbackFollowsTheInterviewLanguage() {
+            liveSession();
+            when(resultRepository.findByGradingSessionId("gs-1")).thenReturn(List.of());
+
+            GradingResponse response = gradingService.grade(GradeRequest.builder()
+                    .sessionId("sess-1").userId("7").language("en")
+                    .answers(List.of(request("q1", "")))
+                    .build());
+
+            assertEquals("You did not answer this question.", response.getResults().get(0).getFeedback());
+        }
+
+        @Test
+        void sessionFailsWhenEveryAnsweredQuestionCouldNotBeGraded() {
+            liveSession();
+            when(resultRepository.findByGradingSessionId("gs-1")).thenReturn(List.of());
+            when(llmService.grade(anyString())).thenReturn(
+                    LlmGradingResult.builder().score(0.0).feedback("Unable to grade: timeout").build());
+
+            GradingResponse response = gradingService.grade(GradeRequest.builder()
+                    .sessionId("sess-1").userId("7")
+                    .answers(List.of(request("q1", "A1"), request("q2", "")))
+                    .build());
+
+            assertEquals("FAILED", response.getStatus());
+        }
+
+        @Test
+        void oneBatchGradingAlsoFailsWhenOnlySkippedQuestionsWereScored() {
+            GradingSession session = GradingSession.builder().sessionId("sess-1").userId("7").build();
+            session.initId();
+            when(sessionRepository.save(any())).thenReturn(session);
+            when(llmService.grade(anyString())).thenReturn(
+                    LlmGradingResult.builder().score(0.0).feedback("Unable to grade: timeout").build());
+
+            GradingResponse response = gradingService.grade(GradeRequest.builder()
+                    .sessionId("sess-1").userId("7")
+                    .answers(List.of(request("q1", "A1"), request("q2", "")))
+                    .build());
+
+            assertEquals("FAILED", response.getStatus());
+            assertEquals(20.0, response.getMaxScore());
+        }
+    }
 }

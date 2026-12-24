@@ -5,7 +5,7 @@ Spring Boot 3.4.2, Java 21, cổng 8084, context `/api`. [Cấu hình](../../int
 ## 1. Hai thời điểm chấm
 
 - Trong phòng, Interview gọi `POST /api/v1/gradings/answer`. Grading tạo hoặc sử dụng phiên `PROCESSING` có `incremental=true`. Kết quả từng câu có điểm, nhận xét, câu trả lời mẫu và đánh giá có cấu trúc. Nếu LLM chưa trả kết quả dùng được, phòng có thể báo lỗi chấm và vẫn giữ câu trả lời.
-- Khi nhận `session_completed`, `SessionCompletedConsumer` lấy chi tiết phiên, ghép theo `questionId` và gửi danh sách câu đã trả lời cho `GradingServiceImpl.grade`. Mỗi câu trong luồng này có `maxScore=10.0`. Phiên không có câu trả lời được bỏ qua.
+- Khi nhận `session_completed`, `SessionCompletedConsumer` lấy chi tiết phiên, ghép theo `questionId` và gửi tất cả câu hỏi của phiên cho `GradingServiceImpl.grade`. Mỗi câu trong luồng này có `maxScore=10.0`. Câu bỏ trống nhận 0 điểm, không gọi LLM, và vẫn tính vào tổng điểm tối đa của phiên. Phiên không có câu trả lời nào được bỏ qua.
 - `completeIncremental` tận dụng kết quả đã chấm và xử lý phần còn thiếu. Với phiên chưa chấm từng câu, service chấm theo lô. `GradingCompletedProducer` gửi [kết quả cho Report](../05-thiet-ke-tich-hop.md).
 
 ## 2. Mô hình dữ liệu
