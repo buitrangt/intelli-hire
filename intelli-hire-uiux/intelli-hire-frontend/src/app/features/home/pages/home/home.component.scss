@@ -119,10 +119,16 @@ h2 { margin: 0; font: 600 23px / 33px var(--font-display); }
   small { color: var(--text-tertiary); font-size: 15px; }
 }
 .empty { margin: 12px 0; color: var(--text-secondary); }
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 16px;
+}
 .link {
   display: inline-flex;
   align-items: center;
-  margin-top: 16px;
   color: var(--cyan);
   font-weight: 600;
   text-decoration: none;

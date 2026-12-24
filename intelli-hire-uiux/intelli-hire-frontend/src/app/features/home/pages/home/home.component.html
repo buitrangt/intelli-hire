@@ -93,13 +93,17 @@
             <span class="row-icon material-icons" aria-hidden="true">trending_down</span>
             <div><b>{{ w.skill_name }}</b><small>Điểm trung bình {{ w.average_score.toFixed(1) }}/10 sau {{ w.total_attempts }} lần</small></div>
           </div>
-          <a class="btn-primary" routerLink="/interviews/create">Luyện kỹ năng này</a>
         } @else if (hasPractice) {
           <p class="empty">Chưa có kỹ năng nào cần cải thiện thêm. Hãy tiếp tục luyện tập đều.</p>
         } @else {
           <p class="empty">Hoàn thành một phiên để nhận gợi ý kỹ năng cần luyện.</p>
         }
-        <a class="link" routerLink="/reports">Mở báo cáo<span class="material-icons" aria-hidden="true">chevron_right</span></a>
+        <div class="focus-actions">
+          @if (weakest) {
+            <a class="btn-primary" routerLink="/interviews/create">Luyện kỹ năng này</a>
+          }
+          <a class="link" routerLink="/reports">Mở báo cáo<span class="material-icons" aria-hidden="true">chevron_right</span></a>
+        </div>
       </section>
     </div>
   }
